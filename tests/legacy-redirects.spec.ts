@@ -23,13 +23,19 @@ test.describe('Legacy v1 URL Redirect Shims', () => {
     });
   }
 
-  test('legacy shim includes <noscript> fallback link when JS is disabled', async ({ browser }) => {
+  test('legacy shim includes <noscript> fallback and redirects when JS is disabled', async ({
+    browser,
+  }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
 
+    const resp = await page.request.get('/home?p=gdms/ch01&l=pb');
+    const html = await resp.text();
+    expect(html).toContain('<noscript>');
+    expect(html).toContain('/pa/books/intro');
+
     await page.goto('/home?p=gdms/ch01&l=pb');
-    const noscript = page.locator('noscript');
-    await expect(noscript).toHaveCount(1);
+    await page.waitForURL(/\/pa\/books\/intro\/?$/, { timeout: 10_000 });
 
     await context.close();
   });

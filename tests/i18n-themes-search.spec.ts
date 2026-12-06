@@ -69,14 +69,32 @@ test.describe('i18n, Themes, Pagefind Search & Proofreading', () => {
     await expect(resultsOrMessage.first()).toBeVisible({ timeout: 10_000 });
   });
 
+  test('Pagefind search returns results for Hindi query on /hi/search', async ({ page }) => {
+    await page.goto('/hi/search');
+
+    const searchContainer = page.getByTestId('pagefind-search');
+    await expect(searchContainer).toBeVisible();
+
+    const searchInput = searchContainer.locator(
+      'input.pagefind-ui__search-input, input[type="search"], input[type="text"]',
+    );
+    await expect(searchInput.first()).toBeVisible();
+
+    await searchInput.first().fill('नाम');
+
+    const results = searchContainer.locator('.pagefind-ui__result');
+    await expect(results.first()).toBeVisible({ timeout: 10_000 });
+  });
+
   test('side-by-side proofreading view renders legacy vs Unicode Gurmukhi', async ({ page }) => {
     await page.goto('/pa/proofread');
 
-    const proofreadTable = page.getByTestId('proofread-table');
-    await expect(proofreadTable).toBeVisible();
+    const proofreadTables = page.getByTestId('proofread-table');
+    expect(await proofreadTables.count()).toBeGreaterThan(0);
+    await expect(proofreadTables.first()).toBeVisible();
 
-    // Verify at least one data row is rendered
-    const rows = proofreadTable.locator('tbody tr, [data-testid="proofread-row"]');
+    // Verify at least one data row is rendered in the first table
+    const rows = proofreadTables.first().locator('tbody tr, [data-testid="proofread-row"]');
     expect(await rows.count()).toBeGreaterThan(0);
   });
 });

@@ -21,14 +21,28 @@ test.describe('SEO noindex & Basic Accessibility', () => {
     }) => {
       const consoleErrors: string[] = [];
       const pageErrors: string[] = [];
+      const sameOriginFailedRequests: string[] = [];
 
       page.on('console', (msg) => {
         if (msg.type() === 'error') {
-          consoleErrors.push(msg.text());
+          const text = msg.text();
+          // In offline sandbox environments, external font CDNs may log ERR_INTERNET_DISCONNECTED
+          if (!text.includes('ERR_INTERNET_DISCONNECTED')) {
+            consoleErrors.push(text);
+          }
         }
       });
       page.on('pageerror', (err) => {
         pageErrors.push(String(err));
+      });
+      page.on('requestfailed', (req) => {
+        const reqUrl = req.url();
+        const isExternalFont =
+          reqUrl.startsWith('https://fonts.googleapis.com/') ||
+          reqUrl.startsWith('https://fonts.gstatic.com/');
+        if (!isExternalFont) {
+          sameOriginFailedRequests.push(`${req.method()} ${reqUrl}: ${req.failure()?.errorText}`);
+        }
       });
 
       const response = await page.goto(route);
@@ -64,9 +78,13 @@ test.describe('SEO noindex & Basic Accessibility', () => {
       const focusedTag = await page.evaluate(() => document.activeElement?.tagName ?? '');
       expect(['A', 'BUTTON', 'INPUT', 'SELECT', 'TEXTAREA']).toContain(focusedTag);
 
-      // Zero console errors and zero uncaught page errors
+      // Zero console errors, zero uncaught page errors, and zero failed app requests
       expect(consoleErrors, `Console errors on ${route}: ${consoleErrors.join('; ')}`).toEqual([]);
       expect(pageErrors, `Uncaught page errors on ${route}: ${pageErrors.join('; ')}`).toEqual([]);
+      expect(
+        sameOriginFailedRequests,
+        `Failed non-font requests on ${route}: ${sameOriginFailedRequests.join('; ')}`,
+      ).toEqual([]);
     });
   }
 });
