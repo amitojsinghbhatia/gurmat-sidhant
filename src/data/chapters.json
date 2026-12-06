@@ -1,0 +1,192 @@
+[
+  {
+    "slug": "intro",
+    "legacyPath": "intro/intro",
+    "bookSlug": null,
+    "order": 0,
+    "titlePa": "Introduction",
+    "titleHi": "Introduction",
+    "titleEn": "Introduction",
+    "visibility": "public"
+  },
+  {
+    "slug": "gdms/ch01",
+    "legacyPath": "gdms/ch01",
+    "bookSlug": "gurmat-de-moolik-sidhant",
+    "order": 1,
+    "titlePa": "ਜੀਵਨ ਮਨੋਰਥ",
+    "titleHi": "जीवन उद्धेश्य",
+    "titleEn": "Chapter 1: Purpose of Life",
+    "visibility": "public"
+  },
+  {
+    "slug": "gdms/ch02",
+    "legacyPath": "gdms/ch02",
+    "bookSlug": "gurmat-de-moolik-sidhant",
+    "order": 2,
+    "titlePa": "ਨਾਮ ਕੀ ਹੈ ?",
+    "titleHi": "नाम क्या है ?",
+    "titleEn": "Chapter 2: What is Naam?",
+    "visibility": "public"
+  },
+  {
+    "slug": "gdms/ch03",
+    "legacyPath": "gdms/ch03",
+    "bookSlug": "gurmat-de-moolik-sidhant",
+    "order": 3,
+    "titlePa": "ਹਉਮੈ ਕੀ ਹੈ ?",
+    "titleHi": "अहं (हउमै) क्या है ?",
+    "titleEn": "Chapter 3: What is Haumai?",
+    "visibility": "public"
+  },
+  {
+    "slug": "gdms/ch04",
+    "legacyPath": "gdms/ch04",
+    "bookSlug": "gurmat-de-moolik-sidhant",
+    "order": 4,
+    "titlePa": "ਨਾਮ-ਰਸ",
+    "titleHi": "नाम-रस",
+    "titleEn": "Chapter 4: Naam-Ras",
+    "visibility": "public"
+  },
+  {
+    "slug": "gdms/ch05",
+    "legacyPath": "gdms/ch05",
+    "bookSlug": "gurmat-de-moolik-sidhant",
+    "order": 5,
+    "titlePa": "ਨਾਮ ਅਭਿਆਸ ਕਮਾਈ ਦੀ ਗੁਰਮਤਿ ਵਿਧੀ",
+    "titleHi": "नाम अभ्यास कमाई की गुरमत विधी",
+    "titleEn": "Chapter 5: Gurmat Method of Naam Practice",
+    "visibility": "public"
+  },
+  {
+    "slug": "gdms/ch06",
+    "legacyPath": "gdms/ch06",
+    "bookSlug": "gurmat-de-moolik-sidhant",
+    "order": 6,
+    "titlePa": "ਸਿਮਰਨ ਵੇਲੇ ਧਿਆਨ ਕਿਸ ਉਤੇ ਜੋੜਨਾ ਚਾਹੀਦਾ ਹੈ ?",
+    "titleHi": "सुमिरन के समय ध्यान किस पर लगाना चाहिए ?",
+    "titleEn": "Chapter 6: Focus During Simran",
+    "visibility": "public"
+  },
+  {
+    "slug": "gdms/ch07",
+    "legacyPath": "gdms/ch07",
+    "bookSlug": "gurmat-de-moolik-sidhant",
+    "order": 7,
+    "titlePa": "ਗੁਰਬਾਣੀ ਗੁਰੂ ਕਿਵੇਂ ਹੈ ?",
+    "titleHi": "गुरबाणी गुरू कैसे है ?",
+    "titleEn": "Chapter 7: How is Gurbani the Guru?",
+    "visibility": "public"
+  },
+  {
+    "slug": "gdms/ch08",
+    "legacyPath": "gdms/ch08",
+    "bookSlug": "gurmat-de-moolik-sidhant",
+    "order": 8,
+    "titlePa": "ਸਤਿਗੁਰੂ-ਨਿਸ਼ਾਨੀਆਂ ਤੇ ਮਿਲਾਪ ਦਾ ਲਾਭ",
+    "titleHi": "सतगुरू - निशानियाँ और मिलाप का लाभ",
+    "titleEn": "Chapter 8: Signs of the True Guru",
+    "visibility": "public"
+  },
+  {
+    "slug": "gdms/ch09",
+    "legacyPath": "gdms/ch09",
+    "bookSlug": "gurmat-de-moolik-sidhant",
+    "order": 9,
+    "titlePa": "ਨਾਮ ਬਿਨਾ ਫੋਕਟ ਸਭ ਕਰਮਾ",
+    "titleHi": "नाम बिना फोकट सब कर्मा",
+    "titleEn": "Chapter 9: Rituals Without Naam",
+    "visibility": "public"
+  },
+  {
+    "slug": "gdms/ch10",
+    "legacyPath": "gdms/ch10",
+    "bookSlug": "gurmat-de-moolik-sidhant",
+    "order": 10,
+    "titlePa": "ਅਣਡਿੱਠ ਦੁਨੀਆਂ",
+    "titleHi": "अदृश्य दुनिया",
+    "titleEn": "Chapter 10: The Unseen World",
+    "visibility": "public"
+  },
+  {
+    "slug": "gdms/ch11",
+    "legacyPath": "gdms/ch11",
+    "bookSlug": "gurmat-de-moolik-sidhant",
+    "order": 11,
+    "titlePa": "ਹੁਕਮ ਰਜ਼ਾਈ ਕੀ ਹੈ ?",
+    "titleHi": "हुक्म रज़ाई क्या है ?",
+    "titleEn": "Chapter 11: What is Hukam Razai?",
+    "visibility": "public"
+  },
+  {
+    "slug": "gdms/ch12",
+    "legacyPath": "gdms/ch12",
+    "bookSlug": "gurmat-de-moolik-sidhant",
+    "order": 12,
+    "titlePa": "ਤੀਰਥ ਇਸ਼ਨਾਨ ਨਿਸ਼ਫਲ ਹਨ",
+    "titleHi": "तीर्थ स्नान निष्फल हैं",
+    "titleEn": "Chapter 12: Pilgrimage Bathing",
+    "visibility": "public"
+  },
+  {
+    "slug": "gdms/ch13",
+    "legacyPath": "gdms/ch13",
+    "bookSlug": "gurmat-de-moolik-sidhant",
+    "order": 13,
+    "titlePa": "ਅੰਮ੍ਰਿਤਸਰ ਕੀ ਹੈ ਤੇ ਕਿੱਥੇ ਹੈ ?",
+    "titleHi": "अमृतसर क्या है और कहाँ है ?",
+    "titleEn": "Chapter 13: What and Where is Amritsar?",
+    "visibility": "public"
+  },
+  {
+    "slug": "gdms/ch14",
+    "legacyPath": "gdms/ch14",
+    "bookSlug": "gurmat-de-moolik-sidhant",
+    "order": 14,
+    "titlePa": "ਇਹ ਮਨੂਆ ਕਿਉਂ ਕਰ ਵਸਿ ਆਵੈ ?",
+    "titleHi": "इहु मनूआ किउं करि वसि आवै",
+    "titleEn": "Chapter 14: How to Control the Mind",
+    "visibility": "public"
+  },
+  {
+    "slug": "gdms/ch15",
+    "legacyPath": "gdms/ch15",
+    "bookSlug": "gurmat-de-moolik-sidhant",
+    "order": 15,
+    "titlePa": "ਮਨ ਤੋਂ ਹਉਮੈ (ਮਾਇਆ) ਦਾ ਧੋਖਾ ਦੂਰ ਕਿਵੇਂ ਹੁੰਦਾ ਹੈ ?",
+    "titleHi": "मन से हउमै (माया) का धोखा कैसे दूर होता है ?",
+    "titleEn": "Chapter 15: Removing the Illusion of Haumai",
+    "visibility": "public"
+  },
+  {
+    "slug": "gdms/ch16",
+    "legacyPath": "gdms/ch16",
+    "bookSlug": "gurmat-de-moolik-sidhant",
+    "order": 16,
+    "titlePa": "ਬਾਰੰਬਾਰ ਨਾਮ ਬਾਣੀ ਦਾ ਅਭਿਆਸ ਕਿਉਂ ਜ਼ਰੂਰੀ ਹੈ ?",
+    "titleHi": "बार बार नाम बाणी का अभ्यास क्यों ज़रूरी है ?",
+    "titleEn": "Chapter 16: Why Repeated Practice is Essential",
+    "visibility": "public"
+  },
+  {
+    "slug": "gdms/ch17",
+    "legacyPath": "gdms/ch17",
+    "bookSlug": "gurmat-de-moolik-sidhant",
+    "order": 17,
+    "titlePa": "ਕਈ ਇਹ ਸਿੱਖੀ ਹੈ ?",
+    "titleHi": "क्या यह सिखी है ?",
+    "titleEn": "Chapter 17: Is This Sikhi?",
+    "visibility": "public"
+  },
+  {
+    "slug": "gdms/ch18",
+    "legacyPath": "gdms/ch18",
+    "bookSlug": "gurmat-de-moolik-sidhant",
+    "order": 18,
+    "titlePa": "ਕੀ ਬਿਨਾ ਸੋਚੇ ਸਮਝੇ ਸਿਮਰਨ ਤੇ ਪਾਠ ਲਾਭਦਾਇਕ ਹਨ ?",
+    "titleHi": "क्या बिना सोचे समझे सुमिरन और पाठ लाभदायक हैं ?",
+    "titleEn": "Chapter 18: Mindless Recitation vs Contemplation",
+    "visibility": "public"
+  }
+]
