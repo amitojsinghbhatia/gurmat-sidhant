@@ -1,0 +1,24 @@
+{
+  "projects": {
+    "default": "gurmat-sidhant-dev",
+    "dev": "gurmat-sidhant-dev",
+    "staging": "gurmat-sidhant-dev",
+    "prod": "gurmat-sidhant"
+  },
+  "targets": {
+    "gurmat-sidhant-dev": {
+      "hosting": {
+        "staging": [
+          "gurmat-sidhant-dev"
+        ]
+      }
+    },
+    "gurmat-sidhant": {
+      "hosting": {
+        "prod": [
+          "gurmat-sidhant"
+        ]
+      }
+    }
+  }
+}
