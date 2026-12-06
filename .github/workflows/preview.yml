@@ -1,0 +1,100 @@
+name: Staging & PR Preview Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  checks: write
+  pull-requests: write
+
+jobs:
+  deploy-pr-preview:
+    name: Deploy PR Preview (gurmat-sidhant-dev)
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Astro static site
+        run: npm run build
+
+      - name: Ensure Pagefind search index
+        run: |
+          if [ ! -d "dist/pagefind" ]; then
+            npx --yes pagefind --site dist
+          fi
+
+      - name: Deploy to Firebase Hosting Preview Channel
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_GURMAT_SIDHANT_DEV }}
+          projectId: gurmat-sidhant-dev
+          target: staging
+          expires: 7d
+
+  deploy-staging:
+    name: Deploy Staging Live (gurmat-sidhant-dev)
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Astro static site
+        run: npm run build
+
+      - name: Ensure Pagefind search index
+        run: |
+          if [ ! -d "dist/pagefind" ]; then
+            npx --yes pagefind --site dist
+          fi
+
+      - name: Deploy to Firebase Hosting Staging (live channel)
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_GURMAT_SIDHANT_DEV }}
+          projectId: gurmat-sidhant-dev
+          target: staging
+          channelId: live
+
+      - name: Verify X-Robots-Tag noindex header on staging
+        run: |
+          HEADERS=$(curl -sSI https://gurmat-sidhant-dev.web.app)
+          echo "$HEADERS"
+          echo "$HEADERS" | grep -qi "^x-robots-tag:.*noindex"
