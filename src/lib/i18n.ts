@@ -38,7 +38,8 @@ export interface UiStrings {
     books: string;
     kirtan: string;
     search: string;
-    proofread: string;
+    account: string;
+    privacy: string;
   };
   themes: {
     label: string;
@@ -50,7 +51,6 @@ export interface UiStrings {
   home: {
     eyebrow: string;
     heading: string;
-    subtitle: string;
     readCta: string;
     kirtanCta: string;
     featuredChapters: string;
@@ -79,6 +79,11 @@ export interface UiStrings {
     addToQueue: string;
     inQueue: string;
     playing: string;
+    downloadAudio: string;
+  };
+  bookmark: {
+    save: string;
+    saved: string;
   };
   search: {
     title: string;
@@ -86,14 +91,47 @@ export interface UiStrings {
     placeholder: string;
     devFallbackNote: string;
   };
-  proofread: {
+  account: {
     title: string;
     subtitle: string;
-    legacyColumn: string;
-    unicodeColumn: string;
-    encodingColumn: string;
-    blockColumn: string;
-    allChapters: string;
+    optionalNote: string;
+    signInHeading: string;
+    emailLabel: string;
+    emailPlaceholder: string;
+    sendEmailLink: string;
+    orDivider: string;
+    signInWithGoogle: string;
+    signOut: string;
+    signedInAs: string;
+    localModeNotice: string;
+    bookmarksHeading: string;
+    bookmarksEmpty: string;
+    historyHeading: string;
+    historyEmpty: string;
+    resumeBtn: string;
+    playlistsHeading: string;
+    playlistsEmpty: string;
+    playlistPlaceholder: string;
+    createPlaylist: string;
+    privacyToolsHeading: string;
+    exportData: string;
+    deleteAccount: string;
+    removeItem: string;
+  };
+  privacy: {
+    title: string;
+    subtitle: string;
+    consentHeading: string;
+    consentStatusLabel: string;
+    manageConsentNote: string;
+    acceptBtn: string;
+    declineBtn: string;
+  };
+  consent: {
+    message: string;
+    accept: string;
+    decline: string;
+    privacyLink: string;
   };
   player: {
     regionLabel: string;
@@ -122,7 +160,8 @@ export const UI_STRINGS: Record<Lang, UiStrings> = {
       books: 'ਪੁਸਤਕਾਂ',
       kirtan: 'ਕੀਰਤਨ',
       search: 'ਖੋਜ',
-      proofread: 'ਪਰੂਫ਼ਰੀਡ',
+      account: 'ਖਾਤਾ',
+      privacy: 'ਪਰਦੇਦਾਰੀ',
     },
     themes: {
       label: 'ਥੀਮ',
@@ -134,8 +173,6 @@ export const UI_STRINGS: Record<Lang, UiStrings> = {
     home: {
       eyebrow: 'ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ',
       heading: 'ਗੁਰਮਤਿ ਸਿਧਾਂਤ',
-      subtitle:
-        'ਸ਼ਬਦ ਕੀਰਤਨ, ਗੁਰਮਤਿ ਦਰਸ਼ਨ ਅਤੇ ਨਾਮ ਸਿਮਰਨ ਦੇ ਮੂਲ ਸਿਧਾਂਤਾਂ ਦਾ ਸ਼ਾਂਤ ਅਤੇ ਸ਼ੁੱਧ ਯੂਨੀਕੋਡ ਸੰਗ੍ਰਹਿ।',
       readCta: 'ਪਾਠ ਸ਼ੁਰੂ ਕਰੋ',
       kirtanCta: 'ਕੀਰਤਨ ਸੁਣੋ',
       featuredChapters: 'ਮੁੱਖ ਅਧਿਆਇ (ਗੁਰਮਤਿ ਦਰਸ਼ਨ)',
@@ -164,6 +201,11 @@ export const UI_STRINGS: Record<Lang, UiStrings> = {
       addToQueue: 'ਕਤਾਰ ਵਿੱਚ ਜੋੜੋ',
       inQueue: 'ਕਤਾਰ ਵਿੱਚ ਸ਼ਾਮਲ',
       playing: 'ਚੱਲ ਰਿਹਾ ਹੈ',
+      downloadAudio: 'ਡਾਊਨਲੋਡ',
+    },
+    bookmark: {
+      save: 'ਬੁੱਕਮਾਰਕ',
+      saved: 'ਸੰਭਾਲਿਆ ਗਿਆ',
     },
     search: {
       title: 'ਖੋਜ',
@@ -171,14 +213,47 @@ export const UI_STRINGS: Record<Lang, UiStrings> = {
       placeholder: 'ਸ਼ਬਦ, ਅਧਿਆਇ ਜਾਂ ਵਿਸ਼ਾ ਖੋਜੋ…',
       devFallbackNote: 'ਖੋਜ ਇੰਡੈਕਸ (Pagefind) `npm run build` ਤੋਂ ਬਾਅਦ ਤਿਆਰ ਹੁੰਦਾ ਹੈ।',
     },
-    proofread: {
-      title: 'ਗੁਰਮੁਖੀ ਪਰੂਫ਼ਰੀਡਿੰਗ ਤੁਲਨਾ',
-      subtitle: 'ਪੁਰਾਣੇ ਲੀਗੇਸੀ ਫ਼ੌਂਟ (AnmolLipi / GURM058 / GurbaniAkhar) ਅਤੇ ਨਵੇਂ ਯੂਨੀਕੋਡ ਗੁਰਮੁਖੀ ਦੀ ਨਾਲ-ਨਾਲ ਜਾਂਚ।',
-      legacyColumn: 'ਲੀਗੇਸੀ ਸਰੋਤ (Legacy ASCII)',
-      unicodeColumn: 'ਯੂਨੀਕੋਡ ਗੁਰਮੁਖੀ (Unicode)',
-      encodingColumn: 'ਐਨਕੋਡਿੰਗ',
-      blockColumn: 'ਬਲਾਕ',
-      allChapters: 'ਸਾਰੇ ਅਧਿਆਇ',
+    account: {
+      title: 'ਮੇਰਾ ਖਾਤਾ',
+      subtitle: 'ਸਾਰੇ ਅਧਿਆਇ, ਕੀਰਤਨ ਅਤੇ ਬੁੱਕਮਾਰਕ ਬਿਨਾਂ ਖਾਤੇ ਦੇ ਵੀ ਉਪਲਬਧ ਹਨ। ਖਾਤਾ ਸਿਰਫ਼ ਡਿਵਾਈਸਾਂ ਵਿੱਚ ਸਿੰਕ ਕਰਨ ਲਈ ਵਿਕਲਪਿਕ ਹੈ।',
+      optionalNote: 'ਸਾਈਨ-ਇਨ ਵਿਕਲਪਿਕ ਹੈ — ਤੁਹਾਡੇ ਬੁੱਕਮਾਰਕ ਅਤੇ ਪਲੇਲਿਸਟ ਇਸ ਡਿਵਾਈਸ ਤੇ ਵੀ ਸੁਰੱਖਿਅਤ ਰਹਿੰਦੇ ਹਨ।',
+      signInHeading: 'ਸਾਈਨ-ਇਨ ਕਰੋ (ਵਿਕਲਪਿਕ)',
+      emailLabel: 'ਈਮੇਲ ਪਤਾ',
+      emailPlaceholder: 'you@example.com',
+      sendEmailLink: 'ਈਮੇਲ ਲਿੰਕ ਭੇਜੋ',
+      orDivider: 'ਜਾਂ',
+      signInWithGoogle: 'Google ਨਾਲ ਸਾਈਨ-ਇਨ',
+      signOut: 'ਸਾਈਨ-ਆਊਟ',
+      signedInAs: 'ਸਾਈਨ-ਇਨ ਖਾਤਾ',
+      localModeNotice: 'ਇਸ ਸਮੇਂ ਤੁਸੀਂ ਬਿਨਾਂ ਸਾਈਨ-ਇਨ ਦੇ ਲੋਕਲ ਬ੍ਰਾਊਜ਼ਰ ਸਟੋਰੇਜ ਵਿੱਚ ਸੇਵ ਕਰ ਰਹੇ ਹੋ।',
+      bookmarksHeading: 'ਬੁੱਕਮਾਰਕ ਅਤੇ ਮਨਪਸੰਦ',
+      bookmarksEmpty: 'ਅਜੇ ਕੋਈ ਬੁੱਕਮਾਰਕ ਨਹੀਂ ਹੈ। ਕਿਸੇ ਅਧਿਆਇ ਜਾਂ ਕੀਰਤਨ ਤੇ ਬੁੱਕਮਾਰਕ ਦਬਾਓ।',
+      historyHeading: 'ਸੁਣਨ ਦਾ ਇਤਿਹਾਸ / ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ',
+      historyEmpty: 'ਅਜੇ ਕੋਈ ਸੁਣਨ ਦਾ ਇਤਿਹਾਸ ਨਹੀਂ ਹੈ।',
+      resumeBtn: 'ਮੁੜ ਚਲਾਓ',
+      playlistsHeading: 'ਮੇਰੀਆਂ ਪਲੇਲਿਸਟਾਂ',
+      playlistsEmpty: 'ਅਜੇ ਕੋਈ ਪਲੇਲਿਸਟ ਨਹੀਂ ਬਣੀ।',
+      playlistPlaceholder: 'ਨਵੀਂ ਪਲੇਲਿਸਟ ਦਾ ਨਾਮ…',
+      createPlaylist: 'ਪਲੇਲਿਸਟ ਬਣਾਓ',
+      privacyToolsHeading: 'ਮੇਰਾ ਡਾਟਾ ਅਤੇ ਪਰਦੇਦਾਰੀ',
+      exportData: 'ਮੇਰਾ ਡਾਟਾ ਡਾਊਨਲੋਡ ਕਰੋ (JSON)',
+      deleteAccount: 'ਖਾਤਾ ਮਿਟਾਓ',
+      removeItem: 'ਹਟਾਓ',
+    },
+    privacy: {
+      title: 'ਪਰਦੇਦਾਰੀ ਨੀਤੀ (Privacy Policy)',
+      subtitle: 'ਤੁਹਾਡੀ ਪਰਦੇਦਾਰੀ ਦਾ ਸਤਿਕਾਰ — ਕੋਈ ਵਿਗਿਆਪਨ ਨਹੀਂ, ਸਹਿਮਤੀ ਤੋਂ ਬਿਨਾਂ ਕੋਈ ਵਿਸ਼ਲੇਸ਼ਣ ਕੁਕੀ ਨਹੀਂ।',
+      consentHeading: 'ਵਿਸ਼ਲੇਸ਼ਣ (Analytics) ਸਹਿਮਤੀ',
+      consentStatusLabel: 'ਮੌਜੂਦਾ ਸਥਿਤੀ',
+      manageConsentNote: 'ਤੁਸੀਂ ਕਿਸੇ ਵੀ ਸਮੇਂ ਆਪਣੀ ਸਹਿਮਤੀ ਬਦਲ ਸਕਦੇ ਹੋ।',
+      acceptBtn: 'ਸਵੀਕਾਰ ਕਰੋ',
+      declineBtn: 'ਅਸਵੀਕਾਰ ਕਰੋ',
+    },
+    consent: {
+      message: 'ਅਸੀਂ ਬਿਨਾਂ ਵਿਗਿਆਪਨ ਦੇ ਸਾਈਟ ਸੁਧਾਰਨ ਲਈ ਸਿਰਫ਼ ਤੁਹਾਡੀ ਸਹਿਮਤੀ ਨਾਲ Google Analytics ਵਰਤਦੇ ਹਾਂ।',
+      accept: 'ਸਵੀਕਾਰ ਕਰੋ',
+      decline: 'ਨਹੀਂ, ਧੰਨਵਾਦ',
+      privacyLink: 'ਪਰਦੇਦਾਰੀ ਨੀਤੀ',
     },
     player: {
       regionLabel: 'ਨਿਰੰਤਰ ਕੀਰਤਨ ਪਲੇਅਰ',
@@ -193,7 +268,7 @@ export const UI_STRINGS: Record<Lang, UiStrings> = {
       removeFromQueue: 'ਕਤਾਰ ਵਿੱਚੋਂ ਹਟਾਓ',
     },
     footer: {
-      note: 'ਗੁਰਮਤਿ ਸਿਧਾਂਤ v2 — ਸ਼ੁੱਧ ਯੂਨੀਕੋਡ ਗੁਰਮੁਖੀ, ਦੇਵਨਾਗਰੀ ਅਤੇ ਨਿਰੰਤਰ ਕੀਰਤਨ।',
+      note: 'ਗੁਰਮਤਿ ਸਿਧਾਂਤ — ਸ਼ੁੱਧ ਯੂਨੀਕੋਡ ਗੁਰਮੁਖੀ, ਦੇਵਨਾਗਰੀ ਅਤੇ ਨਿਰੰਤਰ ਕੀਰਤਨ।',
     },
   },
   hi: {
@@ -205,7 +280,8 @@ export const UI_STRINGS: Record<Lang, UiStrings> = {
       books: 'पुस्तकें',
       kirtan: 'कीर्तन',
       search: 'खोज',
-      proofread: 'प्रूफ़रीड',
+      account: 'खाता',
+      privacy: 'गोपनीयता',
     },
     themes: {
       label: 'थीम',
@@ -217,8 +293,6 @@ export const UI_STRINGS: Record<Lang, UiStrings> = {
     home: {
       eyebrow: 'ੴ सतिगुर प्रसादि',
       heading: 'गुरमत सिद्धांत',
-      subtitle:
-        'शबद कीर्तन, गुरमत दर्शन तथा नाम सिमरन के मूल सिद्धांतों का शांत एवं शुद्ध यूनिकोड संग्रह।',
       readCta: 'पाठ प्रारंभ करें',
       kirtanCta: 'कीर्तन सुनें',
       featuredChapters: 'मुख्य अध्याय (गुरमत दर्शन)',
@@ -247,6 +321,11 @@ export const UI_STRINGS: Record<Lang, UiStrings> = {
       addToQueue: 'क़तार में जोड़ें',
       inQueue: 'क़तार में शामिल',
       playing: 'चल रहा है',
+      downloadAudio: 'डाउनलोड',
+    },
+    bookmark: {
+      save: 'बुकमार्क',
+      saved: 'सहेजा गया',
     },
     search: {
       title: 'खोज',
@@ -254,14 +333,47 @@ export const UI_STRINGS: Record<Lang, UiStrings> = {
       placeholder: 'शबद, अध्याय या विषय खोजें…',
       devFallbackNote: 'खोज इंडेक्स (Pagefind) `npm run build` के बाद तैयार होता है।',
     },
-    proofread: {
-      title: 'गुरमुखी प्रूफ़रीडिंग तुलना',
-      subtitle: 'पुराने लीगेसी फ़ॉन्ट और नए यूनिकोड गुरमुखी की समानांतर जाँच।',
-      legacyColumn: 'लीगेसी स्रोत',
-      unicodeColumn: 'यूनिकोड गुरमुखी',
-      encodingColumn: 'एनकोडिंग',
-      blockColumn: 'ब्लॉक',
-      allChapters: 'सभी अध्याय',
+    account: {
+      title: 'मेरा खाता',
+      subtitle: 'सभी अध्याय, कीर्तन और बुकमार्क बिना खाते के उपलब्ध हैं। खाता केवल डिवाइसों के बीच सिंक करने के लिए वैकल्पिक है।',
+      optionalNote: 'साइन-इन वैकल्पिक है — आपके बुकमार्क और प्लेलिस्ट इस ब्राउज़र में भी सुरक्षित रहते हैं।',
+      signInHeading: 'साइन-इन करें (वैकल्पिक)',
+      emailLabel: 'ईमेल पता',
+      emailPlaceholder: 'you@example.com',
+      sendEmailLink: 'ईमेल लिंक भेजें',
+      orDivider: 'या',
+      signInWithGoogle: 'Google से साइन-इन',
+      signOut: 'साइन-आउट',
+      signedInAs: 'साइन-इन खाता',
+      localModeNotice: 'आप अभी बिना साइन-इन के लोकल ब्राउज़र स्टोरेज में सहेज रहे हैं।',
+      bookmarksHeading: 'बुकमार्क एवं पसंदीदा',
+      bookmarksEmpty: 'अभी कोई बुकमार्क नहीं है। किसी अध्याय या कीर्तन पर बुकमार्क दबाएँ।',
+      historyHeading: 'सुनने का इतिहास / फिर से शुरू करें',
+      historyEmpty: 'अभी कोई सुनने का इतिहास नहीं है।',
+      resumeBtn: 'जारी रखें',
+      playlistsHeading: 'मेरी प्लेलिस्ट',
+      playlistsEmpty: 'अभी कोई प्लेलिस्ट नहीं है।',
+      playlistPlaceholder: 'नई प्लेलिस्ट का नाम…',
+      createPlaylist: 'प्लेलिस्ट बनाएँ',
+      privacyToolsHeading: 'मेरा डेटा एवं गोपनीयता',
+      exportData: 'मेरा डेटा निर्यात करें (JSON)',
+      deleteAccount: 'खाता हटाएँ',
+      removeItem: 'हटाएँ',
+    },
+    privacy: {
+      title: 'गोपनीयता नीति (Privacy Policy)',
+      subtitle: 'आपकी गोपनीयता का सम्मान — कोई विज्ञापन नहीं, सहमति के बिना कोई एनालिटिक्स कुकी नहीं।',
+      consentHeading: 'एनालिटिक्स सहमति',
+      consentStatusLabel: 'वर्तमान स्थिति',
+      manageConsentNote: 'आप किसी भी समय अपनी सहमति बदल सकते हैं।',
+      acceptBtn: 'स्वीकार करें',
+      declineBtn: 'अस्वीकार करें',
+    },
+    consent: {
+      message: 'हम केवल आपकी सहमति से ही साइट सुधार के लिए Google Analytics का उपयोग करते हैं।',
+      accept: 'स्वीकार करें',
+      decline: 'नहीं, धन्यवाद',
+      privacyLink: 'गोपनीयता नीति',
     },
     player: {
       regionLabel: 'निरंतर कीर्तन प्लेयर',
@@ -276,7 +388,7 @@ export const UI_STRINGS: Record<Lang, UiStrings> = {
       removeFromQueue: 'क़तार से हटाएँ',
     },
     footer: {
-      note: 'गुरमत सिद्धांत v2 — शुद्ध यूनिकोड गुरमुखी, देवनागरी एवं निरंतर कीर्तन।',
+      note: 'गुरमत सिद्धांत — शुद्ध यूनिकोड गुरमुखी, देवनागरी एवं निरंतर कीर्तन।',
     },
   },
   en: {
@@ -288,7 +400,8 @@ export const UI_STRINGS: Record<Lang, UiStrings> = {
       books: 'Books',
       kirtan: 'Kirtan',
       search: 'Search',
-      proofread: 'Proofread',
+      account: 'Account',
+      privacy: 'Privacy',
     },
     themes: {
       label: 'Theme',
@@ -300,8 +413,6 @@ export const UI_STRINGS: Record<Lang, UiStrings> = {
     home: {
       eyebrow: 'Ik Onkar Satgur Prasad',
       heading: 'Gurmat Sidhant',
-      subtitle:
-        'A calm reading and listening archive for Shabad Kirtan and the foundational teachings of Gurmat.',
       readCta: 'Browse Books',
       kirtanCta: 'Listen to Kirtan',
       featuredChapters: 'Foundational Chapters (Available in Punjabi & Hindi)',
@@ -333,6 +444,11 @@ export const UI_STRINGS: Record<Lang, UiStrings> = {
       addToQueue: 'Add to Queue',
       inQueue: 'Added to Queue',
       playing: 'Playing',
+      downloadAudio: 'Download',
+    },
+    bookmark: {
+      save: 'Bookmark',
+      saved: 'Bookmarked',
     },
     search: {
       title: 'Search Archive',
@@ -340,15 +456,51 @@ export const UI_STRINGS: Record<Lang, UiStrings> = {
       placeholder: 'Search chapters, shabads, or topics…',
       devFallbackNote: 'Pagefind index is generated during `npm run build`.',
     },
-    proofread: {
-      title: 'Gurmukhi Conversion Proofreading',
+    account: {
+      title: 'Your Account',
       subtitle:
-        'Side-by-side verification comparing legacy ASCII font blocks against converted Unicode Gurmukhi.',
-      legacyColumn: 'Legacy Source (ASCII)',
-      unicodeColumn: 'Converted Unicode Gurmukhi',
-      encodingColumn: 'Encoding',
-      blockColumn: 'Block',
-      allChapters: 'All Chapters',
+        'All books, chapters, and Kirtan are freely accessible without signing in. Sign in optionally to sync bookmarks, listening progress, and playlists across devices.',
+      optionalNote:
+        'Signing in is optional — anonymous bookmarks, playback progress, and playlists are saved privately in your browser.',
+      signInHeading: 'Optional Sign-In',
+      emailLabel: 'Email address',
+      emailPlaceholder: 'you@example.com',
+      sendEmailLink: 'Send Sign-In Link',
+      orDivider: 'or',
+      signInWithGoogle: 'Sign in with Google',
+      signOut: 'Sign Out',
+      signedInAs: 'Signed in as',
+      localModeNotice: 'Browsing without an account — saved locally in this browser.',
+      bookmarksHeading: 'Bookmarks & Favorites',
+      bookmarksEmpty: 'No bookmarks yet. Use the Bookmark button on any chapter or Kirtan recording.',
+      historyHeading: 'Listening History & Resume',
+      historyEmpty: 'No listening history yet. Play any Kirtan recording to track progress.',
+      resumeBtn: 'Resume',
+      playlistsHeading: 'Custom Playlists',
+      playlistsEmpty: 'No custom playlists yet.',
+      playlistPlaceholder: 'New playlist name…',
+      createPlaylist: 'Create Playlist',
+      privacyToolsHeading: 'Data Export & Account Deletion',
+      exportData: 'Export My Data (JSON)',
+      deleteAccount: 'Delete Account',
+      removeItem: 'Remove',
+    },
+    privacy: {
+      title: 'Privacy Policy',
+      subtitle:
+        'Calm, non-commercial, ad-free archive — optional listener accounts and consent-gated analytics under DPDP Act & GDPR.',
+      consentHeading: 'Analytics Consent Preferences',
+      consentStatusLabel: 'Current preference',
+      manageConsentNote: 'You can update or withdraw your analytics consent at any time.',
+      acceptBtn: 'Accept Analytics',
+      declineBtn: 'Decline Analytics',
+    },
+    consent: {
+      message:
+        'We only load Google Analytics with your permission to understand archive usage. No ads or tracking before consent.',
+      accept: 'Accept',
+      decline: 'Decline',
+      privacyLink: 'Privacy Policy',
     },
     player: {
       regionLabel: 'Persistent Kirtan Mini-Player',
@@ -363,7 +515,7 @@ export const UI_STRINGS: Record<Lang, UiStrings> = {
       removeFromQueue: 'Remove from queue',
     },
     footer: {
-      note: 'Gurmat Sidhant v2 — Unicode Gurmukhi, Devanagari, and uninterrupted Kirtan playback.',
+      note: 'Gurmat Sidhant — Unicode Gurmukhi, Devanagari, and uninterrupted Kirtan playback.',
     },
   },
 };
@@ -381,18 +533,11 @@ export function isNoIndex(): boolean {
 
 /**
  * Map a current pathname (e.g. /pa/books/gdms/ch01) to the equivalent path in targetLang.
- * Special cases:
- * - /pa/proofread stays at /pa/proofread when switching to pa, or routes to /{targetLang}/books when leaving proofread for hi/en if needed (actually proofread is linked cleanly).
- * - /en/ does not duplicate full chapter prose; switching to en from a chapter goes to /en/books so user sees the bilingual availability notice.
  */
 export function getLocalizedPath(currentPath: string, targetLang: Lang): string {
   const clean = currentPath.replace(/\/+$/, '') || '/';
   const match = clean.match(/^\/(pa|hi|en)(\/.*)?$/);
   const rest = match?.[2] ?? '';
-
-  if (rest.startsWith('/proofread')) {
-    return targetLang === 'pa' ? '/pa/proofread' : `/${targetLang}/`;
-  }
 
   if (targetLang === 'en' && rest.startsWith('/books/')) {
     return '/en/books';

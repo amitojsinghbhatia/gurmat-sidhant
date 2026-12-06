@@ -1,5 +1,6 @@
 ---
 import { ClientRouter } from 'astro:transitions';
+import ConsentBanner from '../components/ConsentBanner.astro';
 import Header from '../components/Header.astro';
 import MiniPlayer from '../components/MiniPlayer.astro';
 import { isNoIndex, LANG_META, UI_STRINGS, type Lang } from '../lib/i18n';
@@ -13,8 +14,9 @@ interface Props {
   lang: Lang;
   title: string;
   description?: string;
-  activeNav?: 'home' | 'books' | 'kirtan' | 'search' | 'proofread';
+  activeNav?: 'home' | 'books' | 'kirtan' | 'search' | 'account' | 'privacy' | 'admin';
   pagefindIndex?: boolean;
+  robots?: string;
 }
 
 const {
@@ -23,11 +25,13 @@ const {
   description,
   activeNav,
   pagefindIndex = true,
+  robots,
 } = Astro.props;
 
 const t = UI_STRINGS[lang];
 const langMeta = LANG_META[lang];
-const noIndex = isNoIndex();
+const isAdminRoute = Astro.url.pathname.startsWith('/admin');
+const robotsContent = robots || (isAdminRoute || isNoIndex() ? 'noindex, nofollow' : '');
 const fullTitle = title === t.siteTitle ? title : `${title} — ${t.siteTitle}`;
 const metaDescription = description || t.siteTagline;
 ---
@@ -39,7 +43,7 @@ const metaDescription = description || t.siteTagline;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={metaDescription} />
-    {noIndex && <meta name="robots" content="noindex, nofollow" />}
+    {robotsContent && <meta name="robots" content={robotsContent} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -83,10 +87,19 @@ const metaDescription = description || t.siteTagline;
     </main>
 
     <footer class="site-footer" data-pagefind-ignore>
-      <div class="container">
+      <div
+        class="container"
+        style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;"
+      >
         <p style="margin: 0;">{t.footer.note}</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
+          <a href={`/${lang}/privacy`} data-testid="nav-privacy">{t.nav.privacy}</a>
+          <a href={`/${lang}/account`}>{t.nav.account}</a>
+        </div>
       </div>
     </footer>
+
+    <ConsentBanner lang={lang} />
 
     <MiniPlayer lang={lang} />
 
@@ -96,6 +109,11 @@ const metaDescription = description || t.siteTagline;
         initThemeSwitcher,
         type PlayerTrack,
       } from '../lib/player';
+      import {
+        initBookmarkButtons,
+        initDownloadEventButtons,
+        initSiteAnalytics,
+      } from '../lib/wave2Bridge';
 
       function readDefaultTracks(): PlayerTrack[] {
         const el = document.getElementById('gs-default-tracks');
@@ -111,6 +129,9 @@ const metaDescription = description || t.siteTagline;
       function bootstrapPage(): void {
         initThemeSwitcher();
         initPersistentPlayer(readDefaultTracks());
+        initBookmarkButtons();
+        initDownloadEventButtons();
+        initSiteAnalytics();
       }
 
       // Register astro:page-load once; Astro fires it on initial load AND every ClientRouter navigation
@@ -120,7 +141,6 @@ const metaDescription = description || t.siteTagline;
         document.addEventListener('astro:page-load', bootstrapPage);
       }
 
-      // Also run immediately in case script executes after initial load
       if (document.readyState !== 'loading') {
         bootstrapPage();
       }

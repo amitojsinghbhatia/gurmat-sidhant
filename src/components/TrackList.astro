@@ -57,6 +57,34 @@ function getLocalizedTrackTitle(track: TrackItem): string {
             >
               + {t.kirtan.addToQueue}
             </button>
+            <button
+              type="button"
+              class="btn bookmark-btn"
+              data-testid="bookmark-btn"
+              data-bookmark-id={`recording:${track.id}`}
+              data-bookmark-type="recording"
+              data-bookmark-title={displayTitle}
+              data-bookmark-url={`/${lang}/kirtan`}
+              data-bookmark-artist={track.artist}
+              data-bookmark-audio-url={track.audioUrl}
+              data-save-label={t.bookmark.save}
+              data-saved-label={t.bookmark.saved}
+              aria-pressed="false"
+            >
+              ☆ {t.bookmark.save}
+            </button>
+            {track.isLiveMedia && (
+              <a
+                class="btn btn-ghost"
+                href={track.audioUrl}
+                download
+                rel="noopener noreferrer"
+                data-download-item-id={track.id}
+                data-download-item-type="recording"
+              >
+                ↓ {t.kirtan.downloadAudio}
+              </a>
+            )}
           </div>
         </li>
       );

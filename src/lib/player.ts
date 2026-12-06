@@ -1,3 +1,5 @@
+import { savePlaybackProgress } from './wave2Bridge';
+
 export interface PlayerTrack {
   id: string;
   title: string;
@@ -31,6 +33,7 @@ export class PersistentPlayerController {
   private boundAudio: HTMLAudioElement | null = null;
   private isSeeking = false;
   private queueOpen = false;
+  private lastReportedPlayId: string | null = null;
 
   constructor(defaultTracks: PlayerTrack[]) {
     const restored = this.loadState();
@@ -168,12 +171,26 @@ export class PersistentPlayerController {
 
     audio.addEventListener('play', () => {
       this.updateMediaSessionState('playing');
+      const track = this.getCurrentTrack();
+      if (track && this.lastReportedPlayId !== track.id) {
+        this.lastReportedPlayId = track.id;
+        window.dispatchEvent(
+          new CustomEvent('gs:media-play', {
+            detail: {
+              itemId: track.id,
+              itemType: 'recording',
+              lang: document.documentElement.lang || 'pa',
+            },
+          }),
+        );
+      }
       this.renderUi();
     });
 
     audio.addEventListener('pause', () => {
       this.updateMediaSessionState('paused');
       this.saveState(true);
+      this.persistHistory(true);
       this.renderUi();
     });
 
@@ -184,6 +201,9 @@ export class PersistentPlayerController {
     audio.addEventListener('timeupdate', () => {
       this.renderProgress();
       this.saveState(false);
+      if (!audio.paused && audio.currentTime > 1) {
+        this.persistHistory(false);
+      }
     });
 
     audio.addEventListener('ended', () => {
@@ -257,9 +277,28 @@ export class PersistentPlayerController {
     this.renderUi();
   }
 
-  public async playTrack(track: PlayerTrack): Promise<void> {
+  private persistHistory(immediate: boolean): void {
+    const audio = this.getAudio();
+    const track = this.getCurrentTrack();
+    if (!audio || !track) return;
+    void savePlaybackProgress(
+      {
+        id: track.id,
+        title: track.title,
+        artist: track.artist,
+        audioUrl: track.audioUrl,
+        positionSec: Math.floor(audio.currentTime || 0),
+        durationSec: Number.isFinite(audio.duration) ? Math.floor(audio.duration) : undefined,
+      },
+      { immediate },
+    );
+  }
+
+  public async playTrack(track: PlayerTrack, startSec = 0): Promise<void> {
     const audio = this.getAudio();
     if (!audio) return;
+
+    this.persistHistory(true);
 
     const existingIdx = this.queue.findIndex((t) => t.id === track.id);
     if (existingIdx >= 0) {
@@ -271,8 +310,21 @@ export class PersistentPlayerController {
 
     const currentSrc = audio.getAttribute('src');
     if (currentSrc !== track.audioUrl) {
+      this.lastReportedPlayId = null;
       audio.src = track.audioUrl;
       audio.currentTime = 0;
+    }
+    if (startSec > 0) {
+      const seekTo = () => {
+        if (!Number.isFinite(audio.duration) || startSec < audio.duration) {
+          audio.currentTime = startSec;
+        }
+      };
+      if (audio.readyState >= 1) {
+        seekTo();
+      } else {
+        audio.addEventListener('loadedmetadata', seekTo, { once: true });
+      }
     }
     this.updateMediaSessionMetadata(track);
     this.saveState(true);

@@ -1,7 +1,16 @@
 /**
- * Resolves a relative media path (e.g., "sample-audio/track-01-simran.wav" or "audio/track.mp3")
- * against PUBLIC_MEDIA_BASE_URL when configured, or falls back to local public/ assets.
+ * Resolves a relative media path (e.g., "audio/track.mp3", "books/gdms.pdf", or
+ * "sample-audio/track-01-simran.wav") against PUBLIC_MEDIA_BASE_URL when configured
+ * (e.g., https://storage.googleapis.com/gurmat-sidhant-dev-media), or falls back to local public/ assets.
  */
+export function normalizeMediaPath(relativePath: string): string {
+  return relativePath.trim().replace(/^\/+/, '');
+}
+
+export function getMediaBaseUrl(): string {
+  return (import.meta.env.PUBLIC_MEDIA_BASE_URL || '').trim().replace(/\/+$/, '');
+}
+
 export function resolveMediaUrl(relativePath: string): string {
   if (!relativePath) {
     return '/sample-audio/track-01-simran.wav';
@@ -10,8 +19,8 @@ export function resolveMediaUrl(relativePath: string): string {
     return relativePath;
   }
 
-  const normalized = relativePath.replace(/^\/+/, '');
-  const baseUrl = (import.meta.env.PUBLIC_MEDIA_BASE_URL || '').trim().replace(/\/+$/, '');
+  const normalized = normalizeMediaPath(relativePath);
+  const baseUrl = getMediaBaseUrl();
 
   // Always serve local spike sample audio from public/ when explicitly referenced
   if (normalized.startsWith('sample-audio/')) {
@@ -19,12 +28,13 @@ export function resolveMediaUrl(relativePath: string): string {
   }
 
   if (baseUrl) {
-    return `${baseUrl}/${normalized}`;
+    // Encode path segments safely (handles spaces/special chars in legacy filenames)
+    const encodedPath = normalized
+      .split('/')
+      .map((seg) => encodeURIComponent(seg))
+      .join('/');
+    return `${baseUrl}/${encodedPath}`;
   }
 
   return `/${normalized}`;
-}
-
-export function getMediaBaseUrl(): string {
-  return (import.meta.env.PUBLIC_MEDIA_BASE_URL || '').trim().replace(/\/+$/, '');
 }

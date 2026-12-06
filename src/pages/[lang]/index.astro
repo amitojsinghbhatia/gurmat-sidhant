@@ -28,12 +28,7 @@ const recordings = getRecordings().slice(0, 3);
       {t.home.heading}
     </h1>
     <Ornament name="divider-floral" variant="divider" />
-    <p
-      style="max-width: 58ch; margin: 0 auto 1.5rem; color: var(--color-text-muted); font-size: 1.05rem;"
-    >
-      {t.home.subtitle}
-    </p>
-    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem;">
+    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-top: 1.25rem;">
       <a class="btn btn-primary" href={lang === 'en' ? '/en/books' : `/${lang}/books/intro`}>
         {t.home.readCta}
       </a>
@@ -83,8 +78,7 @@ const recordings = getRecordings().slice(0, 3);
         chapters.map((ch) => (
           <article class="card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 0.75rem;">
             <div>
-              {ch.panna && <span class="badge">{ch.panna}</span>}
-              <h3 style="margin: 0.5rem 0 0.4rem; font-size: 1.15rem; color: var(--color-heading);">
+              <h3 style="margin: 0 0 0.45rem; font-size: 1.15rem; color: var(--color-heading);">
                 <a
                   href={`/${contentLang}/books/${ch.slug}`}
                   style="color: inherit; text-decoration: none;"

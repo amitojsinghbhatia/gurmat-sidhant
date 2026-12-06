@@ -1,4 +1,4 @@
-import { resolveMediaUrl } from './media';
+import { getMediaBaseUrl, normalizeMediaPath, resolveMediaUrl } from './media';
 
 export interface TrackItem {
   id: string;
@@ -9,6 +9,7 @@ export interface TrackItem {
   category: string;
   durationSec?: number;
   audioUrl: string;
+  isLiveMedia?: boolean;
   visibility?: 'public' | 'private';
 }
 
@@ -22,6 +23,7 @@ export interface BookItem {
   pdfUrl?: string;
   coverUrl?: string;
   description?: string;
+  isLiveMedia?: boolean;
   visibility?: 'public' | 'private';
 }
 
@@ -47,6 +49,64 @@ function getDataJson(filename: string): unknown {
   return null;
 }
 
+/**
+ * Reads optional `src/data/media-manifest.json` produced by @migration's GCS sync script.
+ * Returns null if no manifest exists (meaning all relative paths are assumed available when
+ * PUBLIC_MEDIA_BASE_URL is configured), or a Set of synced normalized relative paths.
+ */
+function getSyncedMediaSet(): Set<string> | null {
+  const raw = getDataJson('media-manifest.json');
+  if (!raw) return null;
+
+  const set = new Set<string>();
+  const addPath = (val: unknown) => {
+    if (typeof val === 'string' && val.trim()) {
+      set.add(normalizeMediaPath(val));
+    } else if (val && typeof val === 'object') {
+      const obj = val as Record<string, unknown>;
+      const candidate = obj.path ?? obj.relativePath ?? obj.key ?? obj.gcsPath;
+      if (typeof candidate === 'string' && candidate.trim()) {
+        set.add(normalizeMediaPath(candidate));
+      }
+    }
+  };
+
+  if (Array.isArray(raw)) {
+    raw.forEach(addPath);
+  } else if (typeof raw === 'object') {
+    const obj = raw as Record<string, unknown>;
+    const candidateArrays = [
+      obj.paths,
+      obj.syncedPaths,
+      obj.files,
+      obj.objects,
+      obj.items,
+      obj.audio,
+      obj.books,
+      obj.images,
+    ];
+    for (const arr of candidateArrays) {
+      if (Array.isArray(arr)) {
+        arr.forEach(addPath);
+      }
+    }
+    if (obj.synced && typeof obj.synced === 'object' && !Array.isArray(obj.synced)) {
+      for (const [k, v] of Object.entries(obj.synced as Record<string, unknown>)) {
+        if (v) addPath(k);
+      }
+    }
+  }
+
+  if (typeof raw === 'object' && !Array.isArray(raw)) {
+    const obj = raw as Record<string, unknown>;
+    if (obj.synced === false || Array.isArray(obj.paths)) {
+      return set;
+    }
+  }
+
+  return set.size > 0 ? set : null;
+}
+
 const SAMPLE_RECORDINGS: TrackItem[] = [
   {
     id: 'sample-simran-01',
@@ -57,6 +117,7 @@ const SAMPLE_RECORDINGS: TrackItem[] = [
     category: 'Simran & Naam Abhyas',
     durationSec: 20,
     audioUrl: '/sample-audio/track-01-simran.wav',
+    isLiveMedia: false,
     visibility: 'public',
   },
   {
@@ -68,6 +129,7 @@ const SAMPLE_RECORDINGS: TrackItem[] = [
     category: 'Asa Di Vaar',
     durationSec: 20,
     audioUrl: '/sample-audio/track-02-asa-di-vaar.wav',
+    isLiveMedia: false,
     visibility: 'public',
   },
   {
@@ -79,6 +141,7 @@ const SAMPLE_RECORDINGS: TrackItem[] = [
     category: 'Evening Kirtan',
     durationSec: 20,
     audioUrl: '/sample-audio/track-03-rehras-sahib.wav',
+    isLiveMedia: false,
     visibility: 'public',
   },
 ];
@@ -125,13 +188,19 @@ function extractArray(raw: unknown, ...keys: string[]): Record<string, unknown>[
 }
 
 /**
- * Returns playable Kirtan recordings. Always includes the local sample tracks first when
- * PUBLIC_MEDIA_BASE_URL is unset so Milestone 1 playback works reliably offline & in E2E tests.
+ * Returns playable Kirtan recordings.
+ * - When PUBLIC_MEDIA_BASE_URL is configured (e.g., GCS us-west1 bucket), recordings listed
+ *   in `src/data/media-manifest.json` (or all recordings if no manifest exists) stream from
+ *   PUBLIC_MEDIA_BASE_URL, prioritizing live recordings while keeping unsynced items playable
+ *   via sample audio fallback.
+ * - When PUBLIC_MEDIA_BASE_URL is unset, local sample audio tracks are served first so
+ *   offline dev and E2E player persistence tests remain fast and deterministic.
  */
 export function getRecordings(): TrackItem[] {
   const rawRecordings = getDataJson('recordings.json');
   const rawAuthors = getDataJson('authors.json');
   const rawCategories = getDataJson('categories.json');
+  const syncedSet = getSyncedMediaSet();
 
   const authorMap = new Map<string, string>();
   for (const a of extractArray(rawAuthors, 'authors', 'items')) {
@@ -147,29 +216,34 @@ export function getRecordings(): TrackItem[] {
     if (id && name) categoryMap.set(id, name);
   }
 
-  const parsed: TrackItem[] = [];
-  const hasRemoteBase = Boolean((import.meta.env.PUBLIC_MEDIA_BASE_URL || '').trim());
+  const hasRemoteBase = Boolean(getMediaBaseUrl());
+  const liveParsed: TrackItem[] = [];
+  const fallbackParsed: TrackItem[] = [];
 
   for (const r of extractArray(rawRecordings, 'recordings', 'items', 'kirtan')) {
     if (r.visibility && r.visibility !== 'public') continue;
-    const id = String(r.id ?? r.key ?? `rec-${parsed.length + 1}`);
+    const totalSeen = liveParsed.length + fallbackParsed.length;
+    const id = String(r.id ?? r.key ?? `rec-${totalSeen + 1}`);
     const title = String(r.title ?? r.name ?? 'Kirtan Recording');
     const authorId = String(r.authorId ?? r.author_id ?? '');
     const catId = String(r.categoryId ?? r.category_id ?? '');
     const artist = String(r.artist ?? r.author ?? authorMap.get(authorId) ?? 'Gurmat Sidhant');
     const category = String(r.category ?? categoryMap.get(catId) ?? 'Kirtan');
-    const rawPath = String(r.mediaPath ?? r.audioPath ?? r.path ?? r.audioUrl ?? r.key ?? '');
+    const rawPath = String(r.audioPath ?? r.mediaPath ?? r.path ?? r.audioUrl ?? r.key ?? '');
+    const normPath = normalizeMediaPath(rawPath);
 
-    // If PUBLIC_MEDIA_BASE_URL is not configured yet, fall back to playable local sample audio
-    // so E2E tests and local preview always have valid audio streams.
-    const fallbackSample = SAMPLE_RECORDINGS[parsed.length % SAMPLE_RECORDINGS.length].audioUrl;
-    const audioUrl =
-      rawPath && (hasRemoteBase || rawPath.startsWith('http') || rawPath.startsWith('/sample-audio'))
-        ? resolveMediaUrl(rawPath)
-        : fallbackSample;
+    const isInManifest = !syncedSet || syncedSet.has(normPath);
+    const useRemote =
+      Boolean(rawPath) &&
+      ((hasRemoteBase && isInManifest) ||
+        /^https?:\/\//i.test(rawPath) ||
+        rawPath.startsWith('/sample-audio'));
 
+    const fallbackSample = SAMPLE_RECORDINGS[totalSeen % SAMPLE_RECORDINGS.length].audioUrl;
+    const audioUrl = useRemote ? resolveMediaUrl(rawPath) : fallbackSample;
     const durationRaw = r.durationSeconds ?? r.durationSec;
-    parsed.push({
+
+    const item: TrackItem = {
       id,
       title,
       titlePa: r.gurmukhiTitle ? String(r.gurmukhiTitle) : r.titlePa ? String(r.titlePa) : undefined,
@@ -178,20 +252,30 @@ export function getRecordings(): TrackItem[] {
       category,
       durationSec: typeof durationRaw === 'number' ? durationRaw : undefined,
       audioUrl,
+      isLiveMedia: useRemote && hasRemoteBase,
       visibility: 'public',
-    });
+    };
+
+    if (item.isLiveMedia) {
+      liveParsed.push(item);
+    } else {
+      fallbackParsed.push(item);
+    }
   }
 
-  // Always keep our verified playable sample tracks at the top in Milestone 1 when no remote media base URL is set
-  if (!hasRemoteBase) {
-    return [...SAMPLE_RECORDINGS, ...parsed.slice(0, 12)];
+  if (hasRemoteBase && liveParsed.length > 0) {
+    return [...liveParsed, ...fallbackParsed.slice(0, 12)];
   }
-  return parsed.length > 0 ? parsed : SAMPLE_RECORDINGS;
+
+  // Default (local dev / CI without PUBLIC_MEDIA_BASE_URL): verified sample tracks first
+  return [...SAMPLE_RECORDINGS, ...fallbackParsed.slice(0, 12)];
 }
 
 export function getBooks(): BookItem[] {
   const rawBooks = getDataJson('books.json');
   const rawAuthors = getDataJson('authors.json');
+  const syncedSet = getSyncedMediaSet();
+  const hasRemoteBase = Boolean(getMediaBaseUrl());
 
   const authorMap = new Map<string, string>();
   for (const a of extractArray(rawAuthors, 'authors', 'items')) {
@@ -210,6 +294,16 @@ export function getBooks(): BookItem[] {
     const rawPdf = String(b.pdfPath ?? b.mediaPath ?? b.pdfUrl ?? '');
     const rawCover = String(b.coverImagePath ?? b.coverPath ?? b.imagePath ?? b.coverUrl ?? '');
 
+    const pdfNorm = normalizeMediaPath(rawPdf);
+    const coverNorm = normalizeMediaPath(rawCover);
+    const pdfAvailable =
+      Boolean(rawPdf) &&
+      (/^https?:\/\//i.test(rawPdf) || (hasRemoteBase && (!syncedSet || syncedSet.has(pdfNorm))));
+    const coverAvailable =
+      Boolean(rawCover) &&
+      (/^https?:\/\//i.test(rawCover) ||
+        (hasRemoteBase && (!syncedSet || syncedSet.has(coverNorm))));
+
     parsed.push({
       id,
       title,
@@ -217,9 +311,10 @@ export function getBooks(): BookItem[] {
       titleHi: b.titleHi ? String(b.titleHi) : undefined,
       author,
       language: b.language ? String(b.language) : undefined,
-      pdfUrl: rawPdf ? resolveMediaUrl(rawPdf) : undefined,
-      coverUrl: rawCover ? resolveMediaUrl(rawCover) : undefined,
+      pdfUrl: pdfAvailable ? resolveMediaUrl(rawPdf) : undefined,
+      coverUrl: coverAvailable ? resolveMediaUrl(rawCover) : undefined,
       description: b.description ? String(b.description) : undefined,
+      isLiveMedia: pdfAvailable && hasRemoteBase,
       visibility: 'public',
     });
   }
