@@ -1,25 +1,11 @@
 /**
- * Gurmat Sidhant v2 — Analytics & Privacy Public Barrel
+ * Gurmat Sidhant v2 — Analytics Public Barrel
  */
 
 export {
-  CONSENT_CHANGE_EVENT,
-  CONSENT_STORAGE_KEY,
-  CONSENT_VERSION,
-  getConsentRecord,
-  getConsentState,
   getGa4MeasurementId,
-  isGa4Configured,
-  onConsentChange,
-  setConsentState,
-  shouldShowConsentBanner,
-  type ConsentChangeDetail,
-  type ConsentRecord,
-  type ConsentState,
-} from './consent';
-
-export {
   initGa4,
+  isGa4Configured,
   isGa4Loaded,
   trackGaEvent,
   trackPageView,
@@ -43,8 +29,9 @@ import { initGa4 } from './ga4';
 import { initMediaEventListeners } from './mediaEvents';
 
 /**
- * Convenience bootstrap that initializes Consent Mode v2 / GA4 and wires
- * first-party `gs:media-play` and `gs:media-download` listeners idempotently.
+ * Convenience bootstrap that initializes GA4 (when `PUBLIC_GA4_MEASUREMENT_ID`
+ * is set) and wires first-party `gs:media-play` and `gs:media-download`
+ * listeners idempotently.
  */
 export function initAnalytics(): void {
   initGa4();

@@ -1,23 +1,13 @@
 /**
- * Gurmat Sidhant v2 — Consent-Gated Google Analytics 4 (GA4)
+ * Gurmat Sidhant v2 — Google Analytics 4 (GA4)
  *
- * Privacy guarantees (India DPDP Act + GDPR):
- * - Initializes Google Consent Mode v2 with all storage signals set to "denied".
- * - NEVER injects `gtag.js` or sets analytics cookies until explicit user
- *   consent is "granted" AND `PUBLIC_GA4_MEASUREMENT_ID` is configured.
+ * - Automatically loads `gtag.js` whenever `PUBLIC_GA4_MEASUREMENT_ID` is configured.
+ * - Cleanly no-ops when `PUBLIC_GA4_MEASUREMENT_ID` is unset.
  * - Tracks Astro `<ClientRouter />` View Transition pageviews via an idempotent
  *   `astro:page-load` listener without double-counting.
  */
 
-import {
-  getConsentState,
-  getGa4MeasurementId,
-  isGa4Configured,
-  onConsentChange,
-  type ConsentState,
-} from './consent';
-
-type GtagCommand = 'js' | 'config' | 'event' | 'consent' | 'set';
+type GtagCommand = 'js' | 'config' | 'event' | 'set';
 type GtagFunction = (
   command: GtagCommand,
   targetOrAction: string | Date,
@@ -41,6 +31,22 @@ function isBrowser(): boolean {
   return typeof window !== 'undefined' && typeof document !== 'undefined';
 }
 
+/**
+ * Returns the configured GA4 Measurement ID from `PUBLIC_GA4_MEASUREMENT_ID`,
+ * or an empty string when GA4 is not configured.
+ */
+export function getGa4MeasurementId(): string {
+  const env = import.meta.env as Record<string, string | undefined>;
+  return (env.PUBLIC_GA4_MEASUREMENT_ID ?? '').trim();
+}
+
+/**
+ * Returns true when `PUBLIC_GA4_MEASUREMENT_ID` is configured.
+ */
+export function isGa4Configured(): boolean {
+  return getGa4MeasurementId().length > 0;
+}
+
 function ensureGtagStub(): GtagFunction | null {
   if (!isBrowser()) return null;
   const win = window as Ga4Window;
@@ -57,44 +63,8 @@ function ensureGtagStub(): GtagFunction | null {
   return win.gtag;
 }
 
-function applyDefaultConsentDenied(): void {
-  const gtag = ensureGtagStub();
-  if (!gtag) return;
-  gtag('consent', 'default', {
-    analytics_storage: 'denied',
-    ad_storage: 'denied',
-    ad_user_data: 'denied',
-    ad_personalization: 'denied',
-    wait_for_update: 500,
-  });
-}
-
-function clearGaCookies(): void {
-  if (!isBrowser()) return;
-  try {
-    const cookies = document.cookie ? document.cookie.split(';') : [];
-    const hostParts = window.location.hostname.split('.');
-    const domains: string[] = ['', window.location.hostname];
-    if (hostParts.length >= 2) {
-      domains.push(`.${hostParts.slice(-2).join('.')}`);
-    }
-
-    for (const raw of cookies) {
-      const name = raw.split('=')[0]?.trim();
-      if (!name || !name.startsWith('_ga')) continue;
-      for (const domain of domains) {
-        const domainAttr = domain ? `; domain=${domain}` : '';
-        document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${domainAttr}; SameSite=Lax`;
-      }
-    }
-  } catch {
-    // Ignore cookie clearing errors
-  }
-}
-
 function injectGtagScript(measurementId: string): boolean {
   if (!isBrowser() || !measurementId) return false;
-  if (getConsentState() !== 'granted') return false;
   const win = window as Ga4Window;
 
   if (
@@ -114,20 +84,11 @@ function injectGtagScript(measurementId: string): boolean {
   return true;
 }
 
-function activateGa4(measurementId: string): void {
+function configureGa4(measurementId: string): void {
   if (!isBrowser() || !measurementId) return;
-  if (getConsentState() !== 'granted') return;
-
   const win = window as Ga4Window;
   const gtag = ensureGtagStub();
   if (!gtag) return;
-
-  gtag('consent', 'update', {
-    analytics_storage: 'granted',
-    ad_storage: 'denied',
-    ad_user_data: 'denied',
-    ad_personalization: 'denied',
-  });
 
   injectGtagScript(measurementId);
 
@@ -135,57 +96,24 @@ function activateGa4(measurementId: string): void {
     gtag('js', new Date());
     gtag('config', measurementId, {
       send_page_view: false,
-      anonymize_ip: true,
     });
     win.__gsGa4ConfiguredId = measurementId;
-  }
-
-  trackPageView();
-}
-
-function deactivateGa4(): void {
-  if (!isBrowser()) return;
-  const win = window as Ga4Window;
-  if (typeof win.gtag === 'function') {
-    win.gtag('consent', 'update', {
-      analytics_storage: 'denied',
-      ad_storage: 'denied',
-      ad_user_data: 'denied',
-      ad_personalization: 'denied',
-    });
-  }
-  clearGaCookies();
-}
-
-function handleConsentUpdate(state: ConsentState): void {
-  const measurementId = getGa4MeasurementId();
-  if (state === 'granted' && measurementId) {
-    activateGa4(measurementId);
-  } else {
-    deactivateGa4();
   }
 }
 
 /**
- * Returns true if `gtag.js` has been injected and consent is currently granted.
+ * Returns true if `gtag.js` has been injected and `PUBLIC_GA4_MEASUREMENT_ID` is set.
  */
 export function isGa4Loaded(): boolean {
   if (!isBrowser()) return false;
   const win = window as Ga4Window;
-  return (
-    Boolean(win.__gsGa4ScriptLoaded) &&
-    getConsentState() === 'granted' &&
-    isGa4Configured()
-  );
+  return Boolean(win.__gsGa4ScriptLoaded) && isGa4Configured();
 }
 
 /**
- * Initializes Google Consent Mode v2 defaults (`denied`), wires consent change
- * handling, and attaches an idempotent `astro:page-load` listener for SPA/View
- * Transition pageview tracking.
- *
- * Strictly a no-op when `PUBLIC_GA4_MEASUREMENT_ID` is unset. Never loads any
- * third-party script or sets cookies until consent is explicitly `"granted"`.
+ * Loads `gtag.js` automatically whenever `PUBLIC_GA4_MEASUREMENT_ID` is configured
+ * and attaches an idempotent `astro:page-load` listener for Astro View Transition
+ * pageview tracking without double-counting.
  */
 export function initGa4(): void {
   if (!isBrowser()) return;
@@ -194,39 +122,28 @@ export function initGa4(): void {
 
   const win = window as Ga4Window;
 
+  configureGa4(measurementId);
+
   if (!win.__gsGa4Initialized) {
     win.__gsGa4Initialized = true;
-
-    // Always set Consent Mode v2 defaults to denied first (pure in-memory, no network/script)
-    applyDefaultConsentDenied();
-
-    // React to future consent banner / privacy settings changes
-    onConsentChange((state) => {
-      handleConsentUpdate(state);
-    });
 
     // Track Astro <ClientRouter /> navigations cleanly without double-counting
     document.addEventListener('astro:page-load', () => {
       const id = getGa4MeasurementId();
-      if (getConsentState() === 'granted' && id) {
-        if (!win.__gsGa4ScriptLoaded) {
-          activateGa4(id);
-        } else {
-          trackPageView();
-        }
+      if (!id) return;
+      if (!win.__gsGa4ScriptLoaded) {
+        configureGa4(id);
       }
+      trackPageView();
     });
   }
 
-  // Only load gtag.js if consent is already explicitly granted
-  if (getConsentState() === 'granted') {
-    activateGa4(measurementId);
-  }
+  trackPageView();
 }
 
 /**
- * Sends a GA4 `page_view` event if and only if consent is granted and GA4 is
- * configured. Deduplicates back-to-back calls for the same route within 1s.
+ * Sends a GA4 `page_view` event when GA4 is configured and loaded.
+ * Deduplicates back-to-back calls for the same route within 1s.
  */
 export function trackPageView(path?: string, title?: string): void {
   if (!isGa4Loaded()) return;
@@ -258,8 +175,7 @@ export function trackPageView(path?: string, title?: string): void {
 }
 
 /**
- * Sends a custom GA4 event. Strictly a no-op unless consent is granted and
- * `PUBLIC_GA4_MEASUREMENT_ID` is configured.
+ * Sends a custom GA4 event when GA4 is configured and loaded.
  */
 export function trackGaEvent(
   name: string,

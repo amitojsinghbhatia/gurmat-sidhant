@@ -98,7 +98,7 @@ export function getMediaEventsEndpoint(): string | null {
 function sendMediaEvent(payload: MediaEventPayload): void {
   if (!isBrowser()) return;
 
-  // Forward anonymous aggregate event to GA4 only if user consented and GA4 loaded
+  // Forward anonymous aggregate event to GA4 when configured and loaded
   if (isGa4Loaded()) {
     const gaParams: Record<string, string> = {
       item_id: payload.itemId,
