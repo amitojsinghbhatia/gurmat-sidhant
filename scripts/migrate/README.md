@@ -46,3 +46,22 @@ Outputs generated in `src/data/`:
 - `books.json` — All 9 downloadable PDF books with relative `pdfPath` and `coverImagePath`
 - `chapters.json` — All 19 static web chapters (`intro` + `gdms/ch01`..`ch18`) with Punjabi/Hindi/English titles
 - `legacy-redirects.json` — Complete v1 -> v2 URL mapping table for `/home`, `/kirtan`, `/books`, `/admin`
+
+### 3. Sync Media from S3 (Read-Only) to GCS (`us-west1`)
+Idempotently copies catalog-referenced objects from legacy AWS S3 (`--profile kirtan-readonly`) to GCS with `Content-Type` and `Cache-Control: public, max-age=31536000, immutable`, and writes `src/data/media-manifest.json`.
+
+Starter subset (< 4.2 GiB, stays under 5 GB GCS Always Free limit):
+```bash
+python3 scripts/migrate/sync_media_to_gcs.py \
+  --aws-bucket <your-s3-media-bucket> \
+  --gcs-bucket gurmat-sidhant-dev-media \
+  --mode starter
+```
+
+Full archive (~22.14 GiB):
+```bash
+python3 scripts/migrate/sync_media_to_gcs.py \
+  --aws-bucket <your-s3-media-bucket> \
+  --gcs-bucket <your-target-gcs-bucket> \
+  --mode all
+```
