@@ -6,11 +6,12 @@
  * - Simplified/Strict UI language contract & .roman-sub
  * - Accessible base styles, focus rings, reduced motion
  * - Editorial header, underline nav, "Aa" settings popover & mobile menu sheet
- * - Unboxed devotional hero, Continue reading/listening strip & manuscript TOC
+ * - Unboxed devotional hero, 3-way doorways, Authors tribute, Introduction,
+ *   Continue reading/listening strip & manuscript TOC
  * - Chapter reading bar, drawer & compact navigation
- * - Kirtan author/category/compact track rows & filter
- * - Account (centered single column), Privacy, Admin Dashboard, Pagefind
- * - Slim docked Consent Banner & 64px Persistent Mini-Player (desktop & mobile)
+ * - Kirtan Solan Samagam intro, authors, categories, compact tracks & audio note
+ * - Account (centered single column), Admin Dashboard, Pagefind
+ * - 64px Persistent Mini-Player (desktop & mobile)
  * - Print stylesheet
  */
 
@@ -524,7 +525,8 @@ body:has(.mini-player:not(.is-hidden):not([hidden])) .site-main:not(:has(+ .site
   font-family: var(--font-devanagari);
 }
 
-.hero-devotional h1 {
+.hero-devotional h1,
+.hero-title {
   margin: 0;
   font-size: var(--text-3xl);
   font-weight: 600;
@@ -538,6 +540,332 @@ body:has(.mini-player:not(.is-hidden):not([hidden])) .site-main:not(:has(+ .site
   justify-content: center;
   gap: var(--space-3);
   margin-top: var(--space-6);
+}
+
+/* 3-Way Architectural Doorway Bar (Read Online / Kirtan & Vichar / Published Books) */
+.hero-doorways {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: var(--reading-max-width);
+  margin: var(--space-7) auto 0;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.doorway-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 0.2rem;
+  padding: var(--space-4) var(--space-5);
+  text-decoration: none;
+  color: var(--color-text);
+  background: transparent;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.doorway-card + .doorway-card {
+  border-left: 1px solid var(--color-border);
+}
+
+.doorway-card:hover {
+  background: var(--color-surface-subtle);
+  color: var(--color-heading);
+}
+
+.doorway-card:hover .doorway-card__title {
+  color: var(--color-accent);
+}
+
+.doorway-card:hover .doorway-card__arrow {
+  transform: translateX(3px);
+}
+
+.doorway-card__kicker {
+  font-family: var(--font-ui);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-accent);
+  line-height: 1.4;
+}
+
+.doorway-card__title {
+  font-family: var(--font-heading);
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--color-heading);
+  line-height: 1.4;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.doorway-card__meta {
+  font-family: var(--font-ui);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  line-height: 1.45;
+}
+
+.doorway-card__arrow {
+  margin-top: auto;
+  padding-top: var(--space-2);
+  font-family: var(--font-ui);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-accent);
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+@media (max-width: 44rem) {
+  .hero-doorways {
+    grid-template-columns: 1fr;
+  }
+
+  .doorway-card {
+    padding: var(--space-4) var(--space-3);
+  }
+
+  .doorway-card + .doorway-card {
+    border-left: 0;
+    border-top: 1px solid var(--color-border);
+  }
+}
+
+/* ==========================================================================
+   Authors Tribute (Dr. Kartar Singh Ji & S. Baljeet Singh Ji)
+   Dignified 2-column archival memorial with matte double-hairline portraits.
+   ========================================================================== */
+.authors-tribute {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6);
+  max-width: var(--reading-max-width);
+  margin-inline: auto;
+}
+
+.author-card-tribute {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.author-portrait-wrap {
+  width: 8.5rem;
+  aspect-ratio: 4 / 5;
+  padding: 4px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.author-portrait {
+  display: block;
+  width: 8.5rem;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: top center;
+  padding: 4px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.author-portrait-wrap .author-portrait {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--radius-sm) - 2px);
+}
+
+.author-tribute__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.author-tribute__name {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--color-heading);
+  line-height: 1.4;
+}
+
+.author-tribute__dates {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-accent-secondary);
+  line-height: 1.45;
+}
+
+.author-tribute__bio {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.72;
+  color: var(--color-text-muted);
+}
+
+.author-tribute__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+  font-family: var(--font-ui);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
+.author-tribute__links a {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.author-tribute__links a:hover {
+  color: var(--color-accent-hover);
+  text-decoration: underline;
+}
+
+@media (max-width: 44rem) {
+  .authors-tribute {
+    grid-template-columns: 1fr;
+    gap: var(--space-5);
+  }
+}
+
+/* ==========================================================================
+   Website Introduction & Reusable Editorial Language Tabs (Home & Kirtan)
+   ========================================================================== */
+.home-intro {
+  max-width: var(--reading-max-width);
+  margin: var(--space-10) auto 0;
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--color-border);
+}
+
+.home-intro__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+
+.home-intro__header h2 {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: 600;
+  color: var(--color-heading);
+}
+
+.intro-lang-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  border-bottom: 1px solid var(--color-border);
+  font-family: var(--font-ui);
+}
+
+.intro-lang-tab {
+  appearance: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: transparent;
+  padding: 0.35rem 0.65rem;
+  font-family: var(--font-ui);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  transition:
+    color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+}
+
+.intro-lang-tab:hover {
+  color: var(--color-heading);
+}
+
+.intro-lang-tab[aria-selected='true'],
+.intro-lang-tab[aria-pressed='true'],
+.intro-lang-tab.is-active {
+  color: var(--color-accent);
+  border-bottom-color: var(--color-accent);
+  font-weight: 600;
+}
+
+.intro-body {
+  font-size: calc(clamp(1rem, 0.96rem + 0.22vw, 1.1rem) * var(--text-scale));
+  line-height: var(--leading-indic);
+  color: var(--color-text);
+}
+
+.intro-body:lang(en) {
+  font-family: var(--font-latin-serif);
+  line-height: var(--leading-latin);
+}
+
+.intro-body[hidden] {
+  display: none !important;
+}
+
+.intro-body > p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.intro-body > p + p {
+  margin-top: var(--space-4);
+}
+
+.intro-inline-quote {
+  display: block;
+  margin-block: var(--space-6);
+  padding-inline: var(--space-3);
+  text-align: center;
+  font-family: var(--font-gurmukhi);
+  font-size: calc(clamp(1.22rem, 1.08rem + 0.55vw, 1.48rem) * var(--text-scale));
+  font-weight: 600;
+  line-height: var(--leading-gurbani);
+  color: var(--color-gurbani-ink);
+  text-wrap: balance;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.intro-inline-quote:lang(hi),
+:lang(hi) .intro-inline-quote {
+  font-family: var(--font-devanagari);
+}
+
+.intro-closing {
+  margin-top: var(--space-6);
+  margin-bottom: 0;
+  text-align: center;
+  font-family: var(--font-heading);
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--color-accent-secondary);
 }
 
 /* Aligned Home Sections & Editorial Section Headers */
@@ -798,8 +1126,53 @@ body:has(.mini-player:not(.is-hidden):not([hidden])) .site-main:not(:has(+ .site
 }
 
 /* ==========================================================================
-   Kirtan Catalog: Authors, Categories with Counts, Filter & Compact Tracks
+   Kirtan Catalog: Solan Samagam Intro, Authors, Categories, Tracks & Audio Note
    ========================================================================== */
+.kirtan-intro {
+  max-width: var(--reading-max-width);
+  margin: 0 auto var(--space-10);
+  padding-bottom: var(--space-7);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.kirtan-note {
+  max-width: var(--reading-max-width);
+  margin: var(--space-12) auto 0;
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+  line-height: 1.72;
+  color: var(--color-text-muted);
+}
+
+.kirtan-note__title {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--color-heading);
+}
+
+.kirtan-note p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.kirtan-note p + p {
+  margin-top: var(--space-3);
+}
+
+.kirtan-note a {
+  color: var(--color-accent);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.kirtan-note a:hover {
+  color: var(--color-accent-hover);
+}
+
 .kirtan-author {
   margin-bottom: var(--space-10);
 }
@@ -1329,31 +1702,6 @@ body:has(.mini-player:not(.is-hidden):not([hidden])) .site-main:not(:has(+ .site
 }
 
 /* ==========================================================================
-   Privacy Policy Page (/[lang]/privacy)
-   ========================================================================== */
-.privacy-page {
-  max-width: var(--reading-max-width);
-  margin-inline: auto;
-}
-
-.privacy-summary {
-  margin-block: var(--space-6);
-  padding: var(--space-5) var(--space-6);
-  background: var(--color-surface-accent);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-lg);
-  font-family: var(--font-ui);
-  font-size: var(--text-sm);
-  line-height: var(--leading-ui);
-}
-
-.privacy-meta {
-  font-family: var(--font-ui);
-  font-size: var(--text-xs);
-  color: var(--color-text-subtle);
-}
-
-/* ==========================================================================
    Admin Dashboard (/admin)
    ========================================================================== */
 .admin-page {
@@ -1543,65 +1891,6 @@ body:has(.mini-player:not(.is-hidden):not([hidden])) .site-main:not(:has(+ .site
   color: var(--color-accent) !important;
   border: 1px solid var(--color-border-strong) !important;
   border-radius: var(--radius-md) !important;
-}
-
-/* ==========================================================================
-   Slim One-Line Docked Consent Banner
-   Sits flush at bottom: 0 when mini-player is hidden, or docks flush on top
-   of the 64px mini-player using the exact same surface when player is active.
-   ========================================================================== */
-.consent-banner {
-  position: fixed;
-  inset-inline: 0;
-  bottom: 0;
-  z-index: var(--z-consent);
-  background: var(--color-player-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-top: 1px solid var(--color-border-strong);
-  color: var(--color-text);
-  font-family: var(--font-ui);
-}
-
-body:has(.mini-player:not(.is-hidden):not([hidden])) .consent-banner {
-  bottom: var(--player-height);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.consent-banner.is-hidden,
-.consent-banner[hidden] {
-  display: none !important;
-}
-
-.consent-banner__inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
-  max-width: var(--content-max-width);
-  margin-inline: auto;
-  padding: 0.55rem var(--page-gutter);
-}
-
-.consent-banner__text {
-  flex: 1 1 18rem;
-  margin: 0;
-  font-size: var(--text-xs);
-  line-height: 1.45;
-  color: var(--color-text-muted);
-}
-
-.consent-banner__actions {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  flex-shrink: 0;
-}
-
-.consent-banner__actions .btn {
-  padding: 0.28rem 0.7rem;
-  font-size: var(--text-xs);
 }
 
 /* ==========================================================================
@@ -1854,7 +2143,6 @@ body:has(.mini-player:not(.is-hidden):not([hidden])) .consent-banner {
   .site-header,
   .site-footer,
   .mini-player,
-  .consent-banner,
   .reading-progress,
   .chapter-actions,
   .chapter-nav,
