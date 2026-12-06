@@ -1,0 +1,43 @@
+---
+import { getLegacyRedirects } from '../lib/catalog';
+import { isNoIndex } from '../lib/i18n';
+
+const redirects = getLegacyRedirects();
+const noIndex = isNoIndex();
+const langMapJson = JSON.stringify(redirects.languages);
+---
+
+<!doctype html>
+<html lang="pa">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Redirecting to Kirtan — Gurmat Sidhant</title>
+    {noIndex && <meta name="robots" content="noindex, nofollow" />}
+    <noscript>
+      <meta http-equiv="refresh" content="0;url=/pa/kirtan" />
+    </noscript>
+    <script is:inline define:vars={{ langMapJson }}>
+      (function () {
+        var langMap = JSON.parse(langMapJson);
+        var params = new URLSearchParams(window.location.search);
+        var rawLang = (params.get('l') || '').trim().toLowerCase();
+        var lang = langMap[rawLang] || 'pa';
+        window.location.replace('/' + lang + '/kirtan');
+      })();
+    </script>
+  </head>
+  <body style="font-family: system-ui, sans-serif; padding: 2rem; text-align: center;">
+    <main>
+      <h1>Redirecting to Kirtan…</h1>
+      <p>
+        <a href="/pa/kirtan">ਪੰਜਾਬੀ ਕੀਰਤਨ</a> ·
+        <a href="/hi/kirtan">हिन्दी कीर्तन</a> ·
+        <a href="/en/kirtan">English Kirtan</a>
+      </p>
+      <noscript>
+        <p>JavaScript is disabled. Open <a href="/pa/kirtan">/pa/kirtan</a>.</p>
+      </noscript>
+    </main>
+  </body>
+</html>

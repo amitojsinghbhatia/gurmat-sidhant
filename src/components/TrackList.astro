@@ -1,0 +1,65 @@
+---
+import type { TrackItem } from '../lib/catalog';
+import { UI_STRINGS, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+  tracks: TrackItem[];
+}
+
+const { lang, tracks } = Astro.props;
+const t = UI_STRINGS[lang];
+
+function getLocalizedTrackTitle(track: TrackItem): string {
+  if (lang === 'pa' && track.titlePa) return track.titlePa;
+  if (lang === 'hi' && track.titleHi) return track.titleHi;
+  return track.title;
+}
+---
+
+<ul class="track-list">
+  {
+    tracks.map((track) => {
+      const displayTitle = getLocalizedTrackTitle(track);
+      return (
+        <li class="track-item" data-track-card-id={track.id}>
+          <div style="min-width: 0; flex: 1 1 14rem;">
+            <div style="font-weight: 600; color: var(--color-heading);">{displayTitle}</div>
+            <div style="font-size: 0.85rem; color: var(--color-text-muted); display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.15rem;">
+              <span>{track.artist}</span>
+              <span class="badge">{track.category}</span>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;">
+            <button
+              type="button"
+              class="btn btn-primary"
+              data-testid="track-play-btn"
+              data-track-id={track.id}
+              data-track-title={displayTitle}
+              data-track-artist={track.artist}
+              data-track-category={track.category}
+              data-track-url={track.audioUrl}
+            >
+              ▶ {t.kirtan.playNow}
+            </button>
+            <button
+              type="button"
+              class="btn"
+              data-testid="track-queue-btn"
+              data-track-id={track.id}
+              data-track-title={displayTitle}
+              data-track-artist={track.artist}
+              data-track-category={track.category}
+              data-track-url={track.audioUrl}
+              data-added-label={t.kirtan.inQueue}
+            >
+              + {t.kirtan.addToQueue}
+            </button>
+          </div>
+        </li>
+      );
+    })
+  }
+</ul>

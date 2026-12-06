@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Ornament from '../../components/Ornament.astro';
+import ProofreadView from '../../components/ProofreadView.astro';
+import { getProofreadChapters } from '../../lib/content';
+import { UI_STRINGS } from '../../lib/i18n';
+
+const lang = 'pa';
+const t = UI_STRINGS[lang];
+const chapters = getProofreadChapters();
+---
+
+<BaseLayout lang={lang} title={t.proofread.title} activeNav="proofread" pagefindIndex={false}>
+  <header style="margin-bottom: 1.5rem;">
+    <h1 style="margin: 0 0 0.5rem; color: var(--color-heading);">{t.proofread.title}</h1>
+    <p style="margin: 0; color: var(--color-text-muted); max-width: 72ch;">
+      {t.proofread.subtitle}
+    </p>
+  </header>
+
+  <Ornament name="divider-floral" variant="divider" />
+
+  <ProofreadView lang={lang} chapters={chapters} />
+</BaseLayout>

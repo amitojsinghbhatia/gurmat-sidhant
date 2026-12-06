@@ -1,0 +1,65 @@
+---
+import { getLegacyRedirects } from '../lib/catalog';
+import { isNoIndex } from '../lib/i18n';
+
+const redirects = getLegacyRedirects();
+const noIndex = isNoIndex();
+const configJson = JSON.stringify({
+  languages: redirects.languages,
+  chapters: redirects.chapters,
+});
+---
+
+<!doctype html>
+<html lang="pa">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Redirecting — Gurmat Sidhant</title>
+    {noIndex && <meta name="robots" content="noindex, nofollow" />}
+    <noscript>
+      <meta http-equiv="refresh" content="0;url=/pa/books/intro" />
+    </noscript>
+    <script is:inline define:vars={{ configJson }}>
+      (function () {
+        var cfg = JSON.parse(configJson);
+        var params = new URLSearchParams(window.location.search);
+        var rawLang = (params.get('l') || '').trim().toLowerCase();
+        var lang = cfg.languages[rawLang] || 'pa';
+
+        var rawPath = (params.get('p') || '').trim().replace(/^\/+|\/+$/g, '');
+        var mapped = cfg.chapters[rawPath];
+        if (!mapped) {
+          if (!rawPath || rawPath === 'intro' || rawPath === 'intro/intro') {
+            mapped = 'books/intro';
+          } else if (/^gdms\/ch\d{2}$/i.test(rawPath)) {
+            mapped = 'books/' + rawPath.toLowerCase();
+          } else {
+            mapped = 'books/intro';
+          }
+        }
+
+        var target = lang === 'en' ? '/en/books' : '/' + lang + '/' + mapped.replace(/^\/+/, '');
+        window.location.replace(target);
+      })();
+    </script>
+  </head>
+  <body style="font-family: system-ui, sans-serif; padding: 2rem; text-align: center;">
+    <main>
+      <h1>Redirecting to Gurmat Sidhant v2…</h1>
+      <p>
+        If you are not redirected automatically, continue to
+        <a href="/pa/books/intro">Punjabi (ਪੰਜਾਬੀ)</a> or
+        <a href="/hi/books/intro">Hindi (हिन्दी)</a>.
+      </p>
+      <noscript>
+        <p>
+          JavaScript is disabled. Browse directly:
+          <a href="/pa/books/intro">/pa/books/intro</a> ·
+          <a href="/hi/books/intro">/hi/books/intro</a> ·
+          <a href="/en/books">/en/books</a>
+        </p>
+      </noscript>
+    </main>
+  </body>
+</html>

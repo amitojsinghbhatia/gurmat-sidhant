@@ -1,0 +1,124 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Ornament from '../../../components/Ornament.astro';
+import { getBooks } from '../../../lib/catalog';
+import { getChapters } from '../../../lib/content';
+import { SUPPORTED_LANGS, UI_STRINGS, type Lang } from '../../../lib/i18n';
+
+export function getStaticPaths() {
+  return SUPPORTED_LANGS.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const t = UI_STRINGS[lang];
+const contentLang: 'pa' | 'hi' = lang === 'hi' ? 'hi' : 'pa';
+const chapters = getChapters(contentLang);
+const books = getBooks();
+---
+
+<BaseLayout lang={lang} title={t.books.title} activeNav="books">
+  <header style="margin-bottom: 1.75rem;">
+    <h1 style="margin: 0 0 0.5rem; color: var(--color-heading);">{t.books.title}</h1>
+    <p style="margin: 0; color: var(--color-text-muted); max-width: 65ch;">
+      {t.books.subtitle}
+    </p>
+  </header>
+
+  <Ornament name="divider-floral" variant="divider" />
+
+  {
+    lang === 'en' && (
+      <section
+        class="card"
+        data-testid="en-content-notice"
+        style="margin-bottom: 2rem; border-left: 4px solid var(--color-accent);"
+      >
+        <h2 style="margin: 0 0 0.4rem; font-size: 1.1rem; color: var(--color-heading);">
+          {t.home.englishNoticeTitle}
+        </h2>
+        <p style="margin: 0; color: var(--color-text-muted);">
+          {t.home.englishNoticeBody}
+        </p>
+      </section>
+    )
+  }
+
+  <section style="margin-bottom: 2.5rem;">
+    <h2 style="margin: 0 0 1rem; font-size: 1.35rem; color: var(--color-heading);">
+      {t.books.chaptersHeading}
+    </h2>
+    <div class="card-grid">
+      {
+        chapters.map((ch) => (
+          <article class="card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 0.75rem;">
+            <div>
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
+                <span class="badge">{ch.slug}</span>
+                {ch.panna && <span class="panna-ref">{ch.panna}</span>}
+              </div>
+              <h3 style="margin: 0.6rem 0 0.4rem; font-size: 1.15rem; color: var(--color-heading);">
+                <a
+                  href={`/${contentLang}/books/${ch.slug}`}
+                  style="color: inherit; text-decoration: none;"
+                >
+                  {ch.title}
+                </a>
+              </h3>
+              <p style="margin: 0; font-size: 0.92rem; color: var(--color-text-muted);">
+                {ch.excerpt}
+              </p>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+              <a class="btn btn-primary" href={`/${contentLang}/books/${ch.slug}`}>
+                {lang === 'en' ? 'Read in ਪੰਜਾਬੀ' : t.books.readChapter}
+              </a>
+              {lang === 'en' && (
+                <a class="btn" href={`/hi/books/${ch.slug}`}>
+                  Read in हिन्दी
+                </a>
+              )}
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <Ornament name="flourish-center" variant="flourish" />
+
+  <section>
+    <h2 style="margin: 0 0 1rem; font-size: 1.35rem; color: var(--color-heading);">
+      {t.books.pdfHeading}
+    </h2>
+    <div class="card-grid">
+      {
+        books.map((book) => {
+          const title =
+            lang === 'pa' && book.titlePa
+              ? book.titlePa
+              : lang === 'hi' && book.titleHi
+                ? book.titleHi
+                : book.title;
+          return (
+            <article class="card">
+              <h3 style="margin: 0 0 0.35rem; font-size: 1.1rem; color: var(--color-heading);">
+                {title}
+              </h3>
+              <p style="margin: 0 0 0.75rem; font-size: 0.85rem; color: var(--color-text-muted);">
+                {book.author}
+              </p>
+              {book.description && (
+                <p style="margin: 0 0 1rem; font-size: 0.92rem;">{book.description}</p>
+              )}
+              {book.pdfUrl && (
+                <a class="btn" href={book.pdfUrl} target="_blank" rel="noopener noreferrer">
+                  {t.books.openPdf}
+                </a>
+              )}
+            </article>
+          );
+        })
+      }
+    </div>
+  </section>
+</BaseLayout>

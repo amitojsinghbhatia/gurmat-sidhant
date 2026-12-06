@@ -1,0 +1,41 @@
+---
+import { isNoIndex } from '../lib/i18n';
+
+const noIndex = isNoIndex();
+---
+
+<!doctype html>
+<html lang="pa">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gurmat Sidhant — Redirecting…</title>
+    {noIndex && <meta name="robots" content="noindex, nofollow" />}
+    <meta http-equiv="refresh" content="0;url=/pa/" />
+    <script is:inline>
+      (function () {
+        var target = '/pa/';
+        try {
+          var saved = localStorage.getItem('lang');
+          if (saved === 'hn' || saved === 'hi') target = '/hi/';
+          else if (saved === 'en') target = '/en/';
+        } catch (e) {}
+        window.location.replace(target);
+      })();
+    </script>
+  </head>
+  <body style="font-family: system-ui, sans-serif; padding: 2rem; text-align: center;">
+    <main>
+      <h1>ਗੁਰਮਤਿ ਸਿਧਾਂਤ — Gurmat Sidhant</h1>
+      <p>Redirecting to <a href="/pa/">/pa/</a>…</p>
+      <noscript>
+        <p>
+          Choose a language:
+          <a href="/pa/">ਪੰਜਾਬੀ (Punjabi)</a> ·
+          <a href="/hi/">हिन्दी (Hindi)</a> ·
+          <a href="/en/">English</a>
+        </p>
+      </noscript>
+    </main>
+  </body>
+</html>

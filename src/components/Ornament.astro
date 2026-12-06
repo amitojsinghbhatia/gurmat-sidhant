@@ -1,0 +1,19 @@
+---
+import { getOrnamentSvg, type OrnamentName } from '../lib/ornaments';
+
+interface Props {
+  name: OrnamentName;
+  variant?: 'divider' | 'flourish' | 'endmark';
+}
+
+const { name, variant = 'divider' } = Astro.props;
+const svg = getOrnamentSvg(name);
+const wrapperClass =
+  variant === 'flourish'
+    ? 'ornament-flourish'
+    : variant === 'endmark'
+      ? 'ornament-endmark'
+      : 'ornament-divider';
+---
+
+<div class={wrapperClass} aria-hidden="true" set:html={svg} />
