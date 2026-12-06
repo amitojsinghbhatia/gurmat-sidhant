@@ -184,6 +184,7 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
     await firstCategory.click();
 
     await page.waitForURL(/\/pa\/kirtan\/[^/]+/);
+    await page.waitForLoadState('networkidle');
     const filter = page.getByTestId('kirtan-filter');
     await expect(filter).toBeVisible();
 
@@ -191,14 +192,17 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
     const initialCount = await rows.count();
     expect(initialCount).toBeGreaterThan(0);
 
+    await filter.click();
     await filter.fill('zzzz-nonexistent-query');
-    await expect(rows.filter({ hasText: /./ })).toHaveCount(0).catch(async () => {
-      // If rows are hidden via CSS/hidden attribute instead of removed from DOM
-      const visibleCount = await rows.evaluateAll((els) =>
-        els.filter((el) => window.getComputedStyle(el).display !== 'none' && !el.hasAttribute('hidden')).length,
-      );
-      expect(visibleCount).toBe(0);
-    });
+    await expect
+      .poll(async () => {
+        return rows.evaluateAll((els) =>
+          els.filter(
+            (el) => window.getComputedStyle(el).display !== 'none' && !el.hasAttribute('hidden'),
+          ).length,
+        );
+      })
+      .toBe(0);
   });
 
   test('Mobile 390x844 chapter page keeps at least 70% of viewport readable', async ({ page }) => {
