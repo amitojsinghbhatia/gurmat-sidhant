@@ -1,27 +1,15 @@
 [
   {
     "id": "cc5a663c-7b45-4d52-954a-d994f0cc490b",
-    "slug": "sifat-te-ardas-a-to-m-dr-kartar-singh-ji",
-    "name": "Sifat Te Ardas (A to M)",
+    "slug": "sifat-te-ardas-dr-kartar-singh-ji",
+    "name": "Sifat Te Ardas",
     "authorId": "847d8a77-e5c0-47ce-bb38-232514c97a30",
     "order": 1,
-    "recordingCount": 68,
+    "recordingCount": 138,
     "visibility": "public",
-    "namePa": "ਸਿਫ਼ਤਿ ਤੇ ਅਰਦਾਸ (A–M)",
-    "nameHi": "सिफ़ति ते अरदास (A–M)",
-    "nameRoman": "Sifat Te Ardas (A to M)"
-  },
-  {
-    "id": "e657c515-fdd5-48ba-b965-5673309758b5",
-    "slug": "sifat-te-ardas-n-to-w-dr-kartar-singh-ji",
-    "name": "Sifat Te Ardas (N to W)",
-    "authorId": "847d8a77-e5c0-47ce-bb38-232514c97a30",
-    "order": 10,
-    "recordingCount": 70,
-    "visibility": "public",
-    "namePa": "ਸਿਫ਼ਤਿ ਤੇ ਅਰਦਾਸ (N–W)",
-    "nameHi": "सिफ़ति ते अरदास (N–W)",
-    "nameRoman": "Sifat Te Ardas (N to W)"
+    "namePa": "ਸਿਫ਼ਤਿ ਤੇ ਅਰਦਾਸ",
+    "nameHi": "सिफ़ति ते अरदास",
+    "nameRoman": "Sifat Te Ardas"
   },
   {
     "id": "7401e0c6-afb8-4581-9bf8-cfebdf9a3100",
