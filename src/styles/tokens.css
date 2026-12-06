@@ -1,34 +1,86 @@
 /**
  * Gurmat Sidhant v2 — Design System Tokens
- * Foundational typography, spacing, layout, motion, and elevation variables.
+ *
+ * Self-hosted @fontsource font stacks (Latin placed after Indic subsets so
+ * embedded English/Roman words never fall back to Times), size-adjust fallback
+ * metrics to prevent layout shift, reading text-size scale, spacing, layout,
+ * motion, and elevation variables.
+ *
  * Theme-specific colors are defined in themes.css.
  */
 
+/* ==========================================================================
+   Metric-Adjusted Fallback @font-face Declarations (CLS Prevention)
+   ========================================================================== */
+@font-face {
+  font-family: 'Source Serif Fallback';
+  src: local('Georgia'), local('Times New Roman'), local('Liberation Serif');
+  size-adjust: 101%;
+  ascent-override: 96%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial'), local('Helvetica Neue'), local('Liberation Sans');
+  size-adjust: 107%;
+  ascent-override: 90%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Gurmukhi Fallback';
+  src: local('Raavi'), local('Gurmukhi MN'), local('Lohit Gurmukhi'), local('Saab');
+  size-adjust: 102%;
+  ascent-override: 108%;
+  descent-override: 38%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Devanagari Fallback';
+  src: local('Kohinoor Devanagari'), local('Mangal'), local('Lohit Devanagari');
+  size-adjust: 102%;
+  ascent-override: 106%;
+  descent-override: 36%;
+  line-gap-override: 0%;
+}
+
 :root {
   /* ==========================================================================
-     Font Stacks
+     Font Stacks (Self-hosted @fontsource + Indic-then-Latin pairing)
+     Latin families follow Indic ones so embedded Latin terms in pa/hi prose
+     render in Source Serif 4 / Inter Variable instead of system Times.
      ========================================================================== */
-  --font-gurmukhi: 'Noto Serif Gurmukhi', 'Noto Sans Gurmukhi', 'Mukta Mahee',
-    'Raavi', 'Gurmukhi MN', serif;
-  --font-gurmukhi-ui: 'Noto Sans Gurmukhi', 'Mukta Mahee', 'Raavi',
-    'Gurmukhi MN', system-ui, sans-serif;
+  --font-gurmukhi: 'Noto Serif Gurmukhi', 'Source Serif 4', 'Gurmukhi Fallback',
+    'Source Serif Fallback', 'Raavi', 'Gurmukhi MN', Georgia, serif;
+  --font-gurmukhi-ui: 'Noto Sans Gurmukhi', 'Inter Variable', 'Inter',
+    'Inter Fallback', 'Raavi', 'Gurmukhi MN', system-ui, sans-serif;
 
-  --font-devanagari: 'Noto Serif Devanagari', 'Noto Sans Devanagari',
-    'Kohinoor Devanagari', 'Mangal', serif;
-  --font-devanagari-ui: 'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Mangal',
-    system-ui, sans-serif;
+  --font-devanagari: 'Noto Serif Devanagari', 'Source Serif 4',
+    'Devanagari Fallback', 'Source Serif Fallback', 'Kohinoor Devanagari',
+    'Mangal', Georgia, serif;
+  --font-devanagari-ui: 'Noto Sans Devanagari', 'Inter Variable', 'Inter',
+    'Inter Fallback', 'Kohinoor Devanagari', 'Mangal', system-ui, sans-serif;
 
-  --font-latin-serif: 'Source Serif 4', 'Iowan Old Style', 'Palatino Linotype',
-    Georgia, serif;
-  --font-latin-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI',
-    Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-latin-serif: 'Source Serif 4', 'Source Serif Fallback',
+    'Iowan Old Style', Georgia, serif;
+  --font-latin-sans: 'Inter Variable', 'Inter', 'Inter Fallback',
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: ui-monospace, 'SFMono-Regular', 'Cascadia Code', Menlo, Consolas,
     monospace;
 
-  /* Active semantic font aliases (overridden per-language in typography.css) */
+  /* Active semantic font aliases (overridden per-language & UI mode) */
   --font-body: var(--font-latin-serif);
   --font-heading: var(--font-latin-serif);
   --font-ui: var(--font-latin-sans);
+
+  /* ==========================================================================
+     Reading Text-Size Scale (controlled by html[data-text-size="0|1|2|3"])
+     ========================================================================== */
+  --text-scale: 1;
 
   /* ==========================================================================
      Fluid Type Scale
@@ -40,15 +92,15 @@
   --text-lg: 1.25rem;      /* 20px */
   --text-xl: clamp(1.375rem, 1.2rem + 0.6vw, 1.625rem);
   --text-2xl: clamp(1.625rem, 1.35rem + 1vw, 2.125rem);
-  --text-3xl: clamp(1.95rem, 1.55rem + 1.5vw, 2.75rem);
+  --text-3xl: clamp(2rem, 1.55rem + 1.6vw, 2.85rem);
 
   /* Line Heights — generous for Indic matras, sihari/bihari, tippi/bindi */
-  --leading-tight: 1.28;
+  --leading-tight: 1.3;
   --leading-ui: 1.45;
   --leading-latin: 1.68;
-  --leading-indic: 1.85;
-  --leading-indic-heading: 1.45;
-  --leading-gurbani: 1.9;
+  --leading-indic: 1.86;
+  --leading-indic-heading: 1.46;
+  --leading-gurbani: 2;
 
   /* Reading Measure */
   --measure-reading: 65ch;
@@ -64,6 +116,7 @@
   --space-4: 1rem;      /* 16px */
   --space-5: 1.25rem;   /* 20px */
   --space-6: 1.5rem;    /* 24px */
+  --space-7: 1.75rem;   /* 28px */
   --space-8: 2rem;      /* 32px */
   --space-10: 2.5rem;   /* 40px */
   --space-12: 3rem;     /* 48px */
@@ -73,9 +126,9 @@
   /* ==========================================================================
      Layout Dimensions
      ========================================================================== */
-  --header-height: 4rem;
-  --player-height: 5.25rem;
-  --content-max-width: 72rem;
+  --header-height: 3.75rem;  /* 60px crisp single row */
+  --player-height: 4rem;     /* 64px single row desktop & mobile */
+  --content-max-width: 70rem;
   --reading-max-width: 46rem;
   --page-gutter: clamp(1rem, 3vw, 2rem);
 
@@ -84,9 +137,9 @@
      ========================================================================== */
   --radius-xs: 0.25rem;
   --radius-sm: 0.375rem;
-  --radius-md: 0.625rem;
-  --radius-lg: 0.875rem;
-  --radius-xl: 1.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
   --radius-full: 9999px;
 
   /* ==========================================================================
@@ -96,7 +149,9 @@
   --z-sticky: 20;
   --z-header: 40;
   --z-player: 50;
-  --z-popover: 60;
+  --z-consent: 55;
+  --z-popover: 70;
+  --z-drawer: 80;
   --z-skip-link: 100;
 
   /* ==========================================================================
@@ -110,4 +165,21 @@
   /* Focus ring geometry */
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
+}
+
+/* Text-Size Scale Overrides (A- / A+ in Aa popover) */
+html[data-text-size='0'] {
+  --text-scale: 0.9;
+}
+
+html[data-text-size='1'] {
+  --text-scale: 1;
+}
+
+html[data-text-size='2'] {
+  --text-scale: 1.15;
+}
+
+html[data-text-size='3'] {
+  --text-scale: 1.32;
 }
