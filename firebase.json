@@ -46,6 +46,26 @@
           "regex": "^/en/(.*)$",
           "destination": "/pa/:1",
           "type": 301
+        },
+        {
+          "source": "/pa/kirtan/sifat-te-ardas-a-to-m-dr-kartar-singh-ji",
+          "destination": "/pa/kirtan/sifat-te-ardas-dr-kartar-singh-ji",
+          "type": 301
+        },
+        {
+          "source": "/pa/kirtan/sifat-te-ardas-n-to-w-dr-kartar-singh-ji",
+          "destination": "/pa/kirtan/sifat-te-ardas-dr-kartar-singh-ji",
+          "type": 301
+        },
+        {
+          "source": "/hi/kirtan/sifat-te-ardas-a-to-m-dr-kartar-singh-ji",
+          "destination": "/hi/kirtan/sifat-te-ardas-dr-kartar-singh-ji",
+          "type": 301
+        },
+        {
+          "source": "/hi/kirtan/sifat-te-ardas-n-to-w-dr-kartar-singh-ji",
+          "destination": "/hi/kirtan/sifat-te-ardas-dr-kartar-singh-ji",
+          "type": 301
         }
       ],
       "headers": [
@@ -140,6 +160,26 @@
         {
           "regex": "^/en/(.*)$",
           "destination": "/pa/:1",
+          "type": 301
+        },
+        {
+          "source": "/pa/kirtan/sifat-te-ardas-a-to-m-dr-kartar-singh-ji",
+          "destination": "/pa/kirtan/sifat-te-ardas-dr-kartar-singh-ji",
+          "type": 301
+        },
+        {
+          "source": "/pa/kirtan/sifat-te-ardas-n-to-w-dr-kartar-singh-ji",
+          "destination": "/pa/kirtan/sifat-te-ardas-dr-kartar-singh-ji",
+          "type": 301
+        },
+        {
+          "source": "/hi/kirtan/sifat-te-ardas-a-to-m-dr-kartar-singh-ji",
+          "destination": "/hi/kirtan/sifat-te-ardas-dr-kartar-singh-ji",
+          "type": 301
+        },
+        {
+          "source": "/hi/kirtan/sifat-te-ardas-n-to-w-dr-kartar-singh-ji",
+          "destination": "/hi/kirtan/sifat-te-ardas-dr-kartar-singh-ji",
           "type": 301
         }
       ],
