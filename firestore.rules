@@ -1,0 +1,161 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // --- Authentication helpers ---
+    // Anonymous visitors (unauthenticated or Firebase anonymous provider) have ZERO Firestore access.
+    function isSignedIn() {
+      return request.auth != null
+        && request.auth.uid != null
+        && request.auth.uid.size() > 0
+        && (!('firebase' in request.auth.token)
+            || !('sign_in_provider' in request.auth.token.firebase)
+            || request.auth.token.firebase.sign_in_provider != 'anonymous');
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.admin == true;
+    }
+
+    // --- Validation helpers ---
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data)
+        || data[field] == null
+        || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidLang(data) {
+      return !('lang' in data)
+        || data.lang == null
+        || data.lang in ['pa', 'hi', 'en'];
+    }
+
+    function isValidTheme(data) {
+      return !('theme' in data)
+        || data.theme == null
+        || data.theme in ['parchment', 'saffron', 'night'];
+    }
+
+    function isValidTimeField(val) {
+      return val is int || val is timestamp;
+    }
+
+    function isOptionalTimeField(data, field) {
+      return !(field in data) || data[field] == null || isValidTimeField(data[field]);
+    }
+
+    function isValidNumberRange(val, minVal, maxVal) {
+      return (val is int || val is float) && val >= minVal && val <= maxVal;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasOnly(['displayName', 'lang', 'theme', 'createdAt', 'updatedAt'])
+        && isOptionalString(data, 'displayName', 120)
+        && isValidLang(data)
+        && isValidTheme(data)
+        && isOptionalTimeField(data, 'createdAt')
+        && isOptionalTimeField(data, 'updatedAt');
+    }
+
+    function isValidBookmark(data, docId) {
+      return data.keys().hasOnly([
+          'id', 'itemType', 'title', 'url', 'subtitle', 'lang', 'isFavorite', 'createdAt', 'updatedAt'
+        ])
+        && isValidString(data.id, 1, 160)
+        && data.id == docId
+        && data.itemType in ['chapter', 'recording', 'book']
+        && isValidString(data.title, 1, 300)
+        && isValidString(data.url, 1, 500)
+        && isOptionalString(data, 'subtitle', 300)
+        && isValidLang(data)
+        && (!('isFavorite' in data) || data.isFavorite is bool)
+        && isOptionalTimeField(data, 'createdAt')
+        && ('updatedAt' in data && isValidTimeField(data.updatedAt));
+    }
+
+    function isValidHistory(data, docId) {
+      return data.keys().hasOnly([
+          'id', 'itemType', 'title', 'audioUrl', 'url', 'positionSec', 'durationSec', 'lang', 'updatedAt'
+        ])
+        && isValidString(data.id, 1, 160)
+        && data.id == docId
+        && data.itemType in ['recording', 'chapter']
+        && isValidString(data.title, 1, 300)
+        && isOptionalString(data, 'audioUrl', 1000)
+        && isOptionalString(data, 'url', 500)
+        && ('positionSec' in data && isValidNumberRange(data.positionSec, 0, 86400))
+        && (!('durationSec' in data) || data.durationSec == null || isValidNumberRange(data.durationSec, 0, 86400))
+        && isValidLang(data)
+        && ('updatedAt' in data && isValidTimeField(data.updatedAt));
+    }
+
+    function isValidPlaylist(data, docId) {
+      return data.keys().hasOnly(['id', 'name', 'trackIds', 'tracks', 'createdAt', 'updatedAt'])
+        && isValidString(data.id, 1, 160)
+        && data.id == docId
+        && isValidString(data.name, 1, 120)
+        && ('trackIds' in data && data.trackIds is list && data.trackIds.size() <= 200)
+        && (!('tracks' in data) || (data.tracks is list && data.tracks.size() <= 200))
+        && isOptionalTimeField(data, 'createdAt')
+        && ('updatedAt' in data && isValidTimeField(data.updatedAt));
+    }
+
+    // --- User-owned profile & subcollections ---
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid) && isValidUserProfile(request.resource.data);
+      allow delete: if isOwner(uid);
+
+      match /bookmarks/{bookmarkId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && bookmarkId.size() >= 1 && bookmarkId.size() <= 160
+          && isValidBookmark(request.resource.data, bookmarkId);
+      }
+
+      match /history/{historyId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && historyId.size() >= 1 && historyId.size() <= 160
+          && isValidHistory(request.resource.data, historyId);
+      }
+
+      match /playlists/{playlistId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && playlistId.size() >= 1 && playlistId.size() <= 160
+          && isValidPlaylist(request.resource.data, playlistId);
+      }
+    }
+
+    // --- Server-write only audit logs (admin read-only) ---
+    match /auditLogs/{logId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // --- Server-write only aggregate media stats (admin read-only) ---
+    match /mediaStats/{itemId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // --- Internal server-only rate limit buckets ---
+    match /rateLimits/{bucketId} {
+      allow read, write: if false;
+    }
+
+    // --- Default deny everything else ---
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

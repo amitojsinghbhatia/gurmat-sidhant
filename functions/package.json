@@ -1,0 +1,27 @@
+{
+  "name": "gurmat-sidhant-functions",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Gen 2 Cloud Functions (asia-south1) for Gurmat Sidhant v2 auth, privacy, media stats, and admin dashboard",
+  "scripts": {
+    "build": "tsc",
+    "build:watch": "tsc --watch",
+    "lint": "tsc --noEmit",
+    "test": "npm run build && node --test lib/tests/*.test.js",
+    "test:rules": "npm run build && node --test lib/tests/firestoreRules.test.js"
+  },
+  "engines": {
+    "node": "22"
+  },
+  "main": "lib/index.js",
+  "dependencies": {
+    "firebase-admin": "^13.2.0",
+    "firebase-functions": "^6.3.2"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^4.0.0",
+    "@types/node": "^22.13.0",
+    "firebase": "^11.4.0",
+    "typescript": "^5.8.2"
+  }
+}
