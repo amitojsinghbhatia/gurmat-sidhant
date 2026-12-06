@@ -11,7 +11,7 @@ import {
 interface Props {
   lang: ContentLang;
   currentPath: string;
-  activeNav?: 'home' | 'books' | 'kirtan' | 'search' | 'account' | 'privacy' | 'admin';
+  activeNav?: 'home' | 'books' | 'kirtan' | 'search' | 'account' | 'admin';
 }
 
 const { lang, currentPath, activeNav } = Astro.props;
@@ -246,9 +246,6 @@ const themes = [
           </a>
         ))
       }
-      <a href={`/${lang}/privacy`}>
-        <UiText label={t.nav.privacy} />
-      </a>
     </nav>
   </div>
 </header>

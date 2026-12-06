@@ -20,7 +20,6 @@ import devanagariBodyWoff2 from '@fontsource/noto-serif-devanagari/files/noto-se
 
 import '../styles/global.css';
 
-import ConsentBanner from '../components/ConsentBanner.astro';
 import Header from '../components/Header.astro';
 import MiniPlayer from '../components/MiniPlayer.astro';
 import UiText from '../components/UiText.astro';
@@ -37,7 +36,7 @@ interface Props {
   lang: ContentLang | 'en';
   title: string;
   description?: string;
-  activeNav?: 'home' | 'books' | 'kirtan' | 'search' | 'account' | 'privacy' | 'admin';
+  activeNav?: 'home' | 'books' | 'kirtan' | 'search' | 'account' | 'admin';
   pagefindIndex?: boolean;
   pagefindType?: 'chapter' | 'kirtan';
   robots?: string;
@@ -176,8 +175,11 @@ const preloadFontUrl = lang === 'hi' ? devanagariBodyWoff2 : gurmukhiBodyWoff2;
           <UiText label={t.footer.note} />
         </p>
         <div class="site-footer__links">
-          <a href={`/${lang}/privacy`} data-testid="nav-privacy">
-            <UiText label={t.nav.privacy} />
+          <a href={`/${lang}/books`}>
+            <UiText label={t.nav.books} />
+          </a>
+          <a href={`/${lang}/kirtan`}>
+            <UiText label={t.nav.kirtan} />
           </a>
           <a href={`/${lang}/account`}>
             <UiText label={t.nav.account} />
@@ -186,18 +188,18 @@ const preloadFontUrl = lang === 'hi' ? devanagariBodyWoff2 : gurmukhiBodyWoff2;
       </div>
     </footer>
 
-    <ConsentBanner lang={lang} />
-
     <MiniPlayer lang={lang} />
 
     <script>
       import { initAnalytics } from '../lib/analytics';
+      import { initIntroTabs } from '../lib/introTabs';
       import { initPersistentPlayer } from '../lib/player';
       import { initPreferencesUi } from '../lib/preferences';
       import { initBookmarkButtons, initDownloadEventButtons } from '../lib/userActions';
 
       function bootstrapPage(): void {
         initPreferencesUi();
+        initIntroTabs();
         initPersistentPlayer();
         initBookmarkButtons();
         initDownloadEventButtons();

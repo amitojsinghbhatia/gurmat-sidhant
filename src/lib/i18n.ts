@@ -41,7 +41,6 @@ export interface UiChrome {
     kirtan: DualLabel;
     search: DualLabel;
     account: DualLabel;
-    privacy: DualLabel;
     menu: DualLabel;
     close: DualLabel;
   };
@@ -62,6 +61,26 @@ export interface UiChrome {
   home: {
     readCta: DualLabel;
     kirtanCta: DualLabel;
+    doorwaysLabel: DualLabel;
+    doorwayRead: {
+      kicker: DualLabel;
+      title: DualLabel;
+      meta: DualLabel;
+    };
+    doorwayKirtan: {
+      kicker: DualLabel;
+      title: DualLabel;
+      meta: DualLabel;
+    };
+    doorwayBooks: {
+      kicker: DualLabel;
+      title: DualLabel;
+      meta: DualLabel;
+    };
+    authorsHeading: DualLabel;
+    authorKirtanLink: DualLabel;
+    authorBooksLink: DualLabel;
+    introHeading: DualLabel;
     tocHeading: DualLabel;
     continueHeading: DualLabel;
     continueReading: DualLabel;
@@ -88,6 +107,8 @@ export interface UiChrome {
   kirtan: {
     title: DualLabel;
     subtitle: DualLabel;
+    introHeading: DualLabel;
+    audioNoteHeading: DualLabel;
     recordingsCount: DualLabel;
     filterPlaceholder: DualLabel;
     noMatches: DualLabel;
@@ -143,25 +164,10 @@ export interface UiChrome {
     playlistPlaceholder: DualLabel;
     createPlaylist: DualLabel;
     playPlaylist: DualLabel;
-    privacyToolsHeading: DualLabel;
+    dataToolsHeading: DualLabel;
     exportData: DualLabel;
     deleteAccount: DualLabel;
     removeItem: DualLabel;
-  };
-  privacy: {
-    title: DualLabel;
-    subtitle: DualLabel;
-    consentHeading: DualLabel;
-    consentStatusLabel: DualLabel;
-    manageConsentNote: DualLabel;
-    acceptBtn: DualLabel;
-    declineBtn: DualLabel;
-  };
-  consent: {
-    message: DualLabel;
-    accept: DualLabel;
-    decline: DualLabel;
-    privacyLink: DualLabel;
   };
   player: {
     regionLabel: DualLabel;
@@ -197,7 +203,6 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       kirtan: { en: 'Kirtan', native: 'ਕੀਰਤਨ' },
       search: { en: 'Search', native: 'ਖੋਜ' },
       account: { en: 'Account', native: 'ਖਾਤਾ' },
-      privacy: { en: 'Privacy', native: 'ਪਰਦੇਦਾਰੀ' },
       menu: { en: 'Menu', native: 'ਮੀਨੂ' },
       close: { en: 'Close', native: 'ਬੰਦ ਕਰੋ' },
     },
@@ -218,6 +223,26 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
     home: {
       readCta: { en: 'Start Reading', native: 'ਪਾਠ ਸ਼ੁਰੂ ਕਰੋ' },
       kirtanCta: { en: 'Listen to Kirtan', native: 'ਕੀਰਤਨ ਸੁਣੋ' },
+      doorwaysLabel: { en: 'Explore the archive', native: 'ਸੰਗ੍ਰਹਿ ਵੇਖੋ' },
+      doorwayRead: {
+        kicker: { en: 'Read Online', native: 'ਆਨਲਾਈਨ ਪੜ੍ਹੋ' },
+        title: { en: 'Gurmat De Moolik Sidhant', native: 'ਗੁਰਮਤਿ ਦੇ ਮੂਲਿਕ ਸਿਧਾਂਤ' },
+        meta: { en: 'chapters', native: 'ਅਧਿਆਇ' },
+      },
+      doorwayKirtan: {
+        kicker: { en: 'Listen', native: 'ਸੁਣੋ' },
+        title: { en: 'Kirtan & Vichar', native: 'ਕੀਰਤਨ ਅਤੇ ਵਿਚਾਰ' },
+        meta: { en: 'recordings', native: 'ਰਿਕਾਰਡਿੰਗਾਂ' },
+      },
+      doorwayBooks: {
+        kicker: { en: 'Library', native: 'ਪੁਸਤਕਾਲਾ' },
+        title: { en: 'Published Books', native: 'ਪ੍ਰਕਾਸ਼ਿਤ ਪੁਸਤਕਾਂ' },
+        meta: { en: 'PDFs & web edition', native: 'PDF ਅਤੇ ਵੈੱਬ ਐਡੀਸ਼ਨ' },
+      },
+      authorsHeading: { en: 'In Remembrance', native: 'ਪ੍ਰੇਰਣਾ ਸਰੋਤ' },
+      authorKirtanLink: { en: 'Kirtan & Vichar', native: 'ਕੀਰਤਨ ਅਤੇ ਵਿਚਾਰ' },
+      authorBooksLink: { en: 'Published Books', native: 'ਪੁਸਤਕਾਂ' },
+      introHeading: { en: 'Introduction', native: 'ਜਾਣ-ਪਛਾਣ' },
       tocHeading: { en: 'Gurmat De Moolik Sidhant', native: 'ਗੁਰਮਤਿ ਦੇ ਮੂਲਿਕ ਸਿਧਾਂਤ' },
       continueHeading: { en: 'Continue', native: 'ਅੱਗੇ ਜਾਰੀ ਰੱਖੋ' },
       continueReading: { en: 'Continue reading', native: 'ਪੜ੍ਹਨਾ ਜਾਰੀ ਰੱਖੋ' },
@@ -250,6 +275,8 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
         en: 'Browse by Ragi / Lecturer and collection. Playback continues as you read.',
         native: 'ਕੀਰਤਨੀਏ ਅਤੇ ਸੰਗ੍ਰਹਿ ਅਨੁਸਾਰ ਚੁਣੋ। ਪੜ੍ਹਦਿਆਂ ਹੋਇਆਂ ਵੀ ਕੀਰਤਨ ਨਿਰੰਤਰ ਚੱਲਦਾ ਰਹੇਗਾ।',
       },
+      introHeading: { en: 'About the Recordings', native: 'ਰਿਕਾਰਡਿੰਗਾਂ ਬਾਰੇ ਜਾਣ-ਪਛਾਣ' },
+      audioNoteHeading: { en: 'A Note About the Audio', native: 'ਆਡੀਓ ਬਾਰੇ ਜ਼ਰੂਰੀ ਨੋਟ' },
       recordingsCount: { en: 'recordings', native: 'ਰਿਕਾਰਡਿੰਗਾਂ' },
       filterPlaceholder: { en: 'Filter by title…', native: 'ਸ਼ਬਦ ਖੋਜੋ…' },
       noMatches: { en: 'No matching recordings found.', native: 'ਕੋਈ ਮਿਲਦਾ ਸ਼ਬਦ ਨਹੀਂ ਮਿਲਿਆ।' },
@@ -330,34 +357,10 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       playlistPlaceholder: { en: 'New playlist name…', native: 'ਨਵੀਂ ਪਲੇਲਿਸਟ ਦਾ ਨਾਮ…' },
       createPlaylist: { en: 'Create Playlist', native: 'ਪਲੇਲਿਸਟ ਬਣਾਓ' },
       playPlaylist: { en: 'Play', native: 'ਚਲਾਓ' },
-      privacyToolsHeading: { en: 'Data Export & Deletion', native: 'ਮੇਰਾ ਡਾਟਾ ਅਤੇ ਪਰਦੇਦਾਰੀ' },
+      dataToolsHeading: { en: 'Data Export & Deletion', native: 'ਮੇਰਾ ਡਾਟਾ ਅਤੇ ਨਿਰਯਾਤ' },
       exportData: { en: 'Export My Data (JSON)', native: 'ਮੇਰਾ ਡਾਟਾ ਡਾਊਨਲੋਡ ਕਰੋ (JSON)' },
       deleteAccount: { en: 'Delete Account / Clear Data', native: 'ਖਾਤਾ / ਡਾਟਾ ਮਿਟਾਓ' },
       removeItem: { en: 'Remove', native: 'ਹਟਾਓ' },
-    },
-    privacy: {
-      title: { en: 'Privacy Policy', native: 'ਪਰਦੇਦਾਰੀ ਨੀਤੀ' },
-      subtitle: {
-        en: 'Non-commercial, ad-free devotional archive — self-hosted fonts, optional accounts, and consent-gated analytics.',
-        native: 'ਗੈਰ-ਵਪਾਰਕ, ਵਿਗਿਆਪਨ-ਰਹਿਤ ਸੰਗ੍ਰਹਿ — ਸੈਲਫ਼-ਹੋਸਟਡ ਫ਼ੌਂਟ, ਵਿਕਲਪਿਕ ਖਾਤੇ ਅਤੇ ਸਹਿਮਤੀ-ਅਧਾਰਤ ਵਿਸ਼ਲੇਸ਼ਣ।',
-      },
-      consentHeading: { en: 'Analytics Consent', native: 'ਵਿਸ਼ਲੇਸ਼ਣ ਸਹਿਮਤੀ' },
-      consentStatusLabel: { en: 'Current preference', native: 'ਮੌਜੂਦਾ ਸਥਿਤੀ' },
-      manageConsentNote: {
-        en: 'Update or withdraw your analytics consent at any time.',
-        native: 'ਤੁਸੀਂ ਕਿਸੇ ਵੀ ਸਮੇਂ ਆਪਣੀ ਸਹਿਮਤੀ ਬਦਲ ਸਕਦੇ ਹੋ।',
-      },
-      acceptBtn: { en: 'Accept Analytics', native: 'ਸਵੀਕਾਰ ਕਰੋ' },
-      declineBtn: { en: 'Decline Analytics', native: 'ਅਸਵੀਕਾਰ ਕਰੋ' },
-    },
-    consent: {
-      message: {
-        en: 'We only load Google Analytics with your permission to improve this ad-free archive.',
-        native: 'ਅਸੀਂ ਬਿਨਾਂ ਵਿਗਿਆਪਨ ਦੇ ਸਾਈਟ ਸੁਧਾਰਨ ਲਈ ਸਿਰਫ਼ ਤੁਹਾਡੀ ਸਹਿਮਤੀ ਨਾਲ Google Analytics ਵਰਤਦੇ ਹਾਂ।',
-      },
-      accept: { en: 'Accept', native: 'ਸਵੀਕਾਰ ਕਰੋ' },
-      decline: { en: 'Decline', native: 'ਨਹੀਂ, ਧੰਨਵਾਦ' },
-      privacyLink: { en: 'Privacy Policy', native: 'ਪਰਦੇਦਾਰੀ ਨੀਤੀ' },
     },
     player: {
       regionLabel: { en: 'Persistent Kirtan Player', native: 'ਨਿਰੰਤਰ ਕੀਰਤਨ ਪਲੇਅਰ' },
@@ -394,7 +397,6 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       kirtan: { en: 'Kirtan', native: 'कीर्तन' },
       search: { en: 'Search', native: 'खोज' },
       account: { en: 'Account', native: 'खाता' },
-      privacy: { en: 'Privacy', native: 'गोपनीयता' },
       menu: { en: 'Menu', native: 'मेनू' },
       close: { en: 'Close', native: 'बंद करें' },
     },
@@ -415,7 +417,27 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
     home: {
       readCta: { en: 'Start Reading', native: 'पाठ प्रारंभ करें' },
       kirtanCta: { en: 'Listen to Kirtan', native: 'कीर्तन सुनें' },
-      tocHeading: { en: 'Gurmat De Moolik Sidhant', native: 'गुरमत के मौलिक सिद्धांत' },
+      doorwaysLabel: { en: 'Explore the archive', native: 'संग्रह देखें' },
+      doorwayRead: {
+        kicker: { en: 'Read Online', native: 'ऑनलाइन पढ़ें' },
+        title: { en: 'Gurmat Ke Maulik Sidhant', native: 'गुरमत के मौलिक सिद्धांत' },
+        meta: { en: 'chapters', native: 'अध्याय' },
+      },
+      doorwayKirtan: {
+        kicker: { en: 'Listen', native: 'सुनें' },
+        title: { en: 'Kirtan & Vichar', native: 'कीर्तन एवं विचार' },
+        meta: { en: 'recordings', native: 'रिकॉर्डिंग' },
+      },
+      doorwayBooks: {
+        kicker: { en: 'Library', native: 'पुस्तकालय' },
+        title: { en: 'Published Books', native: 'प्रकाशित पुस्तकें' },
+        meta: { en: 'PDFs & web edition', native: 'PDF एवं वेब संस्करण' },
+      },
+      authorsHeading: { en: 'In Remembrance', native: 'प्रेरणा स्रोत' },
+      authorKirtanLink: { en: 'Kirtan & Vichar', native: 'कीर्तन एवं विचार' },
+      authorBooksLink: { en: 'Published Books', native: 'पुस्तकें' },
+      introHeading: { en: 'Introduction', native: 'परिचय' },
+      tocHeading: { en: 'Gurmat Ke Maulik Sidhant', native: 'गुरमत के मौलिक सिद्धांत' },
       continueHeading: { en: 'Continue', native: 'आगे जारी रखें' },
       continueReading: { en: 'Continue reading', native: 'पढ़ना जारी रखें' },
       continueListening: { en: 'Continue listening', native: 'सुनना जारी रखें' },
@@ -447,6 +469,8 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
         en: 'Browse by Ragi / Lecturer and collection. Playback continues as you read.',
         native: 'कीर्तनकार और संग्रह के अनुसार चुनें। पढ़ते समय भी कीर्तन निरंतर चलता रहेगा।',
       },
+      introHeading: { en: 'About the Recordings', native: 'रिकॉर्डिंग के बारे में' },
+      audioNoteHeading: { en: 'A Note About the Audio', native: 'ऑडियो के बारे में एक नोट' },
       recordingsCount: { en: 'recordings', native: 'रिकॉर्डिंग' },
       filterPlaceholder: { en: 'Filter by title…', native: 'शबद खोजें…' },
       noMatches: { en: 'No matching recordings found.', native: 'कोई मिलता शबद नहीं मिला।' },
@@ -527,34 +551,10 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       playlistPlaceholder: { en: 'New playlist name…', native: 'नई प्लेलिस्ट का नाम…' },
       createPlaylist: { en: 'Create Playlist', native: 'प्लेलिस्ट बनाएँ' },
       playPlaylist: { en: 'Play', native: 'चलाएँ' },
-      privacyToolsHeading: { en: 'Data Export & Deletion', native: 'मेरा डेटा एवं गोपनीयता' },
+      dataToolsHeading: { en: 'Data Export & Deletion', native: 'मेरा डेटा एवं निर्यात' },
       exportData: { en: 'Export My Data (JSON)', native: 'मेरा डेटा निर्यात करें (JSON)' },
       deleteAccount: { en: 'Delete Account / Clear Data', native: 'खाता / डेटा हटाएँ' },
       removeItem: { en: 'Remove', native: 'हटाएँ' },
-    },
-    privacy: {
-      title: { en: 'Privacy Policy', native: 'गोपनीयता नीति' },
-      subtitle: {
-        en: 'Non-commercial, ad-free devotional archive — self-hosted fonts, optional accounts, and consent-gated analytics.',
-        native: 'गैर-व्यावसायिक, विज्ञापन-रहित संग्रह — सेल्फ़-होस्टेड फ़ॉन्ट, वैकल्पिक खाते एवं सहमति-आधारित एनालिटिक्स।',
-      },
-      consentHeading: { en: 'Analytics Consent', native: 'एनालिटिक्स सहमति' },
-      consentStatusLabel: { en: 'Current preference', native: 'वर्तमान स्थिति' },
-      manageConsentNote: {
-        en: 'Update or withdraw your analytics consent at any time.',
-        native: 'आप किसी भी समय अपनी सहमति बदल सकते हैं।',
-      },
-      acceptBtn: { en: 'Accept Analytics', native: 'स्वीकार करें' },
-      declineBtn: { en: 'Decline Analytics', native: 'अस्वीकार करें' },
-    },
-    consent: {
-      message: {
-        en: 'We only load Google Analytics with your permission to improve this ad-free archive.',
-        native: 'हम केवल आपकी सहमति से ही साइट सुधार के लिए Google Analytics का उपयोग करते हैं।',
-      },
-      accept: { en: 'Accept', native: 'स्वीकार करें' },
-      decline: { en: 'Decline', native: 'नहीं, धन्यवाद' },
-      privacyLink: { en: 'Privacy Policy', native: 'गोपनीयता नीति' },
     },
     player: {
       regionLabel: { en: 'Persistent Kirtan Player', native: 'निरंतर कीर्तन प्लेयर' },
