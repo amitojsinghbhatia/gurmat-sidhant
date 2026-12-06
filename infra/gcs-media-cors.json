@@ -1,0 +1,22 @@
+[
+  {
+    "origin": [
+      "https://gurmat-sidhant-dev.web.app",
+      "https://beta.gurmatsidhant.com",
+      "https://gurmatsidhant.com",
+      "http://localhost:4321",
+      "http://127.0.0.1:4321"
+    ],
+    "method": ["GET", "HEAD", "OPTIONS"],
+    "responseHeader": [
+      "Range",
+      "Content-Range",
+      "Accept-Ranges",
+      "Content-Type",
+      "Content-Length",
+      "ETag",
+      "Cache-Control"
+    ],
+    "maxAgeSeconds": 86400
+  }
+]

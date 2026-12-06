@@ -80,3 +80,40 @@ jobs:
           else
             echo "No Python unit tests found under tools/gurmukhi; skipping."
           fi
+
+  functions-build-and-test:
+    name: Build & Test Firebase Functions
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        if: hashFiles('functions/package.json') != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: functions/package-lock.json
+
+      - name: Install functions dependencies
+        if: hashFiles('functions/package.json') != ''
+        working-directory: functions
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: Build functions
+        if: hashFiles('functions/package.json') != ''
+        working-directory: functions
+        run: npm run build
+
+      - name: Run functions unit tests
+        if: hashFiles('functions/package.json') != ''
+        working-directory: functions
+        run: npm test
