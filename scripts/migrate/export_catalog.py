@@ -25,6 +25,21 @@ AUDIO_KEY_FIXUPS: dict[str, str] = {
     "AHIB-MERA-MEHARBAAN-KA08.mp3": "SAHIB-MERA-MEHARBAAN-KA08.mp3",
 }
 
+# Deterministic category merges (v1 split Dr. Kartar Singh Ji's Sifat Te Ardas into A-M and N-W)
+CATEGORY_MERGE_MAP: dict[str, str] = {
+    "e657c515-fdd5-48ba-b965-5673309758b5": "cc5a663c-7b45-4d52-954a-d994f0cc490b",
+}
+CATEGORY_OVERRIDES: dict[str, dict[str, Any]] = {
+    "cc5a663c-7b45-4d52-954a-d994f0cc490b": {
+        "slug": "sifat-te-ardas-dr-kartar-singh-ji",
+        "name": "Sifat Te Ardas",
+        "namePa": "ਸਿਫ਼ਤਿ ਤੇ ਅਰਦਾਸ",
+        "nameHi": "सिफ़ति ते अरदास",
+        "nameRoman": "Sifat Te Ardas",
+        "order": 1,
+    },
+}
+
 # Static chapter definitions extracted from v1 src/app/content/content.types.ts
 V1_CHAPTERS: list[dict[str, Any]] = [
     {
@@ -245,27 +260,31 @@ def main() -> int:
             }
         )
 
-    cat_by_id = {c["id"]: c for c in raw_categories}
+    # Apply deterministic category merges (e.g. Dr. Kartar Singh Ji Sifat Te Ardas A-M + N-W -> single collection)
+    merged_raw_categories = [c for c in raw_categories if c["id"] not in CATEGORY_MERGE_MAP]
+    cat_by_id = {c["id"]: c for c in merged_raw_categories}
     cat_counts: dict[str, int] = {}
     for k in raw_kirtans:
-        cid = k.get("kirtanKirtanCategoryId")
+        raw_cid = k.get("kirtanKirtanCategoryId")
+        cid = CATEGORY_MERGE_MAP.get(raw_cid, raw_cid)
         if cid in cat_by_id:
             cat_counts[cid] = cat_counts.get(cid, 0) + 1
 
     categories = []
-    for c in sorted(raw_categories, key=lambda x: (x.get("order", 999), x.get("name", ""))):
+    for c in sorted(merged_raw_categories, key=lambda x: (x.get("order", 999), x.get("name", ""))):
         name = c["name"].strip()
-        categories.append(
-            {
-                "id": c["id"],
-                "slug": slugify(name),
-                "name": name,
-                "authorId": c["authorID"],
-                "order": int(c.get("order", 0)),
-                "recordingCount": cat_counts.get(c["id"], 0),
-                "visibility": "public",
-            }
-        )
+        entry: dict[str, Any] = {
+            "id": c["id"],
+            "slug": slugify(name),
+            "name": name,
+            "authorId": c["authorID"],
+            "order": int(c.get("order", 0)),
+            "recordingCount": cat_counts.get(c["id"], 0),
+            "visibility": "public",
+        }
+        if c["id"] in CATEGORY_OVERRIDES:
+            entry.update(CATEGORY_OVERRIDES[c["id"]])
+        categories.append(entry)
 
     cat_order = {c["id"]: c["order"] for c in categories}
     recordings = []
@@ -277,7 +296,8 @@ def main() -> int:
         audio_size = s3_sizes.get(s3_full_key)
         if audio_size is None:
             missing_audio += 1
-        cid = k.get("kirtanKirtanCategoryId")
+        raw_cid = k.get("kirtanKirtanCategoryId")
+        cid = CATEGORY_MERGE_MAP.get(raw_cid, raw_cid)
         valid_cid = cid if cid in cat_by_id else None
         author_id = k.get("kirtanAuthorId") or (cat_by_id[valid_cid]["authorID"] if valid_cid else None)
         yt = (k.get("youtube_link") or "").strip() or None
