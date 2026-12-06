@@ -4,7 +4,7 @@ import { getLocalizedPath, LANG_META, SUPPORTED_LANGS, UI_STRINGS, type Lang } f
 interface Props {
   lang: Lang;
   currentPath: string;
-  activeNav?: 'home' | 'books' | 'kirtan' | 'search' | 'proofread';
+  activeNav?: 'home' | 'books' | 'kirtan' | 'search' | 'account' | 'privacy' | 'admin';
 }
 
 const { lang, currentPath, activeNav } = Astro.props;
@@ -15,12 +15,7 @@ const navItems = [
   { key: 'books' as const, href: `/${lang}/books`, label: t.nav.books, testId: 'nav-books' },
   { key: 'kirtan' as const, href: `/${lang}/kirtan`, label: t.nav.kirtan, testId: 'nav-kirtan' },
   { key: 'search' as const, href: `/${lang}/search`, label: t.nav.search, testId: 'nav-search' },
-  {
-    key: 'proofread' as const,
-    href: '/pa/proofread',
-    label: t.nav.proofread,
-    testId: 'nav-proofread',
-  },
+  { key: 'account' as const, href: `/${lang}/account`, label: t.nav.account, testId: 'nav-account' },
 ];
 
 const themes = [

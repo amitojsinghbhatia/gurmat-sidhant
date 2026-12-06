@@ -1,0 +1,132 @@
+---
+import { UI_STRINGS, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = UI_STRINGS[lang];
+---
+
+<aside
+  class="consent-banner is-hidden"
+  role="dialog"
+  aria-label={t.privacy.consentHeading}
+  data-testid="consent-banner"
+  data-pagefind-ignore
+  hidden
+>
+  <div class="consent-banner__inner">
+    <p class="consent-banner__text">
+      {t.consent.message}{' '}
+      <a href={`/${lang}/privacy`} data-testid="consent-privacy-link">
+        {t.consent.privacyLink}
+      </a>
+    </p>
+    <div class="consent-banner__actions">
+      <button
+        type="button"
+        class="btn btn-primary"
+        data-testid="consent-accept-btn"
+      >
+        {t.consent.accept}
+      </button>
+      <button
+        type="button"
+        class="btn"
+        data-testid="consent-decline-btn"
+      >
+        {t.consent.decline}
+      </button>
+    </div>
+  </div>
+</aside>
+
+<style>
+  .consent-banner {
+    position: fixed;
+    inset-inline: var(--page-gutter, 1rem);
+    bottom: calc(var(--player-height, 5.25rem) + 0.75rem);
+    z-index: 85;
+    max-width: var(--content-max-width, 68rem);
+    margin-inline: auto;
+    background: var(--color-surface-elevated, #ffffff);
+    border: 1px solid var(--color-border-strong, #c9b79c);
+    border-radius: var(--radius-lg, 0.75rem);
+    box-shadow: var(--shadow-md, 0 6px 18px rgba(0, 0, 0, 0.12));
+    padding: 0.85rem 1.15rem;
+    font-family: var(--font-ui, system-ui, sans-serif);
+  }
+
+  .consent-banner[hidden],
+  .consent-banner.is-hidden {
+    display: none;
+  }
+
+  .consent-banner__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .consent-banner__text {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--color-text);
+  }
+
+  .consent-banner__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+</style>
+
+<script>
+  import {
+    onConsentChange,
+    setConsentState,
+    shouldShowConsentBanner,
+  } from '../lib/wave2Bridge';
+
+  function syncConsentBanner(): void {
+    const banner = document.querySelector<HTMLElement>('[data-testid="consent-banner"]');
+    if (!banner) return;
+
+    const show = shouldShowConsentBanner();
+    banner.hidden = !show;
+    banner.classList.toggle('is-hidden', !show);
+
+    const acceptBtn = banner.querySelector<HTMLButtonElement>('[data-testid="consent-accept-btn"]');
+    const declineBtn = banner.querySelector<HTMLButtonElement>('[data-testid="consent-decline-btn"]');
+
+    if (acceptBtn && acceptBtn.dataset.gsBound !== '1') {
+      acceptBtn.dataset.gsBound = '1';
+      acceptBtn.addEventListener('click', () => {
+        setConsentState('granted');
+        syncConsentBanner();
+      });
+    }
+
+    if (declineBtn && declineBtn.dataset.gsBound !== '1') {
+      declineBtn.dataset.gsBound = '1';
+      declineBtn.addEventListener('click', () => {
+        setConsentState('denied');
+        syncConsentBanner();
+      });
+    }
+  }
+
+  const win = window as Window & { __gsConsentBannerBound?: boolean };
+  if (!win.__gsConsentBannerBound) {
+    win.__gsConsentBannerBound = true;
+    document.addEventListener('astro:page-load', syncConsentBanner);
+    onConsentChange(() => syncConsentBanner());
+  }
+  if (document.readyState !== 'loading') {
+    syncConsentBanner();
+  }
+</script>

@@ -1,0 +1,482 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Ornament from '../../components/Ornament.astro';
+import { SUPPORTED_LANGS, UI_STRINGS, type Lang } from '../../lib/i18n';
+
+export function getStaticPaths() {
+  return SUPPORTED_LANGS.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const t = UI_STRINGS[lang];
+---
+
+<BaseLayout lang={lang} title={t.account.title} activeNav="account" pagefindIndex={false}>
+  <div
+    class="account-layout"
+    data-testid="account-page"
+    data-empty-bookmarks={t.account.bookmarksEmpty}
+    data-empty-history={t.account.historyEmpty}
+    data-empty-playlists={t.account.playlistsEmpty}
+    data-resume-label={t.account.resumeBtn}
+    data-remove-label={t.account.removeItem}
+    data-signed-in-label={t.account.signedInAs}
+    data-local-notice={t.account.localModeNotice}
+  >
+    <header class="account-header">
+      <h1 style="margin: 0 0 0.5rem; color: var(--color-heading);">{t.account.title}</h1>
+      <p style="margin: 0; color: var(--color-text-muted); max-width: 65ch;">
+        {t.account.subtitle}
+      </p>
+    </header>
+
+    <Ornament name="divider-floral" variant="divider" />
+
+    <!-- Optional Sign-In / Signed-In Card -->
+    <section class="auth-card" aria-labelledby="account-signin-heading">
+      <h2 id="account-signin-heading" style="margin: 0 0 0.5rem; font-size: 1.25rem; color: var(--color-heading);">
+        {t.account.signInHeading}
+      </h2>
+      <p style="margin: 0 0 1rem; font-size: 0.92rem; color: var(--color-text-muted);">
+        {t.account.optionalNote}
+      </p>
+
+      <div id="gs-signed-out-panel">
+        <form id="gs-email-signin-form" class="auth-form" novalidate>
+          <label for="gs-account-email" style="font-size: 0.88rem; font-weight: 600;">
+            {t.account.emailLabel}
+          </label>
+          <input
+            id="gs-account-email"
+            type="email"
+            class="auth-input"
+            data-testid="account-email-input"
+            placeholder={t.account.emailPlaceholder}
+            autocomplete="email"
+            required
+          />
+          <button
+            type="submit"
+            class="btn btn-primary"
+            data-testid="account-email-submit"
+          >
+            {t.account.sendEmailLink}
+          </button>
+        </form>
+
+        <div class="auth-divider">{t.account.orDivider}</div>
+
+        <div class="auth-actions">
+          <button
+            type="button"
+            class="btn"
+            data-testid="account-google-btn"
+          >
+            {t.account.signInWithGoogle}
+          </button>
+        </div>
+      </div>
+
+      <div id="gs-signed-in-panel" hidden>
+        <p id="gs-signed-in-user" style="margin: 0 0 1rem; font-weight: 600;"></p>
+        <div class="auth-actions">
+          <button
+            type="button"
+            class="btn"
+            data-testid="account-signout-btn"
+          >
+            {t.account.signOut}
+          </button>
+        </div>
+      </div>
+
+      <p
+        class="auth-status"
+        data-testid="account-status"
+        role="status"
+        aria-live="polite"
+        style="margin-top: 1rem;"
+      >
+        {t.account.localModeNotice}
+      </p>
+    </section>
+
+    <!-- Bookmarks & Favorites -->
+    <section class="account-section" aria-labelledby="account-bookmarks-heading">
+      <h2 id="account-bookmarks-heading">{t.account.bookmarksHeading}</h2>
+      <div data-testid="account-bookmarks">
+        <p class="account-empty">{t.account.bookmarksEmpty}</p>
+      </div>
+    </section>
+
+    <!-- Listening History & Resume -->
+    <section class="account-section" aria-labelledby="account-history-heading">
+      <h2 id="account-history-heading">{t.account.historyHeading}</h2>
+      <div data-testid="account-history">
+        <p class="account-empty">{t.account.historyEmpty}</p>
+      </div>
+    </section>
+
+    <!-- Custom Playlists -->
+    <section class="account-section" aria-labelledby="account-playlists-heading">
+      <h2 id="account-playlists-heading">{t.account.playlistsHeading}</h2>
+      <form
+        id="gs-create-playlist-form"
+        style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;"
+      >
+        <input
+          type="text"
+          class="auth-input"
+          data-testid="account-playlist-input"
+          placeholder={t.account.playlistPlaceholder}
+          aria-label={t.account.playlistPlaceholder}
+          style="flex: 1 1 14rem;"
+          required
+        />
+        <button
+          type="submit"
+          class="btn btn-primary"
+          data-testid="account-playlist-create"
+        >
+          + {t.account.createPlaylist}
+        </button>
+      </form>
+      <div data-testid="account-playlists">
+        <p class="account-empty">{t.account.playlistsEmpty}</p>
+      </div>
+    </section>
+
+    <!-- Data Export & Account Deletion (DPDP / GDPR) -->
+    <section class="account-section account-danger-zone" aria-labelledby="account-privacy-tools-heading">
+      <h2 id="account-privacy-tools-heading">{t.account.privacyToolsHeading}</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center;">
+        <button
+          type="button"
+          class="btn"
+          data-testid="account-export-btn"
+        >
+          {t.account.exportData}
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          data-testid="account-delete-btn"
+        >
+          {t.account.deleteAccount}
+        </button>
+        <a href={`/${lang}/privacy`} class="btn btn-ghost">
+          {t.nav.privacy} →
+        </a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  import {
+    createUserPlaylist,
+    deleteAccountOrLocalData,
+    deleteUserPlaylist,
+    exportAccountData,
+    listBookmarks,
+    listHistory,
+    listPlaylists,
+    onAuthStateChangedSafe,
+    removeUserBookmark,
+    requestEmailLink,
+    signInGoogle,
+    signOutAccount,
+    tryCompleteEmailLinkSignIn,
+  } from '../../lib/wave2Bridge';
+
+  function formatSec(sec: number): string {
+    if (!Number.isFinite(sec) || sec < 0) return '0:00';
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m}:${s.toString().padStart(2, '0')}`;
+  }
+
+  function setStatus(message: string, kind: 'neutral' | 'success' | 'error' = 'neutral'): void {
+    const el = document.querySelector<HTMLElement>('[data-testid="account-status"]');
+    if (!el) return;
+    el.textContent = message;
+    el.classList.remove('auth-status--success', 'auth-status--error');
+    if (kind === 'success') el.classList.add('auth-status--success');
+    if (kind === 'error') el.classList.add('auth-status--error');
+  }
+
+  async function renderUserSections(): Promise<void> {
+    const root = document.querySelector<HTMLElement>('[data-testid="account-page"]');
+    if (!root) return;
+
+    const emptyBookmarks = root.dataset.emptyBookmarks || 'No bookmarks yet.';
+    const emptyHistory = root.dataset.emptyHistory || 'No listening history yet.';
+    const emptyPlaylists = root.dataset.emptyPlaylists || 'No custom playlists yet.';
+    const resumeLabel = root.dataset.resumeLabel || 'Resume';
+    const removeLabel = root.dataset.removeLabel || 'Remove';
+
+    // Bookmarks
+    const bookmarksBox = root.querySelector<HTMLElement>('[data-testid="account-bookmarks"]');
+    if (bookmarksBox) {
+      const bookmarks = await listBookmarks();
+      bookmarksBox.innerHTML = '';
+      if (bookmarks.length === 0) {
+        const p = document.createElement('p');
+        p.className = 'account-empty';
+        p.textContent = emptyBookmarks;
+        bookmarksBox.appendChild(p);
+      } else {
+        const ul = document.createElement('ul');
+        ul.className = 'account-list';
+        for (const bm of bookmarks) {
+          const li = document.createElement('li');
+          li.className = 'account-item';
+
+          const link = document.createElement('a');
+          link.href = bm.url || '/';
+          link.textContent = bm.title;
+          link.style.fontWeight = '600';
+
+          const rmBtn = document.createElement('button');
+          rmBtn.type = 'button';
+          rmBtn.className = 'btn btn-ghost';
+          rmBtn.textContent = removeLabel;
+          rmBtn.addEventListener('click', async () => {
+            await removeUserBookmark(bm.id);
+            await renderUserSections();
+          });
+
+          li.appendChild(link);
+          li.appendChild(rmBtn);
+          ul.appendChild(li);
+        }
+        bookmarksBox.appendChild(ul);
+      }
+    }
+
+    // Listening History
+    const historyBox = root.querySelector<HTMLElement>('[data-testid="account-history"]');
+    if (historyBox) {
+      const history = await listHistory(15);
+      historyBox.innerHTML = '';
+      if (history.length === 0) {
+        const p = document.createElement('p');
+        p.className = 'account-empty';
+        p.textContent = emptyHistory;
+        historyBox.appendChild(p);
+      } else {
+        const ul = document.createElement('ul');
+        ul.className = 'account-list';
+        for (const item of history) {
+          const li = document.createElement('li');
+          li.className = 'account-item';
+
+          const info = document.createElement('div');
+          const titleEl = document.createElement('div');
+          titleEl.style.fontWeight = '600';
+          titleEl.textContent = item.title;
+          const metaEl = document.createElement('div');
+          metaEl.style.fontSize = '0.82rem';
+          metaEl.style.color = 'var(--color-text-muted)';
+          metaEl.textContent = `${item.artist || 'Gurmat Sidhant'} · ${formatSec(item.positionSec)}`;
+          info.appendChild(titleEl);
+          info.appendChild(metaEl);
+
+          const resumeBtn = document.createElement('button');
+          resumeBtn.type = 'button';
+          resumeBtn.className = 'btn btn-primary';
+          resumeBtn.textContent = `▶ ${resumeLabel}`;
+          resumeBtn.addEventListener('click', () => {
+            const player = window.__gsPlayer;
+            if (player) {
+              void player.playTrack(
+                {
+                  id: item.id,
+                  title: item.title,
+                  artist: item.artist || 'Gurmat Sidhant',
+                  audioUrl: item.audioUrl,
+                },
+                item.positionSec,
+              );
+            }
+          });
+
+          li.appendChild(info);
+          li.appendChild(resumeBtn);
+          ul.appendChild(li);
+        }
+        historyBox.appendChild(ul);
+      }
+    }
+
+    // Custom Playlists
+    const playlistsBox = root.querySelector<HTMLElement>('[data-testid="account-playlists"]');
+    if (playlistsBox) {
+      const playlists = await listPlaylists();
+      playlistsBox.innerHTML = '';
+      if (playlists.length === 0) {
+        const p = document.createElement('p');
+        p.className = 'account-empty';
+        p.textContent = emptyPlaylists;
+        playlistsBox.appendChild(p);
+      } else {
+        const ul = document.createElement('ul');
+        ul.className = 'account-list';
+        for (const pl of playlists) {
+          const li = document.createElement('li');
+          li.className = 'account-item';
+
+          const info = document.createElement('div');
+          const nameEl = document.createElement('strong');
+          nameEl.textContent = pl.name;
+          const countEl = document.createElement('span');
+          countEl.className = 'badge';
+          countEl.style.marginLeft = '0.5rem';
+          countEl.textContent = `${pl.tracks?.length ?? 0}`;
+          info.appendChild(nameEl);
+          info.appendChild(countEl);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn btn-ghost';
+          delBtn.textContent = removeLabel;
+          delBtn.addEventListener('click', async () => {
+            await deleteUserPlaylist(pl.id);
+            await renderUserSections();
+          });
+
+          li.appendChild(info);
+          li.appendChild(delBtn);
+          ul.appendChild(li);
+        }
+        playlistsBox.appendChild(ul);
+      }
+    }
+  }
+
+  function initAccountPage(): void {
+    const root = document.querySelector<HTMLElement>('[data-testid="account-page"]');
+    if (!root || root.dataset.gsAccountBound === '1') return;
+    root.dataset.gsAccountBound = '1';
+
+    const signedOutPanel = root.querySelector<HTMLElement>('#gs-signed-out-panel');
+    const signedInPanel = root.querySelector<HTMLElement>('#gs-signed-in-panel');
+    const signedInUser = root.querySelector<HTMLElement>('#gs-signed-in-user');
+
+    const emailForm = root.querySelector<HTMLFormElement>('#gs-email-signin-form');
+    const emailInput = root.querySelector<HTMLInputElement>('[data-testid="account-email-input"]');
+    const googleBtn = root.querySelector<HTMLButtonElement>('[data-testid="account-google-btn"]');
+    const signOutBtn = root.querySelector<HTMLButtonElement>('[data-testid="account-signout-btn"]');
+    const playlistForm = root.querySelector<HTMLFormElement>('#gs-create-playlist-form');
+    const playlistInput = root.querySelector<HTMLInputElement>(
+      '[data-testid="account-playlist-input"]',
+    );
+    const exportBtn = root.querySelector<HTMLButtonElement>('[data-testid="account-export-btn"]');
+    const deleteBtn = root.querySelector<HTMLButtonElement>('[data-testid="account-delete-btn"]');
+
+    void tryCompleteEmailLinkSignIn()
+      .then((completed) => {
+        if (completed) {
+          setStatus('Email sign-in completed!', 'success');
+        }
+      })
+      .catch((err) => {
+        setStatus(err instanceof Error ? err.message : 'Unable to complete sign-in link.', 'error');
+      });
+
+    onAuthStateChangedSafe((user) => {
+      if (user) {
+        if (signedOutPanel) signedOutPanel.hidden = true;
+        if (signedInPanel) signedInPanel.hidden = false;
+        if (signedInUser) {
+          const prefix = root.dataset.signedInLabel || 'Signed in as';
+          signedInUser.textContent = `${prefix}: ${user.displayName || user.email || user.uid}`;
+        }
+        setStatus(user.email ? `${user.email}` : 'Signed in', 'success');
+      } else {
+        if (signedOutPanel) signedOutPanel.hidden = false;
+        if (signedInPanel) signedInPanel.hidden = true;
+        setStatus(root.dataset.localNotice || 'Saved locally in browser.', 'neutral');
+      }
+      void renderUserSections();
+    });
+
+    emailForm?.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const email = emailInput?.value.trim() || '';
+      if (!email) return;
+      try {
+        const msg = await requestEmailLink(email, window.location.href);
+        setStatus(msg, 'success');
+      } catch (err) {
+        setStatus(err instanceof Error ? err.message : 'Sign-in link unavailable.', 'error');
+      }
+    });
+
+    googleBtn?.addEventListener('click', async () => {
+      try {
+        await signInGoogle();
+        setStatus('Signed in with Google.', 'success');
+      } catch (err) {
+        setStatus(err instanceof Error ? err.message : 'Google Sign-In unavailable.', 'error');
+      }
+    });
+
+    signOutBtn?.addEventListener('click', async () => {
+      await signOutAccount();
+      setStatus(root.dataset.localNotice || 'Signed out.', 'neutral');
+      await renderUserSections();
+    });
+
+    playlistForm?.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const name = playlistInput?.value.trim() || '';
+      if (!name) return;
+      await createUserPlaylist(name);
+      if (playlistInput) playlistInput.value = '';
+      await renderUserSections();
+    });
+
+    exportBtn?.addEventListener('click', async () => {
+      try {
+        const payload = await exportAccountData();
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `gurmat-sidhant-data-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        setStatus('Exported your data as JSON.', 'success');
+      } catch (err) {
+        setStatus(err instanceof Error ? err.message : 'Unable to export data.', 'error');
+      }
+    });
+
+    deleteBtn?.addEventListener('click', async () => {
+      try {
+        const mode = await deleteAccountOrLocalData();
+        setStatus(
+          mode === 'cloud'
+            ? 'Your account and saved cloud data have been deleted.'
+            : 'Cleared all locally saved bookmarks, history, and playlists.',
+          'success',
+        );
+        await renderUserSections();
+      } catch (err) {
+        setStatus(err instanceof Error ? err.message : 'Unable to delete account.', 'error');
+      }
+    });
+
+    void renderUserSections();
+  }
+
+  const win = window as Window & { __gsAccountPageBound?: boolean };
+  if (!win.__gsAccountPageBound) {
+    win.__gsAccountPageBound = true;
+    document.addEventListener('astro:page-load', initAccountPage);
+  }
+  if (document.readyState !== 'loading') {
+    initAccountPage();
+  }
+</script>

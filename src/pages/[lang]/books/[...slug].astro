@@ -47,13 +47,23 @@ const t = UI_STRINGS[lang];
         )
       }
       <h1 style="margin: 0 0 0.5rem; color: var(--color-heading);">{chapter.title}</h1>
-      {
-        chapter.panna && (
-          <p class="panna-ref" style="margin: 0;">
-            {chapter.panna}
-          </p>
-        )
-      }
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.75rem; margin-top: 0.5rem;">
+        {chapter.panna && <span class="panna-ref">{chapter.panna}</span>}
+        <button
+          type="button"
+          class="btn bookmark-btn"
+          data-testid="bookmark-btn"
+          data-bookmark-id={`chapter:${lang}:${chapter.slug}`}
+          data-bookmark-type="chapter"
+          data-bookmark-title={chapter.title}
+          data-bookmark-url={`/${lang}/books/${chapter.slug}`}
+          data-save-label={t.bookmark.save}
+          data-saved-label={t.bookmark.saved}
+          aria-pressed="false"
+        >
+          ☆ {t.bookmark.save}
+        </button>
+      </div>
       <Ornament name="divider-floral" variant="divider" />
     </header>
 
