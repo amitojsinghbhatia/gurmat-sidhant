@@ -198,10 +198,13 @@ All catalog JSON files store relative paths (`audio/...`, `books/...`, `images/.
 2. **Native HTTP Range support:** Cloudflare R2 + custom domain (`https://media.gurmatsidhant.com`) supports `Accept-Ranges: bytes` out of the box for instant audio seeking in the persistent mini-player.
 3. **Zero lock-in:** Because `src/data/*.json` stores relative paths (`audio/...`, `books/...`, `images/...`), switching `PUBLIC_MEDIA_BASE_URL` between R2, GCS, or a local dev server requires only an environment variable change.
 
-### Wave 2 Decision Addendum — Starting with GCS (`us-west1` Always Free Tier)
-- **Decision (2026-12):** To keep Milestone 2 / Wave 2 unified inside GCP/Firebase with zero extra vendor onboarding, the team chose to start with **Google Cloud Storage in `us-west1`** (a Google Cloud Always Free region: 5 GB Standard storage + 100 GB/month North America egress free) on `gurmat-sidhant-dev` (`gs://gurmat-sidhant-dev-media`), served behind `PUBLIC_MEDIA_BASE_URL`.
-- **Starter Sync Strategy:** `scripts/migrate/sync_media_to_gcs.py --mode starter` syncs all author portraits, all 9 book PDFs + covers, and a cross-category starter set of ~35 recordings (< 4.2 GiB total, comfortably inside the 5 GB Always Free storage limit), emitting `src/data/media-manifest.json` so the frontend knows which paths are live in GCS.
-- **Future Revisit:** Once traffic scales or India (`ap-south-1` / `asia-south1`) latency and global egress warrant it, switching `PUBLIC_MEDIA_BASE_URL` to Cloudflare R2 (or an India edge/CDN) requires no schema or catalog changes.
+### Wave 2 Decision Addendum — Keeping Media on AWS S3 (`ap-south-1`) + CloudFront (OAC)
+- **Final Decision (2026-12):** After evaluating GCS (`us-west1`), Cloudflare R2, and AWS CloudFront, the team chose to **keep all media in the existing private AWS S3 bucket (`ap-south-1`) behind Amazon CloudFront with Origin Access Control (OAC)**:
+  - **Origin Path:** `/public` (maps S3 `public/audio/...`, `public/books/...`, `public/images/...` directly to relative catalog paths `audio/...`, `books/...`, `images/...`).
+  - **Cost:** CloudFront includes **1 TB/month of always-free data transfer out** and 10M free HTTP/HTTPS requests/month (far exceeding current ~48 GB/month egress and 6k GETs/month), leaving only S3 storage (~$0.55/month for the 22.14 GiB prod bucket).
+  - **Zero data copy & private origin:** All 391 catalog-referenced objects (371 recordings, 9 book PDFs, 9 book covers, 2 author portraits) are already verified in S3 `ap-south-1`; S3 remains private (no public bucket ACLs) and only CloudFront OAC can read it.
+  - **Provider-agnostic:** Configured via `PUBLIC_MEDIA_BASE_URL` (e.g. `https://<distribution>.cloudfront.net` or `https://media.gurmatsidhant.com`), with `src/data/media-manifest.json` (`mode: "aws-s3-cloudfront"`, `synced: true`, 391 paths) enabling instant streaming once `PUBLIC_MEDIA_BASE_URL` is set while falling back cleanly to local sample audio when unset.
+  - **Decommissioning guardrail:** Never run `amplify delete` blindly on the legacy v1 stack, as Amplify manages the S3 bucket lifecycle. Keep the media bucket (or retain its CloudFormation resource) when retiring legacy Amplify Hosting / AppSync / DynamoDB.
 
 ---
 
