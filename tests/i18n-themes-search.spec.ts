@@ -86,15 +86,43 @@ test.describe('i18n, Themes, Pagefind Search & Proofreading', () => {
     await expect(results.first()).toBeVisible({ timeout: 10_000 });
   });
 
-  test('side-by-side proofreading view renders legacy vs Unicode Gurmukhi', async ({ page }) => {
-    await page.goto('/pa/proofread');
+  test('proofread route is removed from navigation and home/chapter polish matches spec', async ({
+    page,
+  }) => {
+    for (const langPath of ['/pa/', '/hi/', '/en/']) {
+      await page.goto(langPath);
+      await expect(page.getByTestId('nav-proofread')).toHaveCount(0);
 
-    const proofreadTables = page.getByTestId('proofread-table');
-    expect(await proofreadTables.count()).toBeGreaterThan(0);
-    await expect(proofreadTables.first()).toBeVisible();
+      // No hero subtitle on home page
+      const bodyText = (await page.locator('main').textContent()) ?? '';
+      expect(bodyText).not.toContain('ਸ਼ਬਦ ਕੀਰਤਨ, ਗੁਰਮਤਿ ਦਰਸ਼ਨ');
 
-    // Verify at least one data row is rendered in the first table
-    const rows = proofreadTables.first().locator('tbody tr, [data-testid="proofread-row"]');
-    expect(await rows.count()).toBeGreaterThan(0);
+      // Main card tiles do not display ਪੰਨਾ page numbers
+      const cards = page.locator('main .card, main article, main [class*="card"]');
+      const cardCount = await cards.count();
+      for (let i = 0; i < cardCount; i++) {
+        const cardText = (await cards.nth(i).textContent()) ?? '';
+        expect(cardText).not.toMatch(/ਪੰਨਾ\s*\d+/);
+      }
+    }
+
+    // Chapter reading page: centered bold Gurbani quotes without left email-reply border
+    await page.goto('/pa/books/gdms/ch01');
+    const quote = page.locator('main blockquote, main .gurbani-quote').first();
+    await expect(quote).toBeVisible();
+
+    const styles = await quote.evaluate((el) => {
+      const cs = window.getComputedStyle(el);
+      return {
+        textAlign: cs.textAlign,
+        fontWeight: parseInt(cs.fontWeight, 10) || 400,
+        borderLeftWidth: cs.borderLeftWidth,
+        borderLeftStyle: cs.borderLeftStyle,
+      };
+    });
+
+    expect(styles.textAlign).toBe('center');
+    expect(styles.fontWeight).toBeGreaterThanOrEqual(600);
+    expect(styles.borderLeftWidth === '0px' || styles.borderLeftStyle === 'none').toBe(true);
   });
 });

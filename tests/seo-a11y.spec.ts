@@ -7,7 +7,8 @@ const CORE_ROUTES = [
   '/pa/books/gdms/ch01',
   '/pa/kirtan',
   '/pa/search',
-  '/pa/proofread',
+  '/pa/privacy',
+  '/pa/account',
 ];
 
 const isStagingOrRemote =
