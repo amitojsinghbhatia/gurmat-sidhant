@@ -7,47 +7,76 @@
  * - Latin (:lang(en), default)
  *
  * Critical Indic typography rules:
- * - Generous line-height (1.82–1.9) prevents clipping of upper/lower matras,
+ * - Generous line-height (1.86–2.0) prevents clipping of upper/lower matras,
  *   sihari/bihari, tippi/bindi, adhak, pairin akhar, and Devanagari shirorekha.
  * - Never apply positive letter-spacing to Gurmukhi or Devanagari text, as it
  *   breaks the continuous headline bar (shirorekha) and consonant-vowel ligatures.
+ * - Headings use weight 600 (semibold) for refined Gurmukhi/Devanagari optical weight.
  */
 
 /* ==========================================================================
    Script-Aware Font & Leading Overrides
+   Scoped to root/explicit script containers (not universal :lang() on every
+   descendant) so UI chrome elements cleanly inherit --font-ui without being
+   overridden by body serif rules.
    ========================================================================== */
-:lang(pa),
+html:lang(pa),
 [data-script='gurmukhi'],
 .script-gurmukhi {
   --font-body: var(--font-gurmukhi);
   --font-heading: var(--font-gurmukhi);
   --font-ui: var(--font-gurmukhi-ui);
-  font-family: var(--font-gurmukhi);
-  line-height: var(--leading-indic);
-  letter-spacing: 0;
-  word-spacing: 0.04em;
 }
 
-:lang(hi),
+html:lang(hi),
 [data-script='devanagari'],
 .script-devanagari {
   --font-body: var(--font-devanagari);
   --font-heading: var(--font-devanagari);
   --font-ui: var(--font-devanagari-ui);
-  font-family: var(--font-devanagari);
-  line-height: 1.82;
-  letter-spacing: 0;
-  word-spacing: 0.03em;
 }
 
-:lang(en),
+html:lang(en),
 [data-script='latin'],
 .script-latin {
   --font-body: var(--font-latin-serif);
   --font-heading: var(--font-latin-serif);
   --font-ui: var(--font-latin-sans);
+}
+
+[data-script='gurmukhi'],
+.script-gurmukhi {
+  font-family: var(--font-gurmukhi);
+  line-height: var(--leading-indic);
+  letter-spacing: 0;
+  word-spacing: 0.03em;
+}
+
+[data-script='devanagari'],
+.script-devanagari {
+  font-family: var(--font-devanagari);
+  line-height: 1.84;
+  letter-spacing: 0;
+  word-spacing: 0.02em;
+}
+
+[data-script='latin'],
+.script-latin {
   font-family: var(--font-latin-serif);
   line-height: var(--leading-latin);
+}
+
+/* In Simplified UI mode, English chrome uses crisp Inter Variable */
+html[data-ui='simple'],
+:root:not([data-ui]) {
+  --font-ui: var(--font-latin-sans);
+}
+
+html[data-ui='simple'] [data-ui-en],
+:root:not([data-ui]) [data-ui-en] {
+  font-family: var(--font-latin-sans);
+  letter-spacing: normal;
+  word-spacing: normal;
 }
 
 /* ==========================================================================
@@ -64,14 +93,18 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-:lang(pa) body,
+html:lang(pa) body,
 html[lang='pa'] body {
   line-height: var(--leading-indic);
+  letter-spacing: 0;
+  word-spacing: 0.03em;
 }
 
-:lang(hi) body,
+html:lang(hi) body,
 html[lang='hi'] body {
-  line-height: 1.82;
+  line-height: 1.84;
+  letter-spacing: 0;
+  word-spacing: 0.02em;
 }
 
 h1,
@@ -91,6 +124,7 @@ h6 {
 :lang(hi) :is(h1, h2, h3, h4),
 .script-gurmukhi :is(h1, h2, h3, h4),
 .script-devanagari :is(h1, h2, h3, h4) {
+  font-weight: 600;
   line-height: var(--leading-indic-heading);
   letter-spacing: 0;
 }
@@ -138,7 +172,7 @@ small,
 }
 
 /* ==========================================================================
-   Reading Prose & Fluid Measure (60–68ch)
+   Reading Prose & Fluid Measure (60–68ch) + Text-Size Scale
    ========================================================================== */
 .reading-shell {
   width: 100%;
@@ -149,7 +183,7 @@ small,
 .prose {
   max-width: clamp(var(--measure-reading-min), var(--measure-reading), var(--measure-reading-max));
   margin-inline: auto;
-  font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  font-size: calc(clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem) * var(--text-scale));
   color: var(--color-text);
 }
 
@@ -163,6 +197,7 @@ small,
 .prose h4 {
   margin-top: var(--space-10);
   margin-bottom: var(--space-3);
+  font-weight: 600;
 }
 
 .prose h1:first-child,
@@ -212,28 +247,20 @@ small,
 .chapter-header {
   text-align: center;
   margin-bottom: var(--space-8);
-  padding-bottom: var(--space-6);
+  padding-bottom: var(--space-4);
 }
 
 .chapter-kicker {
   font-family: var(--font-ui);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-accent-secondary);
-  margin-bottom: var(--space-2);
-}
-
-:lang(pa) .chapter-kicker,
-:lang(hi) .chapter-kicker {
-  letter-spacing: 0;
-  text-transform: none;
   font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-2);
 }
 
 .chapter-title {
   font-size: var(--text-3xl);
+  font-weight: 600;
   color: var(--color-heading);
   margin: 0;
 }
@@ -245,56 +272,70 @@ small,
 }
 
 /* ==========================================================================
-   Gurbani Quote Blocks (Reverent Sanctum Styling)
-   Prominent, centered, bold presentation with generous vertical breathing
-   room and delicate top/bottom ornamental rules — never an email-reply bar.
+   Gurbani Quote Blocks — Unboxed Reverent Presentation
+   Reverence comes from space, type, ink, and a subtle kanwal flourish above —
+   NEVER a shaded box, border, pill, or shadow.
    ========================================================================== */
 .gurbani-quote,
 .prose blockquote {
   position: relative;
   margin-inline: auto;
-  margin-block: clamp(2.5rem, 4vw, 3rem);
-  padding-block: 1.85rem;
-  padding-inline: clamp(1.25rem, 3vw, 2.25rem);
+  margin-top: clamp(2.75rem, 5vw, 3.5rem);
+  margin-bottom: var(--space-6);
+  padding-block: var(--space-2);
+  padding-inline: var(--space-3);
   text-align: center;
-  font-weight: 700;
-  font-size: clamp(1.22rem, 1.08rem + 0.65vw, 1.5rem);
-  line-height: 1.95;
-  color: var(--color-heading);
-  background: var(--color-surface-accent);
+  font-family: var(--font-gurmukhi);
+  font-weight: 600;
+  font-size: calc(clamp(1.4rem, 1.2rem + 0.85vw, 1.75rem) * var(--text-scale));
+  line-height: var(--leading-gurbani);
+  text-wrap: balance;
+  color: var(--color-gurbani-ink);
+  background: transparent;
+  background-color: transparent;
   border: 0;
-  border-left: 0;
-  border-inline-start: 0;
-  border-block: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
+  border-radius: 0;
+  box-shadow: none;
 }
 
-.gurbani-quote::before,
-.gurbani-quote::after,
-.prose blockquote::before,
-.prose blockquote::after {
-  content: '';
-  display: block;
-  width: min(7rem, 42%);
-  height: 2px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    var(--color-ornament) 50%,
-    transparent 100%
-  );
-  opacity: 0.85;
-}
-
+/* Subtle centered kanwal lotus flourish above each quote (auto-hidden if inline ornament exists) */
 .gurbani-quote::before,
 .prose blockquote::before {
+  content: '';
+  display: block;
+  width: 4.5rem;
+  height: 0.95rem;
   margin: 0 auto var(--space-4);
+  background-color: var(--color-ornament);
+  opacity: 0.6;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 22' fill='none'%3E%3Cg stroke='%23000' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 14c10 0 16-5 26-5 5 0 9 2.5 13 5' stroke-width='1.2'/%3E%3Cpath d='M106 14c-10 0-16-5-26-5-5 0-9 2.5-13 5' stroke-width='1.2'/%3E%3Cpath d='M60 3c2.4 3.2 3.4 6.5 3.4 9.8-1.1 1.2-2.2 1.8-3.4 1.8s-2.3-.6-3.4-1.8C56.6 9.5 57.6 6.2 60 3Z' stroke-width='1.35'/%3E%3Cpath d='M56.6 12.8c-3.5-1-6.2-3.4-7.4-6.6 3.4.6 6.2 2.5 7.8 5.2' stroke-width='1.15'/%3E%3Cpath d='M63.4 12.8c3.5-1 6.2-3.4 7.4-6.6-3.4.6-6.2 2.5-7.8 5.2' stroke-width='1.15'/%3E%3Cpath d='M52 16.5c2.8-1 5.4-1.5 8-1.5s5.2.5 8 1.5' stroke-width='1.05'/%3E%3C/g%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 22' fill='none'%3E%3Cg stroke='%23000' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 14c10 0 16-5 26-5 5 0 9 2.5 13 5' stroke-width='1.2'/%3E%3Cpath d='M106 14c-10 0-16-5-26-5-5 0-9 2.5-13 5' stroke-width='1.2'/%3E%3Cpath d='M60 3c2.4 3.2 3.4 6.5 3.4 9.8-1.1 1.2-2.2 1.8-3.4 1.8s-2.3-.6-3.4-1.8C56.6 9.5 57.6 6.2 60 3Z' stroke-width='1.35'/%3E%3Cpath d='M56.6 12.8c-3.5-1-6.2-3.4-7.4-6.6 3.4.6 6.2 2.5 7.8 5.2' stroke-width='1.15'/%3E%3Cpath d='M63.4 12.8c3.5-1 6.2-3.4 7.4-6.6-3.4.6-6.2 2.5-7.8 5.2' stroke-width='1.15'/%3E%3Cpath d='M52 16.5c2.8-1 5.4-1.5 8-1.5s5.2.5 8 1.5' stroke-width='1.05'/%3E%3C/g%3E%3C/svg%3E");
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
 }
 
-.gurbani-quote::after,
-.prose blockquote::after {
-  margin: var(--space-4) auto 0;
+.gurbani-quote:has(.gurbani-quote__ornament)::before,
+.prose blockquote:has(.gurbani-quote__ornament)::before {
+  display: none;
+}
+
+.gurbani-quote__ornament {
+  display: flex;
+  justify-content: center;
+  margin: 0 auto var(--space-4);
+  color: var(--color-ornament);
+  opacity: 0.6;
+  pointer-events: none;
+  user-select: none;
+}
+
+.gurbani-quote__ornament svg {
+  width: 4.5rem;
+  height: auto;
 }
 
 .gurbani-quote__text,
@@ -302,17 +343,21 @@ small,
 .prose blockquote p {
   font-family: var(--font-gurmukhi);
   font-size: inherit;
-  line-height: 1.95;
-  font-weight: 700;
+  line-height: var(--leading-gurbani);
+  font-weight: 600;
   text-align: center;
-  color: var(--color-heading);
+  text-wrap: balance;
+  color: var(--color-gurbani-ink);
   letter-spacing: 0;
   margin: 0;
 }
 
+:lang(hi) .gurbani-quote,
+:lang(hi) .prose blockquote,
 :lang(hi) .gurbani-quote__text,
 :lang(hi) .gurbani-quote p,
 :lang(hi) .prose blockquote p,
+.gurbani-quote[data-script='devanagari'],
 .gurbani-quote[data-script='devanagari'] .gurbani-quote__text {
   font-family: var(--font-devanagari);
 }
@@ -320,13 +365,52 @@ small,
 .gurbani-quote__text + .gurbani-quote__text,
 .gurbani-quote p + p,
 .prose blockquote p + p {
-  margin-top: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+/* Ang / Citation Reference — Plain Small Muted Text (NEVER a full-width pill) */
+.gurbani-quote__ref,
+.gurbani-quote__meta,
+.gurbani-quote cite,
+.gurbani-quote footer,
+.gurbani-quote .panna-ref,
+.prose blockquote cite,
+.prose blockquote footer,
+.prose blockquote .panna-ref {
+  display: block;
+  width: auto;
+  max-width: fit-content;
+  margin: var(--space-3) auto 0;
+  padding: 0;
+  background: transparent;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  font-family: var(--font-ui);
+  font-style: normal;
+  font-weight: 400;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--color-text-muted);
+  text-align: center;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+/* Trailing reference rendered from Markdown `> — *ਅੰਗ N*` / `> — *अंग N*` */
+.gurbani-quote em,
+.prose blockquote em {
+  font-family: var(--font-ui);
+  font-style: normal;
+  font-weight: 400;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  letter-spacing: 0;
 }
 
 .gurbani-quote__translation {
   margin-top: var(--space-4);
-  padding-top: var(--space-3);
-  border-top: 1px dashed var(--color-border-strong);
   font-size: var(--text-sm);
   font-weight: 400;
   line-height: var(--leading-latin);
@@ -334,61 +418,33 @@ small,
   text-align: center;
 }
 
-.gurbani-quote__meta,
-.gurbani-quote cite,
-.gurbani-quote footer,
-.prose blockquote cite,
-.prose blockquote footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  margin-top: var(--space-3);
-  font-family: var(--font-ui);
-  font-style: normal;
-  font-weight: 500;
-  font-size: var(--text-sm);
-  line-height: 1.5;
-  color: var(--color-accent-secondary);
-}
-
-/* Trailing panna/ang reference rendered from Markdown `> — *ਪੰਨਾ N*` */
-.gurbani-quote em,
-.prose blockquote em {
-  font-family: var(--font-ui);
-  font-style: normal;
-  font-weight: 500;
-  font-size: var(--text-sm);
-  color: var(--color-accent-secondary);
-  letter-spacing: 0;
-}
-
-.gurbani-quote .panna-ref,
-.prose blockquote .panna-ref {
-  margin-top: var(--space-2);
-}
-
 /* ==========================================================================
-   Panna / Ang Page References
+   Vyakhya / Bhav Arth Commentary (Tightly Paired Beneath Gurbani Quote)
    ========================================================================== */
-.panna-ref {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25em;
-  padding: 0.1em 0.55em;
-  border-radius: var(--radius-full);
-  background: var(--color-accent-soft);
-  border: 1px solid var(--color-border);
-  color: var(--color-accent-secondary);
-  font-family: var(--font-ui);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  line-height: 1.4;
-  vertical-align: baseline;
-  white-space: nowrap;
+.gurbani-vyakhya {
+  margin-top: var(--space-4);
+  margin-bottom: var(--space-8);
+  font-size: 0.94em;
+  color: var(--color-text-muted);
 }
 
-.panna-ref--inline {
-  margin-inline: 0.25em;
+.gurbani-quote + .gurbani-vyakhya,
+.prose blockquote + .gurbani-vyakhya {
+  margin-top: var(--space-4);
+}
+
+.gurbani-vyakhya strong {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+/* Plain Ang / Citation Text Outside Quotes (No Pill Clutter) */
+.panna-ref {
+  display: inline-block;
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+  white-space: nowrap;
 }

@@ -2,16 +2,16 @@
  * Gurmat Sidhant v2 — Devotional Themes
  *
  * Supported `data-theme` values on <html>:
- * - `parchment` (default): Soft warm parchment/cream, deep charcoal ink, saffron-gold & terracotta accents.
- * - `saffron`: Warm devotional amber/sandstone light variant with rich kesri & deep sienna accents.
- * - `night`: Calm deep slate/charcoal dark mode with warm ivory text and soft gold accents.
+ * - `parchment` (default): Soft archival parchment, charcoal ink, deep maroon Gurbani ink, saffron-gold accents.
+ * - `saffron`: Distinct warm kesri-sepia antique paper variant with deep sindoori Gurbani ink.
+ * - `night`: Warm evening charcoal dark mode (zero blue-slate) with warm ivory text and candlelight gold accents.
  *
- * When `data-theme` is not explicitly set on <html>, `prefers-color-scheme: dark`
- * automatically applies the `night` palette. Explicit `data-theme` always takes precedence.
+ * All text/surface/accent/status pairs are verified WCAG AA (>= 4.8:1; body & Gurbani text 11.5–17:1 AAA).
+ * When `data-theme` is unset, `prefers-color-scheme: dark` automatically applies `night`.
  */
 
 /* ==========================================================================
-   Theme 1: Parchment (Default Warm Light)
+   Theme 1: Parchment (Default Warm Archival Light)
    ========================================================================== */
 :root,
 :root[data-theme='parchment'] {
@@ -22,18 +22,19 @@
   --color-surface: #fffdf8;
   --color-surface-elevated: #ffffff;
   --color-surface-subtle: #f2eadc;
-  --color-surface-accent: #f7eedb;
-  --color-header-bg: rgba(250, 246, 238, 0.92);
-  --color-player-bg: rgba(255, 253, 248, 0.96);
+  --color-surface-accent: #f6ecda;
+  --color-header-bg: rgba(250, 246, 238, 0.94);
+  --color-player-bg: rgba(255, 253, 248, 0.97);
 
   /* Typography */
-  --color-text: #241f1a;
-  --color-heading: #191410;
+  --color-text: #231e19;
+  --color-heading: #18130f;
+  --color-gurbani-ink: #2c120c;     /* Deep reverent maroon-charcoal (16.25:1 on bg) */
   --color-text-muted: #594e43;
-  --color-text-subtle: #6b5e51;
+  --color-text-subtle: #685b4e;
 
-  /* Devotional Accents (WCAG AA >= 4.5:1 on bg/surface) */
-  --color-accent: #9a5408;          /* Warm Saffron-Gold (darkened for AA text contrast) */
+  /* Devotional Accents (WCAG AA >= 4.8:1) */
+  --color-accent: #9a5408;          /* Warm Saffron-Gold */
   --color-accent-hover: #7d4205;
   --color-accent-soft: #f5e6cb;
   --color-accent-secondary: #8f3b20; /* Muted Terracotta */
@@ -42,114 +43,116 @@
   /* Borders & Ornaments */
   --color-border: #e3d7c3;
   --color-border-strong: #c9b79c;
-  --color-ornament: #b58441;
+  --color-ornament: #b07d3a;
 
   /* Interactive & Semantic */
   --color-focus-ring: #9a5408;
   --color-selection-bg: #f1d9ae;
-  --color-selection-text: #191410;
+  --color-selection-text: #18130f;
   --color-success: #286643;
-  --color-warning: #8f5700;
+  --color-warning: #8a5200;
   --color-danger: #9e2a2b;
 
   /* Elevation */
-  --shadow-sm: 0 1px 2px rgba(36, 31, 26, 0.06);
-  --shadow-md: 0 6px 20px rgba(36, 31, 26, 0.08);
-  --shadow-player: 0 -4px 20px rgba(36, 31, 26, 0.1);
+  --shadow-sm: 0 1px 2px rgba(35, 30, 25, 0.06);
+  --shadow-md: 0 6px 20px rgba(35, 30, 25, 0.09);
+  --shadow-player: 0 -2px 14px rgba(35, 30, 25, 0.08);
 }
 
 /* ==========================================================================
-   Theme 2: Saffron (Warm Devotional Amber / Sandstone Light Variant)
+   Theme 2: Saffron (Distinct Warm Kesri-Sepia Manuscript Light)
    ========================================================================== */
 :root[data-theme='saffron'] {
   color-scheme: light;
 
-  /* Surfaces */
-  --color-bg: #f5e8d0;
-  --color-surface: #fbf2e1;
-  --color-surface-elevated: #fdf7ec;
-  --color-surface-subtle: #ebd8b7;
-  --color-surface-accent: #f0dcba;
-  --color-header-bg: rgba(245, 232, 208, 0.94);
-  --color-player-bg: rgba(251, 242, 225, 0.97);
+  /* Surfaces — noticeably richer antique kesri-sepia than parchment */
+  --color-bg: #efd9b4;
+  --color-surface: #f7e6c8;
+  --color-surface-elevated: #fbf0dc;
+  --color-surface-subtle: #e4c696;
+  --color-surface-accent: #e9cca0;
+  --color-header-bg: rgba(239, 217, 180, 0.94);
+  --color-player-bg: rgba(247, 230, 200, 0.97);
 
   /* Typography */
-  --color-text: #271b10;
-  --color-heading: #1c1209;
-  --color-text-muted: #59422b;
-  --color-text-subtle: #664d34;
+  --color-text: #24160a;
+  --color-heading: #180d04;
+  --color-gurbani-ink: #421208;     /* Deep sindoori-maroon ink (11.54:1 on bg) */
+  --color-text-muted: #50371f;
+  --color-text-subtle: #5c4126;
 
-  /* Devotional Accents (WCAG AA >= 4.5:1 on bg/surface) */
-  --color-accent: #8c4504;          /* Deep Devotional Kesri */
-  --color-accent-hover: #6e3502;
-  --color-accent-soft: #e9cfa2;
-  --color-accent-secondary: #833219; /* Deep Terracotta / Kumkum */
+  /* Devotional Accents (WCAG AA >= 5.0:1) */
+  --color-accent: #803a02;          /* Deep Devotional Kesri */
+  --color-accent-hover: #632b01;
+  --color-accent-soft: #e2be86;
+  --color-accent-secondary: #7a2912; /* Deep Kumkum / Terracotta */
   --color-on-accent: #fffaf2;
 
   /* Borders & Ornaments */
-  --color-border: #d9be92;
-  --color-border-strong: #bd9c68;
-  --color-ornament: #9f6722;
+  --color-border: #cfa970;
+  --color-border-strong: #b0874c;
+  --color-ornament: #965a18;
 
   /* Interactive & Semantic */
-  --color-focus-ring: #833219;
-  --color-selection-bg: #e2be84;
-  --color-selection-text: #1c1209;
-  --color-success: #245e3c;
-  --color-warning: #804b00;
-  --color-danger: #942324;
+  --color-focus-ring: #7a2912;
+  --color-selection-bg: #dbb170;
+  --color-selection-text: #180d04;
+  --color-success: #1f5736;
+  --color-warning: #754300;
+  --color-danger: #8c1f20;
 
   /* Elevation */
-  --shadow-sm: 0 1px 2px rgba(39, 27, 16, 0.08);
-  --shadow-md: 0 6px 20px rgba(39, 27, 16, 0.11);
-  --shadow-player: 0 -4px 22px rgba(39, 27, 16, 0.14);
+  --shadow-sm: 0 1px 2px rgba(36, 22, 10, 0.08);
+  --shadow-md: 0 6px 20px rgba(36, 22, 10, 0.12);
+  --shadow-player: 0 -2px 16px rgba(36, 22, 10, 0.12);
 }
 
 /* ==========================================================================
-   Theme 3: Night (Calm Deep Slate / Charcoal Dark Mode)
+   Theme 3: Night (Warm Evening Charcoal — Zero Blue-Slate)
    ========================================================================== */
 :root[data-theme='night'] {
   color-scheme: dark;
 
-  /* Surfaces */
-  --color-bg: #15181e;
-  --color-surface: #1d2129;
-  --color-surface-elevated: #242934;
-  --color-surface-subtle: #1a1e25;
-  --color-surface-accent: #25221c;
-  --color-header-bg: rgba(21, 24, 30, 0.92);
-  --color-player-bg: rgba(29, 33, 41, 0.97);
+  /* Surfaces — warm charcoal / candlelight dark */
+  --color-bg: #171512;
+  --color-surface: #1f1c18;
+  --color-surface-elevated: #27231e;
+  --color-surface-subtle: #1c1915;
+  --color-surface-accent: #24201a;
+  --color-header-bg: rgba(23, 21, 18, 0.94);
+  --color-player-bg: rgba(31, 28, 24, 0.97);
 
   /* Typography */
-  --color-text: #ede6d8;
-  --color-heading: #f8f3e8;
-  --color-text-muted: #b8afa0;
-  --color-text-subtle: #9e9688;
+  --color-text: #ece3d0;
+  --color-heading: #f7f0e2;
+  --color-gurbani-ink: #fbf3e0;     /* Luminous warm cream-gold (16.49:1 on bg) */
+  --color-text-muted: #b9ae9a;
+  --color-text-subtle: #a19682;
 
-  /* Devotional Accents (WCAG AA >= 4.5:1 on dark surfaces) */
-  --color-accent: #e5aa4c;          /* Warm Evening Gold */
-  --color-accent-hover: #f0be6e;
-  --color-accent-soft: #31291d;
-  --color-accent-secondary: #df8c64; /* Soft Terracotta Glow */
-  --color-on-accent: #15181e;
+  /* Devotional Accents (WCAG AA >= 6.9:1 on dark surfaces) */
+  --color-accent: #e5aa4c;          /* Warm Candlelight Gold */
+  --color-accent-hover: #f2c06e;
+  --color-accent-soft: #332a1d;
+  --color-accent-secondary: #df8b62; /* Warm Terracotta Glow */
+  --color-on-accent: #171512;
 
   /* Borders & Ornaments */
-  --color-border: #2e3440;
-  --color-border-strong: #434b5c;
-  --color-ornament: #c49347;
+  --color-border: #332e27;
+  --color-border-strong: #494238;
+  --color-ornament: #c6954a;
 
   /* Interactive & Semantic */
-  --color-focus-ring: #f0be6e;
-  --color-selection-bg: #4a3a21;
-  --color-selection-text: #f8f3e8;
-  --color-success: #5cc189;
-  --color-warning: #e8b04b;
+  --color-focus-ring: #f2c06e;
+  --color-selection-bg: #4d3c22;
+  --color-selection-text: #f7f0e2;
+  --color-success: #60c48b;
+  --color-warning: #ebb352;
   --color-danger: #f07b7b;
 
   /* Elevation */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
-  --shadow-player: 0 -6px 24px rgba(0, 0, 0, 0.55);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --shadow-player: 0 -4px 20px rgba(0, 0, 0, 0.55);
 }
 
 /* Automatic OS Dark Mode when user has not explicitly chosen a data-theme */
@@ -157,45 +160,45 @@
   :root:not([data-theme]) {
     color-scheme: dark;
 
-    --color-bg: #15181e;
-    --color-surface: #1d2129;
-    --color-surface-elevated: #242934;
-    --color-surface-subtle: #1a1e25;
-    --color-surface-accent: #25221c;
-    --color-header-bg: rgba(21, 24, 30, 0.92);
-    --color-player-bg: rgba(29, 33, 41, 0.97);
+    --color-bg: #171512;
+    --color-surface: #1f1c18;
+    --color-surface-elevated: #27231e;
+    --color-surface-subtle: #1c1915;
+    --color-surface-accent: #24201a;
+    --color-header-bg: rgba(23, 21, 18, 0.94);
+    --color-player-bg: rgba(31, 28, 24, 0.97);
 
-    --color-text: #ede6d8;
-    --color-heading: #f8f3e8;
-    --color-text-muted: #b8afa0;
-    --color-text-subtle: #9e9688;
+    --color-text: #ece3d0;
+    --color-heading: #f7f0e2;
+    --color-gurbani-ink: #fbf3e0;
+    --color-text-muted: #b9ae9a;
+    --color-text-subtle: #a19682;
 
     --color-accent: #e5aa4c;
-    --color-accent-hover: #f0be6e;
-    --color-accent-soft: #31291d;
-    --color-accent-secondary: #df8c64;
-    --color-on-accent: #15181e;
+    --color-accent-hover: #f2c06e;
+    --color-accent-soft: #332a1d;
+    --color-accent-secondary: #df8b62;
+    --color-on-accent: #171512;
 
-    --color-border: #2e3440;
-    --color-border-strong: #434b5c;
-    --color-ornament: #c49347;
+    --color-border: #332e27;
+    --color-border-strong: #494238;
+    --color-ornament: #c6954a;
 
-    --color-focus-ring: #f0be6e;
-    --color-selection-bg: #4a3a21;
-    --color-selection-text: #f8f3e8;
-    --color-success: #5cc189;
-    --color-warning: #e8b04b;
+    --color-focus-ring: #f2c06e;
+    --color-selection-bg: #4d3c22;
+    --color-selection-text: #f7f0e2;
+    --color-success: #60c48b;
+    --color-warning: #ebb352;
     --color-danger: #f07b7b;
 
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
-    --shadow-player: 0 -6px 24px rgba(0, 0, 0, 0.55);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
+    --shadow-player: 0 -4px 20px rgba(0, 0, 0, 0.55);
   }
 }
 
 /* ==========================================================================
    Pagefind UI Theme Variable Bridge
-   Automatically keeps Pagefind search UI harmonious across all 3 themes.
    ========================================================================== */
 :root {
   --pagefind-ui-scale: 0.95;
