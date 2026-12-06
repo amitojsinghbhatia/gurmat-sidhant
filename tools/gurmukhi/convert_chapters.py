@@ -50,7 +50,7 @@ CHAPTER_CATALOG: list[dict[str, object]] = [
     {"slug": "gdms/ch18", "legacyPath": "gdms/ch18", "order": 18, "titlePa": "ਕੀ ਬਿਨਾ ਸੋਚੇ ਸਮਝੇ ਸਿਮਰਨ ਤੇ ਪਾਠ ਲਾਭਦਾਇਕ ਹਨ ?", "titleHi": "क्या बिना सोचे समझे सुमिरन और पाठ लाभदायक हैं ?"},
 ]
 
-DEFAULT_PROOFREAD_SLUGS = ("intro", "gdms/ch01", "gdms/ch02", "gdms/ch03")
+DEFAULT_PROOFREAD_SLUGS: tuple[str, ...] = ()
 
 
 def _yaml_quote(val: str) -> str:
@@ -196,7 +196,8 @@ def convert_all(
     proofread_dir = out_content_dir / "proofread"
     pa_dir.mkdir(parents=True, exist_ok=True)
     hi_dir.mkdir(parents=True, exist_ok=True)
-    proofread_dir.mkdir(parents=True, exist_ok=True)
+    if proofread_slugs:
+        proofread_dir.mkdir(parents=True, exist_ok=True)
 
     stats = {"pa_chapters": 0, "hi_chapters": 0, "proofread_files": 0, "issues": 0}
 

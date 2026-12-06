@@ -281,23 +281,26 @@ class TestGeneratedContentIntegrity(unittest.TestCase):
             self.assertNotIn("&nbsp;", hi_text)
 
     def test_proofread_json_schema_and_zero_warnings(self) -> None:
-        expected_files = ["intro.json", "gdms-ch01.json", "gdms-ch02.json", "gdms-ch03.json"]
-        for fname in expected_files:
-            fpath = CONTENT_DIR / "proofread" / fname
-            self.assertTrue(fpath.is_file(), f"Missing {fpath}")
-            payload = json.loads(fpath.read_text(encoding="utf-8"))
-            self.assertIn("slug", payload)
-            self.assertIn("title", payload)
-            self.assertIn("sourceFile", payload)
-            self.assertIsInstance(payload.get("blocks"), list)
-            self.assertGreater(len(payload["blocks"]), 0)
-            for block in payload["blocks"]:
-                self.assertIn("id", block)
-                self.assertIn("encoding", block)
-                self.assertIn("legacyText", block)
-                self.assertIn("unicodeText", block)
-                self.assertIn("blockType", block)
-                self.assertFalse(block.get("warnings"), f"Unexpected warning in {fname}: {block}")
+        # `src/content/proofread/` was removed in Wave 2; verify directory is absent
+        # while the in-memory `ProofreadBlockData` serializer remains intact & warning-free.
+        self.assertFalse(
+            (CONTENT_DIR / "proofread").exists(),
+            "src/content/proofread should not exist after Wave 2 cleanup",
+        )
+        sample_html = (
+            "<p class='alignquote'><span class='fontAnmolLipiThickTitle'>jIvn mnorQ</span></p>"
+            "<p class='alignbody'><span class='fontGurm058'>r[owfs cowkT[Adh J/ L-</span></p>"
+        )
+        res = convert_punjabi_html_chapter(sample_html, slug="gdms/ch01", block_id_prefix="ch01")
+        self.assertEqual(len(res.proofread_blocks), 2)
+        for block_obj in res.proofread_blocks:
+            block = block_obj.to_dict()
+            self.assertIn("id", block)
+            self.assertIn("encoding", block)
+            self.assertIn("legacyText", block)
+            self.assertIn("unicodeText", block)
+            self.assertIn("blockType", block)
+            self.assertFalse(block.get("warnings"))
 
 
 if __name__ == "__main__":
