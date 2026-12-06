@@ -1,0 +1,744 @@
+{
+  "slug": "gdms-ch03",
+  "chapterSlug": "gdms/ch03",
+  "title": "Chapter 03 — ਹਉਮੈ ਕੀ ਹੈ? (gdms/ch03)",
+  "sourceFile": "pb/gdms/ch03.html",
+  "blocks": [
+    {
+      "id": "ch03-1",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "haumY kI hY?",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThickTitle'>haumY kI hY?</span></p>",
+      "unicodeText": "ਹਉਮੈ ਕੀ ਹੈ?",
+      "blockType": "title"
+    },
+    {
+      "id": "ch03-2",
+      "encoding": "GURM058 + Arial",
+      "legacyText": "jT[w? dh ftnkfynk (Definition) r[owfs ftu fJj j? L-",
+      "legacyHtml": "<p  class='alignbody'><span class='fontGurm058'>&nbsp; &nbsp; &nbsp;&nbsp;jT[w? dh ftnkfynk&nbsp;</span><span class='fontArial'>(Definition)</span><span class='fontGurm058'>&nbsp;r[owfs ftu fJj j? L-</span></p>",
+      "unicodeText": "ਹਉਮੈ ਦੀ ਵਿਆਖਿਆ (Definition) ਗੁਰਮਤਿ ਵਿਚ ਇਹ ਹੈ :-",
+      "blockType": "paragraph"
+    },
+    {
+      "id": "ch03-3",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "haumY eyhw jwiq hY haumY krm kmwih ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>haumY eyhw jwiq hY haumY krm kmwih ]</span></p>",
+      "unicodeText": "ਹਉਮੈ ਏਹਾ ਜਾਤਿ ਹੈ ਹਉਮੈ ਕਰਮ ਕਮਾਹਿ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-4",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "haumY eyeI bMDnw iPir iPir jonI pwih ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>haumY eyeI bMDnw iPir iPir jonI pwih ]</span></p>",
+      "unicodeText": "ਹਉਮੈ ਏਈ ਬੰਧਨਾ ਫਿਰਿ ਫਿਰਿ ਜੋਨੀ ਪਾਹਿ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-5",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "haumY ikQhu aUpjY ikqu sMjim ieh jwie ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>haumY ikQhu aUpjY ikqu sMjim ieh jwie ]</span></p>",
+      "unicodeText": "ਹਉਮੈ ਕਿਥਹੁ ਊਪਜੈ ਕਿਤੁ ਸੰਜਮਿ ਇਹ ਜਾਇ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-6",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "haumY eyho hukmu hY pieAY ikriq iPrwih ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>haumY eyho hukmu hY pieAY ikriq iPrwih ]</span></p>",
+      "unicodeText": "ਹਉਮੈ ਏਹੋ ਹੁਕਮੁ ਹੈ ਪਇਐ ਕਿਰਤਿ ਫਿਰਾਹਿ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-7",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "haumY dIrG rogu hY dwrU BI iesu mwih ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>haumY dIrG rogu hY dwrU BI iesu mwih ]</span></p>",
+      "unicodeText": "ਹਉਮੈ ਦੀਰਘ ਰੋਗੁ ਹੈ ਦਾਰੂ ਭੀ ਇਸੁ ਮਾਹਿ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-8",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "ikrpw kry jy AwpxI qw gur kw sbdu kmwih ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>ikrpw kry jy AwpxI qw gur kw sbdu kmwih ]</span></p>",
+      "unicodeText": "ਕਿਰਪਾ ਕਰੇ ਜੇ ਆਪਣੀ ਤਾ ਗੁਰ ਕਾ ਸਬਦੁ ਕਮਾਹਿ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-9",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "nwnku khY suxhu jnhu iequ sMjim duK jwih ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>nwnku khY suxhu jnhu iequ sMjim duK jwih ]</span></p>",
+      "unicodeText": "ਨਾਨਕੁ ਕਹੈ ਸੁਣਹੁ ਜਨਹੁ ਇਤੁ ਸੰਜਮਿ ਦੁਖ ਜਾਹਿ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-10",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "pMnw 466",
+      "legacyHtml": "<p   class='alignpanna'><span class='fontAnmolLipiThick'>pMnw 466</span></p>",
+      "unicodeText": "ਪੰਨਾ 466",
+      "blockType": "panna"
+    },
+    {
+      "id": "ch03-11",
+      "encoding": "AnmolLipiThick + GURM058",
+      "legacyText": "Bwv ArQ :- jT[w? fJj j? fe wB[Zy, fJe nkgDh tZyoh j;sh fwE e/, T[; ~ ;dk ekfJw oZyD bJh, T[gokbk nkozG fdzdk j?. fJ; tZyoh j'Id ~ gZm/ gk-gk eo seVk eodk ofjzdk j?. fJj gZm/ eow jz[d/ jB. i' i' eow, fJ; bkbu Goh jT[w? ~ ekfJw oZyD bJh, T[j eodk j?, T[j pzXB o{g pD iKd/ jB. :Ek L-",
+      "legacyHtml": "<p  class='alignbody'><span class='fontAnmolLipiThick'>&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;Bwv ArQ :-&nbsp;</span><span class='fontGurm058'>jT[w? fJj j? fe wB[Zy, fJe nkgDh tZyoh j;sh fwE e/, T[; ~ ;dk ekfJw oZyD bJh, T[gokbk nkozG fdzdk j?. fJ; tZyoh j&apos;Id ~ gZm/ gk-gk eo seVk eodk ofjzdk j?. fJj gZm/ eow jz[d/ jB. i&apos; i&apos; eow, fJ; bkbu Goh jT[w? ~ ekfJw oZyD bJh, T[j eodk j?, T[j pzXB o{g pD iKd/ jB. :Ek L-</span></p>",
+      "unicodeText": "ਭਾਵ ਅਰਥ :- ਹਉਮੈ ਇਹ ਹੈ ਕਿ ਮਨੁੱਖ, ਇਕ ਆਪਣੀ ਵੱਖਰੀ ਹਸਤੀ ਮਿਥ ਕੇ, ਉਸ ਨੂੰ ਸਦਾ ਕਾਇਮ ਰੱਖਣ ਲਈ, ਉਪਰਾਲਾ ਆਰੰਭ ਦਿੰਦਾ ਹੈ। ਇਸ ਵੱਖਰੀ ਹੋਂਦ ਨੂੰ ਪੱਠੇ ਪਾ-ਪਾ ਕਰ ਤਕੜਾ ਕਰਦਾ ਰਹਿੰਦਾ ਹੈ। ਇਹ ਪੱਠੇ ਕਰਮ ਹੁੰਦੇ ਹਨ। ਜੋ ਜੋ ਕਰਮ, ਇਸ ਲਾਲਚ ਭਰੀ ਹਉਮੈ ਨੂੰ ਕਾਇਮ ਰੱਖਣ ਲਈ, ਉਹ ਕਰਦਾ ਹੈ, ਉਹ ਬੰਧਨ ਰੂਪ ਬਣ ਜਾਂਦੇ ਹਨ। ਯਥਾ :-",
+      "blockType": "paragraph"
+    },
+    {
+      "id": "ch03-12",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "jo jo krm kIE lwlc lig iqh iqh Awpu bMDwieE ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>jo jo krm kIE lwlc lig iqh iqh Awpu bMDwieE ]</span></p>",
+      "unicodeText": "ਜੋ ਜੋ ਕਰਮ ਕੀਓ ਲਾਲਚ ਲਗਿ ਤਿਹ ਤਿਹ ਆਪੁ ਬੰਧਾਇਓ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-13",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "pMnw 702",
+      "legacyHtml": "<p   class='alignpanna'><span class='fontAnmolLipiThick'>pMnw 702</span></p>",
+      "unicodeText": "ਪੰਨਾ 702",
+      "blockType": "panna"
+    },
+    {
+      "id": "ch03-14",
+      "encoding": "GURM058",
+      "legacyText": "fJj eow pzXB o{g j' eo, iht ~ iBw woB dhnK GtkNhnK fdtkT[Id/ jB. f;XKs fJj j? fe id sKJh iht, T[; pqjw Bkb fJefwe ofjzdk j? sK ;[yh t;dk j? s/ id T[; s'A tZyo/ j' eo, nkgDh tZyoh j'Ad pDk b?Adk j?, s/ T[; tZyoh Fy;hns ~ ;dk ekfJw oZyD bJh eow eodk j?, sK T[j eow pzXB o{g j' eo Neod/ jB s/ nktkrtB dk uZeo N[o g?Adk j?. fJj uZeo sd sKJh N[odk ofjzdk j?, id sKJh fe fJj G[fbnk iht, jT[w? dh fBtosh BjhI eodk, s/ w[V T[; pqjw ftu BjhI ;wkT[Adk.",
+      "legacyHtml": "<p  class='alignbody'><span class='fontGurm058'>&nbsp; &nbsp; &nbsp;&nbsp;fJj eow pzXB o{g j&apos; eo, iht ~ iBw woB dhnK GtkNhnK fdtkT[Id/ jB. f;XKs fJj j? fe id sKJh iht, T[; pqjw Bkb fJefwe ofjzdk j? sK ;[yh t;dk j? s/ id T[; s&apos;A tZyo/ j&apos; eo, nkgDh tZyoh j&apos;Ad pDk b?Adk j?, s/ T[; tZyoh Fy;hns ~ ;dk ekfJw oZyD bJh eow eodk j?, sK T[j eow pzXB o{g j&apos; eo Neod/ jB s/ nktkrtB dk uZeo N[o g?Adk j?. fJj uZeo sd sKJh N[odk ofjzdk j?, id sKJh fe fJj G[fbnk iht, jT[w? dh fBtosh BjhI eodk, s/ w[V T[; pqjw ftu BjhI ;wkT[Adk.</span></p>",
+      "unicodeText": "ਇਹ ਕਰਮ ਬੰਧਨ ਰੂਪ ਹੋ ਕਰ, ਜੀਵ ਨੂੰ ਜਨਮ ਮਰਨ ਦੀਆਂ ਭਵਾਟੀਆਂ ਦਿਵਾਉਂਦੇ ਹਨ। ਸਿਧਾਂਤ ਇਹ ਹੈ ਕਿ ਜਦ ਤਾਂਈ ਜੀਵ, ਉਸ ਬ੍ਰਹਮ ਨਾਲ ਇਕਮਿਕ ਰਹਿੰਦਾ ਹੈ ਤਾਂ ਸੁਖੀ ਵਸਦਾ ਹੈ ਤੇ ਜਦ ਉਸ ਤੋਂ ਵੱਖਰੇ ਹੋ ਕਰ, ਆਪਣੀ ਵੱਖਰੀ ਹੋਂਦ ਬਣਾ ਲੈਂਦਾ ਹੈ, ਤੇ ਉਸ ਵੱਖਰੀ ਸ਼ਖਸੀਅਤ ਨੂੰ ਸਦਾ ਕਾਇਮ ਰੱਖਣ ਲਈ ਕਰਮ ਕਰਦਾ ਹੈ, ਤਾਂ ਉਹ ਕਰਮ ਬੰਧਨ ਰੂਪ ਹੋ ਕਰ ਟਕਰਦੇ ਹਨ ਤੇ ਆਵਾਗਵਨ ਦਾ ਚੱਕਰ ਟੁਰ ਪੈਂਦਾ ਹੈ। ਇਹ ਚੱਕਰ ਤਦ ਤਾਂਈ ਟੁਰਦਾ ਰਹਿੰਦਾ ਹੈ, ਜਦ ਤਾਂਈ ਕਿ ਇਹ ਭੁਲਿਆ ਜੀਵ, ਹਉਮੈ ਦੀ ਨਿਵਰਤੀ ਨਹੀਂ ਕਰਦਾ, ਤੇ ਮੁੜ ਉਸ ਬ੍ਰਹਮ ਵਿਚ ਨਹੀਂ ਸਮਾਉਂਦਾ।",
+      "blockType": "paragraph"
+    },
+    {
+      "id": "ch03-15",
+      "encoding": "GURM058",
+      "legacyText": "jT[w? d/ gqGkt j/m nkfJnk iht, eh eh eodk j? < fJ; dk T[Zso ;qh r[o{ BkBe gksFkjh gfjbh fJj fdzd/ jB fe @fJ; jT[w? d/ n;o j/m nkfJnk iht izwdk s/ wodk ofjzdk j?. fJ; nXhB iht, edh dksko pD pfjzdk j? s/ edh wzrsk. edh yNdk j? s/ edh rtkT[Adk j?. edh ;funko s/ edh e{fVnko pDdk j?. ed/ gkgh s/ ed/ g[zBh j' iKdk J/. fJ; dk r[bkw pfDnk iht, ed/ BoeK ftu s/ ed/ ;[orK ftu nkT[Idk iKdk ofjzdk j?. fJ; vkfJD o{gh jT[w? d/ nXhB j'fJnk iht ed/ jZ;dk s/ ed/ o'Idk j?. ed/ fJj gkgK Bkb Go iKdk j? s/ edh ;'udk j? fe fJBQK s'I S[Nekok gktK. jT[I ftu cf;nk iht, wB[Zy iksh dh i{B ~ y'j pfjzdk j? s/ j'o i{BhnK ftZu ;[fNnk iKdk j?. fJ; d/ gqGkt j/mK, edh w{oy s/ edh f;nkDk pD pfjzdk j?. w[edh dh ;ko BjhI ikDdk. jT[w? ftu wkfJnk fJesq eodk j? s/ wzdo s/ prhu/ pDKdk j?. jT[w? T[gkfJ e/, gqG{ B/ izs g?dk eo fdZs/ jB. fijVk fJ; jT[w? ~ p[M b?Adk j?, T[j tkfjr[o{ d/ do dk ;'MhtkB j' iKdk j?. go frnkB s'A ykbh iht eEk tkosk eo e/ go;go, bV oj/ jB. j/ BkBe ! nkgD/ ehs/ eowK nB[;ko b/y, j[ewh tb'A fby/ iKd/ jB. i/j' fijk e'Jh t/; Xkodk j?, T[j' fijk T[j pD iKdk j?. T[BQK dk ;b'e j? L-",
+      "legacyHtml": "<p  class='alignbody'\"><span class='fontGurm058'>jT[w? d/ gqGkt j/m nkfJnk iht, eh eh eodk j? &lt; fJ; dk T[Zso ;qh r[o{ BkBe gksFkjh gfjbh fJj fdzd/ jB fe @fJ; jT[w? d/ n;o j/m nkfJnk iht izwdk s/ wodk ofjzdk j?. fJ; nXhB iht, edh dksko pD pfjzdk j? s/ edh wzrsk. edh yNdk j? s/ edh rtkT[Adk j?. edh ;funko s/ edh e{fVnko pDdk j?. ed/ gkgh s/ ed/ g[zBh j&apos; iKdk J/. fJ; dk r[bkw pfDnk iht, ed/ BoeK ftu s/ ed/ ;[orK ftu nkT[Idk iKdk ofjzdk j?. fJ; vkfJD o{gh jT[w? d/ nXhB j&apos;fJnk iht ed/ jZ;dk s/&nbsp;</span><span class='fontGurm058'>ed/ o&apos;Idk j?. ed/ fJj gkgK Bkb Go iKdk j? s/ edh ;&apos;udk j? fe fJBQK s&apos;I S[Nekok gktK. jT[I ftu cf;nk iht, wB[Zy iksh dh i{B ~ y&apos;j pfjzdk j? s/ j&apos;o i{BhnK ftZu ;[fNnk iKdk j?. fJ; d/ gqGkt j/mK, edh w{oy s/ edh f;nkDk pD pfjzdk j?. w[edh dh ;ko BjhI ikDdk. jT[w? ftu wkfJnk fJesq eodk j? s/ wzdo s/ prhu/ pDKdk j?. jT[w? T[gkfJ e/, gqG{ B/ izs g?dk eo fdZs/ jB. fijVk fJ; jT[w? ~ p[M b?Adk j?, T[j tkfjr[o{ d/ do dk ;&apos;MhtkB j&apos; iKdk j?. go frnkB s&apos;A ykbh iht eEk tkosk eo e/ go;go, bV oj/ jB. j/ BkBe ! nkgD/ ehs/ eowK nB[;ko b/y, j[ewh tb&apos;A fby/ iKd/ jB. i/j&apos; fijk e&apos;Jh t/; Xkodk j?, T[j&apos; fijk T[j pD iKdk j?. T[BQK dk ;b&apos;e j? L-</span></p>",
+      "unicodeText": "ਹਉਮੈ ਦੇ ਪ੍ਰਭਾਵ ਹੇਠ ਆਇਆ ਜੀਵ, ਕੀ ਕੀ ਕਰਦਾ ਹੈ ? ਇਸ ਦਾ ਉੱਤਰ ਸ੍ਰੀ ਗੁਰੂ ਨਾਨਕ ਪਾਤਸ਼ਾਹੀ ਪਹਿਲੀ ਇਹ ਦਿੰਦੇ ਹਨ ਕਿ ‘ਇਸ ਹਉਮੈ ਦੇ ਅਸਰ ਹੇਠ ਆਇਆ ਜੀਵ ਜੰਮਦਾ ਤੇ ਮਰਦਾ ਰਹਿੰਦਾ ਹੈ। ਇਸ ਅਧੀਨ ਜੀਵ, ਕਦੀ ਦਾਤਾਰ ਬਣ ਬਹਿੰਦਾ ਹੈ ਤੇ ਕਦੀ ਮੰਗਤਾ। ਕਦੀ ਖਟਦਾ ਹੈ ਤੇ ਕਦੀ ਗਵਾਉਂਦਾ ਹੈ। ਕਦੀ ਸਚਿਆਰ ਤੇ ਕਦੀ ਕੂੜਿਆਰ ਬਣਦਾ ਹੈ। ਕਦੇ ਪਾਪੀ ਤੇ ਕਦੇ ਪੁੰਨੀ ਹੋ ਜਾਂਦਾ ਏ। ਇਸ ਦਾ ਗੁਲਾਮ ਬਣਿਆ ਜੀਵ, ਕਦੇ ਨਰਕਾਂ ਵਿਚ ਤੇ ਕਦੇ ਸੁਰਗਾਂ ਵਿਚ ਆਉਂਦਾ ਜਾਂਦਾ ਰਹਿੰਦਾ ਹੈ। ਇਸ ਡਾਇਣ ਰੂਪੀ ਹਉਮੈ ਦੇ ਅਧੀਨ ਹੋਇਆ ਜੀਵ ਕਦੇ ਹੱਸਦਾ ਤੇ ਕਦੇ ਰੋਂਦਾ ਹੈ। ਕਦੇ ਇਹ ਪਾਪਾਂ ਨਾਲ ਭਰ ਜਾਂਦਾ ਹੈ ਤੇ ਕਦੀ ਸੋਚਦਾ ਹੈ ਕਿ ਇਨ੍ਹਾਂ ਤੋਂ ਛੁਟਕਾਰਾ ਪਾਵਾਂ। ਹਉਂ ਵਿਚ ਫਸਿਆ ਜੀਵ, ਮਨੁੱਖ ਜਾਤੀ ਦੀ ਜੂਨ ਨੂੰ ਖੋਹ ਬਹਿੰਦਾ ਹੈ ਤੇ ਹੋਰ ਜੂਨੀਆਂ ਵਿੱਚ ਸੁਟਿਆ ਜਾਂਦਾ ਹੈ। ਇਸ ਦੇ ਪ੍ਰਭਾਵ ਹੇਠਾਂ, ਕਦੀ ਮੂਰਖ ਤੇ ਕਦੀ ਸਿਆਣਾ ਬਣ ਬਹਿੰਦਾ ਹੈ। ਮੁਕਦੀ ਦੀ ਸਾਰ ਨਹੀਂ ਜਾਣਦਾ। ਹਉਮੈ ਵਿਚ ਮਾਇਆ ਇਕਤ੍ਰ ਕਰਦਾ ਹੈ ਤੇ ਮੰਦਰ ਤੇ ਬਗੀਚੇ ਬਣਾਂਦਾ ਹੈ। ਹਉਮੈ ਉਪਾਇ ਕੇ, ਪ੍ਰਭੂ ਨੇ ਜੰਤ ਪੈਦਾ ਕਰ ਦਿੱਤੇ ਹਨ। ਜਿਹੜਾ ਇਸ ਹਉਮੈ ਨੂੰ ਬੁਝ ਲੈਂਦਾ ਹੈ, ਉਹ ਵਾਹਿਗੁਰੂ ਦੇ ਦਰ ਦਾ ਸੋਝੀਵਾਨ ਹੋ ਜਾਂਦਾ ਹੈ। ਪਰ ਗਿਆਨ ਤੋਂ ਖਾਲੀ ਜੀਵ ਕਥਾ ਵਾਰਤਾ ਕਰ ਕੇ ਪਰਸਪਰ, ਲੜ ਰਹੇ ਹਨ। ਹੇ ਨਾਨਕ ! ਆਪਣੇ ਕੀਤੇ ਕਰਮਾਂ ਅਨੁਸਾਰ ਲੇਖ, ਹੁਕਮੀ ਵਲੋਂ ਲਿਖੇ ਜਾਂਦੇ ਹਨ। ਜੇਹੋ ਜਿਹਾ ਕੋਈ ਵੇਸ ਧਾਰਦਾ ਹੈ, ਉਹੋ ਜਿਹਾ ਉਹ ਬਣ ਜਾਂਦਾ ਹੈ। ਉਨ੍ਹਾਂ ਦਾ ਸਲੋਕ ਹੈ :-",
+      "blockType": "paragraph"
+    },
+    {
+      "id": "ch03-16",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "hau ivic AwieAw hau ivic gieAw ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>hau ivic AwieAw hau ivic gieAw ]</span></p>",
+      "unicodeText": "ਹਉ ਵਿਚਿ ਆਇਆ ਹਉ ਵਿਚਿ ਗਇਆ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-17",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "hau ivic jMimAw hau ivic muAw ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>hau ivic jMimAw hau ivic muAw ]</span></p>",
+      "unicodeText": "ਹਉ ਵਿਚਿ ਜੰਮਿਆ ਹਉ ਵਿਚਿ ਮੁਆ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-18",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "hau ivic idqw hau ivic lieAw ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>hau ivic idqw hau ivic lieAw ]</span></p>",
+      "unicodeText": "ਹਉ ਵਿਚਿ ਦਿਤਾ ਹਉ ਵਿਚਿ ਲਇਆ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-19",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "hau ivic KitAw hau ivic gieAw ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>hau ivic KitAw hau ivic gieAw ]</span></p>",
+      "unicodeText": "ਹਉ ਵਿਚਿ ਖਟਿਆ ਹਉ ਵਿਚਿ ਗਇਆ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-20",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "hau ivic sicAwru kUiVAwru ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>hau ivic sicAwru kUiVAwru ]</span></p>",
+      "unicodeText": "ਹਉ ਵਿਚਿ ਸਚਿਆਰੁ ਕੂੜਿਆਰੁ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-21",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "hau ivic pwp puMn vIcwru ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>hau ivic pwp puMn vIcwru ]</span></p>",
+      "unicodeText": "ਹਉ ਵਿਚਿ ਪਾਪ ਪੁੰਨ ਵੀਚਾਰੁ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-22",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "hau ivic nrik surig Avqwru ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>hau ivic nrik surig Avqwru ]</span></p>",
+      "unicodeText": "ਹਉ ਵਿਚਿ ਨਰਕਿ ਸੁਰਗਿ ਅਵਤਾਰੁ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-23",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "hau ivic hsY hau ivic rovY ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>hau ivic hsY hau ivic rovY ]</span></p>",
+      "unicodeText": "ਹਉ ਵਿਚਿ ਹਸੈ ਹਉ ਵਿਚਿ ਰੋਵੈ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-24",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "hau ivic BrIAY hau ivic DovY ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>hau ivic BrIAY hau ivic DovY ]</span></p>",
+      "unicodeText": "ਹਉ ਵਿਚਿ ਭਰੀਐ ਹਉ ਵਿਚਿ ਧੋਵੈ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-25",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "hau ivic jwqI ijnsI KovY ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>hau ivic jwqI ijnsI KovY ]</span></p>",
+      "unicodeText": "ਹਉ ਵਿਚਿ ਜਾਤੀ ਜਿਨਸੀ ਖੋਵੈ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-26",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "hau ivic mUrKu hau ivic isAwxw ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>hau ivic mUrKu hau ivic isAwxw ]</span></p>",
+      "unicodeText": "ਹਉ ਵਿਚਿ ਮੂਰਖੁ ਹਉ ਵਿਚਿ ਸਿਆਣਾ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-27",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "moK mukiq kI swr n jwxw ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>moK mukiq kI swr n jwxw ]</span></p>",
+      "unicodeText": "ਮੋਖ ਮੁਕਤਿ ਕੀ ਸਾਰ ਨ ਜਾਣਾ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-28",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "hau ivic mwieAw hau ivic CwieAw ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>hau ivic mwieAw hau ivic CwieAw ]</span></p>",
+      "unicodeText": "ਹਉ ਵਿਚਿ ਮਾਇਆ ਹਉ ਵਿਚਿ ਛਾਇਆ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-29",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "haumY kir kir jMq aupwieAw ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>haumY kir kir jMq aupwieAw ]</span></p>",
+      "unicodeText": "ਹਉਮੈ ਕਰਿ ਕਰਿ ਜੰਤ ਉਪਾਇਆ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-30",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "haumY bUJY qw dru sUJY ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>haumY bUJY qw dru sUJY ]</span></p>",
+      "unicodeText": "ਹਉਮੈ ਬੂਝੈ ਤਾ ਦਰੁ ਸੂਝੈ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-31",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "igAwn ivhUxw kiQ kiQ lUJY ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>igAwn ivhUxw kiQ kiQ lUJY ]</span></p>",
+      "unicodeText": "ਗਿਆਨ ਵਿਹੂਣਾ ਕਥਿ ਕਥਿ ਲੂਝੈ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-32",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "nwnk hukmI ilKIAY lyKu ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>nwnk hukmI ilKIAY lyKu ]</span></p>",
+      "unicodeText": "ਨਾਨਕ ਹੁਕਮੀ ਲਿਖੀਐ ਲੇਖੁ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-33",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "jyhw vyKih qyhw vyKu ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>jyhw vyKih qyhw vyKu ]</span></p>",
+      "unicodeText": "ਜੇਹਾ ਵੇਖਹਿ ਤੇਹਾ ਵੇਖੁ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-34",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "pMnw 466",
+      "legacyHtml": "<p   class='alignpanna'><span class='fontAnmolLipiThick'>pMnw 466</span></p>",
+      "unicodeText": "ਪੰਨਾ 466",
+      "blockType": "panna"
+    },
+    {
+      "id": "ch03-35",
+      "encoding": "GURM058",
+      "legacyText": "id'I d{ih gksFkjh ;kfjp ;qh r[o{ nzrd d/t ih ~ fJj gqFB ehsk fe @@Fqh j}{o, fJj jT[w? feE'I T[gidh j? s/ fejV/ sohe/ Bkb iKdh j? <## sK T[Zso ftu nkg c[owKT[Id/ jB fe @@GkJh ! jT[w? j[ew Bkb pDkJh rJh j?. fJ;d/ nXhB nkfJnk iht, nkgD/ eowK nB[;ko, iBw woB d/ r/V/ eNdk ofjzdk j?. jT[w? tZvk o'r j?. go GkJh ! fJ; dk dko{ th, f;oiBjko B/, ftu gk fdZsk j?. T[j fJj j? i' T[;dh feqgk j' ikJ/ sK jT[w? t/fVnk iht, r[o{ dk T[gd/F ewkT[D bZr g?Adk j?. fJ; ;kXB ~ eofdnK, iBw woB dk d[Zy d{o j' iKdk j?. BkBe efjzdk j? fe @j/ iB' ! w/oh rZb ;[D'#.",
+      "legacyHtml": "<p  class='alignbody'><span class='fontGurm058'>&nbsp; &nbsp; &nbsp;&nbsp;id&apos;I d{ih gksFkjh ;kfjp ;qh r[o{ nzrd d/t ih ~ fJj gqFB ehsk fe @@Fqh j}{o, fJj jT[w? feE&apos;I T[gidh j? s/ fejV/ sohe/ Bkb iKdh j? &lt;## sK T[Zso ftu nkg c[owKT[Id/ jB fe @@GkJh ! jT[w? j[ew Bkb pDkJh rJh j?. fJ;d/ nXhB nkfJnk iht, nkgD/ eowK nB[;ko, iBw woB d/ r/V/ eNdk ofjzdk j?. jT[w? tZvk o&apos;r j?. go GkJh ! fJ; dk dko{ th, f;oiBjko B/, ftu gk fdZsk j?. T[j fJj j? i&apos; T[;dh feqgk j&apos; ikJ/ sK&nbsp;</span><span class='fontGurm058'>jT[w? t/fVnk iht, r[o{ dk T[gd/F ewkT[D bZr g?Adk j?. fJ; ;kXB ~ eofdnK, iBw woB dk d[Zy d{o j&apos; iKdk j?. BkBe efjzdk j? fe @j/ iB&apos; ! &nbsp;w/oh rZb ;[D&apos;#.</span></p>",
+      "unicodeText": "ਜਦੋਂ ਦੂਜੀ ਪਾਤਸ਼ਾਹੀ ਸਾਹਿਬ ਸ੍ਰੀ ਗੁਰੂ ਅੰਗਦ ਦੇਵ ਜੀ ਨੂੰ ਇਹ ਪ੍ਰਸ਼ਨ ਕੀਤਾ ਕਿ “ਸ਼੍ਰੀ ਹਜ਼ੂਰ, ਇਹ ਹਉਮੈ ਕਿਥੋਂ ਉਪਜਦੀ ਹੈ ਤੇ ਕਿਹੜੇ ਤਰੀਕੇ ਨਾਲ ਜਾਂਦੀ ਹੈ ?” ਤਾਂ ਉੱਤਰ ਵਿਚ ਆਪ ਫੁਰਮਾਂਉਂਦੇ ਹਨ ਕਿ “ਭਾਈ ! ਹਉਮੈ ਹੁਕਮ ਨਾਲ ਬਣਾਈ ਗਈ ਹੈ। ਇਸਦੇ ਅਧੀਨ ਆਇਆ ਜੀਵ, ਆਪਣੇ ਕਰਮਾਂ ਅਨੁਸਾਰ, ਜਨਮ ਮਰਨ ਦੇ ਗੇੜੇ ਕਟਦਾ ਰਹਿੰਦਾ ਹੈ। ਹਉਮੈ ਵੱਡਾ ਰੋਗ ਹੈ। ਪਰ ਭਾਈ ! ਇਸ ਦਾ ਦਾਰੂ ਵੀ, ਸਿਰਜਨਹਾਰ ਨੇ, ਵਿਚ ਪਾ ਦਿੱਤਾ ਹੈ। ਉਹ ਇਹ ਹੈ ਜੋ ਉਸਦੀ ਕ੍ਰਿਪਾ ਹੋ ਜਾਏ ਤਾਂ ਹਉਮੈ ਵੇੜਿਆ ਜੀਵ, ਗੁਰੂ ਦਾ ਉਪਦੇਸ਼ ਕਮਾਉਣ ਲੱਗ ਪੈਂਦਾ ਹੈ। ਇਸ ਸਾਧਨ ਨੂੰ ਕਰਦਿਆਂ, ਜਨਮ ਮਰਨ ਦਾ ਦੁੱਖ ਦੂਰ ਹੋ ਜਾਂਦਾ ਹੈ। ਨਾਨਕ ਕਹਿੰਦਾ ਹੈ ਕਿ ‘ਹੇ ਜਨੋ ! ਮੇਰੀ ਗੱਲ ਸੁਣੋ’।",
+      "blockType": "paragraph"
+    },
+    {
+      "id": "ch03-36",
+      "encoding": "GURM058",
+      "legacyText": ";qh r[o{ BkBe gksFkj ih c[owkT[Id/ B/ fe fi; B/ th nkgDh tZyoh j'Id pDkJh j?, T[j cfVnk frnk ikD'. fco ;qh j}{o cowkT[Id/ jB L- @@Bk w/?I jT[I ~ Xkfonk j? s/ Bkw jh w?I i{BhnK ftu gtKrk.## gqwkD j? L-",
+      "legacyHtml": "<p class='alignbody'><span class='fontGurm058'>&nbsp; &nbsp; &nbsp;&nbsp;;qh r[o{ BkBe gksFkj ih c[owkT[Id/ B/ fe fi; B/ th nkgDh tZyoh j&apos;Id pDkJh j?, T[j cfVnk frnk ikD&apos;. fco ;qh j}{o cowkT[Id/ jB L- @@Bk w/?I jT[I ~ Xkfonk j? s/ Bkw jh w?I i{BhnK ftu gtKrk.## gqwkD j? L-</span></p>",
+      "unicodeText": "ਸ੍ਰੀ ਗੁਰੂ ਨਾਨਕ ਪਾਤਸ਼ਾਹ ਜੀ ਫੁਰਮਾਉਂਦੇ ਨੇ ਕਿ ਜਿਸ ਨੇ ਵੀ ਆਪਣੀ ਵੱਖਰੀ ਹੋਂਦ ਬਣਾਈ ਹੈ, ਉਹ ਫੜਿਆ ਗਿਆ ਜਾਣੋ। ਫਿਰ ਸ੍ਰੀ ਹਜ਼ੂਰ ਫਰਮਾਉਂਦੇ ਹਨ :- “ਨਾ ਮੇੈਂ ਹਉਂ ਨੂੰ ਧਾਰਿਆ ਹੈ ਤੇ ਨਾਮ ਹੀ ਮੈਂ ਜੂਨੀਆਂ ਵਿਚ ਪਵਾਂਗਾ।” ਪ੍ਰਮਾਣ ਹੈ :-",
+      "blockType": "paragraph"
+    },
+    {
+      "id": "ch03-37",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "hoNdw PVIAgu nwnk jwxu ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>hoNdw PVIAgu nwnk jwxu ]</span></p>",
+      "unicodeText": "ਹੋਂਦਾ ਫੜੀਅਗੁ ਨਾਨਕ ਜਾਣੁ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-38",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "nw hau nw mY jUnI pwxu ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>nw hau nw mY jUnI pwxu ]</span></p>",
+      "unicodeText": "ਨਾ ਹਉ ਨਾ ਮੈ ਜੂਨੀ ਪਾਣੁ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-39",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "pMnw 1289",
+      "legacyHtml": "<p   class='alignpanna'><span class='fontAnmolLipiThick'>pMnw 1289</span></p>",
+      "unicodeText": "ਪੰਨਾ 1289",
+      "blockType": "panna"
+    },
+    {
+      "id": "ch03-40",
+      "encoding": "GURM058",
+      "legacyText": "sK s/ G'fbnk ! jT[w? dh ;[osh ~ fsnkr d/. j/ wB ! jT[w? ~ thuko dtkok wko. r[DK ftu'I, fJj ;/qFN r[D Xko. s[e fJj j? L-",
+      "legacyHtml": "<p  class='alignbody'><span class='fontGurm058'>&nbsp; &nbsp; &nbsp;&nbsp;sK s/ G&apos;fbnk ! jT[w? dh ;[osh ~ fsnkr d/. j/ wB ! jT[w? ~ thuko dtkok wko. r[DK ftu&apos;I, fJj ;/qFN r[D Xko. s[e fJj j? L-</span></p>",
+      "unicodeText": "ਤਾਂ ਤੇ ਭੋਲਿਆ ! ਹਉਮੈ ਦੀ ਸੁਰਤੀ ਨੂੰ ਤਿਆਗ ਦੇ। ਹੇ ਮਨ ! ਹਉਮੈ ਨੂੰ ਵੀਚਾਰ ਦਵਾਰਾ ਮਾਰ। ਗੁਣਾਂ ਵਿਚੋਂ, ਇਹ ਸ੍ਰੇਸ਼ਟ ਗੁਣ ਧਾਰ। ਤੁਕ ਇਹ ਹੈ :-",
+      "blockType": "paragraph"
+    },
+    {
+      "id": "ch03-41",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "BoilAw haumY suriq ivswir ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>BoilAw haumY suriq ivswir ]</span></p>",
+      "unicodeText": "ਭੋਲਿਆ ਹਉਮੈ ਸੁਰਤਿ ਵਿਸਾਰਿ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-42",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "haumY mwir bIcwir mn gux ivic guxu lY swir ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>haumY mwir bIcwir mn gux ivic guxu lY swir ]&nbsp;</span></p>",
+      "unicodeText": "ਹਉਮੈ ਮਾਰਿ ਬੀਚਾਰਿ ਮਨ ਗੁਣ ਵਿਚਿ ਗੁਣੁ ਲੈ ਸਾਰਿ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-43",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "pMnw 1168",
+      "legacyHtml": "<p   class='alignpanna'><span class='fontAnmolLipiThick'>pMnw 1168</span></p>",
+      "unicodeText": "ਪੰਨਾ 1168",
+      "blockType": "panna"
+    },
+    {
+      "id": "ch03-44",
+      "encoding": "GURM058",
+      "legacyText": "id sKJh iht-fJ;soh ftu'I, jT[w? BjhI iKdh, sd sKJh T[j gqG{-ezs ftu BjhI ;ek ;edh Gkt jT[[w? dh Bftosh, ezs ftZu fwbkT[Idh j? sK iht-fJ;soh fgnko/ BT[fBXK d/ Gzvko/ ~ gk b?Adh j?. :Ek L-",
+      "legacyHtml": "<p  class='alignbody'><span class='fontGurm058'>&nbsp; &nbsp; &nbsp;&nbsp;id sKJh iht-fJ;soh ftu&apos;I, jT[w? BjhI iKdh, sd sKJh T[j gqG{-ezs ftu BjhI ;ek ;edh Gkt jT[[w? dh Bftosh, ezs ftZu fwbkT[Idh j? sK iht-fJ;soh fgnko/ BT[fBXK d/ Gzvko/ ~ gk b?Adh j?. :Ek L-</span></p>",
+      "unicodeText": "ਜਦ ਤਾਂਈ ਜੀਵ-ਇਸਤਰੀ ਵਿਚੋਂ, ਹਉਮੈ ਨਹੀਂ ਜਾਂਦੀ, ਤਦ ਤਾਂਈ ਉਹ ਪ੍ਰਭੂ-ਕੰਤ ਵਿਚ ਨਹੀਂ ਸਕਾ ਸਕਦੀ ਭਾਵ ਹਉਮੈ ਦੀ ਨਵਿਰਤੀ, ਕੰਤ ਵਿੱਚ ਮਿਲਾਉਂਦੀ ਹੈ ਤਾਂ ਜੀਵ-ਇਸਤਰੀ ਪਿਆਰੇ ਨਉਨਿਧਾਂ ਦੇ ਭੰਡਾਰੇ ਨੂੰ ਪਾ ਲੈਂਦੀ ਹੈ। ਯਥਾ :-",
+      "blockType": "paragraph"
+    },
+    {
+      "id": "ch03-45",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "haumY jweI qw kMq smweI ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>haumY jweI qw kMq smweI ]</span></p>",
+      "unicodeText": "ਹਉਮੈ ਜਾਈ ਤਾ ਕੰਤ ਸਮਾਈ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-46",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "qau kwmix ipAwry nv iniD pweI ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>qau kwmix ipAwry nv iniD pweI ]</span></p>",
+      "unicodeText": "ਤਉ ਕਾਮਣਿ ਪਿਆਰੇ ਨਵ ਨਿਧਿ ਪਾਈ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-47",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "pMnw 750",
+      "legacyHtml": "<p   class='alignpanna'><span class='fontAnmolLipiThick'>pMnw 750</span></p>",
+      "unicodeText": "ਪੰਨਾ 750",
+      "blockType": "panna"
+    },
+    {
+      "id": "ch03-48",
+      "encoding": "GURM058",
+      "legacyText": ";qh r[o{ nwodk; ih c[owkT[Id/ jB fe Bkw dk tk;k nzso nksw/ sK jz[dk j? id fe nzdoj[ nkgDh ngDZs rtkJh ikt/. s[e fJj j? L-",
+      "legacyHtml": "<p  class='alignbody'><span class='fontGurm058'>&nbsp; &nbsp; &nbsp;&nbsp;;qh r[o{ nwodk; ih c[owkT[Id/ jB fe Bkw dk tk;k nzso nksw/ sK jz[dk j? id fe nzdoj[ nkgDh ngDZs rtkJh ikt/. s[e fJj j? L-</span></p>",
+      "unicodeText": "ਸ੍ਰੀ ਗੁਰੂ ਅਮਰਦਾਸ ਜੀ ਫੁਰਮਾਉਂਦੇ ਹਨ ਕਿ ਨਾਮ ਦਾ ਵਾਸਾ ਅੰਤਰ ਆਤਮੇ ਤਾਂ ਹੁੰਦਾ ਹੈ ਜਦ ਕਿ ਅੰਦਰਹੁ ਆਪਣੀ ਅਪਣੱਤ ਗਵਾਈ ਜਾਵੇ। ਤੁਕ ਇਹ ਹੈ :-",
+      "blockType": "paragraph"
+    },
+    {
+      "id": "ch03-49",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "nwnk nwmu vsY mn AMqir ivchu Awpu gvweIAY ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>nwnk nwmu vsY mn AMqir ivchu Awpu gvweIAY ]</span></p>",
+      "unicodeText": "ਨਾਨਕ ਨਾਮੁ ਵਸੈ ਮਨ ਅੰਤਰਿ ਵਿਚਹੁ ਆਪੁ ਗਵਾਈਐ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-50",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "pMnw 602",
+      "legacyHtml": "<p   class='alignpanna'><span class='fontAnmolLipiThick'>pMnw 602</span></p>",
+      "unicodeText": "ਪੰਨਾ 602",
+      "blockType": "panna"
+    },
+    {
+      "id": "ch03-51",
+      "encoding": "GURM058",
+      "legacyText": "fJj feT[I < fJ;dk T[Zso ;qh j}{o cowkT[Id/ jB fe Bkw s/ jT[w? dk go;go fto'X j?. d't/ fJe EK BjhI t; ;ed/. :Ek L-",
+      "legacyHtml": "<p  class='alignbody'><span class='fontGurm058'>&nbsp; &nbsp; &nbsp;&nbsp;fJj feT[I &lt; fJ;dk T[Zso ;qh j}{o cowkT[Id/ jB fe Bkw s/ jT[w? dk go;go fto&apos;X j?. d&apos;t/ fJe EK BjhI t; ;ed/. :Ek L-</span></p>",
+      "unicodeText": "ਇਹ ਕਿਉਂ ? ਇਸਦਾ ਉੱਤਰ ਸ੍ਰੀ ਹਜ਼ੂਰ ਫਰਮਾਉਂਦੇ ਹਨ ਕਿ ਨਾਮ ਤੇ ਹਉਮੈ ਦਾ ਪਰਸਪਰ ਵਿਰੋਧ ਹੈ। ਦੋਵੇ ਇਕ ਥਾਂ ਨਹੀਂ ਵਸ ਸਕਦੇ। ਯਥਾ :-",
+      "blockType": "paragraph"
+    },
+    {
+      "id": "ch03-52",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "haumY nwvY nwil ivroDu hY duie n vsih iek Twie ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>haumY nwvY nwil ivroDu hY duie n vsih iek Twie ]</span></p>",
+      "unicodeText": "ਹਉਮੈ ਨਾਵੈ ਨਾਲਿ ਵਿਰੋਧੁ ਹੈ ਦੁਇ ਨ ਵਸਹਿ ਇਕ ਠਾਇ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-53",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "pMnw 560",
+      "legacyHtml": "<p   class='alignpanna'><span class='fontAnmolLipiThick'>pMnw 560</span></p>",
+      "unicodeText": "ਪੰਨਾ 560",
+      "blockType": "panna"
+    },
+    {
+      "id": "ch03-54",
+      "encoding": "GURM058",
+      "legacyText": "us[okJhnK s/ f;nkDgK Bkb, gqG{ dk fwbkg n;zGt j?. fijk fe j/mbk gqwkD f;ZX eodk j? L-",
+      "legacyHtml": "<p  class='alignbody'><span class='fontGurm058'>&nbsp; &nbsp; &nbsp;&nbsp;us[okJhnK s/ f;nkDgK Bkb, gqG{ dk fwbkg n;zGt j?. fijk fe j/mbk gqwkD f;ZX eodk j? L-</span></p>",
+      "unicodeText": "ਚਤੁਰਾਈਆਂ ਤੇ ਸਿਆਣਪਾਂ ਨਾਲ, ਪ੍ਰਭੂ ਦਾ ਮਿਲਾਪ ਅਸੰਭਵ ਹੈ। ਜਿਹਾ ਕਿ ਹੇਠਲਾ ਪ੍ਰਮਾਣ ਸਿੱਧ ਕਰਦਾ ਹੈ :-",
+      "blockType": "paragraph"
+    },
+    {
+      "id": "ch03-55",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "Awpu gvweIAY qw shu pweIAY Aauru kYsI cqurweI ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>Awpu gvweIAY qw shu pweIAY Aauru kYsI cqurweI ]</span></p>",
+      "unicodeText": "ਆਪੁ ਗਵਾਈਐ ਤਾ ਸਹੁ ਪਾਈਐ ਅਉਰੁ ਕੈਸੀ ਚਤੁਰਾਈ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-56",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "pMnw 722",
+      "legacyHtml": "<p   class='alignpanna'><span class='fontAnmolLipiThick'>pMnw 722</span></p>",
+      "unicodeText": "ਪੰਨਾ 722",
+      "blockType": "panna"
+    },
+    {
+      "id": "ch03-57",
+      "encoding": "GURM058",
+      "legacyText": "fJe/oK, ;kfjp ;qh r[o{ noiB d/t ih ~ ifrnk;k Gkt tkb/ f;ZyK B/ gqFB ehsk fe @@gqG{ fwbkg dk okj dZ;'<##. sK T[Zso ;qh j}{o B/ fJzi fdZsk L-",
+      "legacyHtml": "<p  class='alignbody'><span class='fontGurm058'>&nbsp; &nbsp; &nbsp;&nbsp;fJe/oK, ;kfjp ;qh r[o{ noiB d/t ih ~ ifrnk;k Gkt tkb/ f;ZyK B/ gqFB ehsk fe @@gqG{ fwbkg dk okj dZ;&apos;&lt;##. sK T[Zso ;qh j}{o B/ fJzi fdZsk L-</span></p>",
+      "unicodeText": "ਇਕੇਰਾਂ, ਸਾਹਿਬ ਸ੍ਰੀ ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਜੀ ਨੂੰ ਜਗਿਆਸਾ ਭਾਵ ਵਾਲੇ ਸਿੱਖਾਂ ਨੇ ਪ੍ਰਸ਼ਨ ਕੀਤਾ ਕਿ “ਪ੍ਰਭੂ ਮਿਲਾਪ ਦਾ ਰਾਹ ਦੱਸੋ?”। ਤਾਂ ਉੱਤਰ ਸ੍ਰੀ ਹਜ਼ੂਰ ਨੇ ਇੰਜ ਦਿੱਤਾ :-",
+      "blockType": "paragraph"
+    },
+    {
+      "id": "ch03-58",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "sunhu shyrI imln bwq khau",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>sunhu shyrI imln bwq khau</span></p>",
+      "unicodeText": "ਸੁਨਹੁ ਸਹੇਰੀ ਮਿਲਨ ਬਾਤ ਕਹਉ",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-59",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "sgro AhM imtwvhu qau Gr hI lwlnu pwvhu ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>sgro AhM imtwvhu qau Gr hI lwlnu pwvhu ]</span></p>",
+      "unicodeText": "ਸਗਰੋ ਅਹੰ ਮਿਟਾਵਹੁ ਤਉ ਘਰ ਹੀ ਲਾਲਨੁ ਪਾਵਹੁ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-60",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "pMnw 830",
+      "legacyHtml": "<p   class='alignpanna'><span class='fontAnmolLipiThick'>pMnw 830</span></p>",
+      "unicodeText": "ਪੰਨਾ 830",
+      "blockType": "panna"
+    },
+    {
+      "id": "ch03-61",
+      "encoding": "AnmolLipiThick + GURM058",
+      "legacyText": "Bwv ArQ :- j/ r[of;Zy ;j/bhU ! w?I gqG{ fwbkg dh rb efjzdk jK, T[j fJj j? fe ;zg{oB jT[w?I ~ fwNk d/t', sK s[;hA nkgD/ fjod/ nzdo jh, fgnko/ gqG{ ~ gk bt'rhnK.",
+      "legacyHtml": "<p  class='alignbody'><span class='fontAnmolLipiThick'>&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;Bwv ArQ :-&nbsp;</span><span class='fontGurm058'>j/ r[of;Zy ;j/bhU ! w?I gqG{ fwbkg dh rb efjzdk jK, T[j fJj j? fe ;zg{oB jT[w?I ~ fwNk d/t&apos;, sK s[;hA nkgD/ fjod/ nzdo jh, fgnko/ gqG{ ~ gk bt&apos;rhnK.</span></p>",
+      "unicodeText": "ਭਾਵ ਅਰਥ :- ਹੇ ਗੁਰਸਿੱਖ ਸਹੇਲੀਓ ! ਮੈਂ ਪ੍ਰਭੂ ਮਿਲਾਪ ਦੀ ਗਲ ਕਹਿੰਦਾ ਹਾਂ, ਉਹ ਇਹ ਹੈ ਕਿ ਸੰਪੂਰਨ ਹਉਮੈਂ ਨੂੰ ਮਿਟਾ ਦੇਵੋ, ਤਾਂ ਤੁਸੀਂ ਆਪਣੇ ਹਿਰਦੇ ਅੰਦਰ ਹੀ, ਪਿਆਰੇ ਪ੍ਰਭੂ ਨੂੰ ਪਾ ਲਵੋਗੀਆਂ।",
+      "blockType": "paragraph"
+    },
+    {
+      "id": "ch03-62",
+      "encoding": "GURM058",
+      "legacyText": "fJe tkoh, fJ;/ soQK d/ j'o gqFB d/ T[Zso ftZu, ;qh r[o{ noiB d/t ih B/ c[owkfJnk, id fe T[BQK ~ g[ZS j'Jh fe L-",
+      "legacyHtml": "<p  class='alignbody'><span class='fontGurm058'>&nbsp; &nbsp; &nbsp;&nbsp;fJe tkoh, fJ;/ soQK d/ j&apos;o gqFB d/ T[Zso ftZu, ;qh r[o{ noiB d/t ih B/ c[owkfJnk, id fe T[BQK ~ g[ZS j&apos;Jh fe L-</span></p>",
+      "unicodeText": "ਇਕ ਵਾਰੀ, ਇਸੇ ਤਰ੍ਹਾਂ ਦੇ ਹੋਰ ਪ੍ਰਸ਼ਨ ਦੇ ਉੱਤਰ ਵਿੱਚ, ਸ੍ਰੀ ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਜੀ ਨੇ ਫੁਰਮਾਇਆ, ਜਦ ਕਿ ਉਨ੍ਹਾਂ ਨੂੰ ਪੁੱਛ ਹੋਈ ਕਿ :-",
+      "blockType": "paragraph"
+    },
+    {
+      "id": "ch03-63",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "mY dishu mwrgu sMqho ikau pRBU imlweIAw ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>mY dishu mwrgu sMqho ikau pRBU imlweIAw ]</span></p>",
+      "unicodeText": "ਮੈ ਦਸਿਹੁ ਮਾਰਗੁ ਸੰਤਹੋ ਕਿਉ ਪ੍ਰਭੂ ਮਿਲਾਈਆ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-64",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "mnu Ariphu haumY qjhu iequ pMiQ julweIAw ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>mnu Ariphu haumY qjhu iequ pMiQ julweIAw ]</span></p>",
+      "unicodeText": "ਮਨੁ ਅਰਪਿਹੁ ਹਉਮੈ ਤਜਹੁ ਇਤੁ ਪੰਥਿ ਜੁਲਾਈਆ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-65",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "pMnw 1098",
+      "legacyHtml": "<p   class='alignpanna'><span class='fontAnmolLipiThick'>pMnw 1098</span></p>",
+      "unicodeText": "ਪੰਨਾ 1098",
+      "blockType": "panna"
+    },
+    {
+      "id": "ch03-66",
+      "encoding": "AnmolLipiThick + GURM058",
+      "legacyText": "Bwv ArQ :- gqG{ wkor dk Yz{YkT{ g[Sdk j?, @@fe ;zsj[! ! w?~ gqG[ fwbkg dk o;sk dZ;' <## T[Zso ftu j[ew jz[dk j? fe @@GkJh ! wB ~ nog d/, s/ jT[w? ~ fsnkr d/. fJ; o;s/ s/ s[fonK, gqG{ dk fwbkg j' iKdk j?.##",
+      "legacyHtml": "<p  class='alignbody'><span class='fontAnmolLipiThick'>&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;Bwv ArQ :-&nbsp;</span><span class='fontGurm058'>gqG{ wkor dk Yz{YkT{ g[Sdk j?, @@fe ;zsj[! ! w?~ gqG[ fwbkg dk o;sk dZ;&apos; &lt;## T[Zso ftu j[ew jz[dk j? fe @@GkJh ! wB ~ nog d/, s/ jT[w? ~ fsnkr d/. fJ; o;s/ s/ s[fonK, gqG{ dk fwbkg j&apos; iKdk j?.##</span></p>",
+      "unicodeText": "ਭਾਵ ਅਰਥ :- ਪ੍ਰਭੂ ਮਾਰਗ ਦਾ ਢੂੰਢਾਊ ਪੁਛਦਾ ਹੈ, “ਕਿ ਸੰਤਹੁ! ! ਮੈਨੂੰ ਪ੍ਰਭੁ ਮਿਲਾਪ ਦਾ ਰਸਤਾ ਦੱਸੋ ?” ਉੱਤਰ ਵਿਚ ਹੁਕਮ ਹੁੰਦਾ ਹੈ ਕਿ “ਭਾਈ ! ਮਨ ਨੂੰ ਅਰਪ ਦੇ, ਤੇ ਹਉਮੈ ਨੂੰ ਤਿਆਗ ਦੇ। ਇਸ ਰਸਤੇ ਤੇ ਤੁਰਿਆਂ, ਪ੍ਰਭੂ ਦਾ ਮਿਲਾਪ ਹੋ ਜਾਂਦਾ ਹੈ।”",
+      "blockType": "paragraph"
+    },
+    {
+      "id": "ch03-67",
+      "encoding": "GURM058",
+      "legacyText": "fJe Bkw dh gqkgsh dh sVg oZyD tkbh fpqsh, nB[Gt d/ d/F nZgVh j'Jh ~ g[ZSdh j?, @@w?I ;'jkr wkDB tkbh ;'jkrD ~ g[ZSdh jK fe s[;hI fet/I w/ok fgnkok gqG{ gkfJnk j? <## T[Zso ftu Bkw o;kfJD fpqsh nkydh j?, @@w/o/ T[gfo ;ku/ B/ fwjo ehsh j?, id fe w?I nkgDh w/o-s/o SZv fdZsh. j/ G?D ih ! s[;hI ;kok sB, wB s/ ihT[ joh ~ ;wogD eo d/t'. fJ; wkor s/ N[fonK, nkgDk gqG{, fwjo dh Bio eoe/ t/y/rk sK s[jkvh i'fs, gqG{ i'fs Bkb fwb ikJ/rh.## gqwkD fJj j? La",
+      "legacyHtml": "<p  class='alignbody'><span class='fontGurm058'>&nbsp; &nbsp; &nbsp;&nbsp;fJe Bkw dh gqkgsh dh sVg oZyD tkbh fpqsh, nB[Gt d/ d/F nZgVh j&apos;Jh ~ g[ZSdh j?, @@w?I ;&apos;jkr wkDB tkbh ;&apos;jkrD ~ g[ZSdh jK fe s[;hI fet/I w/ok fgnkok gqG{ gkfJnk j? &lt;## T[Zso ftu Bkw o;kfJD fpqsh nkydh j?, @@w/o/ T[gfo ;ku/ B/ fwjo ehsh j?, id fe w?I nkgDh w/o-s/o SZv fdZsh. j/ G?D ih ! s[;hI ;kok sB, wB s/ ihT[ joh ~ ;wogD eo d/t&apos;. fJ; wkor s/ N[fonK, nkgDk gqG{, fwjo dh Bio eoe/ t/y/rk sK s[jkvh i&apos;fs, gqG{ i&apos;fs Bkb fwb ikJ/rh.## gqwkD fJj j? La</span></p>",
+      "unicodeText": "ਇਕ ਨਾਮ ਦੀ ਪ੍ਰਾਪਤੀ ਦੀ ਤੜਪ ਰੱਖਣ ਵਾਲੀ ਬ੍ਰਿਤੀ, ਅਨੁਭਵ ਦੇ ਦੇਸ਼ ਅੱਪੜੀ ਹੋਈ ਨੂੰ ਪੁੱਛਦੀ ਹੈ, “ਮੈਂ ਸੋਹਾਗ ਮਾਣਨ ਵਾਲੀ ਸੋਹਾਗਣ ਨੂੰ ਪੁੱਛਦੀ ਹਾਂ ਕਿ ਤੁਸੀਂ ਕਿਵੇਂ ਮੇਰਾ ਪਿਆਰਾ ਪ੍ਰਭੂ ਪਾਇਆ ਹੈ ?” ਉੱਤਰ ਵਿਚ ਨਾਮ ਰਸਾਇਣ ਬ੍ਰਿਤੀ ਆਖਦੀ ਹੈ, “ਮੇਰੇ ਉਪਰਿ ਸਾਚੇ ਨੇ ਮਿਹਰ ਕੀਤੀ ਹੈ, ਜਦ ਕਿ ਮੈਂ ਆਪਣੀ ਮੇਰ-ਤੇਰ ਛੱਡ ਦਿੱਤੀ। ਹੇ ਭੈਣ ਜੀ ! ਤੁਸੀਂ ਸਾਰਾ ਤਨ, ਮਨ ਤੇ ਜੀਉ ਹਰੀ ਨੂੰ ਸਮਰਪਣ ਕਰ ਦੇਵੋ। ਇਸ ਮਾਰਗ ਤੇ ਟੁਰਿਆਂ, ਆਪਣਾ ਪ੍ਰਭੂ, ਮਿਹਰ ਦੀ ਨਜਰ ਕਰਕੇ ਵੇਖੇਗਾ ਤਾਂ ਤੁਹਾਡੀ ਜੋਤਿ, ਪ੍ਰਭੂ ਜੋਤਿ ਨਾਲ ਮਿਲ ਜਾਏਗੀ।” ਪ੍ਰਮਾਣ ਇਹ ਹੈ :",
+      "blockType": "paragraph"
+    },
+    {
+      "id": "ch03-68",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "hau jwie puCw sohwg suhwgix qusI ikau ipru pwieAVw pRBu myrw ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>hau jwie puCw sohwg suhwgix qusI ikau ipru pwieAVw pRBu myrw ]</span></p>",
+      "unicodeText": "ਹਉ ਜਾਇ ਪੁਛਾ ਸੋਹਾਗ ਸੁਹਾਗਣਿ ਤੁਸੀ ਕਿਉ ਪਿਰੁ ਪਾਇਅੜਾ ਪ੍ਰਭੁ ਮੇਰਾ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-69",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "mY aUpir ndir krI ipir swcY mY CoifAVw myrw qyrw ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>mY aUpir ndir krI ipir swcY mY CoifAVw myrw qyrw ]</span></p>",
+      "unicodeText": "ਮੈ ਊਪਰਿ ਨਦਰਿ ਕਰੀ ਪਿਰਿ ਸਾਚੈ ਮੈ ਛੋਡਿਅੜਾ ਮੇਰਾ ਤੇਰਾ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-70",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "sBu mnu qnu jIau krhu hir pRB kw iequ mwrig BYxy imlIAY ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>sBu mnu qnu jIau krhu hir pRB kw iequ mwrig BYxy imlIAY ]</span></p>",
+      "unicodeText": "ਸਭੁ ਮਨੁ ਤਨੁ ਜੀਉ ਕਰਹੁ ਹਰਿ ਪ੍ਰਭ ਕਾ ਇਤੁ ਮਾਰਗਿ ਭੈਣੇ ਮਿਲੀਐ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-71",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "AwpnVw pRBu ndir kir dyKY nwnk joiq joqI rlIAY ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>AwpnVw pRBu ndir kir dyKY nwnk joiq joqI rlIAY ]</span></p>",
+      "unicodeText": "ਆਪਨੜਾ ਪ੍ਰਭੁ ਨਦਰਿ ਕਰਿ ਦੇਖੈ ਨਾਨਕ ਜੋਤਿ ਜੋਤੀ ਰਲੀਐ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-72",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "pMnw 561",
+      "legacyHtml": "<p   class='alignpanna'><span class='fontAnmolLipiThick'>pMnw 561</span></p>",
+      "unicodeText": "ਪੰਨਾ 561",
+      "blockType": "panna"
+    },
+    {
+      "id": "ch03-73",
+      "encoding": "GURM058",
+      "legacyText": "fJ; gqwkD s'A fJj G[b/yk d{o jz[dk j? fe Bdo, Gkt pyFF, n?t/A BjhI jz[dh. pyFF bJh gksq pDB tk;s/ T[gokbk eoBk g?Adk j?. T[j j? fe sB, wB s/ ihT[ joh ~ nogB eoB/ g?Ad/ jB, sK gqG{ fwjo dh fdqFNh eodk j?-n?t/I BjhI. gkgK Bkb t/jV/ j'J/ nky SZvd/ jB fe @@fwjo j'Jh sK Bkw dh gqkgsh j' ikT{. fpBK fwjo e[M BjhI pDdk.## T[j fJ; r[o{ do;kJ/ f;XKs ~ rj[ Bkb thukoB. fBo;zd/j, fwjo fpBK Bkw dh gqkgsh BjhI. go fwjo bJh, r[o do;kfJnk j[ew wzBDk }o{oh j?. j[D fJj sK ;gFN j' frnk j?, fe id sKJh ngDZs j? sd sKJh Bkw ;kfynks BjhI jz[dk. j[D Bkw gorN eoB bJh, i' ;kXB r[owfs c[owkT[Idh j?, fdZs/ iKd/ jB L-",
+      "legacyHtml": "<p  class='alignbody'><span class='fontGurm058'>&nbsp; &nbsp; &nbsp;&nbsp;fJ; gqwkD s&apos;A fJj G[b/yk d{o jz[dk j? fe Bdo, Gkt pyFF, n?t/A BjhI jz[dh. pyFF bJh gksq pDB tk;s/ T[gokbk eoBk g?Adk j?. T[j j? fe sB, wB s/ ihT[ joh ~ nogB eoB/ g?Ad/ jB, sK gqG{ fwjo dh fdqFNh eodk j?-n?t/I BjhI. gkgK Bkb t/jV/ j&apos;J/ nky SZvd/ jB fe @@fwjo j&apos;Jh sK Bkw dh gqkgsh j&apos; ikT{. fpBK fwjo e[M BjhI pDdk.## T[j fJ; r[o{ do;kJ/ f;XKs ~ rj[ Bkb thukoB. fBo;zd/j, fwjo fpBK Bkw dh gqkgsh BjhI. go fwjo bJh, r[o do;kfJnk j[ew wzBDk }o{oh j?. j[D fJj sK ;gFN j&apos; frnk j?, fe id sKJh ngDZs j? sd sKJh Bkw ;kfynks BjhI jz[dk. j[D Bkw gorN eoB bJh, i&apos; ;kXB r[owfs c[owkT[Idh j?, fdZs/ iKd/ jB L-</span></p>",
+      "unicodeText": "ਇਸ ਪ੍ਰਮਾਣ ਤੋਂ ਇਹ ਭੁਲੇਖਾ ਦੂਰ ਹੁੰਦਾ ਹੈ ਕਿ ਨਦਰ, ਭਾਵ ਬਖਸ਼ਸ਼, ਐਵੇਂ ਨਹੀਂ ਹੁੰਦੀ। ਬਖਸ਼ਸ਼ ਲਈ ਪਾਤ੍ਰ ਬਣਨ ਵਾਸਤੇ ਉਪਰਾਲਾ ਕਰਨਾ ਪੈਂਦਾ ਹੈ। ਉਹ ਹੈ ਕਿ ਤਨ, ਮਨ ਤੇ ਜੀਉ ਹਰੀ ਨੂੰ ਅਰਪਨ ਕਰਨੇ ਪੈਂਦੇ ਹਨ, ਤਾਂ ਪ੍ਰਭੂ ਮਿਹਰ ਦੀ ਦ੍ਰਿਸ਼ਟੀ ਕਰਦਾ ਹੈ-ਐਵੇਂ ਨਹੀਂ। ਪਾਪਾਂ ਨਾਲ ਵੇਹੜੇ ਹੋਏ ਆਖ ਛੱਡਦੇ ਹਨ ਕਿ “ਮਿਹਰ ਹੋਈ ਤਾਂ ਨਾਮ ਦੀ ਪ੍ਰਾਪਤੀ ਹੋ ਜਾਊ। ਬਿਨਾਂ ਮਿਹਰ ਕੁਝ ਨਹੀਂ ਬਣਦਾ।” ਉਹ ਇਸ ਗੁਰੂ ਦਰਸਾਏ ਸਿਧਾਂਤ ਨੂੰ ਗਹੁ ਨਾਲ ਵੀਚਾਰਨ। ਨਿਰਸੰਦੇਹ, ਮਿਹਰ ਬਿਨਾਂ ਨਾਮ ਦੀ ਪ੍ਰਾਪਤੀ ਨਹੀਂ। ਪਰ ਮਿਹਰ ਲਈ, ਗੁਰ ਦਰਸਾਇਆ ਹੁਕਮ ਮੰਨਣਾ ਜ਼ਰੂਰੀ ਹੈ। ਹੁਣ ਇਹ ਤਾਂ ਸਪਸ਼ਟ ਹੋ ਗਿਆ ਹੈ, ਕਿ ਜਦ ਤਾਂਈ ਅਪਣੱਤ ਹੈ ਤਦ ਤਾਂਈ ਨਾਮ ਸਾਖਿਆਤ ਨਹੀਂ ਹੁੰਦਾ। ਹੁਣ ਨਾਮ ਪਰਗਟ ਕਰਨ ਲਈ, ਜੋ ਸਾਧਨ ਗੁਰਮਤਿ ਫੁਰਮਾਉਂਦੀ ਹੈ, ਦਿੱਤੇ ਜਾਂਦੇ ਹਨ :-",
+      "blockType": "paragraph"
+    },
+    {
+      "id": "ch03-74",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "haumY mwieAw mohxI dUjY lgY jwie ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>haumY mwieAw mohxI dUjY lgY jwie ]</span></p>",
+      "unicodeText": "ਹਉਮੈ ਮਾਇਆ ਮੋਹਣੀ ਦੂਜੈ ਲਗੈ ਜਾਇ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-75",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "nw ieh mwrI n mrY nw ieh hit ivkwie ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>nw ieh mwrI n mrY nw ieh hit ivkwie ]</span></p>",
+      "unicodeText": "ਨਾ ਇਹ ਮਾਰੀ ਨ ਮਰੈ ਨਾ ਇਹ ਹਟਿ ਵਿਕਾਇ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-76",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "gur kY sbid prjwlIAY qw ieh ivchu jwie ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>gur kY sbid prjwlIAY qw ieh ivchu jwie ]</span></p>",
+      "unicodeText": "ਗੁਰ ਕੈ ਸਬਦਿ ਪਰਜਾਲੀਐ ਤਾ ਇਹ ਵਿਚਹੁ ਜਾਇ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-77",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "qnu mnu hovY aujlw nwmu vsY min Awie ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>qnu mnu hovY aujlw nwmu vsY min Awie ]</span></p>",
+      "unicodeText": "ਤਨੁ ਮਨੁ ਹੋਵੈ ਉਜਲਾ ਨਾਮੁ ਵਸੈ ਮਨਿ ਆਇ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-78",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "nwnk mwieAw kw mwrxu sbdu hY",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>nwnk mwieAw kw mwrxu sbdu hY</span></p>",
+      "unicodeText": "ਨਾਨਕ ਮਾਇਆ ਕਾ ਮਾਰਣੁ ਸਬਦੁ ਹੈ",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-79",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "gurmuiK pwieAw jwie ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>gurmuiK pwieAw jwie ]</span></p>",
+      "unicodeText": "ਗੁਰਮੁਖਿ ਪਾਇਆ ਜਾਇ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-80",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "pMnw 853",
+      "legacyHtml": "<p   class='alignpanna'><span class='fontAnmolLipiThick'>pMnw 853</span></p>",
+      "unicodeText": "ਪੰਨਾ 853",
+      "blockType": "panna"
+    },
+    {
+      "id": "ch03-81",
+      "encoding": "AnmolLipiThick + GURM058",
+      "legacyText": "Bwv ArQ :- jT[w? wkfJnk w'jDh j?. fJ;d/ gGkt j/m nkfJnk iht, wkfJnk d/ gsh ~ SZv e/, d{i/ gk;/ bZr iKdk j?. fJj wkoh j'Jh BjhI wodh j?, s/ Bk jh fe;/ jZNh s/ ftedh j? fe t/u d/JhJ/. fJj jT[w?, r[o{ d/ Fpd d/ d[nkok ;kVh iKdh j?. sK fJj ftuj[ ubh iKdh j?. fJ; d/ ikD dk f;ZNk fJj jz[dk j?, fe sB s/ wB gftsq j' iKd/ jB, s/ Bkw dk tk;k wB ftu j' iKdk j?. j/ BkBe ! wkfJnk dk wkoB r[o Fpd j?, go fJj Fpd, r[of;y pD eo gkfJnk iKdk j?.",
+      "legacyHtml": "<p  class='alignbody'><span class='fontAnmolLipiThick'>&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;Bwv ArQ :-&nbsp;</span><span class='fontGurm058'>jT[w? wkfJnk w&apos;jDh j?. fJ;d/ gGkt j/m nkfJnk iht, wkfJnk d/ gsh ~ SZv e/, d{i/ gk;/ bZr iKdk j?. fJj wkoh j&apos;Jh BjhI wodh j?, s/ Bk jh fe;/ jZNh s/ ftedh j? fe t/u d/JhJ/. fJj jT[w?, r[o{ d/ Fpd d/ d[nkok ;kVh iKdh j?. sK fJj ftuj[ ubh iKdh j?. fJ; d/ ikD dk f;ZNk fJj jz[dk j?, fe sB s/ wB gftsq j&apos; iKd/ jB, s/ Bkw dk tk;k wB ftu j&apos; iKdk j?. j/ BkBe ! wkfJnk dk wkoB r[o Fpd j?, go fJj Fpd, r[of;y pD eo gkfJnk iKdk j?.</span></p>",
+      "unicodeText": "ਭਾਵ ਅਰਥ :- ਹਉਮੈ ਮਾਇਆ ਮੋਹਣੀ ਹੈ। ਇਸਦੇ ਪਭਾਵ ਹੇਠ ਆਇਆ ਜੀਵ, ਮਾਇਆ ਦੇ ਪਤੀ ਨੂੰ ਛੱਡ ਕੇ, ਦੂਜੇ ਪਾਸੇ ਲੱਗ ਜਾਂਦਾ ਹੈ। ਇਹ ਮਾਰੀ ਹੋਈ ਨਹੀਂ ਮਰਦੀ ਹੈ, ਤੇ ਨਾ ਹੀ ਕਿਸੇ ਹੱਟੀ ਤੇ ਵਿਕਦੀ ਹੈ ਕਿ ਵੇਚ ਦੇਈਏ। ਇਹ ਹਉਮੈ, ਗੁਰੂ ਦੇ ਸ਼ਬਦ ਦੇ ਦੁਆਰਾ ਸਾੜੀ ਜਾਂਦੀ ਹੈ। ਤਾਂ ਇਹ ਵਿਚਹੁ ਚਲੀ ਜਾਂਦੀ ਹੈ। ਇਸ ਦੇ ਜਾਣ ਦਾ ਸਿੱਟਾ ਇਹ ਹੁੰਦਾ ਹੈ, ਕਿ ਤਨ ਤੇ ਮਨ ਪਵਿਤ੍ਰ ਹੋ ਜਾਂਦੇ ਹਨ, ਤੇ ਨਾਮ ਦਾ ਵਾਸਾ ਮਨ ਵਿਚ ਹੋ ਜਾਂਦਾ ਹੈ। ਹੇ ਨਾਨਕ ! ਮਾਇਆ ਦਾ ਮਾਰਨ ਗੁਰ ਸ਼ਬਦ ਹੈ, ਪਰ ਇਹ ਸ਼ਬਦ, ਗੁਰਸਿਖ ਬਣ ਕਰ ਪਾਇਆ ਜਾਂਦਾ ਹੈ।",
+      "blockType": "paragraph"
+    },
+    {
+      "id": "ch03-82",
+      "encoding": "GURM058",
+      "legacyText": "T[sb/ fby/ gqwkD ftu, jT[w? d/ wkoB dk ;kXB, fBo{gD j?. ;kXB fJj j? fe id r[o{ d/ Fpd Bkb, fJj jT[w? ;V iKdh j? s/ Bkw wB nzdo t; iKdk j?. j[D gqFB T[mdk j? fe r[o{ dk Fpd eh j? < fJj gqFB id ;kfjp ;qh r[o{ noiB d/t ih d/ g/F j'fJnk, sK i' T[Zso ;qh j}{o B/ fdZsk, T[j j/mK nzfes j? L-",
+      "legacyHtml": "<p  class='alignbody'><span class='fontGurm058'>&nbsp; &nbsp; &nbsp;&nbsp;T[sb/ fby/ gqwkD ftu, jT[w? d/ wkoB dk ;kXB, fBo{gD j?. ;kXB fJj j? fe id r[o{ d/ Fpd Bkb, fJj jT[w? ;V iKdh j? s/ Bkw wB nzdo t; iKdk j?. j[D gqFB T[mdk j? fe r[o{ dk Fpd eh j? &lt; fJj gqFB id ;kfjp ;qh r[o{ noiB d/t ih d/ g/F j&apos;fJnk, sK i&apos; T[Zso ;qh j}{o B/ fdZsk, T[j j/mK nzfes j? L-</span></p>",
+      "unicodeText": "ਉਤਲੇ ਲਿਖੇ ਪ੍ਰਮਾਣ ਵਿਚ, ਹਉਮੈ ਦੇ ਮਾਰਨ ਦਾ ਸਾਧਨ, ਨਿਰੂਪਣ ਹੈ। ਸਾਧਨ ਇਹ ਹੈ ਕਿ ਜਦ ਗੁਰੂ ਦੇ ਸ਼ਬਦ ਨਾਲ, ਇਹ ਹਉਮੈ ਸੜ ਜਾਂਦੀ ਹੈ ਤੇ ਨਾਮ ਮਨ ਅੰਦਰ ਵਸ ਜਾਂਦਾ ਹੈ। ਹੁਣ ਪ੍ਰਸ਼ਨ ਉਠਦਾ ਹੈ ਕਿ ਗੁਰੂ ਦਾ ਸ਼ਬਦ ਕੀ ਹੈ ? ਇਹ ਪ੍ਰਸ਼ਨ ਜਦ ਸਾਹਿਬ ਸ੍ਰੀ ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਜੀ ਦੇ ਪੇਸ਼ ਹੋਇਆ, ਤਾਂ ਜੋ ਉੱਤਰ ਸ੍ਰੀ ਹਜ਼ੂਰ ਨੇ ਦਿੱਤਾ, ਉਹ ਹੇਠਾਂ ਅੰਕਿਤ ਹੈ :-",
+      "blockType": "paragraph"
+    },
+    {
+      "id": "ch03-83",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "ibnsY mohu myrw Aru qyrw ibnsY ApnI DwrI ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>ibnsY mohu myrw Aru qyrw ibnsY ApnI DwrI ]</span></p>",
+      "unicodeText": "ਬਿਨਸੈ ਮੋਹੁ ਮੇਰਾ ਅਰੁ ਤੇਰਾ ਬਿਨਸੈ ਅਪਨੀ ਧਾਰੀ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-84",
+      "encoding": "AnmolLipiThick + GurbaniAkharThick",
+      "legacyText": "sMqhu iehw bqwvhu kwrI ] ijqu haumY grbu invwrI ] 1 ] rhwau ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>sMqhu iehw bqwvhu kwrI ] ijqu haumY grbu invwrI ]&nbsp;</span><span class='fontGurbaniAkharThick'>1</span><span class='fontAnmolLipiThick'>&nbsp;] rhwau ]</span></p>",
+      "unicodeText": "ਸੰਤਹੁ ਇਹਾ ਬਤਾਵਹੁ ਕਾਰੀ ॥ ਜਿਤੁ ਹਉਮੈ ਗਰਬੁ ਨਿਵਾਰੀ ॥ ੧ ॥ ਰਹਾਉ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-85",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "srb BUq pwrbRhmu kir mwinAw hovW sgl rynwrI ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>srb BUq pwrbRhmu kir mwinAw hovW sgl rynwrI ]</span></p>",
+      "unicodeText": "ਸਰਬ ਭੂਤ ਪਾਰਬ੍ਰਹਮੁ ਕਰਿ ਮਾਨਿਆ ਹੋਵਾਂ ਸਗਲ ਰੇਨਾਰੀ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-86",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "pyiKE pRB jIau ApunY sMgy cUkY BIiq BRmwrI ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>pyiKE pRB jIau ApunY sMgy cUkY BIiq BRmwrI ]</span></p>",
+      "unicodeText": "ਪੇਖਿਓ ਪ੍ਰਭ ਜੀਉ ਅਪੁਨੈ ਸੰਗੇ ਚੂਕੈ ਭੀਤਿ ਭ੍ਰਮਾਰੀ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-87",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "pMnw 616",
+      "legacyHtml": "<p   class='alignpanna'><span class='fontAnmolLipiThick'>pMnw 616</span></p>",
+      "unicodeText": "ਪੰਨਾ 616",
+      "blockType": "panna"
+    },
+    {
+      "id": "ch03-88",
+      "encoding": "AnmolLipiThick + GURM058 + Arial",
+      "legacyText": "Bwv ArQ :- j/ ;zsj[ ! w/o s/o s/ w'j fet/I d{o j'tD < nkgDh XkoBk (Self Willedness) fet/I fpB;? < feogk eoe/ fJj th dZ;' fe T[j fejVk eow j?, fi; Bkb jT[w? s/ rop Bkb Go/ j'J/ wB dh, jT[w? o{gh w?b dh Bftosh j' ikJ/ < T[Zso ftu c[owkB j'fJnk fe @GkJh ! i' ;kfonK ftu gqkopqjw ftnkge j?, T[; T[Zs/ @j?# dh GktBk Xko, f;de s/ Go';/ d/ xo nk, fe T[j @j?#. fJj fdqV eo fe T[j ;kfonK ftu j?. ;kfonK ftu T[;dh j'Id dh gqshsh Xko e/ ;kfonK dh X{V j' ik. T[;~ j}{oh ftu jo t/b/ t/y, s/ fJj ;dk ikD, fe T[j s/o/ nzr ;zr j?. fJzi eoB Bkb, Gow dh ezX d{o j' ik;h. fJ; rZb ~ ;dk u/s/ oZyhA, fe L-",
+      "legacyHtml": "<p  class='alignbody'><span class='fontAnmolLipiThick'>&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;Bwv ArQ :-&nbsp;</span><span class='fontGurm058'>j/ ;zsj[ ! w/o s/o s/ w&apos;j fet/I d{o j&apos;tD &lt; nkgDh XkoBk &nbsp;</span><span class='fontArial'>(Self Willedness)</span><span class='fontGurm058'>&nbsp;fet/I fpB;? &lt; feogk eoe/ fJj th dZ;&apos; fe T[j fejVk eow j?, fi; Bkb jT[w? s/ rop Bkb Go/ j&apos;J/ wB dh, jT[w? o{gh w?b dh Bftosh j&apos; ikJ/ &lt; T[Zso ftu c[owkB j&apos;fJnk fe @GkJh ! i&apos; ;kfonK ftu gqkopqjw ftnkge j?, T[; T[Zs/ @j?# dh GktBk Xko, f;de s/ Go&apos;;/ d/ xo nk, fe T[j @j?#. fJj fdqV eo fe T[j ;kfonK ftu j?. ;kfonK ftu T[;dh j&apos;Id dh gqshsh Xko e/ ;kfonK dh X{V j&apos; ik. T[;~ j}{oh ftu jo t/b/ t/y, s/ fJj ;dk ikD, fe T[j s/o/ nzr ;zr j?. fJzi eoB Bkb, Gow dh ezX d{o j&apos; ik;h. fJ; rZb ~ ;dk u/s/ oZyhA, fe L-</span></p>",
+      "unicodeText": "ਭਾਵ ਅਰਥ :- ਹੇ ਸੰਤਹੁ ! ਮੇਰ ਤੇਰ ਤੇ ਮੋਹ ਕਿਵੇਂ ਦੂਰ ਹੋਵਣ ? ਆਪਣੀ ਧਾਰਨਾ (Self Willedness) ਕਿਵੇਂ ਬਿਨਸੈ ? ਕਿਰਪਾ ਕਰਕੇ ਇਹ ਵੀ ਦੱਸੋ ਕਿ ਉਹ ਕਿਹੜਾ ਕਰਮ ਹੈ, ਜਿਸ ਨਾਲ ਹਉਮੈ ਤੇ ਗਰਬ ਨਾਲ ਭਰੇ ਹੋਏ ਮਨ ਦੀ, ਹਉਮੈ ਰੂਪੀ ਮੈਲ ਦੀ ਨਵਿਰਤੀ ਹੋ ਜਾਏ ? ਉੱਤਰ ਵਿਚ ਫੁਰਮਾਨ ਹੋਇਆ ਕਿ ‘ਭਾਈ ! ਜੋ ਸਾਰਿਆਂ ਵਿਚ ਪ੍ਰਾਰਬ੍ਰਹਮ ਵਿਆਪਕ ਹੈ, ਉਸ ਉੱਤੇ ‘ਹੈ’ ਦੀ ਭਾਵਨਾ ਧਾਰ, ਸਿਦਕ ਤੇ ਭਰੋਸੇ ਦੇ ਘਰ ਆ, ਕਿ ਉਹ ‘ਹੈ’। ਇਹ ਦ੍ਰਿੜ ਕਰ ਕਿ ਉਹ ਸਾਰਿਆਂ ਵਿਚ ਹੈ। ਸਾਰਿਆਂ ਵਿਚ ਉਸਦੀ ਹੋਂਦ ਦੀ ਪ੍ਰਤੀਤੀ ਧਾਰ ਕੇ ਸਾਰਿਆਂ ਦੀ ਧੂੜ ਹੋ ਜਾ। ਉਸਨੂੰ ਹਜ਼ੂਰੀ ਵਿਚ ਹਰ ਵੇਲੇ ਵੇਖ, ਤੇ ਇਹ ਸਦਾ ਜਾਣ, ਕਿ ਉਹ ਤੇਰੇ ਅੰਗ ਸੰਗ ਹੈ। ਇੰਜ ਕਰਨ ਨਾਲ, ਭਰਮ ਦੀ ਕੰਧ ਦੂਰ ਹੋ ਜਾਸੀ। ਇਸ ਗੱਲ ਨੂੰ ਸਦਾ ਚੇਤੇ ਰੱਖੀਂ, ਕਿ :-",
+      "blockType": "paragraph"
+    },
+    {
+      "id": "ch03-89",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "gun gwvq qyrI auqris mYlu ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>gun gwvq qyrI auqris mYlu ]</span></p>",
+      "unicodeText": "ਗੁਨ ਗਾਵਤ ਤੇਰੀ ਉਤਰਸਿ ਮੈਲੁ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-90",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "ibnis jwie haumY ibKu PYlu ]",
+      "legacyHtml": "<p   class='alignquote'><span class='fontAnmolLipiThick'>ibnis jwie haumY ibKu PYlu ]</span></p>",
+      "unicodeText": "ਬਿਨਸਿ ਜਾਇ ਹਉਮੈ ਬਿਖੁ ਫੈਲੁ ॥",
+      "blockType": "gurbani-quote"
+    },
+    {
+      "id": "ch03-91",
+      "encoding": "AnmolLipiThick",
+      "legacyText": "pMnw 289",
+      "legacyHtml": "<p   class='alignpanna'><span class='fontAnmolLipiThick'>pMnw 289</span></p>",
+      "unicodeText": "ਪੰਨਾ 289",
+      "blockType": "panna"
+    },
+    {
+      "id": "ch03-92",
+      "encoding": "GURM058",
+      "legacyText": "sK ;kXB fJj j'fJnk, fe gkopqjw gow/Fo ~ ftnkge wzB e/, s/ nkgD/ nzr ;zr ikD e/, T[; d/ r[D rkfJB eoB Bkb, jT[w? BkF j' iKdh j? .",
+      "legacyHtml": "<p  class='alignbody'><span class='fontGurm058'>&nbsp; &nbsp; &nbsp;&nbsp;sK ;kXB fJj j&apos;fJnk, fe gkopqjw gow/Fo ~ ftnkge wzB e/, s/ nkgD/ nzr ;zr ikD e/, T[; d/ r[D rkfJB eoB Bkb, jT[w? BkF j&apos; iKdh j? .</span></p>",
+      "unicodeText": "ਤਾਂ ਸਾਧਨ ਇਹ ਹੋਇਆ, ਕਿ ਪਾਰਬ੍ਰਹਮ ਪਰਮੇਸ਼ਰ ਨੂੰ ਵਿਆਪਕ ਮੰਨ ਕੇ, ਤੇ ਆਪਣੇ ਅੰਗ ਸੰਗ ਜਾਣ ਕੇ, ਉਸ ਦੇ ਗੁਣ ਗਾਇਨ ਕਰਨ ਨਾਲ, ਹਉਮੈ ਨਾਸ਼ ਹੋ ਜਾਂਦੀ ਹੈ ।",
+      "blockType": "paragraph"
+    }
+  ]
+}
