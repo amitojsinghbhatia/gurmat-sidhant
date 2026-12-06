@@ -1,9 +1,13 @@
 import type { User } from 'firebase/auth';
 import {
+  clearAuthHint,
   getFirebaseAuth,
   getFirebaseFunctions,
   getFunctionsBaseUrl,
+  hasAuthHint,
+  isAuthRoute,
   isFirebaseConfigured,
+  setAuthHint,
 } from './firebase';
 import {
   clearLocalUserData,
@@ -22,6 +26,11 @@ export interface AuthUser {
   displayName: string | null;
   photoURL: string | null;
   isAdmin: boolean;
+}
+
+export interface OnAuthChangeOptions {
+  /** Force loading Firebase Auth even when `gs_auth_hint` is absent (e.g. on sign-in pages). */
+  eager?: boolean;
 }
 
 export interface SignInLinkResult {
@@ -73,6 +82,20 @@ export interface UserDataExport {
 
 let cachedUser: AuthUser | null = null;
 const mergedSessionUids = new Set<string>();
+const authListeners = new Set<(user: AuthUser | null) => void>();
+let firebaseListenerStarted = false;
+let firebaseAuthResolved = false;
+
+function notifyAuthListeners(user: AuthUser | null): void {
+  cachedUser = user;
+  for (const listener of authListeners) {
+    try {
+      listener(user);
+    } catch {
+      // Isolate subscriber errors
+    }
+  }
+}
 
 async function toAuthUser(fbUser: User | null): Promise<AuthUser | null> {
   if (!fbUser || fbUser.isAnonymous) return null;
@@ -111,6 +134,36 @@ async function ensureSessionMerged(uid: string): Promise<void> {
   if (mergedSessionUids.has(uid)) return;
   mergedSessionUids.add(uid);
   await mergeLocalDataToCloud(uid);
+}
+
+function attachFirebaseAuthListener(): void {
+  if (firebaseListenerStarted || typeof window === 'undefined' || !isFirebaseConfigured()) {
+    return;
+  }
+  firebaseListenerStarted = true;
+
+  void (async () => {
+    const auth = await getFirebaseAuth();
+    if (!auth) {
+      firebaseListenerStarted = false;
+      firebaseAuthResolved = true;
+      notifyAuthListeners(null);
+      return;
+    }
+    const { onAuthStateChanged } = await import('firebase/auth');
+    onAuthStateChanged(auth, async (fbUser) => {
+      const user = await toAuthUser(fbUser);
+      if (user) {
+        setAuthHint();
+        await ensureSessionMerged(user.uid);
+      } else {
+        clearAuthHint();
+        mergedSessionUids.clear();
+      }
+      firebaseAuthResolved = true;
+      notifyAuthListeners(user);
+    });
+  })();
 }
 
 /**
@@ -253,11 +306,13 @@ export async function completeEmailLinkSignIn(
   }
 
   const user = await toAuthUser(credential.user);
-  cachedUser = user;
   if (user) {
+    setAuthHint();
+    attachFirebaseAuthListener();
     await ensureSessionMerged(user.uid);
     void logAuthEventBestEffort('sign_in_success', 'emailLink');
   }
+  notifyAuthListeners(user);
   return user;
 }
 
@@ -279,26 +334,35 @@ export async function signInWithGoogle(): Promise<AuthUser | null> {
 
   const credential = await signInWithPopup(auth, provider);
   const user = await toAuthUser(credential.user);
-  cachedUser = user;
   if (user) {
+    setAuthHint();
+    attachFirebaseAuthListener();
     await ensureSessionMerged(user.uid);
     void logAuthEventBestEffort('sign_in_success', 'google.com');
   }
+  notifyAuthListeners(user);
   return user;
 }
 
 /**
- * Signs out the current user and records a sign_out audit event.
+ * Signs out the current user, clears `gs_auth_hint`, and records a sign_out audit event.
  */
 export async function signOutUser(): Promise<void> {
+  if (!hasAuthHint() && !cachedUser) {
+    clearAuthHint();
+    notifyAuthListeners(null);
+    return;
+  }
+
   const auth = await getFirebaseAuth();
   if (auth?.currentUser && !auth.currentUser.isAnonymous) {
     await logAuthEventBestEffort('sign_out');
     const { signOut } = await import('firebase/auth');
     await signOut(auth);
   }
-  cachedUser = null;
+  clearAuthHint();
   mergedSessionUids.clear();
+  notifyAuthListeners(null);
 }
 
 export function getCurrentUser(): AuthUser | null {
@@ -307,46 +371,49 @@ export function getCurrentUser(): AuthUser | null {
 
 /**
  * Subscribes to authentication state changes.
- * Gracefully invokes `cb(null)` and returns a no-op unsubscribe when unconfigured.
+ * On anonymous content pages when `gs_auth_hint` is absent (and `options.eager` is not set),
+ * returns immediately with `cb(null)` and ZERO Firebase SDK imports.
+ * On `/account`, `/admin`, email-link returns, or when `gs_auth_hint` is set, lazily attaches
+ * Firebase Auth and keeps `gs_auth_hint` synchronized.
  */
-export function onAuthChange(cb: (user: AuthUser | null) => void): () => void {
+export function onAuthChange(
+  cb: (user: AuthUser | null) => void,
+  options?: OnAuthChangeOptions
+): () => void {
   if (typeof window === 'undefined' || !isFirebaseConfigured()) {
     cb(null);
     return () => {};
   }
 
-  let unsubscribed = false;
-  let innerUnsub: (() => void) | null = null;
+  authListeners.add(cb);
 
-  void (async () => {
-    const auth = await getFirebaseAuth();
-    if (!auth || unsubscribed) {
-      if (!unsubscribed) cb(null);
-      return;
+  const shouldLoadFirebase =
+    Boolean(options?.eager) ||
+    hasAuthHint() ||
+    isPendingEmailLinkSignIn() ||
+    isAuthRoute();
+
+  if (!shouldLoadFirebase) {
+    cb(cachedUser);
+  } else {
+    if (firebaseAuthResolved || cachedUser !== null) {
+      cb(cachedUser);
     }
-    const { onAuthStateChanged } = await import('firebase/auth');
-    innerUnsub = onAuthStateChanged(auth, async (fbUser) => {
-      if (unsubscribed) return;
-      const user = await toAuthUser(fbUser);
-      cachedUser = user;
-      if (user) {
-        await ensureSessionMerged(user.uid);
-      }
-      if (!unsubscribed) cb(user);
-    });
-  })();
+    attachFirebaseAuthListener();
+  }
 
   return () => {
-    unsubscribed = true;
-    if (innerUnsub) innerUnsub();
+    authListeners.delete(cb);
   };
 }
 
 /**
  * Checks whether the signed-in user holds the `admin: true` custom claim.
+ * Returns `false` immediately without importing Firebase when anonymous on non-auth routes.
  */
 export async function isAdminUser(): Promise<boolean> {
   if (!isFirebaseConfigured()) return false;
+  if (!hasAuthHint() && !isAuthRoute() && !cachedUser) return false;
   const auth = await getFirebaseAuth();
   const fbUser = auth?.currentUser;
   if (!fbUser || fbUser.isAnonymous) return false;
@@ -361,17 +428,20 @@ export async function isAdminUser(): Promise<boolean> {
 /**
  * DPDP Act / GDPR JSON data export.
  * Exports cloud account data via `exportUserData` callable when signed in,
- * or exports local browser bookmarks/history/playlists when browsing anonymously.
+ * or exports local browser bookmarks/history/playlists when browsing anonymously
+ * (without triggering Firebase imports).
  */
 export async function exportMyData(): Promise<UserDataExport> {
-  const auth = await getFirebaseAuth();
-  if (auth?.currentUser && !auth.currentUser.isAnonymous) {
-    const fns = await getFirebaseFunctions();
-    if (fns) {
-      const { httpsCallable } = await import('firebase/functions');
-      const callable = httpsCallable<undefined, UserDataExport>(fns, 'exportUserData');
-      const result = await callable();
-      return result.data;
+  if (hasAuthHint() || cachedUser) {
+    const auth = await getFirebaseAuth();
+    if (auth?.currentUser && !auth.currentUser.isAnonymous) {
+      const fns = await getFirebaseFunctions();
+      if (fns) {
+        const { httpsCallable } = await import('firebase/functions');
+        const callable = httpsCallable<undefined, UserDataExport>(fns, 'exportUserData');
+        const result = await callable();
+        return result.data;
+      }
     }
   }
 
@@ -389,12 +459,20 @@ export async function exportMyData(): Promise<UserDataExport> {
 /**
  * DPDP Act / GDPR complete account erasure.
  * Deletes all `users/{uid}/**` docs and Firebase Auth user via `deleteUserAccount` callable,
- * clears local cached data, and signs out.
+ * clears local cached data and `gs_auth_hint`, and signs out.
  */
 export async function deleteMyAccount(): Promise<{ deleted: boolean }> {
+  if (!hasAuthHint() && !cachedUser) {
+    clearLocalUserData();
+    clearAuthHint();
+    return { deleted: true };
+  }
+
   const auth = await getFirebaseAuth();
   if (!auth?.currentUser || auth.currentUser.isAnonymous) {
     clearLocalUserData();
+    clearAuthHint();
+    notifyAuthListeners(null);
     return { deleted: true };
   }
 
@@ -408,14 +486,15 @@ export async function deleteMyAccount(): Promise<{ deleted: boolean }> {
   const result = await callable();
 
   clearLocalUserData();
+  clearAuthHint();
   try {
     const { signOut } = await import('firebase/auth');
     await signOut(auth);
   } catch {
     // User already deleted server-side
   }
-  cachedUser = null;
   mergedSessionUids.clear();
+  notifyAuthListeners(null);
 
   return result.data;
 }

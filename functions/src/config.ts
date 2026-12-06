@@ -62,7 +62,7 @@ export function applyCors(req: Request, res: Response): boolean {
  * Validates continueUrl against allowed origins to prevent open-redirect phishing.
  */
 export function resolveSafeContinueUrl(candidate?: string): string {
-  const fallback = `${DEFAULT_APP_URL.replace(/\/$/, '')}/en/account`;
+  const fallback = `${DEFAULT_APP_URL.replace(/\/$/, '')}/pa/account`;
   if (!candidate || typeof candidate !== 'string') {
     return fallback;
   }

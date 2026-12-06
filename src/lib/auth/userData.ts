@@ -1,53 +1,77 @@
-import { getFirebaseAuth, getFirebaseDb } from './firebase';
+import { getFirebaseAuth, getFirebaseDb, hasAuthHint } from './firebase';
 
 export const BOOKMARKS_STORAGE_KEY = 'gs_bookmarks_v1';
 export const HISTORY_STORAGE_KEY = 'gs_history_v1';
 export const PLAYLISTS_STORAGE_KEY = 'gs_playlists_v1';
 export const USER_DATA_CHANGE_EVENT = 'gs:userdata-change';
 
+const LOCAL_HISTORY_THROTTLE_MS = 3_000;
 const HISTORY_CLOUD_THROTTLE_MS = 20_000;
 const MAX_PLAYLIST_TRACKS = 200;
 
+export type BookmarkItemType = 'chapter' | 'recording' | 'book';
+export type HistoryItemType = 'recording' | 'chapter';
+export type ContentLang = 'pa' | 'hi' | 'en';
+
 export interface BookmarkItem {
   id: string;
-  itemType: 'chapter' | 'recording' | 'book';
+  itemType: BookmarkItemType;
   title: string;
   url: string;
   subtitle?: string;
-  lang?: 'pa' | 'hi' | 'en';
+  artist?: string;
+  audioUrl?: string;
+  lang?: ContentLang;
   isFavorite?: boolean;
   createdAt: number;
   updatedAt: number;
 }
 
+export type BookmarkInput = Omit<BookmarkItem, 'createdAt' | 'updatedAt'>;
+
+export interface ToggleBookmarkResult {
+  bookmarked: boolean;
+  item?: BookmarkItem;
+}
+
 export interface HistoryItem {
   id: string;
-  itemType: 'recording' | 'chapter';
+  itemType: HistoryItemType;
   title: string;
+  artist?: string;
   audioUrl?: string;
   url?: string;
-  positionSec: number;
+  positionSec?: number;
   durationSec?: number;
-  lang?: 'pa' | 'hi' | 'en';
+  progressPct?: number;
+  scrollY?: number;
+  lang?: ContentLang;
   updatedAt: number;
 }
 
-export interface PlaylistTrackRef {
+export type HistoryInput = Omit<HistoryItem, 'updatedAt'>;
+export type ReadingProgressInput = Omit<HistoryItem, 'itemType' | 'updatedAt'>;
+
+export interface PlaylistTrack {
   id: string;
   title: string;
   artist?: string;
   audioUrl?: string;
 }
 
+/** Backwards-compatible alias for PlaylistTrack. */
+export type PlaylistTrackRef = PlaylistTrack;
+
 export interface PlaylistItem {
   id: string;
   name: string;
   trackIds: string[];
-  tracks?: PlaylistTrackRef[];
+  tracks?: PlaylistTrack[];
   createdAt: number;
   updatedAt: number;
 }
 
+const lastLocalHistoryWriteMs = new Map<string, number>();
 const lastCloudHistoryWriteMs = new Map<string, number>();
 
 export function toSafeDocId(raw: string): string {
@@ -88,7 +112,12 @@ function emitUserDataChange(section: 'bookmarks' | 'history' | 'playlists' | 'al
   }
 }
 
+/**
+ * Returns the active signed-in UID ONLY when `gs_auth_hint` is present.
+ * When absent, returns `null` immediately with zero Firebase SDK imports.
+ */
 async function getSignedInUid(): Promise<string | null> {
+  if (!hasAuthHint()) return null;
   const auth = await getFirebaseAuth();
   const user = auth?.currentUser;
   if (!user || user.isAnonymous) return null;
@@ -103,6 +132,8 @@ function sanitizeBookmarkForCloud(item: BookmarkItem): Record<string, unknown> {
     title: item.title.slice(0, 300),
     url: item.url.slice(0, 500),
     ...(item.subtitle ? { subtitle: item.subtitle.slice(0, 300) } : {}),
+    ...(item.artist ? { artist: item.artist.slice(0, 200) } : {}),
+    ...(item.audioUrl ? { audioUrl: item.audioUrl.slice(0, 1000) } : {}),
     ...(item.lang ? { lang: item.lang } : {}),
     isFavorite: item.isFavorite ?? true,
     createdAt: item.createdAt,
@@ -110,21 +141,44 @@ function sanitizeBookmarkForCloud(item: BookmarkItem): Record<string, unknown> {
   };
 }
 
+function clampOptionalNumber(
+  value: number | undefined,
+  min: number,
+  max: number
+): number | undefined {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return undefined;
+  return Math.max(min, Math.min(max, value));
+}
+
 function sanitizeHistoryForCloud(item: HistoryItem): Record<string, unknown> {
   const safeId = toSafeDocId(item.id);
-  const clampedPos = Math.max(0, Math.min(86400, Number(item.positionSec) || 0));
-  const clampedDur =
-    typeof item.durationSec === 'number' && Number.isFinite(item.durationSec)
-      ? Math.max(0, Math.min(86400, item.durationSec))
-      : undefined;
+  const clampedPos = clampOptionalNumber(item.positionSec, 0, 86400);
+  const clampedDur = clampOptionalNumber(item.durationSec, 0, 86400);
+  const clampedPct = clampOptionalNumber(item.progressPct, 0, 100);
+  const clampedScrollY = clampOptionalNumber(item.scrollY, 0, 1_000_000);
+
+  const hasAnyProgress =
+    clampedPos !== undefined || clampedPct !== undefined || clampedScrollY !== undefined;
+
   return {
     id: safeId,
     itemType: item.itemType,
     title: item.title.slice(0, 300),
+    ...(item.artist ? { artist: item.artist.slice(0, 200) } : {}),
     ...(item.audioUrl ? { audioUrl: item.audioUrl.slice(0, 1000) } : {}),
     ...(item.url ? { url: item.url.slice(0, 500) } : {}),
-    positionSec: clampedPos,
+    ...(clampedPos !== undefined
+      ? { positionSec: clampedPos }
+      : !hasAnyProgress && item.itemType === 'recording'
+        ? { positionSec: 0 }
+        : {}),
     ...(clampedDur !== undefined ? { durationSec: clampedDur } : {}),
+    ...(clampedPct !== undefined
+      ? { progressPct: clampedPct }
+      : !hasAnyProgress && item.itemType === 'chapter'
+        ? { progressPct: 0 }
+        : {}),
+    ...(clampedScrollY !== undefined ? { scrollY: clampedScrollY } : {}),
     ...(item.lang ? { lang: item.lang } : {}),
     updatedAt: item.updatedAt,
   };
@@ -189,9 +243,7 @@ export async function isBookmarked(id: string): Promise<boolean> {
   }
 }
 
-export async function upsertBookmark(
-  input: Omit<BookmarkItem, 'createdAt' | 'updatedAt'>
-): Promise<BookmarkItem> {
+export async function upsertBookmark(input: BookmarkInput): Promise<BookmarkItem> {
   const now = Date.now();
   const safeId = toSafeDocId(input.id);
   const existing = readLocalArray<BookmarkItem>(BOOKMARKS_STORAGE_KEY);
@@ -249,9 +301,7 @@ export async function removeBookmark(id: string): Promise<void> {
   emitUserDataChange('bookmarks');
 }
 
-export async function toggleBookmark(
-  input: Omit<BookmarkItem, 'createdAt' | 'updatedAt'>
-): Promise<{ bookmarked: boolean; item?: BookmarkItem }> {
+export async function toggleBookmark(input: BookmarkInput): Promise<ToggleBookmarkResult> {
   const already = await isBookmarked(input.id);
   if (already) {
     await removeBookmark(input.id);
@@ -262,7 +312,7 @@ export async function toggleBookmark(
 }
 
 // ---------------------------------------------------------------------------
-// Listening History & Resume Playback (20s throttled Firestore writes)
+// Listening & Reading History / Resume (3s local throttle, 20s cloud throttle)
 // ---------------------------------------------------------------------------
 
 export async function getHistory(limitCount = 50): Promise<HistoryItem[]> {
@@ -290,6 +340,13 @@ export async function getHistory(limitCount = 50): Promise<HistoryItem[]> {
   return readLocalArray<HistoryItem>(HISTORY_STORAGE_KEY)
     .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
     .slice(0, limitCount);
+}
+
+export async function getLatestHistoryByType(
+  itemType: HistoryItemType
+): Promise<HistoryItem | null> {
+  const history = await getHistory(50);
+  return history.find((item) => item.itemType === itemType) ?? null;
 }
 
 export async function getResumePosition(id: string): Promise<HistoryItem | null> {
@@ -320,26 +377,38 @@ export async function getResumePosition(id: string): Promise<HistoryItem | null>
 }
 
 /**
- * Records playback/reading resume position.
- * Always updates localStorage immediately; writes to Firestore at most once every 20s
- * unless `options.immediate === true` (e.g., on pause or track switch).
+ * Records playback or chapter reading resume position.
+ * Throttles localStorage writes to 3s and Firestore writes to 20s per item
+ * unless `options.immediate === true` (e.g., on pause, track switch, or pagehide).
  */
 export async function recordPlaybackProgress(
-  input: Omit<HistoryItem, 'updatedAt'>,
+  input: HistoryInput,
   options?: { immediate?: boolean }
 ): Promise<void> {
   const now = Date.now();
   const safeId = toSafeDocId(input.id);
+  const clampedPos = clampOptionalNumber(input.positionSec, 0, 86400);
+  const clampedDur = clampOptionalNumber(input.durationSec, 0, 86400);
+  const clampedPct = clampOptionalNumber(input.progressPct, 0, 100);
+  const clampedScrollY = clampOptionalNumber(input.scrollY, 0, 1_000_000);
+
   const item: HistoryItem = {
     ...input,
     id: safeId,
-    positionSec: Math.max(0, Math.min(86400, Number(input.positionSec) || 0)),
+    ...(clampedPos !== undefined ? { positionSec: clampedPos } : {}),
+    ...(clampedDur !== undefined ? { durationSec: clampedDur } : {}),
+    ...(clampedPct !== undefined ? { progressPct: clampedPct } : {}),
+    ...(clampedScrollY !== undefined ? { scrollY: clampedScrollY } : {}),
     updatedAt: now,
   };
 
-  const existing = readLocalArray<HistoryItem>(HISTORY_STORAGE_KEY);
-  const next = [item, ...existing.filter((h) => toSafeDocId(h.id) !== safeId)].slice(0, 100);
-  writeLocalArray(HISTORY_STORAGE_KEY, next);
+  const lastLocalWrite = lastLocalHistoryWriteMs.get(safeId) ?? 0;
+  if (options?.immediate || now - lastLocalWrite >= LOCAL_HISTORY_THROTTLE_MS) {
+    lastLocalHistoryWriteMs.set(safeId, now);
+    const existing = readLocalArray<HistoryItem>(HISTORY_STORAGE_KEY);
+    const next = [item, ...existing.filter((h) => toSafeDocId(h.id) !== safeId)].slice(0, 100);
+    writeLocalArray(HISTORY_STORAGE_KEY, next);
+  }
 
   const uid = await getSignedInUid();
   if (!uid) {
@@ -347,8 +416,8 @@ export async function recordPlaybackProgress(
     return;
   }
 
-  const lastWrite = lastCloudHistoryWriteMs.get(safeId) ?? 0;
-  if (!options?.immediate && now - lastWrite < HISTORY_CLOUD_THROTTLE_MS) {
+  const lastCloudWrite = lastCloudHistoryWriteMs.get(safeId) ?? 0;
+  if (!options?.immediate && now - lastCloudWrite < HISTORY_CLOUD_THROTTLE_MS) {
     return;
   }
 
@@ -363,6 +432,16 @@ export async function recordPlaybackProgress(
   } catch {
     // Keep local progress
   }
+}
+
+/**
+ * Convenience helper for recording chapter reading resume state (`itemType: 'chapter'`).
+ */
+export async function recordReadingProgress(
+  input: ReadingProgressInput,
+  options?: { immediate?: boolean }
+): Promise<void> {
+  return recordPlaybackProgress({ ...input, itemType: 'chapter' }, options);
 }
 
 export async function clearHistoryItem(id: string): Promise<void> {
@@ -417,7 +496,7 @@ export async function getPlaylists(): Promise<PlaylistItem[]> {
 
 export async function createPlaylist(
   name: string,
-  initialTracks: PlaylistTrackRef[] = []
+  initialTracks: PlaylistTrack[] = []
 ): Promise<PlaylistItem> {
   const now = Date.now();
   const cleanName = name.trim().slice(0, 120) || 'My Playlist';
@@ -495,7 +574,7 @@ export async function updatePlaylist(
 
 export async function addTrackToPlaylist(
   playlistId: string,
-  track: PlaylistTrackRef
+  track: PlaylistTrack
 ): Promise<PlaylistItem | null> {
   const playlists = await getPlaylists();
   const target = playlists.find((p) => toSafeDocId(p.id) === toSafeDocId(playlistId));
@@ -554,8 +633,8 @@ export async function deletePlaylist(id: string): Promise<void> {
 // ---------------------------------------------------------------------------
 
 /**
- * Merges anonymous localStorage bookmarks, listening history, and playlists into
- * `users/{uid}/*` on sign-in using newest-timestamp wins and playlist track union.
+ * Merges anonymous localStorage bookmarks, listening/reading history, and playlists
+ * into `users/{uid}/*` on sign-in using newest-timestamp wins and playlist track union.
  */
 export async function mergeLocalDataToCloud(uid: string): Promise<{
   bookmarksMerged: number;
@@ -579,11 +658,7 @@ export async function mergeLocalDataToCloud(uid: string): Promise<{
     const { collection, doc, getDocs, setDoc } = await import('firebase/firestore');
 
     // Ensure user profile doc exists with safe fields
-    await setDoc(
-      doc(db, 'users', uid),
-      { updatedAt: Date.now() },
-      { merge: true }
-    );
+    await setDoc(doc(db, 'users', uid), { updatedAt: Date.now() }, { merge: true });
 
     // 1. Merge bookmarks
     const cloudBookmarksSnap = await getDocs(collection(db, 'users', uid, 'bookmarks'));
@@ -595,15 +670,22 @@ export async function mergeLocalDataToCloud(uid: string): Promise<{
       const safeId = toSafeDocId(lb.id);
       const cb = cloudBookmarks.get(safeId);
       if (!cb || (lb.updatedAt || 0) > (cb.updatedAt || 0)) {
-        const normalized: BookmarkItem = { ...lb, id: safeId };
-        await setDoc(doc(db, 'users', uid, 'bookmarks', safeId), sanitizeBookmarkForCloud(normalized));
+        const normalized: BookmarkItem = {
+          ...lb,
+          id: safeId,
+          itemType: lb.itemType || 'chapter',
+        };
+        await setDoc(
+          doc(db, 'users', uid, 'bookmarks', safeId),
+          sanitizeBookmarkForCloud(normalized)
+        );
         cloudBookmarks.set(safeId, normalized);
         bookmarksMerged += 1;
       }
     }
     writeLocalArray(BOOKMARKS_STORAGE_KEY, Array.from(cloudBookmarks.values()));
 
-    // 2. Merge listening history
+    // 2. Merge listening & reading history
     const cloudHistorySnap = await getDocs(collection(db, 'users', uid, 'history'));
     const cloudHistory = new Map<string, HistoryItem>();
     for (const d of cloudHistorySnap.docs) {
@@ -613,7 +695,11 @@ export async function mergeLocalDataToCloud(uid: string): Promise<{
       const safeId = toSafeDocId(lh.id);
       const ch = cloudHistory.get(safeId);
       if (!ch || (lh.updatedAt || 0) > (ch.updatedAt || 0)) {
-        const normalized: HistoryItem = { ...lh, id: safeId };
+        const normalized: HistoryItem = {
+          ...lh,
+          id: safeId,
+          itemType: lh.itemType || 'recording',
+        };
         await setDoc(doc(db, 'users', uid, 'history', safeId), sanitizeHistoryForCloud(normalized));
         cloudHistory.set(safeId, normalized);
         historyMerged += 1;
@@ -632,7 +718,10 @@ export async function mergeLocalDataToCloud(uid: string): Promise<{
       const cp = cloudPlaylists.get(safeId);
       if (!cp) {
         const normalized: PlaylistItem = { ...lp, id: safeId };
-        await setDoc(doc(db, 'users', uid, 'playlists', safeId), sanitizePlaylistForCloud(normalized));
+        await setDoc(
+          doc(db, 'users', uid, 'playlists', safeId),
+          sanitizePlaylistForCloud(normalized)
+        );
         cloudPlaylists.set(safeId, normalized);
         playlistsMerged += 1;
       } else if ((lp.updatedAt || 0) > (cp.updatedAt || 0)) {
@@ -640,7 +729,7 @@ export async function mergeLocalDataToCloud(uid: string): Promise<{
           0,
           MAX_PLAYLIST_TRACKS
         );
-        const trackMap = new Map<string, PlaylistTrackRef>();
+        const trackMap = new Map<string, PlaylistTrack>();
         for (const t of [...(cp.tracks ?? []), ...(lp.tracks ?? [])]) {
           trackMap.set(t.id, t);
         }
@@ -672,6 +761,7 @@ export function clearLocalUserData(): void {
     window.localStorage.removeItem(BOOKMARKS_STORAGE_KEY);
     window.localStorage.removeItem(HISTORY_STORAGE_KEY);
     window.localStorage.removeItem(PLAYLISTS_STORAGE_KEY);
+    lastLocalHistoryWriteMs.clear();
     lastCloudHistoryWriteMs.clear();
   } catch {
     // Ignore

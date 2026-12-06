@@ -3,6 +3,8 @@ import type { Auth } from 'firebase/auth';
 import type { Firestore } from 'firebase/firestore';
 import type { Functions } from 'firebase/functions';
 
+export const AUTH_HINT_STORAGE_KEY = 'gs_auth_hint';
+
 export interface FirebaseConfig {
   apiKey: string;
   authDomain: string;
@@ -25,6 +27,47 @@ function readEnv(): Record<string, string | undefined> {
   } catch {
     return {};
   }
+}
+
+/**
+ * Synchronous hint stored in localStorage while a user is signed in.
+ * Allows anonymous pages (home, chapters, kirtan) to short-circuit cleanly
+ * without ever downloading `firebase/app`, `firebase/auth`, or `firebase/firestore`.
+ */
+export function hasAuthHint(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.localStorage.getItem(AUTH_HINT_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function setAuthHint(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(AUTH_HINT_STORAGE_KEY, '1');
+  } catch {
+    // Ignore storage quota or private mode failures
+  }
+}
+
+export function clearAuthHint(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.removeItem(AUTH_HINT_STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+/**
+ * Returns true on dedicated auth/admin routes where Firebase Auth should load eagerly
+ * even when `gs_auth_hint` is not yet set.
+ */
+export function isAuthRoute(pathname?: string): boolean {
+  const path = pathname ?? (typeof window !== 'undefined' ? window.location.pathname : '');
+  return /(^|\/)(account|admin)(\/|$)/.test(path);
 }
 
 export function getFirebaseConfig(): FirebaseConfig | null {
