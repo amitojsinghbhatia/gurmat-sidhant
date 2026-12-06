@@ -1,13 +1,15 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import UiText from '../../components/UiText.astro';
-import { getAuthors, getCategories } from '../../lib/catalog';
+import { getAuthors, getBooks, getRecordings } from '../../lib/catalog';
 import { getChapters } from '../../lib/content';
 import {
+  LANG_META,
   SUPPORTED_LANGS,
   toIndicNumerals,
   UI_CHROME,
   type ContentLang,
+  type DualLabel,
 } from '../../lib/i18n';
 
 export function getStaticPaths() {
@@ -16,25 +18,83 @@ export function getStaticPaths() {
 
 const lang = Astro.params.lang as ContentLang;
 const t = UI_CHROME[lang];
+const nativeLangName = LANG_META[lang].nativeName;
 const chapters = await getChapters(lang);
 const authors = getAuthors();
-const categories = getCategories();
-const featuredCategories = categories.filter((c) => c.authorId !== null).slice(0, 6);
+const recordingsCount = getRecordings().length;
+const booksCount = getBooks().length;
+
+const AUTHOR_TRIBUTE_BIOS: Record<string, Record<ContentLang, DualLabel>> = {
+  'dr-kartar-singh-ji': {
+    pa: {
+      en: 'Medical practitioner, Gurmat scholar, and author of Gurmat De Moolik Sidhant; devoted his life to selfless Gurmat prachar and Naam Abhyas across India and abroad.',
+      native:
+        'ਮੈਡੀਕਲ ਡਾਕਟਰ, ਗੁਰਮਤਿ ਦੇ ਖੋਜੀ ਵਿਦਵਾਨ ਅਤੇ “ਗੁਰਮਤਿ ਦੇ ਮੂਲਿਕ ਸਿਧਾਂਤ” ਦੇ ਲੇਖਕ; ਜਿਨ੍ਹਾਂ ਨੇ ਆਪਣਾ ਸਾਰਾ ਜੀਵਨ ਨਿਸ਼ਕਾਮ ਗੁਰਮਤਿ ਪ੍ਰਚਾਰ ਅਤੇ ਨਾਮ ਅਭਿਆਸ ਲਈ ਅਰਪਣ ਕੀਤਾ।',
+    },
+    hi: {
+      en: 'Medical practitioner, Gurmat scholar, and author of Gurmat De Moolik Sidhant; devoted his life to selfless Gurmat prachar and Naam Abhyas across India and abroad.',
+      native:
+        'मेडिकल डॉक्टर, गुरमत के विद्वान एवं “गुरमत के मौलिक सिद्धांत” के लेखक; जिन्होंने अपना संपूर्ण जीवन निष्काम गुरमत प्रचार और नाम अभ्यास को अर्पित किया।',
+    },
+  },
+  's-baljeet-singh-ji': {
+    pa: {
+      en: 'Close associate of Dr. Kartar Singh Ji who carried forward his legacy of Gurmat Vichar, Kirtan, and Gurbani commentaries including Japji and Sukhmani Steek.',
+      native:
+        'ਡਾ. ਕਰਤਾਰ ਸਿੰਘ ਜੀ ਦੇ ਕਰੀਬੀ ਸਹਿਯੋਗੀ, ਜਿਨ੍ਹਾਂ ਨੇ ਗੁਰਮਤਿ ਵਿਚਾਰ, ਕੀਰਤਨ ਅਤੇ ਜਪੁਜੀ ਤੇ ਸੁਖਮਨੀ ਸਟੀਕ ਰਾਹੀਂ ਉਨ੍ਹਾਂ ਦੀ ਵਿਰਾਸਤ ਨੂੰ ਅੱਗੇ ਵਧਾਇਆ।',
+    },
+    hi: {
+      en: 'Close associate of Dr. Kartar Singh Ji who carried forward his legacy of Gurmat Vichar, Kirtan, and Gurbani commentaries including Japji and Sukhmani Steek.',
+      native:
+        'डॉ. करतार सिंह जी के निकटतम सहयोगी, जिन्होंने गुरमत विचार, कीर्तन तथा जपुजी व सुखमनी सटीक द्वारा उनकी विरासत को आगे बढ़ाया।',
+    },
+  },
+};
 ---
 
 <BaseLayout lang={lang} title={t.siteTitleNative} activeNav="home" pagefindIndex={false}>
   <section class="hero-devotional">
     <p class="hero-mangal">{t.mangal}</p>
     <h1 class="hero-title">{t.siteTitleNative}</h1>
-    <div class="hero-actions">
-      <a class="btn btn-primary" href={`/${lang}/books/intro`}>
-        <UiText label={t.home.readCta} />
-      </a>
-      <a class="btn" href={`/${lang}/kirtan`}>
-        <UiText label={t.home.kirtanCta} />
-      </a>
-    </div>
   </section>
+
+  <nav
+    class="hero-doorways"
+    data-testid="home-doorways"
+    aria-label={t.home.doorwaysLabel.en}
+    data-label-en={t.home.doorwaysLabel.en}
+    data-label-native={t.home.doorwaysLabel.native}
+  >
+    <a class="doorway-card" href="#chapters">
+      <span class="doorway-card__kicker"><UiText label={t.home.doorwayRead.kicker} /></span>
+      <span class="doorway-card__title"><UiText label={t.home.doorwayRead.title} /></span>
+      <span class="doorway-card__meta">
+        {chapters.length}{' '}
+        <UiText label={t.home.doorwayRead.meta} />
+      </span>
+      <span class="doorway-card__arrow" aria-hidden="true">↓</span>
+    </a>
+
+    <a class="doorway-card" href={`/${lang}/kirtan`}>
+      <span class="doorway-card__kicker"><UiText label={t.home.doorwayKirtan.kicker} /></span>
+      <span class="doorway-card__title"><UiText label={t.home.doorwayKirtan.title} /></span>
+      <span class="doorway-card__meta">
+        {recordingsCount}{' '}
+        <UiText label={t.home.doorwayKirtan.meta} />
+      </span>
+      <span class="doorway-card__arrow" aria-hidden="true">→</span>
+    </a>
+
+    <a class="doorway-card" href={`/${lang}/books`}>
+      <span class="doorway-card__kicker"><UiText label={t.home.doorwayBooks.kicker} /></span>
+      <span class="doorway-card__title"><UiText label={t.home.doorwayBooks.title} /></span>
+      <span class="doorway-card__meta">
+        {booksCount}{' '}
+        <UiText label={t.home.doorwayBooks.meta} />
+      </span>
+      <span class="doorway-card__arrow" aria-hidden="true">→</span>
+    </a>
+  </nav>
 
   <section
     class="continue-row"
@@ -49,7 +109,286 @@ const featuredCategories = categories.filter((c) => c.authorId !== null).slice(0
   >
   </section>
 
-  <section class="home-section" aria-labelledby="home-toc-heading">
+  <section class="home-section" aria-labelledby="home-authors-heading">
+    <div class="section-header">
+      <h2 id="home-authors-heading">
+        <UiText label={t.home.authorsHeading} />
+      </h2>
+    </div>
+
+    <div class="authors-tribute" data-testid="home-authors">
+      {
+        authors.map((author) => {
+          const authorNative = lang === 'hi' ? author.nameHi : author.namePa;
+          const bioLabel = AUTHOR_TRIBUTE_BIOS[author.slug]?.[lang];
+          const datesText = author.brief ? author.brief.replace(/(\d{4})-(\d{4})/, '$1–$2') : '';
+          return (
+            <article class="author-card-tribute">
+              {author.imageUrl && (
+                <div class="author-portrait-wrap">
+                  <img
+                    class="author-portrait"
+                    src={author.imageUrl}
+                    alt={authorNative}
+                    width="240"
+                    height="300"
+                    loading="eager"
+                    decoding="async"
+                  />
+                </div>
+              )}
+              <div class="author-tribute__body">
+                <h3 class="author-tribute__name">
+                  {authorNative}
+                  {author.nameRoman && author.nameRoman !== authorNative && (
+                    <span class="roman-sub" lang="en">{author.nameRoman}</span>
+                  )}
+                </h3>
+                {datesText && <p class="author-tribute__dates" lang="en">{datesText}</p>}
+                {bioLabel && (
+                  <p class="author-tribute__bio">
+                    <UiText label={bioLabel} />
+                  </p>
+                )}
+                <div class="author-tribute__links">
+                  <a href={`/${lang}/kirtan#${author.slug}`}>
+                    <UiText label={t.home.authorKirtanLink} /> →
+                  </a>
+                  <a href={`/${lang}/books`}>
+                    <UiText label={t.home.authorBooksLink} /> →
+                  </a>
+                </div>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </section>
+
+  <section
+    class="home-section home-intro"
+    data-testid="home-intro"
+    data-intro-tabs-root
+    aria-labelledby="home-intro-heading"
+  >
+    <div class="home-intro__header">
+      <h2 id="home-intro-heading">
+        <UiText label={t.home.introHeading} />
+      </h2>
+      <div
+        class="intro-lang-tabs"
+        role="tablist"
+        aria-label={t.home.introHeading.en}
+        data-label-en={t.home.introHeading.en}
+        data-label-native={t.home.introHeading.native}
+      >
+        <button
+          type="button"
+          id="home-intro-tab-native"
+          class="intro-lang-tab is-active"
+          role="tab"
+          aria-selected="true"
+          aria-controls="home-intro-panel-native"
+          data-intro-tab="native"
+          data-testid="intro-tab-native"
+        >
+          {nativeLangName}
+        </button>
+        <button
+          type="button"
+          id="home-intro-tab-en"
+          class="intro-lang-tab"
+          role="tab"
+          aria-selected="false"
+          aria-controls="home-intro-panel-en"
+          tabindex="-1"
+          data-intro-tab="en"
+          data-testid="intro-tab-en"
+        >
+          English
+        </button>
+      </div>
+    </div>
+
+    <div
+      id="home-intro-panel-native"
+      class="intro-body"
+      role="tabpanel"
+      aria-labelledby="home-intro-tab-native"
+      data-intro-panel="native"
+      lang={lang}
+    >
+      {
+        lang === 'pa' ? (
+          <>
+            <p>
+              ਸਿੱਖ ਧਰਮ ਗੁਰਮਤਿ ਅਨੁਸਾਰ ਚੱਲਣ ਦਾ ਪ੍ਰਚਾਰ ਕਰਦਾ ਹੈ। ਇਹ ਧਰਮ ਸੱਚ ਅਤੇ ਅਸੀਮ ਵਾਹਿਗੁਰੂ ਤਕ ਅੱਪੜਨ
+              ਦਾ ਸਚਾ ਮਾਰਗ ਹੈ। ਗੁਰਮਤਿ ਸਿਰਫ਼ ਅਧਿਆਤਮਿਕ ਜੀਵਨ ਵਾਸਤੇ ਹੀ ਰਾਹ ਨਹੀਂ ਦੱਸਦੀ ਸਗੋਂ ਮਨੋਵਿਗਿਆਨਕ,
+              ਦਾਰਸ਼ਨਿਕ ਤੇ ਬੌਧਿਕ ਕਸੌਟੀਆਂ ਤੇ ਵੀ ਖਰਾ ਉਤਰਨ ਲਈ ਮਾਰਗ ਦਰਸ਼ਨ ਕਰਦੀ ਹੈ। ਇਹ ਪ੍ਰੇਮਾ-ਭਗਤੀ ਵਾਲਾ
+              ਮੱਤ ਹੈ ਔਰ ਇਸ ਮਾਰਗ ਤੇ ਤੁਰਨ ਲਈ ਗ੍ਰਹਿਸਤ ਜੀਵਨ ਦੇ ਤਿਆਗ ਦੀ ਲੋੜ ਨਹੀਂ ਸਗੋਂ ਨਾਮ ਜਪਣਾ, ਕਿਰਤ
+              ਕਰਣੀ ਤੇ ਵੰਡ ਛੱਕਣ ਦੇ ਸਿਧਾਂਤ ਨੂੰ ਅਪਣਾਉਣ ਦੀ ਸਿੱਖਿਆ ਦਿੰਦਾ ਹੈ। ਗੁਰਮਤਿ ਵਿੱਚ ਕਰਮ-ਕਾਂਡ ਦੀ ਕੋਈ
+              ਥਾਂ ਨਹੀਂ ਹੈ।
+            </p>
+            <p>
+              ਗੁਰੂ ਨਾਨਕ ਦੇਵ ਜੀ ਤੋਂ ਲੈ ਕੇ ਦਸਵੀਂ ਪਾਤਸ਼ਾਹੀ ਤੱਕ, ਸਾਰੇ ਗੁਰੂ ਸਾਹਿਬਾਨ ਜੀ ਨੇ ਗੁਰਬਾਣੀ (ਰੱਬੀ
+              ਬਾਣੀ) ਨੂੰ ਹੀ ਆਪਣਾ ਗੁਰੂ ਬਣਾਇਆ ਹੈ ਤੇ ਅੱਗੋਂ ਮਨੁੱਖ ਜਾਤੀ ਨੂੰ ਵੀ ਇਸ ਬਾਣੀ ਦੇ ਲੜ ਲਾਇਆ ਤਾਂ ਜੋ
+              ਭੇਖੀ ਗੁਰੂ, ਸੰਤ, ਮਹੰਤ, ਡੇਰੇਦਾਰ, ਲੋਕਾਂ ਨੂੰ ਭਰਮ ਭਰਾਂਤੀਆਂ ਵਿੱਚ ਨਾ ਫਸਾ ਸਕਣ। ਗੁਰੂ ਸਾਹਿਬਾਨ
+              ਨੇ ਭਾਰਤੀ ਸਮਾਜ ਵਿੱਚ ਪ੍ਰਚਲਤ ਰੀਤੀ ਰਿਵਾਜ, ਭਰਮ, ਕਰਮ ਕਾਂਡ ਤੇ ਅੰਧ ਵਿਸ਼ਵਾਸ ਦੇ ਖਾਤਮੇ ਲਈ
+              ਪਰਾਓਪਕਾਰੀ ਕੰਮ ਕੀਤੇ। ਓਹਨਾਂ ਨੇ ਮੂਰਤੀ ਪੂਜਾ ਦੀ ਥਾਂ ਇੱਕ ਨਿਰੰਕਾਰ ਦੀ ਅਰਾਧਨਾ ਕਰਨ ਤੇ ਬੱਲ ਦਿੱਤਾ।
+            </p>
+            <p>
+              ਅੱਜ ਅਸੀਂ ਆਪਣੇ ਵਡਮੁੱਲੇ ਤੇ ਗੋਰਵਮਈ ਵਿਰਸੇ ਤੋਂ ਅਵੇਸਲੇ ਹੋ ਰਹੇ ਹਾਂ। ਅਸੀਂ ਫਿਰ ਓਹਨਾਂ ਭਰਮ
+              ਭਰਾਂਤੀਆਂ, ਫ਼ਜ਼ੂਲ ਕਰਮ ਕਾਂਡਾਂ, ਰਸਮ ਰਿਵਾਜਾਂ ਹੋਰ ਅੰਧ ਵਿਸ਼ਵਾਸ ਦੀ ਦਲਦਲ ਵਿੱਚ ਫ਼ਸ ਚੁੱਕੇ ਹਾਂ।
+              ਇਸ ਲਈ ਅਜੋਕੇ ਸਮੇਂ ਵਿੱਚ ਗੁਰਮਤਿ ਦੇ ਸਹੀ ਪਰਚਾਰ ਦੀ ਡਾਢੀ ਲੋੜ ਹੈ।
+            </p>
+            <p>
+              ਇਸ ਵੈੱਬਸਾਈਟ ਦਾ ਵੀ ਇਹੀ ਮਨੋਰਥ ਹੈ। ਇਸ ਕੰਮ ਦੇ ਪਿੱਛੇ ਪ੍ਰੇਰਣਾ ਦਾ ਵੱਡਾ ਸਰੋਤ, ਡਾਕਟਰ ਕਰਤਾਰ
+              ਸਿੰਘ ਜੀ (1903–1980) ਦੀ ਗੁਰਮਤਿ ਪ੍ਰਚਾਰ ਲਈ ਕੀਤੀ ਗਈ ਅਥਕ ਸੇਵਾ ਹੈ। ਡਾਕਟਰ ਕਰਤਾਰ ਸਿੰਘ ਜੀ
+              ਇੱਕ ਮੈਡੀਕਲ ਡਾਕਟਰ ਹੋਣ ਦੇ ਨਾਲ ਨਾਲ ਗੁਰਮਤਿ ਦੇ ਖੋਜੀ, ਅਨੁਭਵੀ ਵਿਦਵਾਨ, ਤੇ ਨਾਮ ਬਾਣੀ ਦੇ ਰਸੀਏ
+              ਸਨ। ਓਹਨਾਂ ਨੇ ਆਪਣਾ ਪੂਰਾ ਜੀਵਨ ਪੰਥ ਅਤੇ ਕੌਮ ਲਈ ਅਰਪਣ ਕਰ ਦਿੱਤਾ ਸੀ। ਡਾ: ਸਾਹਿਬ ਗੁਰਮਤਿ ਪਰਚਾਰ
+              ਹਿੱਤ, ਆਪਣੇ ਕੋਲੋਂ ਆਵਾਜਾਈ ਦਾ ਖਰਚਾ ਕਰਕੇ, ਬਿਨਾਂ ਕੋਈ ਭੇਟਾ ਲਏ, ਥਾਂ ਪਰ ਥਾਂ ਜਾ ਕੇ ਸੰਗਤ ਨੂੰ
+              ਗੁਰਮਤਿ ਦ੍ਰਿੜ ਕਰਾਉਂਦੇ ਸਨ ਤੇ ਨਾਮ ਜਪਾਉਂਦੇ ਸਨ। ਓਹਨਾਂ ਦੇ ਸਾਰੇ ਵਖਿਆਨ ਗੁਰਬਾਣੀ ਦੇ ਆਧਾਰ ਤੇ
+              ਹਨ। ਹਰ ਸਿਧਾਂਤ ਜੁਗੋ-ਜੁਗ ਅਟੱਲ ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਵਿੱਚੋਂ ਪ੍ਰਮਾਣ ਦੇ ਕੇ ਦਰਸਾਇਆ ਗਿਆ ਹੈ
+              ਹੋਰ ਪ੍ਰਮਾਣ ਵੀ ਇੱਕ ਨਹੀਂ ਬਲਕਿ ਕਈ ਕਈ ਦਿੱਤੇ ਗਏ ਹਨ — ਤਾਂ ਜੋ ਪੜਨ ਵਾਲੇ ਦੇ ਮਨ ਵਿੱਚ ਕੋਈ ਸ਼ੰਕਾ
+              ਬਾਕੀ ਨਾ ਰਹੇ। ਬਾਅਦ ਵਿੱਚ ਓਹਨਾਂ ਨੇ ਆਪਣੇ ਸਾਰੇ ਵਖਿਆਨਾਂ ਦਾ “ਗੁਰਮਤਿ ਦੇ ਮੂਲਿਕ ਸਿਧਾਂਤ”
+              (Fundamentals of Sikhism) ਨਾਮ ਦੀ ਪੰਜਾਬੀ ਕਿਤਾਬ ਦੇ ਰੂਪ ਵਿੱਚ ਸੰਕਲਨ ਕੀਤਾ। ਡਾਕਟਰ ਕਰਤਾਰ
+              ਸਿੰਘ ਜੀ ਸੰਗਤ ਨੂੰ, ਸਹੀ ਅਰਥਾਂ ਵਿੱਚ, ਕੀਰਤਨ ਦਵਾਰਾ ਨਾਮ ਅਭਿਆਸ ਵੀ ਕਰਾਉਂਦੇ ਸਨ:
+            </p>
+            <p class="intro-inline-quote" lang="pa">
+              ਕੀਰਤਨ ਨਾਮੁ ਸਿਮਰਤ ਰਹਉ ਜਬ ਲਗੁ ਘਟਿ ਸਾਸੁ
+            </p>
+            <p>
+              ਓਹਨਾਂ ਦੀ ਇਹੀ ਸ਼ੈਲੀ ਓਹਨਾਂ ਦੇ ਕਰੀਬੀ ਸੁਰਗਵਾਸੀ ਸ: ਬਲਜੀਤ ਸਿੰਘ ਜੀ (1937–2006), ਆਈ. ਪੀ. ਐਸ.
+              (ਰਿਟਾ.) ਨੇ ਜਾਰੀ ਰੱਖੀ।
+            </p>
+            <p>
+              ਗੁਰਮਤਿ ਦੀ ਸੋਝੀ ਅਤੇ ਪਰਚਾਰ ਸਭਨਾ ਤਕ ਪੁੱਜੇ ਹੋਰ ਖਾਸ ਕਰਕੇ ਓਹਨਾਂ ਤਕ ਜੋ ਸਿੱਖੀ ਸਿਧਾਂਤਾਂ ਨੂੰ
+              ਸਮਝਣ ਦੀ ਰੀਝ ਰੱਖਦੇ ਨੇ, ਦੇ ਮੰਤਵ ਨਾਲ, ਡਾਕਟਰ ਸਾਹਿਬ ਜੀ ਤੇ ਸਰਦਾਰ ਬਲਜੀਤ ਸਿੰਘ ਜੀ ਦੀਆਂ
+              ਪੁਸਤਕਾਂ, ਵਖਿਆਨ, ਕੀਰਤਨ ਰਿਕਾਰਡਿੰਗ ਆਦਿ ਇੱਥੇ ਦਿੱਤੇ ਗਏ ਨੇ ਤਾਕਿ ਜਿਗਿਆਸੂ ਨੂੰ ਸਹੀ ਮਾਰਗ ਦਰਸ਼ਨ
+              ਮਿਲ ਸਕੇ।
+            </p>
+            <p class="intro-closing" lang="pa">
+              ਵਾਹਿਗੁਰੂ ਜੀ ਕਾ ਖਾਲਸਾ, ਵਾਹਿਗੁਰੂ ਜੀ ਕੀ ਫਤਹਿ।
+            </p>
+          </>
+        ) : (
+          <>
+            <p>
+              सिख धर्म गुरमत पर चलने का प्रचार करता है। यह धर्म सत्य और अनंत वाहिगुरू तक पहुँचने का
+              सच्चा मार्ग है। गुरमत केवल आध्यात्मिक जीवन के लिए ही मार्गदर्शन नहीं करता अपितु
+              मनोवैज्ञानिक, दार्शनिक एवं बौद्धिक मापदण्डों पर भी खरा उतरने की राह दिखाता है। यह
+              प्रेम-भक्ति का मार्ग है और इस पर चलने के लिए संसार का त्याग करने की आवश्यकता नहीं। यह
+              नाम जपना, मेहनत करना और बाँट कर खाने के सिद्धांत को अपनाने की शिक्षा देता है। गुरमत में
+              कर्म-कांड की कोई जगह नहीं है।
+            </p>
+            <p>
+              गुरु नानक देव जी से लेकर दसवें पातशाह तक, सब गुरु साहिबों जी ने गुरबाणी (ईश्वरीय बाणी)
+              को ही अपना गुरु बनाया है और सारी मनुष्य जाति को भी इसी का पल्लू पकड़ाया है, ताकि ढोंगी
+              गुरु, संत, महंत, डेरेदार लोगों को भ्रम भ्रांतिओं में न फ़सा सकें। गुरु साहिबों ने भारतीय
+              समाज में प्रचलित रीति-रिवाज, भ्रम, कर्म-कांड, अंध-विश्वास को समाप्त करने के लिए परोपकारी
+              कार्य किए। उन्होनें मूर्ति पूजा की जगह एक निरंकार की आराधना करने पर जोर दिया।
+            </p>
+            <p>
+              आज हम अपने अनमोल और गौरवशाली विरासत के प्रति लापरवाह हो रहे हैं। हम फिर से भ्रम-भ्रांतियों,
+              व्यर्थ कर्म-कांडों, रस्म-रिवाजों और अंध विश्वासों की दलदल में फंस रहे हैं। इसलिए आज के
+              इस समय में गुरमत के सही प्रचार की बहुत अधिक आवश्यकता है।
+            </p>
+            <p>
+              इस वेबसाइट का भी यही उद्देश्य है। इस कार्य के पीछे मुख्य प्रेरणा-स्रोत, डॉ. करतार सिंह जी
+              (1903–1980) की गुरमत प्रचार हेतु अथक सेवाएं हैं। डॉ. करतार सिंह जी पेशे से एक मेडिकल
+              डॉक्टर होने के साथ-साथ गुरमत के ज्ञाता, अनुभवी, विद्वान, और नाम-बाणी के रसिक थे। इन्होंने
+              अपना पूरा जीवन सिख पंथ और समाज के लिए अर्पण कर दिया। डॉ. साहिब गुरमत प्रचार हेतु, अपने
+              पास से आने जाने का खर्च करके, किसी प्रकार का उपहार स्वीकार किए बिना, जगह-जगह जा कर
+              संगतों को गुरमत दृढ़ करवाते और नाम जपवाते थे। उनके सभी व्याख्यान गुरबाणी पर आधारित हैं।
+              हर सिद्धांत युगोयुग अटल श्री गुरु ग्रंथ साहिब जी में से उदाहरण दे कर दर्शाया गया है और
+              प्रमाण भी एक नहीं कई दिए गए हैं ताकि पढ़ने वाले के मन में किसी प्रकार की भी शंका न रहे।
+              बाद में उन्होनें अपने सभी व्याख्यानों का पंजाबी की एक पुस्तक “गुरमत के मौलिक सिद्धांत”
+              (Fundamentals of Sikhism), के रूप में संकलन किया। वे संगत को, सही मायनों में, कीर्तन
+              द्वारा नाम अभ्यास भी करवाते थे:
+            </p>
+            <p class="intro-inline-quote" lang="hi">
+              कीरतन नामु सिमरत रहउ जब लगु घटि सासु
+            </p>
+            <p>
+              उनकी यही शैली उनके निकटतम सहयोगी स्वर्गीय स. बलजीत सिंह जी (1937–2006), आई.पी.एस.
+              (रिटा.) ने जारी रखी।
+            </p>
+            <p>
+              गुरमत का संदेश और ज्ञान का प्रचार, सभी के लिए और विशेषकर उनको, जो सिखी के सिद्धांतों को
+              समझना चाहते हैं, के उद्देश्य से, डॉ. साहिब और स. बलजीत सिंह जी द्वारा लिखी गई पुस्तकें,
+              व्याख्यान, कीर्तन रिकॉर्डिंग इत्यादि यहाँ प्रस्तुत किए गए हैं ताकि जिज्ञासुओं को सही
+              मार्ग-दर्शन मिल सके।
+            </p>
+            <p class="intro-closing" lang="hi">
+              वाहिगुरु जी का खालसा, वाहिगुरु जी की फतह।
+            </p>
+          </>
+        )
+      }
+    </div>
+
+    <div
+      id="home-intro-panel-en"
+      class="intro-body"
+      role="tabpanel"
+      aria-labelledby="home-intro-tab-en"
+      data-intro-panel="en"
+      lang="en"
+      hidden
+    >
+      <p>
+        Sikhism is a religion which preaches the way of ‘Gurmat’. This is the true way to unite the
+        soul with the unlimited, eternal Waheguru (God). Gurmat not only guides spiritual life but
+        also shows the path as per psychological, philosophical, intellectual, and moral standards.
+        The path to God is through love and for this one need not renounce the world. It teaches
+        meditation, hard work, and sharing. There is no place for rituals in Gurmat.
+      </p>
+      <p>
+        All Gurus, from Guru Nanak Dev Ji to Guru Gobind Singh Ji, considered Gurbani (God’s Word) as
+        their Guru and preached all mankind to follow the same, so that fraudsters in the guise of
+        Gurus and Saints are not able to confuse innocent people. All the Gurus worked towards
+        removing rituals, superstitions, and blind faith from society. They spread the message of
+        meditating upon one God and preached against idol worship.
+      </p>
+      <p>
+        Today we are drifting away from this invaluable and glorious heritage. We are again getting
+        trapped in rituals and superstitions. That is the reason that in today’s times, the need to
+        spread the message of Gurmat is even more essential.
+      </p>
+      <p>
+        The purpose of this website is exactly the same. The main motivational force behind this
+        task is the untiring services rendered to the spread of Sikhism by Late Dr. Kartar Singh Ji
+        (1903–1980), who was a medical practitioner by profession but a great lover of Naam-Baani, a
+        scholar, and an experienced researcher of Gurmat. He spent his whole life in the service of
+        Sikhism. Dr. Kartar Singh Ji toured various places in India and abroad at his own expense and
+        lectured about the Fundamentals of Sikhism. All his lectures are based on Gurbani and for
+        each and every principle of Sikhism, he supported them with not one but many Gurbani
+        quotations so that there remains no doubt in the minds of the listeners. In the later part
+        of his life, he compiled his lectures in the form of a book in Punjabi titled,{' '}
+        <span lang="pa">ਗੁਰਮਤਿ ਦੇ ਮੂਲਿਕ ਸਿਧਾਂਤ</span> (Fundamentals of Sikhism). Doctor Sahib also
+        made the sangat practice Naam Abhyas in the true sense through kirtan:
+      </p>
+      <p class="intro-inline-quote" lang="pa">
+        ਕੀਰਤਨ ਨਾਮੁ ਸਿਮਰਤ ਰਹਉ ਜਬ ਲਗੁ ਘਟਿ ਸਾਸੁ
+      </p>
+      <p>
+        The same legacy was followed by his close associate Late S. Baljeet Singh Ji (1937–2006),
+        IPS (retd).
+      </p>
+      <p>
+        To spread their messages and understanding of Gurmat to all and especially those who want to
+        learn the real tenets of Sikhism, the books, kirtan, and Gurbani Vichar / Lectures (audio
+        and transcripts) by Dr. Kartar Singh Ji and S. Baljeet Singh Ji are presented here so that
+        seekers of the true path can get the right guidance and direction.
+      </p>
+      <p class="intro-closing" lang="en">
+        Waheguru Ji Ka Khalsa, Waheguru Ji Ki Fateh.
+      </p>
+    </div>
+  </section>
+
+  <section id="chapters" class="home-section" aria-labelledby="home-toc-heading">
     <div class="section-header">
       <h2 id="home-toc-heading">
         <UiText label={t.home.tocHeading} />
@@ -79,52 +418,6 @@ const featuredCategories = categories.filter((c) => c.authorId !== null).slice(0
         })
       }
     </ol>
-  </section>
-
-  <section class="home-section" aria-labelledby="home-kirtan-heading">
-    <div class="section-header">
-      <h2 id="home-kirtan-heading">
-        <UiText label={t.home.kirtanHeading} />
-      </h2>
-      <a class="section-link" href={`/${lang}/kirtan`}>
-        <UiText label={t.home.browseKirtan} /> →
-      </a>
-    </div>
-
-    <div class="kirtan-categories">
-      {
-        featuredCategories.map((cat) => {
-          const author = authors.find((a) => a.id === cat.authorId);
-          const nativeName = lang === 'hi' ? cat.nameHi : cat.namePa;
-          const authorNative = author ? (lang === 'hi' ? author.nameHi : author.namePa) : '';
-          return (
-            <a
-              class="kirtan-category"
-              href={`/${lang}/kirtan/${cat.slug}`}
-              data-testid="kirtan-category"
-            >
-              <div class="kirtan-category__body">
-                <span class="kirtan-category__title">{nativeName}</span>
-                {cat.nameRoman && cat.nameRoman !== nativeName && (
-                  <span class="roman-sub" lang="en">{cat.nameRoman}</span>
-                )}
-                {authorNative && (
-                  <span class="kirtan-category__author">
-                    {authorNative}
-                    {author?.nameRoman && author.nameRoman !== authorNative && (
-                      <span class="roman-sub" lang="en"> · {author.nameRoman}</span>
-                    )}
-                  </span>
-                )}
-              </div>
-              <span class="kirtan-category__count">
-                {cat.recordingCount}
-              </span>
-            </a>
-          );
-        })
-      }
-    </div>
   </section>
 </BaseLayout>
 

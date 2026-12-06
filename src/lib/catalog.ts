@@ -32,6 +32,7 @@ export interface CategoryItem {
 export interface TrackItem {
   id: string;
   code?: string;
+  sortKey: string;
   titlePa: string;
   titleHi: string;
   titleRoman: string;
@@ -81,6 +82,16 @@ const CI_SAMPLE_WAVS = [
 
 export const UNCATEGORIZED_SLUG = 'more-recordings';
 
+/**
+ * Bundled authentic author portraits copied from v1 into `public/images/`
+ * so author memorials and Kirtan headers always render locally and on staging
+ * without requiring remote media hosting.
+ */
+const LOCAL_AUTHOR_PORTRAITS: Record<string, string> = {
+  'dr-kartar-singh-ji': '/images/Dr-Kartar-Singh-Ji.jpg',
+  's-baljeet-singh-ji': '/images/Baljeet-Singh-Ji.jpg',
+};
+
 function getSyncedMediaSet(): Set<string> | null {
   const raw = mediaManifestData as { synced?: boolean; paths?: string[] } | null;
   if (!raw || typeof raw !== 'object') return null;
@@ -125,16 +136,19 @@ export function getAuthors(): AuthorItem[] {
     .filter((a) => !a.visibility || a.visibility === 'public')
     .map((raw) => {
       const a = raw as Record<string, unknown>;
+      const slug = String(a.slug ?? a.id);
       const roman = String(a.nameRoman ?? a.name ?? 'Gurmat Sidhant');
       return {
         id: String(a.id),
-        slug: String(a.slug ?? a.id),
+        slug,
         namePa: String(a.namePa ?? roman),
         nameHi: String(a.nameHi ?? roman),
         nameRoman: roman,
         brief: a.brief ? String(a.brief) : undefined,
         order: Number(a.order ?? 99),
-        imageUrl: resolveManifestAsset(a.imagePath ? String(a.imagePath) : null, syncedSet),
+        imageUrl:
+          LOCAL_AUTHOR_PORTRAITS[slug] ??
+          resolveManifestAsset(a.imagePath ? String(a.imagePath) : null, syncedSet),
       };
     })
     .sort((a, b) => a.order - b.order);
@@ -214,7 +228,8 @@ export function getRecordings(): TrackItem[] {
     const categoryId = r.categoryId ? String(r.categoryId) : null;
     const cat = categoryId ? categoriesById.get(categoryId) : categoriesById.get(UNCATEGORIZED_SLUG);
 
-    const roman = stripTrackCodePrefix(String(r.titleRoman ?? r.title ?? 'Kirtan Recording'));
+    const rawTitle = String(r.title ?? r.titleRoman ?? 'Kirtan Recording').trim();
+    const roman = stripTrackCodePrefix(String(r.titleRoman ?? rawTitle));
     const titlePa = String(r.gurmukhiTitle ?? '').trim() || roman;
     const titleHi = String(r.titleHi ?? '').trim() || titlePa;
     const audioPath = String(r.audioPath ?? '');
@@ -225,6 +240,7 @@ export function getRecordings(): TrackItem[] {
     parsed.push({
       id,
       code: r.code ? String(r.code) : undefined,
+      sortKey: rawTitle,
       titlePa,
       titleHi,
       titleRoman: roman,
@@ -251,8 +267,12 @@ export function getRecordings(): TrackItem[] {
   return parsed;
 }
 
+const NATURAL_COLLATOR = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
+
 export function getRecordingsByCategory(categorySlug: string): TrackItem[] {
-  return getRecordings().filter((t) => t.categorySlug === categorySlug);
+  return getRecordings()
+    .filter((t) => t.categorySlug === categorySlug)
+    .sort((a, b) => NATURAL_COLLATOR.compare(a.sortKey, b.sortKey));
 }
 
 export function getRecordingById(id: string): TrackItem | undefined {

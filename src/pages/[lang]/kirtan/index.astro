@@ -2,7 +2,7 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import UiText from '../../../components/UiText.astro';
 import { getAuthors, getCategories } from '../../../lib/catalog';
-import { SUPPORTED_LANGS, UI_CHROME, type ContentLang } from '../../../lib/i18n';
+import { LANG_META, SUPPORTED_LANGS, UI_CHROME, type ContentLang } from '../../../lib/i18n';
 
 export function getStaticPaths() {
   return SUPPORTED_LANGS.map((lang) => ({ params: { lang } }));
@@ -10,6 +10,7 @@ export function getStaticPaths() {
 
 const lang = Astro.params.lang as ContentLang;
 const t = UI_CHROME[lang];
+const nativeLangName = LANG_META[lang].nativeName;
 const authors = getAuthors();
 const categories = getCategories();
 
@@ -26,11 +27,145 @@ const uncategorized = categories.filter((c) => c.authorId === null);
     <p class="page-subtitle"><UiText label={t.kirtan.subtitle} /></p>
   </header>
 
+  <section
+    class="kirtan-intro"
+    data-testid="kirtan-intro"
+    data-intro-tabs-root
+    aria-labelledby="kirtan-intro-heading"
+  >
+    <div class="home-intro__header">
+      <h2 id="kirtan-intro-heading"><UiText label={t.kirtan.introHeading} /></h2>
+      <div
+        class="intro-lang-tabs"
+        role="tablist"
+        aria-label={t.kirtan.introHeading.en}
+        data-label-en={t.kirtan.introHeading.en}
+        data-label-native={t.kirtan.introHeading.native}
+      >
+        <button
+          type="button"
+          id="kirtan-intro-tab-native"
+          class="intro-lang-tab is-active"
+          role="tab"
+          aria-selected="true"
+          aria-controls="kirtan-intro-panel-native"
+          data-intro-tab="native"
+          data-testid="kirtan-intro-tab-native"
+        >
+          {nativeLangName}
+        </button>
+        <button
+          type="button"
+          id="kirtan-intro-tab-en"
+          class="intro-lang-tab"
+          role="tab"
+          aria-selected="false"
+          aria-controls="kirtan-intro-panel-en"
+          tabindex="-1"
+          data-intro-tab="en"
+          data-testid="kirtan-intro-tab-en"
+        >
+          English
+        </button>
+      </div>
+    </div>
+
+    <div
+      id="kirtan-intro-panel-native"
+      class="intro-body"
+      role="tabpanel"
+      aria-labelledby="kirtan-intro-tab-native"
+      data-intro-panel="native"
+      lang={lang}
+    >
+      {
+        lang === 'pa' ? (
+          <>
+            <p>
+              ਵੱਖ ਵੱਖ ਸ਼ਹਰਾਂ ਵਿੱਚ ‘ਗੁਰਮਤਿ ਪਰਚਾਰ’ ਤੋਂ ਅਲਾਵਾ, ਡਾਕਟਰ ਕਰਤਾਰ ਸਿੰਘ ਜੀ ਆਪਣੇ ਘਰ ਸੋਲਨ, ਹਿਮਾਚਲ
+              ਪ੍ਰਦੇਸ਼ ਵਿੱਚ ਇੱਕ ਸਲਾਨਾ “ਨਾਮ ਅਭਿਆਸ ਕਮਾਈ ਸਮਾਗਮ” ਵੀ ਰੱਖਦੇ ਸਨ, ਜਿਸ ਵਿੱਚ ਰੋਜ਼ਾਨਾ ਤਿਨ ਬੈਠਕਾਂ
+              ਹੁੰਦੀਆਂ ਸਨ। ਸਵੇਰ ਵੇਲੇ ਦੇ ਨਾਮ ਅਭਿਆਸ ਵਿੱਚ ਕੀਰਤਨ ਰਾਹੀਂ ਪ੍ਰਭੂ ਦੀ ਸਿਫਤ ਸਲਾਹ ਤੇ ਅਰਦਾਸ ਹੁੰਦੀ
+              ਸੀ:
+            </p>
+            <p class="intro-inline-quote" lang="pa">
+              ਮਨ ਤੇ ਧੋਖਾ ਤਾ ਲਹੈ ਜਾ ਸਿਫਤਿ ਕਰੀ ਅਰਦਾਸਿ
+            </p>
+            <p>
+              ਦੋਪਹਰ ਨੂੰ ਓਹ ਗੁਰਮਤਿ ਦੇ ਮੂਲਿਕ ਸਿਧਾਂਤ ਦੀ ਵਿਆਖਿਆ ਕਰਦੇ ਸਨ ਹੋਰ ਸ਼ਾਮ ਨੂੰ ਫਿਰ ਕੀਰਤਨ ਵਿੱਚ
+              ਸਤਿਗੁਰੂ ਦੇ ਬਚਨਾਂ ਦੀ ਕਮਾਈ ਤੇ ਜ਼ੋਰ ਦਿੰਦੇ ਸੀ:
+            </p>
+            <p class="intro-inline-quote" lang="pa">
+              ਸਤਿਗੁਰ ਬਚਨ ਕਮਾਵਣੇ ਸਚਾ ਏਹੁ ਵੀਚਾਰੁ
+            </p>
+            <p>
+              ਓਹ ਸਾਰਿਆਂ ਰਿਕਾਰਡਿੰਗ ਇੱਥੇ ਪੇਸ਼ ਕੀਤੀਆਂ ਗਈਆਂ ਹਨ। ਸ: ਬਲਜੀਤ ਸਿੰਘ ਜੀ ਦਵਾਰਾ ਕੀਰਤਨ ਤੇ ਲੈਕਚਰ ਵੀ
+              ਇੱਥੇ ਅਲੱਗ ਸਿਰਲੇਖ ਹੇਠਾਂ ਰੱਖੇ ਗਏ ਹਨ।
+            </p>
+          </>
+        ) : (
+          <>
+            <p>
+              विभिन्न शहरों में ‘गुरमत प्रचार’ के अतिरिक्त, डॉ. करतार सिंह जी अपने घर सोलन, हिमाचल प्रदेश
+              में एक वार्षिक “नाम अभ्यास कमाई समागम” का भी आयोजन करते थे, जिसमें रोज तीन बैठक होती थीं।
+              सुबह के नाम अभ्यास में प्रभु की स्तुति एवं प्रार्थना होती थी:
+            </p>
+            <p class="intro-inline-quote" lang="hi">
+              मन ते धोखा ता लहै जा सिफति करी अरदासि
+            </p>
+            <p>
+              दोपहर को वे गुरमत के मौलिक सिद्धांत पर व्याख्यान देते थे। शाम का समय फिर से कीर्तन द्वारा
+              सतगुरु के बचनों की कमाई पर जोर दिया जाता था:
+            </p>
+            <p class="intro-inline-quote" lang="hi">
+              सतिगुर बचन कमावणे सचा ऐहु विचारु
+            </p>
+            <p>
+              उन्हीं रिकार्डिंग को यहाँ प्रस्तुत किया गया है। स. बलजीत सिंह जी द्वारा कीर्तन और भाषण भी
+              यहाँ अलग शीर्षक के नीचे रखे गए हैं।
+            </p>
+          </>
+        )
+      }
+    </div>
+
+    <div
+      id="kirtan-intro-panel-en"
+      class="intro-body"
+      role="tabpanel"
+      aria-labelledby="kirtan-intro-tab-en"
+      data-intro-panel="en"
+      lang="en"
+      hidden
+    >
+      <p>
+        In addition to ‘Gurmat Prachar’ in various cities, Dr. Kartar Singh Ji used to organize an
+        annual “Naam Abhyas Kamai Samagam” at his residence in Solan, H.P., which comprised three
+        sessions. The morning session was a Naam Abhyas session for prayers and praise of the
+        Almighty:
+      </p>
+      <p class="intro-inline-quote" lang="pa">
+        ਮਨ ਤੇ ਧੋਖਾ ਤਾ ਲਹੈ ਜਾ ਸਿਫਤਿ ਕਰੀ ਅਰਦਾਸਿ
+      </p>
+      <p>
+        In the afternoon he lectured on the important Fundamental Principles of Gurmat. The evening
+        session was again through Kirtan with emphasis on following what Gurbani directs us to do,
+        without which salvation is not possible:
+      </p>
+      <p class="intro-inline-quote" lang="pa">
+        ਸਤਿਗੁਰ ਬਚਨ ਕਮਾਵਣੇ ਸਚਾ ਏਹੁ ਵੀਚਾਰੁ
+      </p>
+      <p>
+        The same have been compiled and posted here. Audios of Kirtan and lectures by S. Baljeet
+        Singh Ji are also posted here under a separate sub-heading.
+      </p>
+    </div>
+  </section>
+
   {
     grouped.map(({ author, categories: authorCats }) => {
       const authorNative = lang === 'hi' ? author.nameHi : author.namePa;
       return (
-        <section class="kirtan-author" data-testid="kirtan-author">
+        <section id={author.slug} class="kirtan-author" data-testid="kirtan-author">
           <div class="kirtan-author__header">
             {author.imageUrl && (
               <img
@@ -110,4 +245,30 @@ const uncategorized = categories.filter((c) => c.authorId === null);
       </section>
     )
   }
+
+  <aside
+    class="kirtan-note"
+    data-testid="kirtan-audio-note"
+    aria-labelledby="kirtan-audio-note-heading"
+  >
+    <h2 id="kirtan-audio-note-heading" class="kirtan-note__title">
+      <UiText label={t.kirtan.audioNoteHeading} />
+    </h2>
+    <p lang="en">
+      Most of the lectures and kirtan were recorded by Sangat on cassettes. Since the duration of
+      the cassettes is limited and kirtan continued for longer periods, in some cases the kirtan
+      ends abruptly. In some instances, there is a small gap in continuity when the cassette changes
+      from A-side to B-side. Further, the kirtan was not recorded with professional equipment, and
+      some cassettes deteriorated over time, so the audio in some cases is not very clear. An
+      attempt has been made to provide transcriptions for them on the YouTube channel{' '}
+      <a
+        href="https://www.youtube.com/channel/UCHjsRKf29wD_rihsI98xEgA"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <strong>Gurmat Sidhant</strong>
+      </a>
+      .
+    </p>
+  </aside>
 </BaseLayout>
