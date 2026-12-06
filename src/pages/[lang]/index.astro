@@ -167,10 +167,11 @@ const featuredCategories = categories.filter((c) => c.authorId !== null).slice(0
       title.className = 'continue-card__title';
       title.textContent = latestChapter.title;
       card.appendChild(title);
-      if (latestChapter.positionSec > 0) {
+      const pct = latestChapter.progressPct ?? latestChapter.positionSec ?? 0;
+      if (pct > 0) {
         const meta = document.createElement('span');
         meta.className = 'continue-card__meta';
-        meta.textContent = `${Math.min(100, latestChapter.positionSec)}%`;
+        meta.textContent = `${Math.min(100, pct)}%`;
         card.appendChild(meta);
       }
       container.appendChild(card);
