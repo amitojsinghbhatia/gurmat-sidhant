@@ -24,8 +24,150 @@ _HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
 
 # Gurmukhi & Hindi label patterns for bolding in Markdown prose
 _PA_LABEL_RE = re.compile(r"^(ਭਾਵ ਅਰਥ\s*:-?|ਉੱਤਰ\s*:-?|ਪ੍ਰਸ਼ਨ\s*:-?)\s*")
-_PA_PANNA_RE = re.compile(r"^ਪੰਨਾ\s+\d+\s*$")
-_HI_PANNA_RE = re.compile(r"^पन्ना\s+\d+\s*$")
+_PA_PANNA_RE = re.compile(r"^(?:ਪੰਨਾ|ਅੰਗ)\s+\d+\s*$")
+_HI_PANNA_RE = re.compile(r"^(?:पन्ना|पृष्ठ|अंग)\s+\d+\s*$")
+
+# Inline Gurbani citation references in Punjabi prose (e.g. `(ਪੰਨਾ-440)`, `ਮ: 5 ਪੰਨਾ 680॥`)
+_PA_INLINE_GURBANI_CITE_RE = re.compile(
+    r"(\(\s*)ਪੰਨਾ(\s*[-\s]\s*\d+\s*\))|(ਮ:\s*\d+\s+)ਪੰਨਾ(\s+\d+\s*॥)"
+)
+
+# Trailing inline citation accidentally placed inside `<p class='hinquote'>` (e.g. `... ॥ पन्ना 628`)
+_HI_INLINE_QUOTE_CITE_RE = re.compile(r"(?:पन्ना|पृष्ठ)\s*(\d+)\s*$")
+
+# Pure dot-leader spacer lines in Hindi HTML (`..........` or `. . .`)
+_DOT_SPACER_RE = re.compile(r"^[\s.]{3,}$")
+
+# Pangti boundary inside a Devanagari Gurbani quote: splits after `॥` (keeping attached
+# verse numerals `॥१॥`, rahau markers `॥ रहाउ ॥` / `॥ रहाउ दूजा ॥`, and trailing `...` on the same pangti).
+_HI_PANGTI_END_RE = re.compile(
+    r"(॥(?:\s*[\d०-९]+\s*॥)?(?:\s*रहाउ(?:\s*दूजा)?\s*॥)?(?:\s*\.{2,})?)(?!\s*(?:[\d०-९]+\s*॥|रहाउ))\s+"
+)
+
+# Devanagari honorifics and transliterated Latin initials that keep `.`
+_HI_ALWAYS_ABBREV = frozenset({
+    "डॉ",
+    "स",
+    "पं",
+    "प्रो",
+    "स्व",
+    "रिटा",
+    "आई",
+    "पी",
+    "एस",
+    "ए",
+    "बी",
+    "सी",
+    "डी",
+    "ई",
+    "एफ",
+    "एच",
+    "जे",
+    "के",
+    "एल",
+    "एम",
+    "एन",
+    "ओ",
+    "क्यू",
+    "आर",
+    "टी",
+    "यू",
+    "वी",
+    "डब्ल्यू",
+    "एक्स",
+    "वाई",
+    "जेड",
+})
+
+_HI_INITIAL_FOLLOW_RE = re.compile(
+    r"^\s*(?:एस|के|आर|बी|पी|सी|डी|एम|एन|एल|जी)\b"
+)
+_HI_MAHLA_NUM_RE = re.compile(r"^\s*[\d०-९]")
+
+# Matches a Devanagari word followed (with optional spaces) by a single period (not `..` or `...`)
+_HI_DEV_WORD_DOT_RE = re.compile(r"(?<![.\u0900-\u097F])([\u0900-\u097F]+)[ \t]*\.(?!\.)")
+
+# Matches closing parenthetical/quote followed by a single sentence-ending period in Hindi prose,
+# e.g. `(Eat, Drink and Be Merry).` or `हैं ).` -> `)।` (excluding digits like `(1).`).
+_HI_CLOSING_PAREN_DOT_RE = re.compile(
+    r"(?<=[A-Za-z\u0900-\u097F])[ \t]*([)”\"'’])[ \t]*\.(?!\.)(?=\s|$)"
+)
+
+# Inline Gurbani quote citation in Hindi prose (e.g. `” पन्ना 964.`)
+_HI_INLINE_PROSE_CITE_RE = re.compile(r'([”"\']\s*)(?:पन्ना|पृष्ठ)(\s+\d+)\.(?=\s|$)')
+
+
+def format_pa_ang_citation(cite_text: str) -> str:
+    """Convert `ਪੰਨਾ` -> `ਅੰਗ` in Punjabi Gurbani citation lines."""
+    return re.sub(r"\bਪੰਨਾ\b|(?<!\S)ਪੰਨਾ(?!\S)|^ਪੰਨਾ(?=\s)", "ਅੰਗ", cite_text.strip())
+
+
+def format_hi_ang_citation(cite_text: str) -> str:
+    """Convert `पन्ना` / `पृष्ठ` -> `अंग` in Hindi Gurbani citation lines."""
+    return re.sub(r"^(?:पन्ना|पृष्ठ)(?=\s|\d)|\b(?:पन्ना|पृष्ठ)(?=\s*\d)", "अंग", cite_text.strip())
+
+
+def split_hindi_gurbani_pangtis(raw_line: str) -> tuple[list[str], str | None]:
+    """Split a Hindi Gurbani quote block into individual pangtis and extract any inline citation.
+
+    Returns `(pangtis, inline_ang_citation)`.
+    """
+    s = re.sub(r"\s+", " ", raw_line).strip()
+    if not s or _DOT_SPACER_RE.match(s):
+        return [], None
+
+    inline_cite: str | None = None
+    m_cite = _HI_INLINE_QUOTE_CITE_RE.search(s)
+    if m_cite:
+        inline_cite = f"अंग {m_cite.group(1)}"
+        s = s[: m_cite.start()].strip()
+
+    if not s or _DOT_SPACER_RE.match(s):
+        return [], inline_cite
+
+    # Normalize tight spacing inside `॥रहाउ॥` / `॥१ ॥`
+    s = re.sub(r"॥\s*([\d०-९]+)\s*॥", r"॥\1॥", s)
+    s = re.sub(r"॥\s*(रहाउ(?:\s*दूजा)?)\s*॥", r"॥ \1 ॥", s)
+
+    # Insert newline after each complete pangti-ending `॥` marker
+    split_text = _HI_PANGTI_END_RE.sub(r"\1\n", s)
+    pangtis = [
+        ln.strip()
+        for ln in split_text.split("\n")
+        if ln.strip() and not _DOT_SPACER_RE.match(ln.strip())
+    ]
+    return pangtis, inline_cite
+
+
+def normalize_hindi_prose_dandas(text: str) -> str:
+    """Replace sentence-ending `.` with `।` in Hindi prose without touching abbreviations or numbers."""
+    if not text or not any("\u0900" <= ch <= "\u097F" for ch in text):
+        return text
+
+    out = _HI_INLINE_PROSE_CITE_RE.sub(r"\1अंग\2।", text)
+
+    def _replace_dev_dot(match: re.Match[str]) -> str:
+        word = match.group(1)
+        after = out[match.end() :]
+        # Only preserve abbreviations when `.` was directly attached (no space before `.`)
+        has_space_before_dot = " " in match.group(0) or "\t" in match.group(0)
+        if not has_space_before_dot:
+            if word in _HI_ALWAYS_ABBREV:
+                return match.group(0)
+            if word in ("म", "पा") and _HI_MAHLA_NUM_RE.match(after):
+                return match.group(0)
+            if word == "जी" and _HI_INITIAL_FOLLOW_RE.match(after):
+                return match.group(0)
+        return f"{word}।"
+
+    out = _HI_DEV_WORD_DOT_RE.sub(_replace_dev_dot, out)
+    out = _HI_CLOSING_PAREN_DOT_RE.sub(r"\1।", out)
+    # Ensure space after `।` when glued to a following Devanagari/Latin letter (e.g. `है .इस` -> `है। इस`)
+    out = re.sub(r"।(?=[\u0900-\u097FA-Za-z])", "। ", out)
+    # Also normalize any stray ASCII pipe `|` used as danda
+    out = re.sub(r"\s*\|\s*", "। ", out).strip()
+    out = re.sub(r"[ \t]{2,}", " ", out)
+    return out
 
 
 @dataclass
@@ -51,7 +193,6 @@ def detect_unclassed_gurmukhi_encoding(text: str) -> EncodingName:
         return "Unicode"
     if any("\u0A00" <= ch <= "\u0A7F" for ch in stripped):
         return "Unicode"
-    # Characteristic GURM058 markers: `;` (ਸ), `/` (ੇ), `[` (ੁ), `{` (ੂ), `~` (ਨੂੰ)
     gurm058_hits = sum(1 for ch in stripped if ch in ";/[{~?")
     if gurm058_hits >= 2:
         return "GURM058"
@@ -74,13 +215,10 @@ def preprocess_legacy_html(raw_html: str) -> str:
         if not s:
             continue
         if _ORPHAN_LINE_ATTR_RE.match(s):
-            # In v1 ch05, ch07, ch08, an orphan line missing `<p` immediately
-            # duplicates the preceding paragraph verbatim; skip if duplicate, else wrap.
             inner = _ORPHAN_LINE_ATTR_RE.sub("", s).strip()
             if prev_inner is not None and inner == prev_inner:
                 continue
             s = "<p class='alignbody'>" + inner
-        # Track inner content of `<p ...>...</p>` to deduplicate broken paste lines
         m = re.match(r"^<p[^>]*>(.*)$", s, re.IGNORECASE)
         prev_inner = m.group(1).strip() if m else None
         repaired_lines.append(s)
@@ -99,7 +237,7 @@ class _LegacyChapterParser(HTMLParser):
         self._p_class = ""
         self._raw_parts: list[str] = []
         self._font_stack: list[str] = []
-        self._runs: list[tuple[str, str]] = []  # (font_class, raw_decoded_text)
+        self._runs: list[tuple[str, str]] = []
         self._has_strong = False
 
     def _current_font_class(self) -> str:
@@ -261,7 +399,6 @@ def classify_hindi_paragraph(p: ParsedParagraph, text_joined: str) -> str:
     if "hinsignature" in p_tokens:
         return "signature"
     if "hinquote" in p_tokens:
-        # Filter pure dotted separator lines like `..........` inside quotes
         return "gurbani-quote"
     return "paragraph"
 
@@ -300,6 +437,15 @@ class ConvertedChapterResult:
     issues: list[VerificationIssue]
 
 
+def _replace_pa_inline_gurbani_cites(text: str) -> str:
+    """Convert inline Gurbani citation references `(ਪੰਨਾ-440)` / `ਮ: 5 ਪੰਨਾ 680॥` to `ਅੰਗ`."""
+    def _repl(m: re.Match[str]) -> str:
+        if m.group(1) is not None:
+            return f"{m.group(1)}ਅੰਗ{m.group(2)}"
+        return f"{m.group(3)}ਅੰਗ{m.group(4)}"
+    return _PA_INLINE_GURBANI_CITE_RE.sub(_repl, text)
+
+
 def convert_punjabi_html_chapter(
     raw_html: str,
     *,
@@ -317,8 +463,7 @@ def convert_punjabi_html_chapter(
     proofread_blocks: list[ProofreadBlockData] = []
     all_issues: list[VerificationIssue] = []
 
-    # Collect non-empty semantic blocks
-    semantic_items: list[tuple[str, str]] = []  # (block_type, unicode_text)
+    semantic_items: list[tuple[str, str]] = []
     first_panna: str | None = None
     block_idx = 0
 
@@ -328,10 +473,11 @@ def convert_punjabi_html_chapter(
             continue
 
         btype = classify_punjabi_paragraph(p, uni_full)
-        if btype == "panna" and first_panna is None:
-            first_panna = uni_full
+        if btype == "panna":
+            uni_full = format_pa_ang_citation(uni_full)
+            if first_panna is None:
+                first_panna = uni_full
 
-        # Verify each Gurmukhi run strictly (no ASCII letters allowed inside Gurmukhi fonts!)
         block_warnings: list[str] = []
         active_encodings: list[str] = []
         for r in p.runs:
@@ -365,7 +511,6 @@ def convert_punjabi_html_chapter(
         )
         semantic_items.append((btype, uni_full))
 
-    # Merge consecutive `title` lines at the top of the chapter into one H1
     title_parts: list[str] = []
     idx = 0
     while idx < len(semantic_items) and semantic_items[idx][0] == "title":
@@ -380,7 +525,6 @@ def convert_punjabi_html_chapter(
     while idx < len(semantic_items):
         btype, text = semantic_items[idx]
         if btype == "title":
-            # Mid-chapter secondary title
             md_blocks.append(f"## {text}")
             idx += 1
         elif btype == "subtitle":
@@ -390,26 +534,28 @@ def convert_punjabi_html_chapter(
             quote_lines: list[str] = []
             while idx < len(semantic_items) and semantic_items[idx][0] == "gurbani-quote":
                 for qln in semantic_items[idx][1].split("\n"):
-                    if qln.strip():
+                    if qln.strip() and not _DOT_SPACER_RE.match(qln.strip()):
                         quote_lines.append(qln.strip())
                 idx += 1
             panna_lines: list[str] = []
             while idx < len(semantic_items) and semantic_items[idx][0] == "panna":
-                if semantic_items[idx][1] not in panna_lines:
-                    panna_lines.append(semantic_items[idx][1])
+                ang_cite = format_pa_ang_citation(semantic_items[idx][1])
+                if ang_cite not in panna_lines:
+                    panna_lines.append(ang_cite)
                 idx += 1
-            bq = [f"> {qln}  " for qln in quote_lines]
-            if panna_lines:
-                bq.append(f"> — *{', '.join(panna_lines)}*")
-            elif bq:
-                bq[-1] = bq[-1].rstrip()
-            md_blocks.append("\n".join(bq))
+            if quote_lines:
+                bq = [f"> {qln}  " for qln in quote_lines]
+                if panna_lines:
+                    bq.append(f"> — *{', '.join(panna_lines)}*")
+                else:
+                    bq[-1] = bq[-1].rstrip()
+                md_blocks.append("\n".join(bq))
         elif btype == "panna":
-            md_blocks.append(f"— *{text}*")
+            md_blocks.append(f"— *{format_pa_ang_citation(text)}*")
             idx += 1
         else:
-            # Prose paragraph: bold leading `ਭਾਵ ਅਰਥ :-` / `ਉੱਤਰ :-` / `ਪ੍ਰਸ਼ਨ :-`
             formatted = _PA_LABEL_RE.sub(r"**\1** ", text)
+            formatted = _replace_pa_inline_gurbani_cites(formatted)
             md_blocks.append(formatted)
             idx += 1
 
@@ -432,7 +578,7 @@ def clean_hindi_html_chapter(
     slug: str,
     fallback_title: str = "",
 ) -> ConvertedChapterResult:
-    """Clean a legacy Unicode Hindi HTML chapter into Devanagari Markdown."""
+    """Clean a legacy Unicode Hindi HTML chapter into Devanagari Markdown with pangtis and `।`."""
     preprocessed = preprocess_legacy_html(raw_html)
     parser = _LegacyChapterParser(is_punjabi_legacy=False)
     parser.feed(preprocessed)
@@ -447,8 +593,10 @@ def clean_hindi_html_chapter(
         if not txt:
             continue
         btype = classify_hindi_paragraph(p, txt)
-        if btype == "panna" and first_panna is None:
-            first_panna = txt
+        if btype == "panna":
+            txt = format_hi_ang_citation(txt)
+            if first_panna is None:
+                first_panna = txt
         semantic_items.append((btype, txt))
 
     title_parts: list[str] = []
@@ -457,6 +605,7 @@ def clean_hindi_html_chapter(
         title_parts.append(semantic_items[idx][1])
         idx += 1
     chapter_title = re.sub(r"\s+", " ", " ".join(title_parts)).strip() or fallback_title
+    chapter_title = normalize_hindi_prose_dandas(chapter_title)
 
     md_blocks: list[str] = []
     if chapter_title:
@@ -465,34 +614,41 @@ def clean_hindi_html_chapter(
     while idx < len(semantic_items):
         btype, text = semantic_items[idx]
         if btype in ("title", "subtitle"):
-            md_blocks.append(f"## {text}")
+            md_blocks.append(f"## {normalize_hindi_prose_dandas(text)}")
             idx += 1
         elif btype == "gurbani-quote":
             quote_lines: list[str] = []
+            panna_lines: list[str] = []
             while idx < len(semantic_items) and semantic_items[idx][0] == "gurbani-quote":
                 for qln in semantic_items[idx][1].split("\n"):
-                    if qln.strip():
-                        quote_lines.append(qln.strip())
+                    pangtis, inline_cite = split_hindi_gurbani_pangtis(qln)
+                    quote_lines.extend(pangtis)
+                    if inline_cite and inline_cite not in panna_lines:
+                        panna_lines.append(inline_cite)
+                        if first_panna is None:
+                            first_panna = inline_cite
                 idx += 1
-            panna_lines: list[str] = []
             while idx < len(semantic_items) and semantic_items[idx][0] == "panna":
-                if semantic_items[idx][1] not in panna_lines:
-                    panna_lines.append(semantic_items[idx][1])
+                ang_cite = format_hi_ang_citation(semantic_items[idx][1])
+                if ang_cite not in panna_lines:
+                    panna_lines.append(ang_cite)
                 idx += 1
-            bq = [f"> {qln}  " for qln in quote_lines]
-            if panna_lines:
-                bq.append(f"> — *{', '.join(panna_lines)}*")
-            elif bq:
-                bq[-1] = bq[-1].rstrip()
-            md_blocks.append("\n".join(bq))
+            if quote_lines:
+                bq = [f"> {qln}  " for qln in quote_lines]
+                if panna_lines:
+                    bq.append(f"> — *{', '.join(panna_lines)}*")
+                else:
+                    bq[-1] = bq[-1].rstrip()
+                md_blocks.append("\n".join(bq))
         elif btype == "panna":
-            md_blocks.append(f"— *{text}*")
+            md_blocks.append(f"— *{format_hi_ang_citation(text)}*")
             idx += 1
         elif btype == "signature":
-            md_blocks.append(f"*{text}*")
+            md_blocks.append(f"*{normalize_hindi_prose_dandas(text)}*")
             idx += 1
         else:
-            formatted = _HI_LABEL_RE.sub(r"**\1** ", text)
+            prose = normalize_hindi_prose_dandas(text)
+            formatted = _HI_LABEL_RE.sub(r"**\1** ", prose)
             md_blocks.append(formatted)
             idx += 1
 
