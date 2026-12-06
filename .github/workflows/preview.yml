@@ -16,6 +16,19 @@ permissions:
   checks: write
   pull-requests: write
 
+# Public build-time variables for staging (`gurmat-sidhant-dev`).
+# Configure optional Wave 2 Firebase/GA4 values as GitHub Actions Repository
+# Variables (Settings -> Secrets and variables -> Actions -> Variables);
+# NEVER commit API keys or secrets to this repository.
+env:
+  PUBLIC_NOINDEX: "true"
+  PUBLIC_MEDIA_BASE_URL: ${{ vars.STAGING_PUBLIC_MEDIA_BASE_URL || 'https://storage.googleapis.com/gurmat-sidhant-dev-media' }}
+  PUBLIC_FIREBASE_API_KEY: ${{ vars.STAGING_PUBLIC_FIREBASE_API_KEY }}
+  PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ vars.STAGING_PUBLIC_FIREBASE_AUTH_DOMAIN || 'gurmat-sidhant-dev.firebaseapp.com' }}
+  PUBLIC_FIREBASE_PROJECT_ID: ${{ vars.STAGING_PUBLIC_FIREBASE_PROJECT_ID || 'gurmat-sidhant-dev' }}
+  PUBLIC_GA4_MEASUREMENT_ID: ${{ vars.STAGING_PUBLIC_GA4_MEASUREMENT_ID }}
+  PUBLIC_MEDIA_EVENTS_URL: ${{ vars.STAGING_PUBLIC_MEDIA_EVENTS_URL }}
+
 jobs:
   deploy-pr-preview:
     name: Deploy PR Preview (gurmat-sidhant-dev)
@@ -95,6 +108,6 @@ jobs:
 
       - name: Verify X-Robots-Tag noindex header on staging
         run: |
-          HEADERS=$(curl -sSI https://gurmat-sidhant-dev.web.app)
+          HEADERS=$(curl -sSIL https://gurmat-sidhant-dev.web.app/pa/)
           echo "$HEADERS"
           echo "$HEADERS" | grep -qi "^x-robots-tag:.*noindex"
