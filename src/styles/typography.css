@@ -1,0 +1,337 @@
+/**
+ * Gurmat Sidhant v2 — Multilingual Devotional Typography
+ *
+ * Script-aware font stacks and line-heights for:
+ * - Gurmukhi (:lang(pa), [data-script="gurmukhi"], .script-gurmukhi)
+ * - Devanagari (:lang(hi), [data-script="devanagari"], .script-devanagari)
+ * - Latin (:lang(en), default)
+ *
+ * Critical Indic typography rules:
+ * - Generous line-height (1.82–1.9) prevents clipping of upper/lower matras,
+ *   sihari/bihari, tippi/bindi, adhak, pairin akhar, and Devanagari shirorekha.
+ * - Never apply positive letter-spacing to Gurmukhi or Devanagari text, as it
+ *   breaks the continuous headline bar (shirorekha) and consonant-vowel ligatures.
+ */
+
+/* ==========================================================================
+   Script-Aware Font & Leading Overrides
+   ========================================================================== */
+:lang(pa),
+[data-script='gurmukhi'],
+.script-gurmukhi {
+  --font-body: var(--font-gurmukhi);
+  --font-heading: var(--font-gurmukhi);
+  --font-ui: var(--font-gurmukhi-ui);
+  font-family: var(--font-gurmukhi);
+  line-height: var(--leading-indic);
+  letter-spacing: 0;
+  word-spacing: 0.04em;
+}
+
+:lang(hi),
+[data-script='devanagari'],
+.script-devanagari {
+  --font-body: var(--font-devanagari);
+  --font-heading: var(--font-devanagari);
+  --font-ui: var(--font-devanagari-ui);
+  font-family: var(--font-devanagari);
+  line-height: 1.82;
+  letter-spacing: 0;
+  word-spacing: 0.03em;
+}
+
+:lang(en),
+[data-script='latin'],
+.script-latin {
+  --font-body: var(--font-latin-serif);
+  --font-heading: var(--font-latin-serif);
+  --font-ui: var(--font-latin-sans);
+  font-family: var(--font-latin-serif);
+  line-height: var(--leading-latin);
+}
+
+/* ==========================================================================
+   Base Typographic Defaults
+   ========================================================================== */
+body {
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-latin);
+  color: var(--color-text);
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+:lang(pa) body,
+html[lang='pa'] body {
+  line-height: var(--leading-indic);
+}
+
+:lang(hi) body,
+html[lang='hi'] body {
+  line-height: 1.82;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading);
+  color: var(--color-heading);
+  font-weight: 600;
+  line-height: var(--leading-tight);
+  text-wrap: balance;
+}
+
+:lang(pa) :is(h1, h2, h3, h4),
+:lang(hi) :is(h1, h2, h3, h4),
+.script-gurmukhi :is(h1, h2, h3, h4),
+.script-devanagari :is(h1, h2, h3, h4) {
+  line-height: var(--leading-indic-heading);
+  letter-spacing: 0;
+}
+
+h1 {
+  font-size: var(--text-3xl);
+}
+
+h2 {
+  font-size: var(--text-2xl);
+}
+
+h3 {
+  font-size: var(--text-xl);
+}
+
+h4 {
+  font-size: var(--text-lg);
+}
+
+small,
+.text-sm {
+  font-size: var(--text-sm);
+}
+
+.text-xs {
+  font-size: var(--text-xs);
+}
+
+.text-muted {
+  color: var(--color-text-muted);
+}
+
+.text-subtle {
+  color: var(--color-text-subtle);
+}
+
+.font-ui {
+  font-family: var(--font-ui);
+  line-height: var(--leading-ui);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+/* ==========================================================================
+   Reading Prose & Fluid Measure (60–68ch)
+   ========================================================================== */
+.reading-shell {
+  width: 100%;
+  max-width: var(--reading-max-width);
+  margin-inline: auto;
+}
+
+.prose {
+  max-width: clamp(var(--measure-reading-min), var(--measure-reading), var(--measure-reading-max));
+  margin-inline: auto;
+  font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  color: var(--color-text);
+}
+
+.prose > * + * {
+  margin-top: var(--space-5);
+}
+
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4 {
+  margin-top: var(--space-10);
+  margin-bottom: var(--space-3);
+}
+
+.prose h1:first-child,
+.prose h2:first-child {
+  margin-top: 0;
+}
+
+.prose p {
+  text-wrap: pretty;
+}
+
+.prose a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.prose a:hover {
+  color: var(--color-accent-hover);
+}
+
+.prose ul,
+.prose ol {
+  padding-inline-start: var(--space-6);
+}
+
+.prose li + li {
+  margin-top: var(--space-2);
+}
+
+.prose strong {
+  color: var(--color-heading);
+  font-weight: 600;
+}
+
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  margin-block: var(--space-8);
+}
+
+.prose blockquote:not(.gurbani-quote) {
+  margin-block: var(--space-6);
+  padding: var(--space-4) var(--space-5);
+  border-inline-start: 3px solid var(--color-border-strong);
+  background: var(--color-surface-subtle);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  color: var(--color-text-muted);
+}
+
+/* ==========================================================================
+   Chapter Header Typography
+   ========================================================================== */
+.chapter-header {
+  text-align: center;
+  margin-bottom: var(--space-8);
+  padding-bottom: var(--space-6);
+}
+
+.chapter-kicker {
+  font-family: var(--font-ui);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent-secondary);
+  margin-bottom: var(--space-2);
+}
+
+:lang(pa) .chapter-kicker,
+:lang(hi) .chapter-kicker {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: var(--text-sm);
+}
+
+.chapter-title {
+  font-size: var(--text-3xl);
+  color: var(--color-heading);
+  margin: 0;
+}
+
+.chapter-subtitle {
+  margin-top: var(--space-3);
+  font-size: var(--text-md);
+  color: var(--color-text-muted);
+}
+
+/* ==========================================================================
+   Gurbani Quote Blocks
+   Distinct devotional styling for Gurbani pangtis within commentary prose.
+   ========================================================================== */
+.gurbani-quote {
+  position: relative;
+  margin-block: var(--space-8);
+  padding: var(--space-5) var(--space-6);
+  background: var(--color-surface-accent);
+  border-inline-start: 3px solid var(--color-accent);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  box-shadow: var(--shadow-sm);
+}
+
+.gurbani-quote__text,
+.gurbani-quote p {
+  font-family: var(--font-gurmukhi);
+  font-size: clamp(1.15rem, 1.08rem + 0.35vw, 1.325rem);
+  line-height: var(--leading-gurbani);
+  font-weight: 500;
+  color: var(--color-heading);
+  letter-spacing: 0;
+  margin: 0;
+}
+
+:lang(hi) .gurbani-quote__text,
+.gurbani-quote[data-script='devanagari'] .gurbani-quote__text {
+  font-family: var(--font-devanagari);
+}
+
+.gurbani-quote__text + .gurbani-quote__text,
+.gurbani-quote p + p {
+  margin-top: var(--space-2);
+}
+
+.gurbani-quote__translation {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px dashed var(--color-border-strong);
+  font-size: var(--text-sm);
+  line-height: var(--leading-latin);
+  color: var(--color-text-muted);
+}
+
+.gurbani-quote__meta,
+.gurbani-quote cite,
+.gurbani-quote footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  font-family: var(--font-ui);
+  font-style: normal;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+/* ==========================================================================
+   Panna / Ang Page References
+   ========================================================================== */
+.panna-ref {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  padding: 0.1em 0.55em;
+  border-radius: var(--radius-full);
+  background: var(--color-accent-soft);
+  border: 1px solid var(--color-border);
+  color: var(--color-accent-secondary);
+  font-family: var(--font-ui);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.4;
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+
+.panna-ref--inline {
+  margin-inline: 0.25em;
+}
