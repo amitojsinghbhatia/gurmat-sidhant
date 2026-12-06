@@ -100,8 +100,11 @@ test.describe('Persistent Mini-Player across Astro View Transitions', () => {
         .filter((href) => href.startsWith('/') && !href.startsWith('//') && !href.startsWith('/home'));
     });
 
-    const routeSet = new Set<string>([...discoveredLinks, ...candidateRoutes]);
-    const visited: string[] = [new URL(page.url()).pathname];
+    const normalizePath = (p: string) => p.replace(/\/+$/, '') || '/';
+    const routeSet = new Set<string>(
+      [...discoveredLinks, ...candidateRoutes].map((r) => normalizePath(r)).filter((r) => r !== '/'),
+    );
+    const visited: string[] = [normalizePath(new URL(page.url()).pathname)];
     let prevTime = initial.currentTime;
 
     // Navigate across 10 distinct pages using client-side link clicks when present,
@@ -111,10 +114,10 @@ test.describe('Persistent Mini-Player across Astro View Transitions', () => {
       if (visited.includes(route)) continue;
 
       // Prefer clicking an existing <a> link so Astro ClientRouter handles it
-      const link = page.locator(`a[href="${route}"]`).first();
+      const link = page.locator(`a[href="${route}"], a[href="${route}/"]`).first();
       if ((await link.count()) > 0 && (await link.isVisible())) {
         await link.click();
-        await page.waitForURL((url) => url.pathname === route || url.pathname === `${route}/`);
+        await page.waitForURL((url) => normalizePath(url.pathname) === route);
       } else {
         // Trigger Astro ClientRouter navigation via a temporary anchor click to test SPA transitions
         const resp = await page.request.get(route);
@@ -128,7 +131,7 @@ test.describe('Persistent Mini-Player across Astro View Transitions', () => {
           a.click();
           a.remove();
         }, route);
-        await page.waitForURL((url) => url.pathname === route || url.pathname === `${route}/`);
+        await page.waitForURL((url) => normalizePath(url.pathname) === route);
       }
 
       visited.push(route);
