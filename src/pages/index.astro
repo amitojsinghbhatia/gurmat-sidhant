@@ -18,13 +18,12 @@ const noIndex = isNoIndex();
         try {
           var saved = localStorage.getItem('lang');
           if (saved === 'hn' || saved === 'hi') target = '/hi/';
-          else if (saved === 'en') target = '/en/';
         } catch (e) {}
         window.location.replace(target);
       })();
     </script>
   </head>
-  <body style="font-family: system-ui, sans-serif; padding: 2rem; text-align: center;">
+  <body>
     <main>
       <h1>ਗੁਰਮਤਿ ਸਿਧਾਂਤ — Gurmat Sidhant</h1>
       <p>Redirecting to <a href="/pa/">/pa/</a>…</p>
@@ -32,8 +31,7 @@ const noIndex = isNoIndex();
         <p>
           Choose a language:
           <a href="/pa/">ਪੰਜਾਬੀ (Punjabi)</a> ·
-          <a href="/hi/">हिन्दी (Hindi)</a> ·
-          <a href="/en/">English</a>
+          <a href="/hi/">हिन्दी (Hindi)</a>
         </p>
       </noscript>
     </main>

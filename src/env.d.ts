@@ -3,6 +3,7 @@
 interface ImportMetaEnv {
   readonly PUBLIC_NOINDEX?: string;
   readonly PUBLIC_MEDIA_BASE_URL?: string;
+  readonly PUBLIC_USE_SAMPLE_AUDIO?: string;
   readonly PUBLIC_SITE_URL?: string;
   readonly PUBLIC_FIREBASE_API_KEY?: string;
   readonly PUBLIC_FIREBASE_AUTH_DOMAIN?: string;

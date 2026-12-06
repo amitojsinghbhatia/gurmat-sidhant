@@ -1,0 +1,236 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import UiText from '../../../../components/UiText.astro';
+import {
+  getRecordings,
+  getTrackLocalizedArtist,
+  getTrackLocalizedTitle,
+  type TrackItem,
+} from '../../../../lib/catalog';
+import {
+  formatDuration,
+  getSiteUrl,
+  SUPPORTED_LANGS,
+  UI_CHROME,
+  type ContentLang,
+} from '../../../../lib/i18n';
+
+export function getStaticPaths() {
+  const all = getRecordings();
+  const byCategory = new Map<string, TrackItem[]>();
+  for (const track of all) {
+    const list = byCategory.get(track.categorySlug) ?? [];
+    list.push(track);
+    byCategory.set(track.categorySlug, list);
+  }
+
+  const paths: Array<{
+    params: { lang: ContentLang; id: string };
+    props: {
+      track: TrackItem;
+      prevTrack: TrackItem | null;
+      nextTrack: TrackItem | null;
+    };
+  }> = [];
+
+  for (const lang of SUPPORTED_LANGS) {
+    for (const list of byCategory.values()) {
+      list.forEach((track, idx) => {
+        paths.push({
+          params: { lang, id: track.id },
+          props: {
+            track,
+            prevTrack: idx > 0 ? list[idx - 1] : null,
+            nextTrack: idx < list.length - 1 ? list[idx + 1] : null,
+          },
+        });
+      });
+    }
+  }
+
+  return paths;
+}
+
+const lang = Astro.params.lang as ContentLang;
+const { track, prevTrack, nextTrack } = Astro.props;
+const t = UI_CHROME[lang];
+
+const nativeTitle = getTrackLocalizedTitle(track, lang);
+const nativeArtist = getTrackLocalizedArtist(track, lang);
+const nativeCategory = lang === 'hi' ? track.categoryHi : track.categoryPa;
+const durationLabel = formatDuration(track.durationSec);
+
+const siteUrl = getSiteUrl();
+const audioJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'AudioObject',
+  name: nativeTitle,
+  alternateName: track.titleRoman,
+  inLanguage: lang,
+  byArtist: {
+    '@type': 'Person',
+    name: track.artistRoman,
+  },
+  ...(track.durationSec ? { duration: `PT${Math.floor(track.durationSec)}S` } : {}),
+  ...(track.isLiveMedia && track.audioUrl ? { contentUrl: track.audioUrl } : {}),
+  url: `${siteUrl}/${lang}/kirtan/track/${track.id}`,
+};
+---
+
+<BaseLayout
+  lang={lang}
+  title={nativeTitle}
+  description={`${nativeTitle} — ${track.artistRoman} (${track.categoryRoman})`}
+  activeNav="kirtan"
+  pagefindIndex={true}
+  pagefindType="kirtan"
+  ogType="music.song"
+  jsonLd={audioJsonLd}
+>
+  <nav class="breadcrumb" aria-label="Breadcrumb" data-pagefind-ignore>
+    <a href={`/${lang}/kirtan/${track.categorySlug}`}>
+      ← <UiText label={t.kirtan.backToCategory} />: {nativeCategory}
+    </a>
+  </nav>
+
+  <article class="track-detail card" data-track-card-id={track.id} lang={lang}>
+    <p class="track-detail__category">
+      {nativeCategory}
+      {track.categoryRoman && track.categoryRoman !== nativeCategory && (
+        <span class="roman-sub" lang="en"> · {track.categoryRoman}</span>
+      )}
+    </p>
+
+    <h1 class="track-detail__title">{nativeTitle}</h1>
+    {track.titleRoman && track.titleRoman !== nativeTitle && (
+      <p class="roman-sub track-detail__roman" lang="en">{track.titleRoman}</p>
+    )}
+
+    <p class="track-detail__artist">
+      {nativeArtist}
+      {track.artistRoman && track.artistRoman !== nativeArtist && (
+        <span class="roman-sub" lang="en"> · {track.artistRoman}</span>
+      )}
+      {durationLabel && <span class="track-detail__duration"> · {durationLabel}</span>}
+    </p>
+
+    {track.description && <p class="track-detail__desc">{track.description}</p>}
+
+    <div class="track-detail__actions" data-pagefind-ignore>
+      {
+        track.playable && track.audioUrl ? (
+          <>
+            <button
+              type="button"
+              class="btn btn-primary"
+              data-testid="track-play-btn"
+              data-track-id={track.id}
+              data-track-title={nativeTitle}
+              data-track-title-pa={track.titlePa}
+              data-track-title-hi={track.titleHi}
+              data-track-title-roman={track.titleRoman}
+              data-track-artist={nativeArtist}
+              data-track-artist-pa={track.artistPa}
+              data-track-artist-hi={track.artistHi}
+              data-track-artist-roman={track.artistRoman}
+              data-track-category-pa={track.categoryPa}
+              data-track-category-hi={track.categoryHi}
+              data-track-category-roman={track.categoryRoman}
+              data-track-url={track.audioUrl}
+              data-track-artwork={track.artworkUrl || ''}
+              data-track-duration={track.durationSec ?? ''}
+            >
+              ▶ <UiText label={t.kirtan.play} />
+            </button>
+            <button
+              type="button"
+              class="btn"
+              data-testid="track-queue-btn"
+              data-track-id={track.id}
+              data-track-title={nativeTitle}
+              data-track-title-pa={track.titlePa}
+              data-track-title-hi={track.titleHi}
+              data-track-title-roman={track.titleRoman}
+              data-track-artist={nativeArtist}
+              data-track-artist-pa={track.artistPa}
+              data-track-artist-hi={track.artistHi}
+              data-track-artist-roman={track.artistRoman}
+              data-track-url={track.audioUrl}
+              data-track-artwork={track.artworkUrl || ''}
+              data-track-duration={track.durationSec ?? ''}
+            >
+              + <UiText label={t.kirtan.addToQueue} />
+            </button>
+          </>
+        ) : (
+          <span class="badge" data-testid="track-coming-soon">
+            <UiText label={t.kirtan.audioComingSoon} />
+          </span>
+        )
+      }
+
+      <button
+        type="button"
+        class="btn bookmark-btn"
+        data-testid="bookmark-btn"
+        data-bookmark-id={`recording:${track.id}`}
+        data-bookmark-type="recording"
+        data-bookmark-title={nativeTitle}
+        data-bookmark-subtitle={nativeArtist}
+        data-bookmark-url={`/${lang}/kirtan/track/${track.id}`}
+        data-save-en={t.bookmark.save.en}
+        data-save-native={t.bookmark.save.native}
+        data-saved-en={t.bookmark.saved.en}
+        data-saved-native={t.bookmark.saved.native}
+        aria-pressed="false"
+      >
+        <span data-bookmark-star aria-hidden="true">☆</span>{' '}
+        <UiText label={t.bookmark.save} />
+      </button>
+
+      {
+        track.isLiveMedia && track.audioUrl && (
+          <a
+            class="btn btn-ghost"
+            href={track.audioUrl}
+            download
+            rel="noopener noreferrer"
+            data-download-item-id={track.id}
+            data-download-item-type="recording"
+          >
+            ↓ <UiText label={t.kirtan.downloadAudio} />
+          </a>
+        )
+      }
+    </div>
+  </article>
+
+  <nav class="chapter-nav" aria-label="Track navigation" data-pagefind-ignore>
+    {
+      prevTrack && (
+        <a
+          class="chapter-nav__link chapter-nav__link--prev"
+          href={`/${lang}/kirtan/track/${prevTrack.id}`}
+        >
+          <span class="chapter-nav__dir">
+            ← <UiText label={t.books.prevChapter} />
+          </span>
+          <span class="chapter-nav__title">{getTrackLocalizedTitle(prevTrack, lang)}</span>
+        </a>
+      )
+    }
+    {
+      nextTrack && (
+        <a
+          class="chapter-nav__link chapter-nav__link--next"
+          href={`/${lang}/kirtan/track/${nextTrack.id}`}
+        >
+          <span class="chapter-nav__dir">
+            <UiText label={t.books.nextChapter} /> →
+          </span>
+          <span class="chapter-nav__title">{getTrackLocalizedTitle(nextTrack, lang)}</span>
+        </a>
+      )
+    }
+  </nav>
+</BaseLayout>

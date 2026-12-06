@@ -1,27 +1,30 @@
 ---
-import { UI_STRINGS, type Lang } from '../lib/i18n';
+import UiText from './UiText.astro';
+import { UI_CHROME, type ContentLang } from '../lib/i18n';
 
 interface Props {
-  lang: Lang;
+  lang: ContentLang;
 }
 
 const { lang } = Astro.props;
-const t = UI_STRINGS[lang];
+const t = UI_CHROME[lang];
 ---
 
 <aside
   class="consent-banner is-hidden"
-  role="dialog"
-  aria-label={t.privacy.consentHeading}
+  role="region"
+  aria-label={t.privacy.consentHeading.en}
+  data-label-en={t.privacy.consentHeading.en}
+  data-label-native={t.privacy.consentHeading.native}
   data-testid="consent-banner"
   data-pagefind-ignore
   hidden
 >
   <div class="consent-banner__inner">
     <p class="consent-banner__text">
-      {t.consent.message}{' '}
+      <UiText label={t.consent.message} />{' '}
       <a href={`/${lang}/privacy`} data-testid="consent-privacy-link">
-        {t.consent.privacyLink}
+        <UiText label={t.consent.privacyLink} />
       </a>
     </p>
     <div class="consent-banner__actions">
@@ -30,73 +33,36 @@ const t = UI_STRINGS[lang];
         class="btn btn-primary"
         data-testid="consent-accept-btn"
       >
-        {t.consent.accept}
+        <UiText label={t.consent.accept} />
       </button>
       <button
         type="button"
         class="btn"
         data-testid="consent-decline-btn"
       >
-        {t.consent.decline}
+        <UiText label={t.consent.decline} />
       </button>
     </div>
   </div>
 </aside>
-
-<style>
-  .consent-banner {
-    position: fixed;
-    inset-inline: var(--page-gutter, 1rem);
-    bottom: calc(var(--player-height, 5.25rem) + 0.75rem);
-    z-index: 85;
-    max-width: var(--content-max-width, 68rem);
-    margin-inline: auto;
-    background: var(--color-surface-elevated, #ffffff);
-    border: 1px solid var(--color-border-strong, #c9b79c);
-    border-radius: var(--radius-lg, 0.75rem);
-    box-shadow: var(--shadow-md, 0 6px 18px rgba(0, 0, 0, 0.12));
-    padding: 0.85rem 1.15rem;
-    font-family: var(--font-ui, system-ui, sans-serif);
-  }
-
-  .consent-banner[hidden],
-  .consent-banner.is-hidden {
-    display: none;
-  }
-
-  .consent-banner__inner {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-  }
-
-  .consent-banner__text {
-    margin: 0;
-    font-size: 0.88rem;
-    color: var(--color-text);
-  }
-
-  .consent-banner__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-</style>
 
 <script>
   import {
     onConsentChange,
     setConsentState,
     shouldShowConsentBanner,
-  } from '../lib/wave2Bridge';
+  } from '../lib/analytics';
+
+  function hasConfiguredGa4(): boolean {
+    const id = (import.meta.env.PUBLIC_GA4_MEASUREMENT_ID || '').trim();
+    return id.length > 0;
+  }
 
   function syncConsentBanner(): void {
     const banner = document.querySelector<HTMLElement>('[data-testid="consent-banner"]');
     if (!banner) return;
 
-    const show = shouldShowConsentBanner();
+    const show = hasConfiguredGa4() && shouldShowConsentBanner();
     banner.hidden = !show;
     banner.classList.toggle('is-hidden', !show);
 
@@ -125,8 +91,5 @@ const t = UI_STRINGS[lang];
     win.__gsConsentBannerBound = true;
     document.addEventListener('astro:page-load', syncConsentBanner);
     onConsentChange(() => syncConsentBanner());
-  }
-  if (document.readyState !== 'loading') {
-    syncConsentBanner();
   }
 </script>

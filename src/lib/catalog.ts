@@ -1,415 +1,323 @@
-import { getMediaBaseUrl, normalizeMediaPath, resolveMediaUrl } from './media';
+import authorsData from '../data/authors.json';
+import booksData from '../data/books.json';
+import categoriesData from '../data/categories.json';
+import legacyRedirectsData from '../data/legacy-redirects.json';
+import mediaManifestData from '../data/media-manifest.json';
+import recordingsData from '../data/recordings.json';
+import type { ContentLang } from './i18n';
+import { getMediaBaseUrl, isSampleAudioEnabled, normalizeMediaPath, resolveMediaUrl } from './media';
+
+export interface AuthorItem {
+  id: string;
+  slug: string;
+  namePa: string;
+  nameHi: string;
+  nameRoman: string;
+  brief?: string;
+  order: number;
+  imageUrl: string | null;
+}
+
+export interface CategoryItem {
+  id: string;
+  slug: string;
+  authorId: string | null;
+  namePa: string;
+  nameHi: string;
+  nameRoman: string;
+  order: number;
+  recordingCount: number;
+}
 
 export interface TrackItem {
   id: string;
-  title: string;
-  titlePa?: string;
-  titleHi?: string;
-  artist: string;
-  category: string;
+  code?: string;
+  titlePa: string;
+  titleHi: string;
+  titleRoman: string;
+  description?: string;
+  authorId: string | null;
+  artistPa: string;
+  artistHi: string;
+  artistRoman: string;
+  categoryId: string | null;
+  categorySlug: string;
+  categoryPa: string;
+  categoryHi: string;
+  categoryRoman: string;
   durationSec?: number;
-  audioUrl: string;
-  isLiveMedia?: boolean;
-  visibility?: 'public' | 'private';
+  audioPath: string;
+  audioUrl: string | null;
+  artworkUrl: string | null;
+  playable: boolean;
+  isLiveMedia: boolean;
+  isSampleAudio: boolean;
 }
 
 export interface BookItem {
   id: string;
+  slug: string;
   title: string;
-  titlePa?: string;
-  titleHi?: string;
   author: string;
   language?: string;
-  pdfUrl?: string;
-  coverUrl?: string;
-  description?: string;
-  isLiveMedia?: boolean;
-  visibility?: 'public' | 'private';
+  languageLabel?: string;
+  pdfUrl: string | null;
+  coverUrl: string | null;
+  hasWebEdition?: boolean;
+  webEditionPath?: string;
 }
 
 export interface LegacyRedirectMap {
   chapters: Record<string, string>;
-  languages: Record<string, 'pa' | 'hi' | 'en'>;
+  languages: Record<string, ContentLang>;
   routes: Record<string, string>;
 }
 
-// Dynamically import JSON files owned by @migration (src/data/*.json) when present.
-const dataModules = import.meta.glob('../data/*.json', { eager: true }) as Record<
-  string,
-  { default?: unknown } & Record<string, unknown>
->;
+const CI_SAMPLE_WAVS = [
+  '/sample-audio/track-01-simran.wav',
+  '/sample-audio/track-02-asa-di-vaar.wav',
+  '/sample-audio/track-03-rehras-sahib.wav',
+];
 
-function getDataJson(filename: string): unknown {
-  const suffix = `/${filename}`;
-  for (const [key, mod] of Object.entries(dataModules)) {
-    if (key.endsWith(suffix)) {
-      return mod.default ?? mod;
-    }
-  }
-  return null;
-}
+export const UNCATEGORIZED_SLUG = 'more-recordings';
 
-/**
- * Reads optional `src/data/media-manifest.json` produced by @migration's GCS sync script.
- * Returns null if no manifest exists (meaning all relative paths are assumed available when
- * PUBLIC_MEDIA_BASE_URL is configured), or a Set of synced normalized relative paths.
- */
 function getSyncedMediaSet(): Set<string> | null {
-  const raw = getDataJson('media-manifest.json');
-  if (!raw) return null;
-
+  const raw = mediaManifestData as { synced?: boolean; paths?: string[] } | null;
+  if (!raw || typeof raw !== 'object') return null;
   const set = new Set<string>();
-  const addPath = (val: unknown) => {
-    if (typeof val === 'string' && val.trim()) {
-      set.add(normalizeMediaPath(val));
-    } else if (val && typeof val === 'object') {
-      const obj = val as Record<string, unknown>;
-      const candidate = obj.path ?? obj.relativePath ?? obj.key ?? obj.gcsPath;
-      if (typeof candidate === 'string' && candidate.trim()) {
-        set.add(normalizeMediaPath(candidate));
-      }
-    }
-  };
-
-  if (Array.isArray(raw)) {
-    raw.forEach(addPath);
-  } else if (typeof raw === 'object') {
-    const obj = raw as Record<string, unknown>;
-    const candidateArrays = [
-      obj.paths,
-      obj.syncedPaths,
-      obj.files,
-      obj.objects,
-      obj.items,
-      obj.audio,
-      obj.books,
-      obj.images,
-    ];
-    for (const arr of candidateArrays) {
-      if (Array.isArray(arr)) {
-        arr.forEach(addPath);
-      }
-    }
-    if (obj.synced && typeof obj.synced === 'object' && !Array.isArray(obj.synced)) {
-      for (const [k, v] of Object.entries(obj.synced as Record<string, unknown>)) {
-        if (v) addPath(k);
-      }
+  if (Array.isArray(raw.paths)) {
+    for (const p of raw.paths) {
+      if (typeof p === 'string' && p.trim()) set.add(normalizeMediaPath(p));
     }
   }
-
-  if (typeof raw === 'object' && !Array.isArray(raw)) {
-    const obj = raw as Record<string, unknown>;
-    if (obj.synced === false || Array.isArray(obj.paths)) {
-      return set;
-    }
+  if (raw.synced === false || Array.isArray(raw.paths)) {
+    return set;
   }
-
   return set.size > 0 ? set : null;
 }
 
-const SAMPLE_RECORDINGS: TrackItem[] = [
-  {
-    id: 'sample-simran-01',
-    title: 'Waheguru Simran — Raag Bilawal (Sample)',
-    titlePa: 'ਵਾਹਿਗੁਰੂ ਸਿਮਰਨ — ਰਾਗ ਬਿਲਾਵਲ (ਨਮੂਨਾ)',
-    titleHi: 'वाहेगुरु सिमरन — राग बिलावल (नमूना)',
-    artist: 'Gurmat Sidhant Sangat',
-    category: 'Simran & Naam Abhyas',
-    durationSec: 20,
-    audioUrl: '/sample-audio/track-01-simran.wav',
-    isLiveMedia: false,
-    visibility: 'public',
-  },
-  {
-    id: 'sample-asa-di-vaar-02',
-    title: 'Asa Di Vaar — Shabad Vichar (Sample)',
-    titlePa: 'ਆਸਾ ਦੀ ਵਾਰ — ਸ਼ਬਦ ਵਿਚਾਰ (ਨਮੂਨਾ)',
-    titleHi: 'आसा दी वार — शबद विचार (नमूना)',
-    artist: 'Gurmat Sidhant Sangat',
-    category: 'Asa Di Vaar',
-    durationSec: 20,
-    audioUrl: '/sample-audio/track-02-asa-di-vaar.wav',
-    isLiveMedia: false,
-    visibility: 'public',
-  },
-  {
-    id: 'sample-rehras-03',
-    title: 'Rehras Sahib — Evening Kirtan (Sample)',
-    titlePa: 'ਰਹਰਾਸਿ ਸਾਹਿਬ — ਸੰਧਿਆ ਕੀਰਤਨ (ਨਮੂਨਾ)',
-    titleHi: 'रहरास साहिब — संध्या कीर्तन (नमूना)',
-    artist: 'Gurmat Sidhant Sangat',
-    category: 'Evening Kirtan',
-    durationSec: 20,
-    audioUrl: '/sample-audio/track-03-rehras-sahib.wav',
-    isLiveMedia: false,
-    visibility: 'public',
-  },
-];
-
-const SAMPLE_BOOKS: BookItem[] = [
-  {
-    id: 'gdms-punjabi',
-    title: 'Fundamentals of Sikhism (Gurmat Darshan)',
-    titlePa: 'ਗੁਰਮਤਿ ਦਰਸ਼ਨ (ਮੂਲ ਸਿਧਾਂਤ)',
-    titleHi: 'गुरमत दर्शन (मूल सिद्धांत)',
-    author: 'Gurmat Sidhant',
-    language: 'pa',
-    description:
-      'Eighteen foundational chapters on the purpose of human life, Naam, Haumai, and Gurmat Simran.',
-    visibility: 'public',
-  },
-  {
-    id: 'naam-abhyas',
-    title: 'Naam Abhyas Kamai Di Gurmat Vidhi',
-    titlePa: 'ਨਾਮ ਅਭਿਆਸ ਕਮਾਈ ਦੀ ਗੁਰਮਤਿ ਵਿਧੀ',
-    titleHi: 'नाम अभ्यास कमाई की गुरमत विधि',
-    author: 'Gurmat Sidhant',
-    language: 'pa',
-    description: 'Practical devotional guidance on Gurmat meditation and shabad vichar.',
-    visibility: 'public',
-  },
-];
-
-function extractArray(raw: unknown, ...keys: string[]): Record<string, unknown>[] {
-  if (Array.isArray(raw)) {
-    return raw.filter((item): item is Record<string, unknown> => !!item && typeof item === 'object');
-  }
-  if (raw && typeof raw === 'object') {
-    const obj = raw as Record<string, unknown>;
-    for (const k of keys) {
-      if (Array.isArray(obj[k])) {
-        return (obj[k] as unknown[]).filter(
-          (item): item is Record<string, unknown> => !!item && typeof item === 'object',
-        );
-      }
-    }
-  }
-  return [];
+function stripAuthorSuffix(name: string): string {
+  return name
+    .replace(/\s*[-–—]\s*(?:Dr\.\s*Kartar\s*Singh\s*Ji|S\.\s*Baljeet\s*Singh\s*Ji)\s*$/i, '')
+    .trim();
 }
 
-/**
- * Returns playable Kirtan recordings.
- * - When PUBLIC_MEDIA_BASE_URL is configured (e.g., GCS us-west1 bucket), recordings listed
- *   in `src/data/media-manifest.json` (or all recordings if no manifest exists) stream from
- *   PUBLIC_MEDIA_BASE_URL, prioritizing live recordings while keeping unsynced items playable
- *   via sample audio fallback.
- * - When PUBLIC_MEDIA_BASE_URL is unset, local sample audio tracks are served first so
- *   offline dev and E2E player persistence tests remain fast and deterministic.
- */
-export function getRecordings(): TrackItem[] {
-  const rawRecordings = getDataJson('recordings.json');
-  const rawAuthors = getDataJson('authors.json');
-  const rawCategories = getDataJson('categories.json');
-  const syncedSet = getSyncedMediaSet();
+function stripTrackCodePrefix(title: string): string {
+  return title
+    .replace(/^(?:[A-Z]\.\s+|\d+[A-Za-z]*\.\s+|[A-Z]{2,}\d+[-_]\d+\s*[-–—]?\s*)/, '')
+    .trim();
+}
 
-  const authorMap = new Map<string, string>();
-  for (const a of extractArray(rawAuthors, 'authors', 'items')) {
-    const id = String(a.id ?? '');
-    const name = String(a.name ?? a.title ?? '');
-    if (id && name) authorMap.set(id, name);
-  }
-
-  const categoryMap = new Map<string, string>();
-  for (const c of extractArray(rawCategories, 'categories', 'items')) {
-    const id = String(c.id ?? '');
-    const name = String(c.name ?? c.title ?? '');
-    if (id && name) categoryMap.set(id, name);
-  }
-
+function resolveManifestAsset(rawPath: string | null | undefined, syncedSet: Set<string> | null): string | null {
+  if (!rawPath) return null;
+  if (/^https?:\/\//i.test(rawPath)) return rawPath;
   const hasRemoteBase = Boolean(getMediaBaseUrl());
-  const liveParsed: TrackItem[] = [];
-  const fallbackParsed: TrackItem[] = [];
+  if (!hasRemoteBase) return null;
+  const norm = normalizeMediaPath(rawPath);
+  if (syncedSet && !syncedSet.has(norm)) return null;
+  return resolveMediaUrl(norm);
+}
 
-  for (const r of extractArray(rawRecordings, 'recordings', 'items', 'kirtan')) {
+export function getAuthors(): AuthorItem[] {
+  const syncedSet = getSyncedMediaSet();
+  const rows = Array.isArray(authorsData) ? authorsData : [];
+  return rows
+    .filter((a) => !a.visibility || a.visibility === 'public')
+    .map((raw) => {
+      const a = raw as Record<string, unknown>;
+      const roman = String(a.nameRoman ?? a.name ?? 'Gurmat Sidhant');
+      return {
+        id: String(a.id),
+        slug: String(a.slug ?? a.id),
+        namePa: String(a.namePa ?? roman),
+        nameHi: String(a.nameHi ?? roman),
+        nameRoman: roman,
+        brief: a.brief ? String(a.brief) : undefined,
+        order: Number(a.order ?? 99),
+        imageUrl: resolveManifestAsset(a.imagePath ? String(a.imagePath) : null, syncedSet),
+      };
+    })
+    .sort((a, b) => a.order - b.order);
+}
+
+export function getCategories(): CategoryItem[] {
+  const rows = Array.isArray(categoriesData) ? categoriesData : [];
+  const allRecordings = Array.isArray(recordingsData) ? recordingsData : [];
+  const countByCatId = new Map<string, number>();
+  let uncategorizedCount = 0;
+
+  for (const r of allRecordings) {
     if (r.visibility && r.visibility !== 'public') continue;
-    const totalSeen = liveParsed.length + fallbackParsed.length;
-    const id = String(r.id ?? r.key ?? `rec-${totalSeen + 1}`);
-    const title = String(r.title ?? r.name ?? 'Kirtan Recording');
-    const authorId = String(r.authorId ?? r.author_id ?? '');
-    const catId = String(r.categoryId ?? r.category_id ?? '');
-    const artist = String(r.artist ?? r.author ?? authorMap.get(authorId) ?? 'Gurmat Sidhant');
-    const category = String(r.category ?? categoryMap.get(catId) ?? 'Kirtan');
-    const rawPath = String(r.audioPath ?? r.mediaPath ?? r.path ?? r.audioUrl ?? r.key ?? '');
-    const normPath = normalizeMediaPath(rawPath);
-
-    const isInManifest = !syncedSet || syncedSet.has(normPath);
-    const useRemote =
-      Boolean(rawPath) &&
-      ((hasRemoteBase && isInManifest) ||
-        /^https?:\/\//i.test(rawPath) ||
-        rawPath.startsWith('/sample-audio'));
-
-    const fallbackSample = SAMPLE_RECORDINGS[totalSeen % SAMPLE_RECORDINGS.length].audioUrl;
-    const audioUrl = useRemote ? resolveMediaUrl(rawPath) : fallbackSample;
-    const durationRaw = r.durationSeconds ?? r.durationSec;
-
-    const item: TrackItem = {
-      id,
-      title,
-      titlePa: r.gurmukhiTitle ? String(r.gurmukhiTitle) : r.titlePa ? String(r.titlePa) : undefined,
-      titleHi: r.titleHi ? String(r.titleHi) : undefined,
-      artist,
-      category,
-      durationSec: typeof durationRaw === 'number' ? durationRaw : undefined,
-      audioUrl,
-      isLiveMedia: useRemote && hasRemoteBase,
-      visibility: 'public',
-    };
-
-    if (item.isLiveMedia) {
-      liveParsed.push(item);
+    if (r.categoryId) {
+      countByCatId.set(r.categoryId, (countByCatId.get(r.categoryId) ?? 0) + 1);
     } else {
-      fallbackParsed.push(item);
+      uncategorizedCount += 1;
     }
   }
 
-  if (hasRemoteBase && liveParsed.length > 0) {
-    return [...liveParsed, ...fallbackParsed.slice(0, 12)];
-  }
+  const parsed: CategoryItem[] = rows
+    .filter((c) => !c.visibility || c.visibility === 'public')
+    .map((raw) => {
+      const c = raw as Record<string, unknown>;
+      const roman = stripAuthorSuffix(String(c.nameRoman ?? c.name ?? 'Kirtan'));
+      const id = String(c.id);
+      return {
+        id,
+        slug: String(c.slug ?? id),
+        authorId: c.authorId ? String(c.authorId) : null,
+        namePa: String(c.namePa ?? roman),
+        nameHi: String(c.nameHi ?? roman),
+        nameRoman: roman,
+        order: Number(c.order ?? 99),
+        recordingCount: countByCatId.get(id) ?? Number(c.recordingCount ?? 0),
+      };
+    })
+    .sort((a, b) => a.order - b.order);
 
-  // Default (local dev / CI without PUBLIC_MEDIA_BASE_URL): verified sample tracks first
-  return [...SAMPLE_RECORDINGS, ...fallbackParsed.slice(0, 12)];
-}
-
-export function getBooks(): BookItem[] {
-  const rawBooks = getDataJson('books.json');
-  const rawAuthors = getDataJson('authors.json');
-  const syncedSet = getSyncedMediaSet();
-  const hasRemoteBase = Boolean(getMediaBaseUrl());
-
-  const authorMap = new Map<string, string>();
-  for (const a of extractArray(rawAuthors, 'authors', 'items')) {
-    const id = String(a.id ?? '');
-    const name = String(a.name ?? a.title ?? '');
-    if (id && name) authorMap.set(id, name);
-  }
-
-  const parsed: BookItem[] = [];
-  for (const b of extractArray(rawBooks, 'books', 'items')) {
-    if (b.visibility && b.visibility !== 'public') continue;
-    const id = String(b.id ?? b.key ?? `book-${parsed.length + 1}`);
-    const title = String(b.title ?? b.name ?? 'Gurmat Book');
-    const authorId = String(b.authorId ?? b.author_id ?? '');
-    const author = String(b.author ?? authorMap.get(authorId) ?? 'Gurmat Sidhant');
-    const rawPdf = String(b.pdfPath ?? b.mediaPath ?? b.pdfUrl ?? '');
-    const rawCover = String(b.coverImagePath ?? b.coverPath ?? b.imagePath ?? b.coverUrl ?? '');
-
-    const pdfNorm = normalizeMediaPath(rawPdf);
-    const coverNorm = normalizeMediaPath(rawCover);
-    const pdfAvailable =
-      Boolean(rawPdf) &&
-      (/^https?:\/\//i.test(rawPdf) || (hasRemoteBase && (!syncedSet || syncedSet.has(pdfNorm))));
-    const coverAvailable =
-      Boolean(rawCover) &&
-      (/^https?:\/\//i.test(rawCover) ||
-        (hasRemoteBase && (!syncedSet || syncedSet.has(coverNorm))));
-
+  if (uncategorizedCount > 0) {
     parsed.push({
-      id,
-      title,
-      titlePa: b.titlePa ? String(b.titlePa) : undefined,
-      titleHi: b.titleHi ? String(b.titleHi) : undefined,
-      author,
-      language: b.language ? String(b.language) : undefined,
-      pdfUrl: pdfAvailable ? resolveMediaUrl(rawPdf) : undefined,
-      coverUrl: coverAvailable ? resolveMediaUrl(rawCover) : undefined,
-      description: b.description ? String(b.description) : undefined,
-      isLiveMedia: pdfAvailable && hasRemoteBase,
-      visibility: 'public',
+      id: UNCATEGORIZED_SLUG,
+      slug: UNCATEGORIZED_SLUG,
+      authorId: null,
+      namePa: 'ਹੋਰ ਕੀਰਤਨ ਰਿਕਾਰਡਿੰਗਾਂ',
+      nameHi: 'अन्य कीर्तन रिकॉर्डिंग',
+      nameRoman: 'Additional Recordings',
+      order: 999,
+      recordingCount: uncategorizedCount,
     });
   }
 
-  return parsed.length > 0 ? parsed : SAMPLE_BOOKS;
+  return parsed;
 }
 
-export const FALLBACK_LEGACY_REDIRECTS: LegacyRedirectMap = {
-  languages: {
+export function getCategoryBySlug(slug: string): CategoryItem | undefined {
+  return getCategories().find((c) => c.slug === slug);
+}
+
+export function getRecordings(): TrackItem[] {
+  const syncedSet = getSyncedMediaSet();
+  const sampleMode = isSampleAudioEnabled();
+  const authorsById = new Map(getAuthors().map((a) => [a.id, a]));
+  const categoriesById = new Map(getCategories().map((c) => [c.id, c]));
+
+  const rows = Array.isArray(recordingsData) ? recordingsData : [];
+  const parsed: TrackItem[] = [];
+
+  for (const raw of rows) {
+    const r = raw as Record<string, unknown>;
+    if (r.visibility && r.visibility !== 'public') continue;
+
+    const idx = parsed.length;
+    const id = String(r.id ?? `rec-${idx + 1}`);
+    const authorId = r.authorId ? String(r.authorId) : null;
+    const author = authorId ? authorsById.get(authorId) : undefined;
+    const categoryId = r.categoryId ? String(r.categoryId) : null;
+    const cat = categoryId ? categoriesById.get(categoryId) : categoriesById.get(UNCATEGORIZED_SLUG);
+
+    const roman = stripTrackCodePrefix(String(r.titleRoman ?? r.title ?? 'Kirtan Recording'));
+    const titlePa = String(r.gurmukhiTitle ?? '').trim() || roman;
+    const titleHi = String(r.titleHi ?? '').trim() || titlePa;
+    const audioPath = String(r.audioPath ?? '');
+
+    const liveUrl = resolveManifestAsset(audioPath, syncedSet);
+    const audioUrl = liveUrl ?? (sampleMode ? CI_SAMPLE_WAVS[idx % CI_SAMPLE_WAVS.length] : null);
+
+    parsed.push({
+      id,
+      code: r.code ? String(r.code) : undefined,
+      titlePa,
+      titleHi,
+      titleRoman: roman,
+      description: r.description ? String(r.description) : undefined,
+      authorId,
+      artistPa: author?.namePa ?? 'ਗੁਰਮਤਿ ਸਿਧਾਂਤ',
+      artistHi: author?.nameHi ?? 'गुरमत सिद्धांत',
+      artistRoman: author?.nameRoman ?? 'Gurmat Sidhant',
+      categoryId,
+      categorySlug: cat?.slug ?? UNCATEGORIZED_SLUG,
+      categoryPa: cat?.namePa ?? 'ਹੋਰ ਕੀਰਤਨ',
+      categoryHi: cat?.nameHi ?? 'अन्य कीर्तन',
+      categoryRoman: cat?.nameRoman ?? 'Additional Recordings',
+      durationSec: typeof r.durationSeconds === 'number' ? r.durationSeconds : undefined,
+      audioPath,
+      audioUrl,
+      artworkUrl: author?.imageUrl ?? null,
+      playable: Boolean(audioUrl),
+      isLiveMedia: Boolean(liveUrl),
+      isSampleAudio: !liveUrl && Boolean(audioUrl),
+    });
+  }
+
+  return parsed;
+}
+
+export function getRecordingsByCategory(categorySlug: string): TrackItem[] {
+  return getRecordings().filter((t) => t.categorySlug === categorySlug);
+}
+
+export function getRecordingById(id: string): TrackItem | undefined {
+  return getRecordings().find((t) => t.id === id);
+}
+
+export function getBooks(): BookItem[] {
+  const syncedSet = getSyncedMediaSet();
+  const authorsById = new Map(getAuthors().map((a) => [a.id, a]));
+  const rows = Array.isArray(booksData) ? booksData : [];
+
+  return rows
+    .filter((b) => !b.visibility || b.visibility === 'public')
+    .sort((a, b) => Number(a.order ?? 99) - Number(b.order ?? 99))
+    .map((raw) => {
+      const b = raw as Record<string, unknown>;
+      const authorId = b.authorId ? String(b.authorId) : '';
+      const author = authorsById.get(authorId);
+      return {
+        id: String(b.id ?? b.key),
+        slug: String(b.slug ?? b.key ?? b.id),
+        title: String(b.title ?? 'Gurmat Book'),
+        author: author?.nameRoman ?? 'Gurmat Sidhant',
+        language: b.language ? String(b.language) : undefined,
+        languageLabel: b.languageLabel ? String(b.languageLabel) : undefined,
+        pdfUrl: resolveManifestAsset(b.pdfPath ? String(b.pdfPath) : null, syncedSet),
+        coverUrl: resolveManifestAsset(b.coverImagePath ? String(b.coverImagePath) : null, syncedSet),
+        hasWebEdition: Boolean(b.hasWebEdition),
+        webEditionPath: b.webEditionPath ? String(b.webEditionPath) : undefined,
+      };
+    });
+}
+
+export function getTrackLocalizedTitle(track: TrackItem, lang: ContentLang): string {
+  return lang === 'hi' ? track.titleHi : track.titlePa;
+}
+
+export function getTrackLocalizedArtist(track: TrackItem, lang: ContentLang): string {
+  return lang === 'hi' ? track.artistHi : track.artistPa;
+}
+
+export function getLegacyRedirects(): LegacyRedirectMap {
+  const raw = legacyRedirectsData as Record<string, unknown>;
+  const languages: Record<string, ContentLang> = {
     pb: 'pa',
     pa: 'pa',
     hn: 'hi',
     hi: 'hi',
-    en: 'en',
-  },
-  routes: {
+    // Decision 8: /en/ is retired; legacy ?l=en maps to /pa/ (which defaults to Simplified English menus)
+    en: 'pa',
+  };
+
+  const chapters: Record<string, string> = {};
+  const homePathMap = (raw?.homePathMap ?? {}) as Record<string, unknown>;
+  for (const [k, v] of Object.entries(homePathMap)) {
+    if (typeof v === 'string') {
+      chapters[k] = v.replace(/^\/+/, '');
+    }
+  }
+
+  const routes: Record<string, string> = {
     '/home': '/books/intro',
     '/kirtan': '/kirtan',
     '/books': '/books',
-  },
-  chapters: {
-    'intro/intro': 'books/intro',
-    intro: 'books/intro',
-    'gdms/ch01': 'books/gdms/ch01',
-    'gdms/ch02': 'books/gdms/ch02',
-    'gdms/ch03': 'books/gdms/ch03',
-    'gdms/ch04': 'books/gdms/ch04',
-    'gdms/ch05': 'books/gdms/ch05',
-    'gdms/ch06': 'books/gdms/ch06',
-    'gdms/ch07': 'books/gdms/ch07',
-    'gdms/ch08': 'books/gdms/ch08',
-    'gdms/ch09': 'books/gdms/ch09',
-    'gdms/ch10': 'books/gdms/ch10',
-    'gdms/ch11': 'books/gdms/ch11',
-    'gdms/ch12': 'books/gdms/ch12',
-    'gdms/ch13': 'books/gdms/ch13',
-    'gdms/ch14': 'books/gdms/ch14',
-    'gdms/ch15': 'books/gdms/ch15',
-    'gdms/ch16': 'books/gdms/ch16',
-    'gdms/ch17': 'books/gdms/ch17',
-    'gdms/ch18': 'books/gdms/ch18',
-  },
-};
-
-export function getLegacyRedirects(): LegacyRedirectMap {
-  const raw = getDataJson('legacy-redirects.json');
-  const merged: LegacyRedirectMap = {
-    languages: { ...FALLBACK_LEGACY_REDIRECTS.languages },
-    routes: { ...FALLBACK_LEGACY_REDIRECTS.routes },
-    chapters: { ...FALLBACK_LEGACY_REDIRECTS.chapters },
   };
 
-  if (!raw || typeof raw !== 'object') {
-    return merged;
-  }
-
-  const obj = raw as Record<string, unknown>;
-  const langMapSource = (obj.langMap ?? obj.languages) as Record<string, unknown> | undefined;
-  if (langMapSource && typeof langMapSource === 'object') {
-    for (const [k, v] of Object.entries(langMapSource)) {
-      if (v === 'pa' || v === 'hi' || v === 'en') {
-        merged.languages[k.toLowerCase()] = v;
-      }
-    }
-  }
-
-  const chapterMapSource = (obj.homePathMap ?? obj.chapters) as Record<string, unknown> | undefined;
-  if (chapterMapSource && typeof chapterMapSource === 'object') {
-    for (const [k, v] of Object.entries(chapterMapSource)) {
-      if (typeof v === 'string') {
-        merged.chapters[k] = v.replace(/^\/+/, '');
-      }
-    }
-  }
-
-  const routeMapSource = (obj.routeMap ?? obj.routes) as Record<string, unknown> | undefined;
-  if (routeMapSource && typeof routeMapSource === 'object') {
-    for (const [k, v] of Object.entries(routeMapSource)) {
-      if (typeof v === 'string') {
-        merged.routes[k] = v;
-      }
-    }
-  }
-
-  const list = extractArray(raw, 'redirects', 'mappings', 'rules');
-  for (const item of list) {
-    const legacyPath = String(item.legacyParam ?? item.p ?? item.sourceParam ?? '').trim();
-    const target = String(item.targetPath ?? item.to ?? item.v2Path ?? '').trim();
-    if (legacyPath && target) {
-      const stripped = target.replace(/^\/(pa|hi|en)\//, '').replace(/^\/+/, '');
-      if (stripped) {
-        merged.chapters[legacyPath] = stripped;
-      }
-    }
-  }
-
-  return merged;
+  return { languages, chapters, routes };
 }

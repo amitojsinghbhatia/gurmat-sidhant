@@ -39,25 +39,22 @@ const configJson = JSON.stringify({
           }
         }
 
-        var target = lang === 'en' ? '/en/books' : '/' + lang + '/' + mapped.replace(/^\/+/, '');
-        window.location.replace(target);
+        window.location.replace('/' + lang + '/' + mapped.replace(/^\/+/, ''));
       })();
     </script>
   </head>
-  <body style="font-family: system-ui, sans-serif; padding: 2rem; text-align: center;">
+  <body>
     <main>
-      <h1>Redirecting to Gurmat Sidhant v2…</h1>
+      <h1>Redirecting to Gurmat Sidhant…</h1>
       <p>
-        If you are not redirected automatically, continue to
-        <a href="/pa/books/intro">Punjabi (ਪੰਜਾਬੀ)</a> or
+        Continue to <a href="/pa/books/intro">Punjabi (ਪੰਜਾਬੀ)</a> or
         <a href="/hi/books/intro">Hindi (हिन्दी)</a>.
       </p>
       <noscript>
         <p>
           JavaScript is disabled. Browse directly:
           <a href="/pa/books/intro">/pa/books/intro</a> ·
-          <a href="/hi/books/intro">/hi/books/intro</a> ·
-          <a href="/en/books">/en/books</a>
+          <a href="/hi/books/intro">/hi/books/intro</a>
         </p>
       </noscript>
     </main>

@@ -1,0 +1,11 @@
+---
+import type { DualLabel } from '../lib/i18n';
+
+interface Props {
+  label: DualLabel;
+}
+
+const { label } = Astro.props;
+---
+
+<span data-ui-en>{label.en}</span><span data-ui-native>{label.native}</span>

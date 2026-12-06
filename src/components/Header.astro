@@ -1,14 +1,21 @@
 ---
-import { getLocalizedPath, LANG_META, SUPPORTED_LANGS, UI_STRINGS, type Lang } from '../lib/i18n';
+import UiText from './UiText.astro';
+import {
+  getLocalizedPath,
+  LANG_META,
+  SUPPORTED_LANGS,
+  UI_CHROME,
+  type ContentLang,
+} from '../lib/i18n';
 
 interface Props {
-  lang: Lang;
+  lang: ContentLang;
   currentPath: string;
   activeNav?: 'home' | 'books' | 'kirtan' | 'search' | 'account' | 'privacy' | 'admin';
 }
 
 const { lang, currentPath, activeNav } = Astro.props;
-const t = UI_STRINGS[lang];
+const t = UI_CHROME[lang];
 
 const navItems = [
   { key: 'home' as const, href: `/${lang}/`, label: t.nav.home, testId: 'nav-home' },
@@ -19,17 +26,16 @@ const navItems = [
 ];
 
 const themes = [
-  { id: 'parchment', label: t.themes.parchment },
-  { id: 'saffron', label: t.themes.saffron },
-  { id: 'night', label: t.themes.night },
+  { id: 'parchment', label: t.settings.parchment },
+  { id: 'saffron', label: t.settings.saffron },
+  { id: 'night', label: t.settings.night },
 ] as const;
 ---
 
 <header class="site-header" data-testid="site-header" data-pagefind-ignore>
   <div class="container site-header__inner">
-    <a class="site-brand" href={`/${lang}/`} aria-label={t.siteTitle}>
-      <span aria-hidden="true">ੴ</span>
-      <span>{t.siteTitle}</span>
+    <a class="site-brand" href={`/${lang}/`} aria-label={t.siteTitleNative}>
+      {t.siteTitleNative}
     </a>
 
     <nav class="site-nav" aria-label="Primary navigation">
@@ -40,58 +46,209 @@ const themes = [
             data-testid={item.testId}
             aria-current={activeNav === item.key ? 'page' : undefined}
           >
-            {item.label}
+            <UiText label={item.label} />
           </a>
         ))
       }
     </nav>
 
     <div class="site-controls">
-      <div
-        class="switcher-group"
-        role="group"
-        aria-label={t.langLabel}
-        data-testid="lang-switcher"
-      >
-        {
-          SUPPORTED_LANGS.map((code) => {
-            const href = getLocalizedPath(currentPath, code);
-            const active = code === lang;
-            return (
-              <a
-                href={href}
-                hreflang={code}
-                class:list={['switcher-btn', active && 'is-active']}
-                aria-current={active ? 'page' : undefined}
-                data-testid={`lang-${code}`}
+      <div class="settings-wrap">
+        <button
+          type="button"
+          class="btn settings-trigger"
+          data-testid="settings-popover-btn"
+          aria-expanded="false"
+          aria-controls="gs-settings-popover"
+          aria-label={t.settings.triggerLabel.en}
+          data-label-en={t.settings.triggerLabel.en}
+          data-label-native={t.settings.triggerLabel.native}
+        >
+          Aa
+        </button>
+
+        <div
+          id="gs-settings-popover"
+          class="settings-popover"
+          data-testid="settings-popover"
+          hidden
+        >
+          <div class="settings-popover__group">
+            <span class="settings-popover__label">
+              <UiText label={t.settings.contentLang} />
+            </span>
+            <div
+              class="settings-popover__row switcher-group"
+              role="group"
+              data-testid="lang-switcher"
+              aria-label={t.settings.contentLang.en}
+              data-label-en={t.settings.contentLang.en}
+              data-label-native={t.settings.contentLang.native}
+            >
+              {
+                SUPPORTED_LANGS.map((code) => {
+                  const href = getLocalizedPath(currentPath, code);
+                  const active = code === lang;
+                  return (
+                    <a
+                      href={href}
+                      hreflang={code}
+                      class:list={['switcher-btn', active && 'is-active']}
+                      aria-current={active ? 'page' : undefined}
+                      data-testid={`lang-${code}`}
+                    >
+                      {LANG_META[code].nativeName}
+                    </a>
+                  );
+                })
+              }
+            </div>
+          </div>
+
+          <div class="settings-popover__group">
+            <span class="settings-popover__label">
+              <UiText label={t.settings.menuLang} />
+            </span>
+            <div
+              class="settings-popover__row switcher-group"
+              role="group"
+              data-testid="ui-mode-toggle"
+              aria-label={t.settings.menuLang.en}
+              data-label-en={t.settings.menuLang.en}
+              data-label-native={t.settings.menuLang.native}
+            >
+              <button
+                type="button"
+                class="switcher-btn is-active"
+                data-ui-mode-value="simple"
+                data-testid="ui-mode-simple"
+                aria-pressed="true"
               >
-                {LANG_META[code].nativeName}
-              </a>
-            );
-          })
-        }
+                <UiText label={t.settings.simplified} />
+              </button>
+              <button
+                type="button"
+                class="switcher-btn"
+                data-ui-mode-value="strict"
+                data-testid="ui-mode-strict"
+                aria-pressed="false"
+              >
+                <UiText label={t.settings.strict} />
+              </button>
+            </div>
+          </div>
+
+          <div class="settings-popover__group">
+            <span class="settings-popover__label">
+              <UiText label={t.settings.theme} />
+            </span>
+            <div
+              class="settings-popover__row switcher-group"
+              role="group"
+              data-testid="theme-switcher"
+              aria-label={t.settings.theme.en}
+              data-label-en={t.settings.theme.en}
+              data-label-native={t.settings.theme.native}
+            >
+              {
+                themes.map((theme) => (
+                  <button
+                    type="button"
+                    class="switcher-btn"
+                    data-theme-value={theme.id}
+                    data-testid={`theme-${theme.id}`}
+                    aria-pressed="false"
+                  >
+                    <UiText label={theme.label} />
+                  </button>
+                ))
+              }
+            </div>
+          </div>
+
+          <div class="settings-popover__group">
+            <span class="settings-popover__label">
+              <UiText label={t.settings.textSize} />
+            </span>
+            <div class="settings-popover__row text-size-controls">
+              <button
+                type="button"
+                class="btn"
+                data-testid="text-size-dec"
+                aria-label={t.settings.decreaseText.en}
+                data-label-en={t.settings.decreaseText.en}
+                data-label-native={t.settings.decreaseText.native}
+              >
+                A−
+              </button>
+              <span class="text-size-value" data-testid="text-size-value">100%</span>
+              <button
+                type="button"
+                class="btn"
+                data-testid="text-size-inc"
+                aria-label={t.settings.increaseText.en}
+                data-label-en={t.settings.increaseText.en}
+                data-label-native={t.settings.increaseText.native}
+              >
+                A+
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div
-        class="switcher-group"
-        role="group"
-        aria-label={t.themes.label}
-        data-testid="theme-switcher"
+      <button
+        type="button"
+        class="btn mobile-menu-btn"
+        data-testid="mobile-menu-btn"
+        aria-expanded="false"
+        aria-controls="gs-mobile-menu-sheet"
+        aria-label={t.nav.menu.en}
+        data-label-en={t.nav.menu.en}
+        data-label-native={t.nav.menu.native}
       >
-        {
-          themes.map((theme) => (
-            <button
-              type="button"
-              class="switcher-btn"
-              data-theme-value={theme.id}
-              data-testid={`theme-${theme.id}`}
-              aria-pressed="false"
-            >
-              {theme.label}
-            </button>
-          ))
-        }
-      </div>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="4" y1="7" x2="20" y2="7" />
+          <line x1="4" y1="12" x2="20" y2="12" />
+          <line x1="4" y1="17" x2="20" y2="17" />
+        </svg>
+      </button>
     </div>
+  </div>
+
+  <div
+    id="gs-mobile-menu-sheet"
+    class="mobile-menu-sheet"
+    data-testid="mobile-menu-sheet"
+    hidden
+  >
+    <div class="mobile-menu-sheet__header">
+      <span class="site-brand">{t.siteTitleNative}</span>
+      <button
+        type="button"
+        class="btn btn-ghost"
+        data-testid="mobile-menu-close"
+        aria-label={t.nav.close.en}
+        data-label-en={t.nav.close.en}
+        data-label-native={t.nav.close.native}
+      >
+        ✕
+      </button>
+    </div>
+    <nav class="mobile-menu-sheet__nav" aria-label="Mobile navigation">
+      {
+        navItems.map((item) => (
+          <a
+            href={item.href}
+            aria-current={activeNav === item.key ? 'page' : undefined}
+          >
+            <UiText label={item.label} />
+          </a>
+        ))
+      }
+      <a href={`/${lang}/privacy`}>
+        <UiText label={t.nav.privacy} />
+      </a>
+    </nav>
   </div>
 </header>

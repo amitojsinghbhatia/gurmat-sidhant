@@ -1,90 +1,205 @@
 ---
-import type { TrackItem } from '../lib/catalog';
-import { UI_STRINGS, type Lang } from '../lib/i18n';
+import UiText from './UiText.astro';
+import {
+  getTrackLocalizedArtist,
+  getTrackLocalizedTitle,
+  type TrackItem,
+} from '../lib/catalog';
+import { formatDuration, UI_CHROME, type ContentLang } from '../lib/i18n';
 
 interface Props {
-  lang: Lang;
+  lang: ContentLang;
   tracks: TrackItem[];
 }
 
 const { lang, tracks } = Astro.props;
-const t = UI_STRINGS[lang];
-
-function getLocalizedTrackTitle(track: TrackItem): string {
-  if (lang === 'pa' && track.titlePa) return track.titlePa;
-  if (lang === 'hi' && track.titleHi) return track.titleHi;
-  return track.title;
-}
+const t = UI_CHROME[lang];
 ---
 
 <ul class="track-list">
   {
     tracks.map((track) => {
-      const displayTitle = getLocalizedTrackTitle(track);
+      const nativeTitle = getTrackLocalizedTitle(track, lang);
+      const nativeArtist = getTrackLocalizedArtist(track, lang);
+      const durationLabel = formatDuration(track.durationSec);
+      const searchText = `${track.titlePa} ${track.titleHi} ${track.titleRoman} ${track.code || ''}`.toLowerCase();
       return (
-        <li class="track-item" data-track-card-id={track.id}>
-          <div style="min-width: 0; flex: 1 1 14rem;">
-            <div style="font-weight: 600; color: var(--color-heading);">{displayTitle}</div>
-            <div style="font-size: 0.85rem; color: var(--color-text-muted); display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.15rem;">
-              <span>{track.artist}</span>
-              <span class="badge">{track.category}</span>
-            </div>
-          </div>
-
-          <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;">
+        <li
+          class="track-row"
+          data-testid="track-row"
+          data-track-card-id={track.id}
+          data-search-text={searchText}
+        >
+          {track.playable && track.audioUrl ? (
             <button
               type="button"
-              class="btn btn-primary"
+              class="track-row__play"
               data-testid="track-play-btn"
               data-track-id={track.id}
-              data-track-title={displayTitle}
-              data-track-artist={track.artist}
-              data-track-category={track.category}
+              data-track-title={nativeTitle}
+              data-track-title-pa={track.titlePa}
+              data-track-title-hi={track.titleHi}
+              data-track-title-roman={track.titleRoman}
+              data-track-artist={nativeArtist}
+              data-track-artist-pa={track.artistPa}
+              data-track-artist-hi={track.artistHi}
+              data-track-artist-roman={track.artistRoman}
+              data-track-category-pa={track.categoryPa}
+              data-track-category-hi={track.categoryHi}
+              data-track-category-roman={track.categoryRoman}
               data-track-url={track.audioUrl}
+              data-track-artwork={track.artworkUrl || ''}
+              data-track-duration={track.durationSec ?? ''}
+              aria-label={`${t.kirtan.play.en}: ${nativeTitle}`}
+              data-label-en={`${t.kirtan.play.en}: ${nativeTitle}`}
+              data-label-native={`${t.kirtan.play.native}: ${nativeTitle}`}
             >
-              ▶ {t.kirtan.playNow}
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M8 5v14l11-7z" />
+              </svg>
             </button>
+          ) : (
             <button
               type="button"
-              class="btn"
-              data-testid="track-queue-btn"
-              data-track-id={track.id}
-              data-track-title={displayTitle}
-              data-track-artist={track.artist}
-              data-track-category={track.category}
-              data-track-url={track.audioUrl}
-              data-added-label={t.kirtan.inQueue}
+              class="track-row__play track-row__play--disabled"
+              data-testid="track-play-btn"
+              disabled
+              aria-label={t.kirtan.audioComingSoon.en}
+              data-label-en={t.kirtan.audioComingSoon.en}
+              data-label-native={t.kirtan.audioComingSoon.native}
             >
-              + {t.kirtan.addToQueue}
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M8 5v14l11-7z" />
+              </svg>
             </button>
-            <button
-              type="button"
-              class="btn bookmark-btn"
-              data-testid="bookmark-btn"
-              data-bookmark-id={`recording:${track.id}`}
-              data-bookmark-type="recording"
-              data-bookmark-title={displayTitle}
-              data-bookmark-url={`/${lang}/kirtan`}
-              data-bookmark-artist={track.artist}
-              data-bookmark-audio-url={track.audioUrl}
-              data-save-label={t.bookmark.save}
-              data-saved-label={t.bookmark.saved}
-              aria-pressed="false"
-            >
-              ☆ {t.bookmark.save}
-            </button>
-            {track.isLiveMedia && (
-              <a
-                class="btn btn-ghost"
-                href={track.audioUrl}
-                download
-                rel="noopener noreferrer"
-                data-download-item-id={track.id}
-                data-download-item-type="recording"
-              >
-                ↓ {t.kirtan.downloadAudio}
-              </a>
+          )}
+
+          <div class="track-row__main">
+            <a class="track-row__title" href={`/${lang}/kirtan/track/${track.id}`}>
+              {nativeTitle}
+            </a>
+            {track.titleRoman && track.titleRoman !== nativeTitle && (
+              <span class="roman-sub" lang="en">{track.titleRoman}</span>
             )}
+            {!track.playable && (
+              <span class="track-row__status" data-testid="track-coming-soon">
+                <UiText label={t.kirtan.audioComingSoon} />
+              </span>
+            )}
+          </div>
+
+          {durationLabel && (
+            <span class="track-row__duration">{durationLabel}</span>
+          )}
+
+          <div class="track-row__menu-wrap">
+            <button
+              type="button"
+              class="btn btn-ghost track-row__menu-btn"
+              data-testid="track-menu-btn"
+              aria-expanded="false"
+              aria-haspopup="menu"
+              aria-label={t.kirtan.moreActions.en}
+              data-label-en={t.kirtan.moreActions.en}
+              data-label-native={t.kirtan.moreActions.native}
+            >
+              ⋯
+            </button>
+            <div class="track-row__menu" role="menu" hidden>
+              {track.playable && track.audioUrl && (
+                <button
+                  type="button"
+                  class="track-row__menu-item"
+                  role="menuitem"
+                  data-testid="track-queue-btn"
+                  data-track-id={track.id}
+                  data-track-title={nativeTitle}
+                  data-track-title-pa={track.titlePa}
+                  data-track-title-hi={track.titleHi}
+                  data-track-title-roman={track.titleRoman}
+                  data-track-artist={nativeArtist}
+                  data-track-artist-pa={track.artistPa}
+                  data-track-artist-hi={track.artistHi}
+                  data-track-artist-roman={track.artistRoman}
+                  data-track-url={track.audioUrl}
+                  data-track-artwork={track.artworkUrl || ''}
+                  data-track-duration={track.durationSec ?? ''}
+                >
+                  <UiText label={t.kirtan.addToQueue} />
+                </button>
+              )}
+
+              <button
+                type="button"
+                class="track-row__menu-item bookmark-btn"
+                role="menuitem"
+                data-testid="bookmark-btn"
+                data-bookmark-id={`recording:${track.id}`}
+                data-bookmark-type="recording"
+                data-bookmark-title={nativeTitle}
+                data-bookmark-subtitle={nativeArtist}
+                data-bookmark-url={`/${lang}/kirtan/track/${track.id}`}
+                data-save-en={t.bookmark.save.en}
+                data-save-native={t.bookmark.save.native}
+                data-saved-en={t.bookmark.saved.en}
+                data-saved-native={t.bookmark.saved.native}
+                aria-pressed="false"
+              >
+                <span data-bookmark-star aria-hidden="true">☆</span>{' '}
+                <UiText label={t.bookmark.save} />
+              </button>
+
+              {track.playable && track.audioUrl && (
+                <button
+                  type="button"
+                  class="track-row__menu-item"
+                  role="menuitem"
+                  data-testid="track-playlist-btn"
+                  data-track-id={track.id}
+                  data-track-title={nativeTitle}
+                  data-track-title-pa={track.titlePa}
+                  data-track-title-hi={track.titleHi}
+                  data-track-title-roman={track.titleRoman}
+                  data-track-artist={nativeArtist}
+                  data-track-artist-pa={track.artistPa}
+                  data-track-artist-hi={track.artistHi}
+                  data-track-artist-roman={track.artistRoman}
+                  data-track-url={track.audioUrl}
+                >
+                  <UiText label={t.kirtan.addToPlaylist} />
+                </button>
+              )}
+              <a
+                class="track-row__menu-item track-row__menu-hint"
+                href={`/${lang}/account`}
+                data-playlist-feedback
+                hidden
+              >
+                <UiText label={t.kirtan.createPlaylistFirst} />
+              </a>
+
+              {track.isLiveMedia && track.audioUrl && (
+                <a
+                  class="track-row__menu-item"
+                  role="menuitem"
+                  href={track.audioUrl}
+                  download
+                  rel="noopener noreferrer"
+                  data-download-item-id={track.id}
+                  data-download-item-type="recording"
+                >
+                  <UiText label={t.kirtan.downloadAudio} />
+                </a>
+              )}
+
+              <a
+                class="track-row__menu-item"
+                role="menuitem"
+                href={`/${lang}/kirtan/track/${track.id}`}
+              >
+                <UiText label={t.kirtan.openTrackPage} />
+              </a>
+            </div>
           </div>
         </li>
       );

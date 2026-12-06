@@ -1,57 +1,59 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import Ornament from '../../components/Ornament.astro';
-import { SUPPORTED_LANGS, UI_STRINGS, type Lang } from '../../lib/i18n';
+import UiText from '../../components/UiText.astro';
+import { SUPPORTED_LANGS, UI_CHROME, type ContentLang } from '../../lib/i18n';
 
 export function getStaticPaths() {
   return SUPPORTED_LANGS.map((lang) => ({ params: { lang } }));
 }
 
-const lang = Astro.params.lang as Lang;
-const t = UI_STRINGS[lang];
+const lang = Astro.params.lang as ContentLang;
+const t = UI_CHROME[lang];
 ---
 
-<BaseLayout lang={lang} title={t.account.title} activeNav="account" pagefindIndex={false}>
+<BaseLayout lang={lang} title={t.account.title.native} activeNav="account" pagefindIndex={false}>
   <div
     class="account-layout"
     data-testid="account-page"
-    data-empty-bookmarks={t.account.bookmarksEmpty}
-    data-empty-history={t.account.historyEmpty}
-    data-empty-playlists={t.account.playlistsEmpty}
-    data-resume-label={t.account.resumeBtn}
-    data-remove-label={t.account.removeItem}
-    data-signed-in-label={t.account.signedInAs}
-    data-local-notice={t.account.localModeNotice}
+    data-empty-bookmarks-en={t.account.bookmarksEmpty.en}
+    data-empty-bookmarks-native={t.account.bookmarksEmpty.native}
+    data-empty-history-en={t.account.historyEmpty.en}
+    data-empty-history-native={t.account.historyEmpty.native}
+    data-empty-playlists-en={t.account.playlistsEmpty.en}
+    data-empty-playlists-native={t.account.playlistsEmpty.native}
+    data-resume-en={t.account.resumeBtn.en}
+    data-resume-native={t.account.resumeBtn.native}
+    data-play-en={t.account.playPlaylist.en}
+    data-play-native={t.account.playPlaylist.native}
+    data-remove-en={t.account.removeItem.en}
+    data-remove-native={t.account.removeItem.native}
+    data-signed-in-en={t.account.signedInAs.en}
+    data-signed-in-native={t.account.signedInAs.native}
+    data-local-en={t.account.localModeNotice.en}
+    data-local-native={t.account.localModeNotice.native}
   >
     <header class="account-header">
-      <h1 style="margin: 0 0 0.5rem; color: var(--color-heading);">{t.account.title}</h1>
-      <p style="margin: 0; color: var(--color-text-muted); max-width: 65ch;">
-        {t.account.subtitle}
-      </p>
+      <h1><UiText label={t.account.title} /></h1>
+      <p class="page-subtitle"><UiText label={t.account.subtitle} /></p>
     </header>
 
-    <Ornament name="divider-floral" variant="divider" />
-
-    <!-- Optional Sign-In / Signed-In Card -->
     <section class="auth-card" aria-labelledby="account-signin-heading">
-      <h2 id="account-signin-heading" style="margin: 0 0 0.5rem; font-size: 1.25rem; color: var(--color-heading);">
-        {t.account.signInHeading}
-      </h2>
-      <p style="margin: 0 0 1rem; font-size: 0.92rem; color: var(--color-text-muted);">
-        {t.account.optionalNote}
-      </p>
+      <h2 id="account-signin-heading"><UiText label={t.account.signInHeading} /></h2>
+      <p class="auth-card__note"><UiText label={t.account.optionalNote} /></p>
 
       <div id="gs-signed-out-panel">
         <form id="gs-email-signin-form" class="auth-form" novalidate>
-          <label for="gs-account-email" style="font-size: 0.88rem; font-weight: 600;">
-            {t.account.emailLabel}
+          <label for="gs-account-email" class="auth-label">
+            <UiText label={t.account.emailLabel} />
           </label>
           <input
             id="gs-account-email"
             type="email"
             class="auth-input"
             data-testid="account-email-input"
-            placeholder={t.account.emailPlaceholder}
+            placeholder={t.account.emailPlaceholder.en}
+            data-placeholder-en={t.account.emailPlaceholder.en}
+            data-placeholder-native={t.account.emailPlaceholder.native}
             autocomplete="email"
             required
           />
@@ -60,11 +62,11 @@ const t = UI_STRINGS[lang];
             class="btn btn-primary"
             data-testid="account-email-submit"
           >
-            {t.account.sendEmailLink}
+            <UiText label={t.account.sendEmailLink} />
           </button>
         </form>
 
-        <div class="auth-divider">{t.account.orDivider}</div>
+        <div class="auth-divider"><UiText label={t.account.orDivider} /></div>
 
         <div class="auth-actions">
           <button
@@ -72,20 +74,20 @@ const t = UI_STRINGS[lang];
             class="btn"
             data-testid="account-google-btn"
           >
-            {t.account.signInWithGoogle}
+            <UiText label={t.account.signInWithGoogle} />
           </button>
         </div>
       </div>
 
       <div id="gs-signed-in-panel" hidden>
-        <p id="gs-signed-in-user" style="margin: 0 0 1rem; font-weight: 600;"></p>
+        <p id="gs-signed-in-user" class="auth-signed-in-user"></p>
         <div class="auth-actions">
           <button
             type="button"
             class="btn"
             data-testid="account-signout-btn"
           >
-            {t.account.signOut}
+            <UiText label={t.account.signOut} />
           </button>
         </div>
       </div>
@@ -95,42 +97,38 @@ const t = UI_STRINGS[lang];
         data-testid="account-status"
         role="status"
         aria-live="polite"
-        style="margin-top: 1rem;"
       >
-        {t.account.localModeNotice}
+        <UiText label={t.account.localModeNotice} />
       </p>
     </section>
 
-    <!-- Bookmarks & Favorites -->
     <section class="account-section" aria-labelledby="account-bookmarks-heading">
-      <h2 id="account-bookmarks-heading">{t.account.bookmarksHeading}</h2>
+      <h2 id="account-bookmarks-heading"><UiText label={t.account.bookmarksHeading} /></h2>
       <div data-testid="account-bookmarks">
-        <p class="account-empty">{t.account.bookmarksEmpty}</p>
+        <p class="account-empty"><UiText label={t.account.bookmarksEmpty} /></p>
       </div>
     </section>
 
-    <!-- Listening History & Resume -->
     <section class="account-section" aria-labelledby="account-history-heading">
-      <h2 id="account-history-heading">{t.account.historyHeading}</h2>
+      <h2 id="account-history-heading"><UiText label={t.account.historyHeading} /></h2>
       <div data-testid="account-history">
-        <p class="account-empty">{t.account.historyEmpty}</p>
+        <p class="account-empty"><UiText label={t.account.historyEmpty} /></p>
       </div>
     </section>
 
-    <!-- Custom Playlists -->
     <section class="account-section" aria-labelledby="account-playlists-heading">
-      <h2 id="account-playlists-heading">{t.account.playlistsHeading}</h2>
-      <form
-        id="gs-create-playlist-form"
-        style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;"
-      >
+      <h2 id="account-playlists-heading"><UiText label={t.account.playlistsHeading} /></h2>
+      <form id="gs-create-playlist-form" class="playlist-form">
         <input
           type="text"
           class="auth-input"
           data-testid="account-playlist-input"
-          placeholder={t.account.playlistPlaceholder}
-          aria-label={t.account.playlistPlaceholder}
-          style="flex: 1 1 14rem;"
+          placeholder={t.account.playlistPlaceholder.en}
+          data-placeholder-en={t.account.playlistPlaceholder.en}
+          data-placeholder-native={t.account.playlistPlaceholder.native}
+          aria-label={t.account.playlistPlaceholder.en}
+          data-label-en={t.account.playlistPlaceholder.en}
+          data-label-native={t.account.playlistPlaceholder.native}
           required
         />
         <button
@@ -138,34 +136,33 @@ const t = UI_STRINGS[lang];
           class="btn btn-primary"
           data-testid="account-playlist-create"
         >
-          + {t.account.createPlaylist}
+          + <UiText label={t.account.createPlaylist} />
         </button>
       </form>
       <div data-testid="account-playlists">
-        <p class="account-empty">{t.account.playlistsEmpty}</p>
+        <p class="account-empty"><UiText label={t.account.playlistsEmpty} /></p>
       </div>
     </section>
 
-    <!-- Data Export & Account Deletion (DPDP / GDPR) -->
     <section class="account-section account-danger-zone" aria-labelledby="account-privacy-tools-heading">
-      <h2 id="account-privacy-tools-heading">{t.account.privacyToolsHeading}</h2>
-      <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center;">
+      <h2 id="account-privacy-tools-heading"><UiText label={t.account.privacyToolsHeading} /></h2>
+      <div class="account-tools-row">
         <button
           type="button"
           class="btn"
           data-testid="account-export-btn"
         >
-          {t.account.exportData}
+          <UiText label={t.account.exportData} />
         </button>
         <button
           type="button"
           class="btn btn-danger"
           data-testid="account-delete-btn"
         >
-          {t.account.deleteAccount}
+          <UiText label={t.account.deleteAccount} />
         </button>
         <a href={`/${lang}/privacy`} class="btn btn-ghost">
-          {t.nav.privacy} →
+          <UiText label={t.nav.privacy} /> →
         </a>
       </div>
     </section>
@@ -173,6 +170,7 @@ const t = UI_STRINGS[lang];
 </BaseLayout>
 
 <script>
+  import { loadKirtanCatalog, type PlayerTrack } from '../../lib/player';
   import {
     createUserPlaylist,
     deleteAccountOrLocalData,
@@ -181,19 +179,32 @@ const t = UI_STRINGS[lang];
     listBookmarks,
     listHistory,
     listPlaylists,
-    onAuthStateChangedSafe,
     removeUserBookmark,
-    requestEmailLink,
-    signInGoogle,
+    requestAccountEmailLink,
+    signInAccountGoogle,
     signOutAccount,
-    tryCompleteEmailLinkSignIn,
-  } from '../../lib/wave2Bridge';
+    subscribeAccountAuth,
+    tryCompleteAccountEmailLink,
+  } from '../../lib/userActions';
 
   function formatSec(sec: number): string {
     if (!Number.isFinite(sec) || sec < 0) return '0:00';
     const m = Math.floor(sec / 60);
     const s = Math.floor(sec % 60);
     return `${m}:${s.toString().padStart(2, '0')}`;
+  }
+
+  function makeDualSpan(en: string, native: string): DocumentFragment {
+    const frag = document.createDocumentFragment();
+    const s1 = document.createElement('span');
+    s1.setAttribute('data-ui-en', '');
+    s1.textContent = en;
+    const s2 = document.createElement('span');
+    s2.setAttribute('data-ui-native', '');
+    s2.textContent = native;
+    frag.appendChild(s1);
+    frag.appendChild(s2);
+    return frag;
   }
 
   function setStatus(message: string, kind: 'neutral' | 'success' | 'error' = 'neutral'): void {
@@ -209,11 +220,7 @@ const t = UI_STRINGS[lang];
     const root = document.querySelector<HTMLElement>('[data-testid="account-page"]');
     if (!root) return;
 
-    const emptyBookmarks = root.dataset.emptyBookmarks || 'No bookmarks yet.';
-    const emptyHistory = root.dataset.emptyHistory || 'No listening history yet.';
-    const emptyPlaylists = root.dataset.emptyPlaylists || 'No custom playlists yet.';
-    const resumeLabel = root.dataset.resumeLabel || 'Resume';
-    const removeLabel = root.dataset.removeLabel || 'Remove';
+    const ds = root.dataset;
 
     // Bookmarks
     const bookmarksBox = root.querySelector<HTMLElement>('[data-testid="account-bookmarks"]');
@@ -223,7 +230,7 @@ const t = UI_STRINGS[lang];
       if (bookmarks.length === 0) {
         const p = document.createElement('p');
         p.className = 'account-empty';
-        p.textContent = emptyBookmarks;
+        p.appendChild(makeDualSpan(ds.emptyBookmarksEn || 'No bookmarks yet.', ds.emptyBookmarksNative || ''));
         bookmarksBox.appendChild(p);
       } else {
         const ul = document.createElement('ul');
@@ -234,13 +241,13 @@ const t = UI_STRINGS[lang];
 
           const link = document.createElement('a');
           link.href = bm.url || '/';
+          link.className = 'account-item__title';
           link.textContent = bm.title;
-          link.style.fontWeight = '600';
 
           const rmBtn = document.createElement('button');
           rmBtn.type = 'button';
-          rmBtn.className = 'btn btn-ghost';
-          rmBtn.textContent = removeLabel;
+          rmBtn.className = 'btn btn-sm btn-ghost';
+          rmBtn.appendChild(makeDualSpan(ds.removeEn || 'Remove', ds.removeNative || 'Remove'));
           rmBtn.addEventListener('click', async () => {
             await removeUserBookmark(bm.id);
             await renderUserSections();
@@ -254,7 +261,7 @@ const t = UI_STRINGS[lang];
       }
     }
 
-    // Listening History
+    // History (reading + listening)
     const historyBox = root.querySelector<HTMLElement>('[data-testid="account-history"]');
     if (historyBox) {
       const history = await listHistory(15);
@@ -262,7 +269,7 @@ const t = UI_STRINGS[lang];
       if (history.length === 0) {
         const p = document.createElement('p');
         p.className = 'account-empty';
-        p.textContent = emptyHistory;
+        p.appendChild(makeDualSpan(ds.emptyHistoryEn || 'No history yet.', ds.emptyHistoryNative || ''));
         historyBox.appendChild(p);
       } else {
         const ul = document.createElement('ul');
@@ -273,43 +280,43 @@ const t = UI_STRINGS[lang];
 
           const info = document.createElement('div');
           const titleEl = document.createElement('div');
-          titleEl.style.fontWeight = '600';
+          titleEl.className = 'account-item__title';
           titleEl.textContent = item.title;
           const metaEl = document.createElement('div');
-          metaEl.style.fontSize = '0.82rem';
-          metaEl.style.color = 'var(--color-text-muted)';
-          metaEl.textContent = `${item.artist || 'Gurmat Sidhant'} · ${formatSec(item.positionSec)}`;
+          metaEl.className = 'account-item__meta';
+          metaEl.textContent =
+            item.itemType === 'chapter'
+              ? `${Math.min(100, item.positionSec || 0)}%`
+              : formatSec(item.positionSec || 0);
           info.appendChild(titleEl);
           info.appendChild(metaEl);
 
-          const resumeBtn = document.createElement('button');
-          resumeBtn.type = 'button';
-          resumeBtn.className = 'btn btn-primary';
-          resumeBtn.textContent = `▶ ${resumeLabel}`;
-          resumeBtn.addEventListener('click', () => {
-            const player = window.__gsPlayer;
-            if (player) {
-              void player.playTrack(
-                {
-                  id: item.id,
-                  title: item.title,
-                  artist: item.artist || 'Gurmat Sidhant',
-                  audioUrl: item.audioUrl,
-                },
-                item.positionSec,
-              );
-            }
-          });
+          if (item.itemType === 'chapter' && item.url) {
+            const link = document.createElement('a');
+            link.className = 'btn btn-sm';
+            link.href = `${item.url}?resume=1`;
+            link.appendChild(makeDualSpan(ds.resumeEn || 'Resume', ds.resumeNative || 'Resume'));
+            li.appendChild(info);
+            li.appendChild(link);
+          } else {
+            const resumeBtn = document.createElement('button');
+            resumeBtn.type = 'button';
+            resumeBtn.className = 'btn btn-sm btn-primary';
+            resumeBtn.appendChild(makeDualSpan(ds.resumeEn || 'Resume', ds.resumeNative || 'Resume'));
+            resumeBtn.addEventListener('click', () => {
+              void window.__gsPlayer?.playTrackById(item.id, item.positionSec || 0);
+            });
+            li.appendChild(info);
+            li.appendChild(resumeBtn);
+          }
 
-          li.appendChild(info);
-          li.appendChild(resumeBtn);
           ul.appendChild(li);
         }
         historyBox.appendChild(ul);
       }
     }
 
-    // Custom Playlists
+    // Playlists
     const playlistsBox = root.querySelector<HTMLElement>('[data-testid="account-playlists"]');
     if (playlistsBox) {
       const playlists = await listPlaylists();
@@ -317,7 +324,7 @@ const t = UI_STRINGS[lang];
       if (playlists.length === 0) {
         const p = document.createElement('p');
         p.className = 'account-empty';
-        p.textContent = emptyPlaylists;
+        p.appendChild(makeDualSpan(ds.emptyPlaylistsEn || 'No playlists yet.', ds.emptyPlaylistsNative || ''));
         playlistsBox.appendChild(p);
       } else {
         const ul = document.createElement('ul');
@@ -331,22 +338,43 @@ const t = UI_STRINGS[lang];
           nameEl.textContent = pl.name;
           const countEl = document.createElement('span');
           countEl.className = 'badge';
-          countEl.style.marginLeft = '0.5rem';
-          countEl.textContent = `${pl.tracks?.length ?? 0}`;
+          countEl.textContent = String(pl.trackIds?.length ?? pl.tracks?.length ?? 0);
           info.appendChild(nameEl);
+          info.appendChild(document.createTextNode(' '));
           info.appendChild(countEl);
+
+          const actions = document.createElement('div');
+          actions.className = 'account-item__actions';
+
+          if ((pl.trackIds?.length ?? 0) > 0) {
+            const playBtn = document.createElement('button');
+            playBtn.type = 'button';
+            playBtn.className = 'btn btn-sm btn-primary';
+            playBtn.appendChild(makeDualSpan(ds.playEn || 'Play', ds.playNative || 'Play'));
+            playBtn.addEventListener('click', async () => {
+              const catalog = await loadKirtanCatalog();
+              const resolved = (pl.trackIds || [])
+                .map((id) => catalog.get(id))
+                .filter((t): t is PlayerTrack => Boolean(t));
+              if (resolved.length > 0) {
+                void window.__gsPlayer?.playQueue(resolved, 0);
+              }
+            });
+            actions.appendChild(playBtn);
+          }
 
           const delBtn = document.createElement('button');
           delBtn.type = 'button';
-          delBtn.className = 'btn btn-ghost';
-          delBtn.textContent = removeLabel;
+          delBtn.className = 'btn btn-sm btn-ghost';
+          delBtn.appendChild(makeDualSpan(ds.removeEn || 'Remove', ds.removeNative || 'Remove'));
           delBtn.addEventListener('click', async () => {
             await deleteUserPlaylist(pl.id);
             await renderUserSections();
           });
+          actions.appendChild(delBtn);
 
           li.appendChild(info);
-          li.appendChild(delBtn);
+          li.appendChild(actions);
           ul.appendChild(li);
         }
         playlistsBox.appendChild(ul);
@@ -362,41 +390,35 @@ const t = UI_STRINGS[lang];
     const signedOutPanel = root.querySelector<HTMLElement>('#gs-signed-out-panel');
     const signedInPanel = root.querySelector<HTMLElement>('#gs-signed-in-panel');
     const signedInUser = root.querySelector<HTMLElement>('#gs-signed-in-user');
-
     const emailForm = root.querySelector<HTMLFormElement>('#gs-email-signin-form');
     const emailInput = root.querySelector<HTMLInputElement>('[data-testid="account-email-input"]');
     const googleBtn = root.querySelector<HTMLButtonElement>('[data-testid="account-google-btn"]');
     const signOutBtn = root.querySelector<HTMLButtonElement>('[data-testid="account-signout-btn"]');
     const playlistForm = root.querySelector<HTMLFormElement>('#gs-create-playlist-form');
-    const playlistInput = root.querySelector<HTMLInputElement>(
-      '[data-testid="account-playlist-input"]',
-    );
+    const playlistInput = root.querySelector<HTMLInputElement>('[data-testid="account-playlist-input"]');
     const exportBtn = root.querySelector<HTMLButtonElement>('[data-testid="account-export-btn"]');
     const deleteBtn = root.querySelector<HTMLButtonElement>('[data-testid="account-delete-btn"]');
 
-    void tryCompleteEmailLinkSignIn()
-      .then((completed) => {
-        if (completed) {
-          setStatus('Email sign-in completed!', 'success');
-        }
+    void tryCompleteAccountEmailLink()
+      .then((user) => {
+        if (user) setStatus('Email sign-in completed!', 'success');
       })
       .catch((err) => {
         setStatus(err instanceof Error ? err.message : 'Unable to complete sign-in link.', 'error');
       });
 
-    onAuthStateChangedSafe((user) => {
+    void subscribeAccountAuth((user) => {
       if (user) {
         if (signedOutPanel) signedOutPanel.hidden = true;
         if (signedInPanel) signedInPanel.hidden = false;
         if (signedInUser) {
-          const prefix = root.dataset.signedInLabel || 'Signed in as';
+          const prefix = root.dataset.signedInEn || 'Signed in as';
           signedInUser.textContent = `${prefix}: ${user.displayName || user.email || user.uid}`;
         }
-        setStatus(user.email ? `${user.email}` : 'Signed in', 'success');
+        setStatus(user.email || 'Signed in', 'success');
       } else {
         if (signedOutPanel) signedOutPanel.hidden = false;
         if (signedInPanel) signedInPanel.hidden = true;
-        setStatus(root.dataset.localNotice || 'Saved locally in browser.', 'neutral');
       }
       void renderUserSections();
     });
@@ -406,7 +428,7 @@ const t = UI_STRINGS[lang];
       const email = emailInput?.value.trim() || '';
       if (!email) return;
       try {
-        const msg = await requestEmailLink(email, window.location.href);
+        const msg = await requestAccountEmailLink(email, window.location.href);
         setStatus(msg, 'success');
       } catch (err) {
         setStatus(err instanceof Error ? err.message : 'Sign-in link unavailable.', 'error');
@@ -415,7 +437,7 @@ const t = UI_STRINGS[lang];
 
     googleBtn?.addEventListener('click', async () => {
       try {
-        await signInGoogle();
+        await signInAccountGoogle();
         setStatus('Signed in with Google.', 'success');
       } catch (err) {
         setStatus(err instanceof Error ? err.message : 'Google Sign-In unavailable.', 'error');
@@ -424,7 +446,7 @@ const t = UI_STRINGS[lang];
 
     signOutBtn?.addEventListener('click', async () => {
       await signOutAccount();
-      setStatus(root.dataset.localNotice || 'Signed out.', 'neutral');
+      setStatus(root.dataset.localEn || 'Signed out.', 'neutral');
       await renderUserSections();
     });
 
@@ -464,7 +486,7 @@ const t = UI_STRINGS[lang];
         );
         await renderUserSections();
       } catch (err) {
-        setStatus(err instanceof Error ? err.message : 'Unable to delete account.', 'error');
+        setStatus(err instanceof Error ? err.message : 'Unable to delete data.', 'error');
       }
     });
 
@@ -475,8 +497,5 @@ const t = UI_STRINGS[lang];
   if (!win.__gsAccountPageBound) {
     win.__gsAccountPageBound = true;
     document.addEventListener('astro:page-load', initAccountPage);
-  }
-  if (document.readyState !== 'loading') {
-    initAccountPage();
   }
 </script>

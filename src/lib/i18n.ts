@@ -1,10 +1,15 @@
-export type Lang = 'pa' | 'hi' | 'en';
+export type ContentLang = 'pa' | 'hi';
 
-export const SUPPORTED_LANGS: readonly Lang[] = ['pa', 'hi', 'en'] as const;
+export const SUPPORTED_LANGS: readonly ContentLang[] = ['pa', 'hi'] as const;
+
+export interface DualLabel {
+  en: string;
+  native: string;
+}
 
 export const LANG_META: Record<
-  Lang,
-  { code: Lang; nativeName: string; englishName: string; dir: 'ltr'; htmlLang: string }
+  ContentLang,
+  { code: ContentLang; nativeName: string; englishName: string; dir: 'ltr'; htmlLang: string; ogLocale: string }
 > = {
   pa: {
     code: 'pa',
@@ -12,6 +17,7 @@ export const LANG_META: Record<
     englishName: 'Punjabi',
     dir: 'ltr',
     htmlLang: 'pa',
+    ogLocale: 'pa_IN',
   },
   hi: {
     code: 'hi',
@@ -19,510 +25,585 @@ export const LANG_META: Record<
     englishName: 'Hindi',
     dir: 'ltr',
     htmlLang: 'hi',
-  },
-  en: {
-    code: 'en',
-    nativeName: 'English',
-    englishName: 'English',
-    dir: 'ltr',
-    htmlLang: 'en',
+    ogLocale: 'hi_IN',
   },
 };
 
-export interface UiStrings {
-  siteTitle: string;
-  siteTagline: string;
-  skipToContent: string;
+export interface UiChrome {
+  siteTitleNative: string;
+  siteTitleEn: string;
+  siteTagline: DualLabel;
+  skipToContent: DualLabel;
+  mangal: string;
   nav: {
-    home: string;
-    books: string;
-    kirtan: string;
-    search: string;
-    account: string;
-    privacy: string;
+    home: DualLabel;
+    books: DualLabel;
+    kirtan: DualLabel;
+    search: DualLabel;
+    account: DualLabel;
+    privacy: DualLabel;
+    menu: DualLabel;
+    close: DualLabel;
   };
-  themes: {
-    label: string;
-    parchment: string;
-    saffron: string;
-    night: string;
+  settings: {
+    triggerLabel: DualLabel;
+    contentLang: DualLabel;
+    menuLang: DualLabel;
+    simplified: DualLabel;
+    strict: DualLabel;
+    theme: DualLabel;
+    parchment: DualLabel;
+    saffron: DualLabel;
+    night: DualLabel;
+    textSize: DualLabel;
+    decreaseText: DualLabel;
+    increaseText: DualLabel;
   };
-  langLabel: string;
   home: {
-    eyebrow: string;
-    heading: string;
-    readCta: string;
-    kirtanCta: string;
-    featuredChapters: string;
-    featuredKirtan: string;
-    englishNoticeTitle: string;
-    englishNoticeBody: string;
-    switchToPunjabi: string;
-    switchToHindi: string;
+    readCta: DualLabel;
+    kirtanCta: DualLabel;
+    tocHeading: DualLabel;
+    continueHeading: DualLabel;
+    continueReading: DualLabel;
+    continueListening: DualLabel;
+    kirtanHeading: DualLabel;
+    browseKirtan: DualLabel;
+    allBooks: DualLabel;
   };
   books: {
-    title: string;
-    subtitle: string;
-    chaptersHeading: string;
-    pdfHeading: string;
-    readChapter: string;
-    openPdf: string;
-    prevChapter: string;
-    nextChapter: string;
-    backToBooks: string;
-    pannaLabel: string;
+    title: DualLabel;
+    subtitle: DualLabel;
+    chaptersHeading: DualLabel;
+    pdfHeading: DualLabel;
+    openPdf: DualLabel;
+    chapterLabel: DualLabel;
+    introLabel: DualLabel;
+    minRead: DualLabel;
+    contents: DualLabel;
+    prevChapter: DualLabel;
+    nextChapter: DualLabel;
+    backToBooks: DualLabel;
+    pdfComingSoon: DualLabel;
   };
   kirtan: {
-    title: string;
-    subtitle: string;
-    playNow: string;
-    addToQueue: string;
-    inQueue: string;
-    playing: string;
-    downloadAudio: string;
+    title: DualLabel;
+    subtitle: DualLabel;
+    recordingsCount: DualLabel;
+    filterPlaceholder: DualLabel;
+    noMatches: DualLabel;
+    playAll: DualLabel;
+    play: DualLabel;
+    audioComingSoon: DualLabel;
+    moreActions: DualLabel;
+    addToQueue: DualLabel;
+    inQueue: DualLabel;
+    addToPlaylist: DualLabel;
+    addedToPlaylist: DualLabel;
+    createPlaylistFirst: DualLabel;
+    downloadAudio: DualLabel;
+    openTrackPage: DualLabel;
+    backToKirtan: DualLabel;
+    backToCategory: DualLabel;
+    uncategorized: { pa: string; hi: string; roman: string };
   };
   bookmark: {
-    save: string;
-    saved: string;
+    save: DualLabel;
+    saved: DualLabel;
   };
   search: {
-    title: string;
-    subtitle: string;
-    placeholder: string;
-    devFallbackNote: string;
+    title: DualLabel;
+    subtitle: DualLabel;
+    placeholder: DualLabel;
+    allFilter: DualLabel;
+    chaptersFilter: DualLabel;
+    kirtanFilter: DualLabel;
+    bothLangsHint: DualLabel;
+    devFallbackNote: DualLabel;
   };
   account: {
-    title: string;
-    subtitle: string;
-    optionalNote: string;
-    signInHeading: string;
-    emailLabel: string;
-    emailPlaceholder: string;
-    sendEmailLink: string;
-    orDivider: string;
-    signInWithGoogle: string;
-    signOut: string;
-    signedInAs: string;
-    localModeNotice: string;
-    bookmarksHeading: string;
-    bookmarksEmpty: string;
-    historyHeading: string;
-    historyEmpty: string;
-    resumeBtn: string;
-    playlistsHeading: string;
-    playlistsEmpty: string;
-    playlistPlaceholder: string;
-    createPlaylist: string;
-    privacyToolsHeading: string;
-    exportData: string;
-    deleteAccount: string;
-    removeItem: string;
+    title: DualLabel;
+    subtitle: DualLabel;
+    optionalNote: DualLabel;
+    signInHeading: DualLabel;
+    emailLabel: DualLabel;
+    emailPlaceholder: DualLabel;
+    sendEmailLink: DualLabel;
+    orDivider: DualLabel;
+    signInWithGoogle: DualLabel;
+    signOut: DualLabel;
+    signedInAs: DualLabel;
+    localModeNotice: DualLabel;
+    bookmarksHeading: DualLabel;
+    bookmarksEmpty: DualLabel;
+    historyHeading: DualLabel;
+    historyEmpty: DualLabel;
+    resumeBtn: DualLabel;
+    playlistsHeading: DualLabel;
+    playlistsEmpty: DualLabel;
+    playlistPlaceholder: DualLabel;
+    createPlaylist: DualLabel;
+    playPlaylist: DualLabel;
+    privacyToolsHeading: DualLabel;
+    exportData: DualLabel;
+    deleteAccount: DualLabel;
+    removeItem: DualLabel;
   };
   privacy: {
-    title: string;
-    subtitle: string;
-    consentHeading: string;
-    consentStatusLabel: string;
-    manageConsentNote: string;
-    acceptBtn: string;
-    declineBtn: string;
+    title: DualLabel;
+    subtitle: DualLabel;
+    consentHeading: DualLabel;
+    consentStatusLabel: DualLabel;
+    manageConsentNote: DualLabel;
+    acceptBtn: DualLabel;
+    declineBtn: DualLabel;
   };
   consent: {
-    message: string;
-    accept: string;
-    decline: string;
-    privacyLink: string;
+    message: DualLabel;
+    accept: DualLabel;
+    decline: DualLabel;
+    privacyLink: DualLabel;
   };
   player: {
-    regionLabel: string;
-    play: string;
-    pause: string;
-    previous: string;
-    next: string;
-    seek: string;
-    queue: string;
-    queueEmpty: string;
-    nowPlaying: string;
-    removeFromQueue: string;
+    regionLabel: DualLabel;
+    play: DualLabel;
+    pause: DualLabel;
+    previous: DualLabel;
+    next: DualLabel;
+    seek: DualLabel;
+    queue: DualLabel;
+    speed: DualLabel;
+    closeQueue: DualLabel;
+    queueEmpty: DualLabel;
+    removeFromQueue: DualLabel;
   };
   footer: {
-    note: string;
+    note: DualLabel;
   };
 }
 
-export const UI_STRINGS: Record<Lang, UiStrings> = {
+export const UI_CHROME: Record<ContentLang, UiChrome> = {
   pa: {
-    siteTitle: 'ਗੁਰਮਤਿ ਸਿਧਾਂਤ',
-    siteTagline: 'ਕੀਰਤਨ, ਗੁਰਮਤਿ ਸਾਹਿਤ ਅਤੇ ਨਾਮ ਅਭਿਆਸ',
-    skipToContent: 'ਮੁੱਖ ਸਮੱਗਰੀ ਤੇ ਜਾਓ',
+    siteTitleNative: 'ਗੁਰਮਤਿ ਸਿਧਾਂਤ',
+    siteTitleEn: 'Gurmat Sidhant',
+    siteTagline: {
+      en: 'Kirtan recordings, Gurmat literature & Naam Simran',
+      native: 'ਕੀਰਤਨ, ਗੁਰਮਤਿ ਸਾਹਿਤ ਅਤੇ ਨਾਮ ਅਭਿਆਸ',
+    },
+    skipToContent: { en: 'Skip to main content', native: 'ਮੁੱਖ ਸਮੱਗਰੀ ਤੇ ਜਾਓ' },
+    mangal: 'ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ',
     nav: {
-      home: 'ਮੁੱਖ ਪੰਨਾ',
-      books: 'ਪੁਸਤਕਾਂ',
-      kirtan: 'ਕੀਰਤਨ',
-      search: 'ਖੋਜ',
-      account: 'ਖਾਤਾ',
-      privacy: 'ਪਰਦੇਦਾਰੀ',
+      home: { en: 'Home', native: 'ਮੁੱਖ ਪੰਨਾ' },
+      books: { en: 'Books', native: 'ਪੁਸਤਕਾਂ' },
+      kirtan: { en: 'Kirtan', native: 'ਕੀਰਤਨ' },
+      search: { en: 'Search', native: 'ਖੋਜ' },
+      account: { en: 'Account', native: 'ਖਾਤਾ' },
+      privacy: { en: 'Privacy', native: 'ਪਰਦੇਦਾਰੀ' },
+      menu: { en: 'Menu', native: 'ਮੀਨੂ' },
+      close: { en: 'Close', native: 'ਬੰਦ ਕਰੋ' },
     },
-    themes: {
-      label: 'ਥੀਮ',
-      parchment: 'ਪਾਰਚਮੈਂਟ',
-      saffron: 'ਕੇਸਰੀ',
-      night: 'ਰਾਤ',
+    settings: {
+      triggerLabel: { en: 'Reading & display settings', native: 'ਪੜ੍ਹਨ ਅਤੇ ਭਾਸ਼ਾ ਸੈਟਿੰਗਾਂ' },
+      contentLang: { en: 'Content language', native: 'ਪਾਠ ਭਾਸ਼ਾ' },
+      menuLang: { en: 'Menu language', native: 'ਮੀਨੂ ਭਾਸ਼ਾ' },
+      simplified: { en: 'English menus', native: 'ਅੰਗਰੇਜ਼ੀ ਮੀਨੂ' },
+      strict: { en: 'ਪੰਜਾਬੀ menus', native: 'ਪੰਜਾਬੀ ਮੀਨੂ' },
+      theme: { en: 'Theme', native: 'ਥੀਮ' },
+      parchment: { en: 'Parchment', native: 'ਪਾਰਚਮੈਂਟ' },
+      saffron: { en: 'Saffron', native: 'ਕੇਸਰੀ' },
+      night: { en: 'Night', native: 'ਰਾਤ' },
+      textSize: { en: 'Text size', native: 'ਅੱਖਰ ਆਕਾਰ' },
+      decreaseText: { en: 'Decrease text size', native: 'ਅੱਖਰ ਛੋਟੇ ਕਰੋ' },
+      increaseText: { en: 'Increase text size', native: 'ਅੱਖਰ ਵੱਡੇ ਕਰੋ' },
     },
-    langLabel: 'ਭਾਸ਼ਾ',
     home: {
-      eyebrow: 'ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ',
-      heading: 'ਗੁਰਮਤਿ ਸਿਧਾਂਤ',
-      readCta: 'ਪਾਠ ਸ਼ੁਰੂ ਕਰੋ',
-      kirtanCta: 'ਕੀਰਤਨ ਸੁਣੋ',
-      featuredChapters: 'ਮੁੱਖ ਅਧਿਆਇ (ਗੁਰਮਤਿ ਦਰਸ਼ਨ)',
-      featuredKirtan: 'ਕੀਰਤਨ ਸੰਗ੍ਰਹਿ',
-      englishNoticeTitle: '',
-      englishNoticeBody: '',
-      switchToPunjabi: 'ਪੰਜਾਬੀ ਵਿੱਚ ਪੜ੍ਹੋ',
-      switchToHindi: 'हिन्दी में पढ़ें',
+      readCta: { en: 'Start Reading', native: 'ਪਾਠ ਸ਼ੁਰੂ ਕਰੋ' },
+      kirtanCta: { en: 'Listen to Kirtan', native: 'ਕੀਰਤਨ ਸੁਣੋ' },
+      tocHeading: { en: 'Gurmat De Moolik Sidhant', native: 'ਗੁਰਮਤਿ ਦੇ ਮੂਲਿਕ ਸਿਧਾਂਤ' },
+      continueHeading: { en: 'Continue', native: 'ਅੱਗੇ ਜਾਰੀ ਰੱਖੋ' },
+      continueReading: { en: 'Continue reading', native: 'ਪੜ੍ਹਨਾ ਜਾਰੀ ਰੱਖੋ' },
+      continueListening: { en: 'Continue listening', native: 'ਸੁਣਨਾ ਜਾਰੀ ਰੱਖੋ' },
+      kirtanHeading: { en: 'Kirtan Archive', native: 'ਕੀਰਤਨ ਸੰਗ੍ਰਹਿ' },
+      browseKirtan: { en: 'Browse all Kirtan', native: 'ਸਾਰਾ ਕੀਰਤਨ ਵੇਖੋ' },
+      allBooks: { en: 'Published Books (PDF)', native: 'ਪ੍ਰਕਾਸ਼ਿਤ ਪੁਸਤਕਾਂ (PDF)' },
     },
     books: {
-      title: 'ਗੁਰਮਤਿ ਪੁਸਤਕਾਂ ਅਤੇ ਅਧਿਆਇ',
-      subtitle: 'ਸ਼ੁੱਧ ਯੂਨੀਕੋਡ ਗੁਰਮੁਖੀ ਵਿੱਚ ਗੁਰਮਤਿ ਦਰਸ਼ਨ ਦੇ ਅਧਿਆਇ ਅਤੇ ਪੀ.ਡੀ.ਐਫ਼. ਪੁਸਤਕਾਂ।',
-      chaptersHeading: 'ਗੁਰਮਤਿ ਦਰਸ਼ਨ — ਅਧਿਆਇ',
-      pdfHeading: 'ਪ੍ਰਕਾਸ਼ਿਤ ਪੁਸਤਕਾਂ (PDF)',
-      readChapter: 'ਅਧਿਆਇ ਪੜ੍ਹੋ',
-      openPdf: 'PDF ਖੋਲ੍ਹੋ',
-      prevChapter: 'ਪਿਛਲਾ ਅਧਿਆਇ',
-      nextChapter: 'ਅਗਲਾ ਅਧਿਆਇ',
-      backToBooks: 'ਸਾਰੀਆਂ ਪੁਸਤਕਾਂ',
-      pannaLabel: 'ਪੰਨਾ',
+      title: { en: 'Books & Chapters', native: 'ਪੁਸਤਕਾਂ ਅਤੇ ਅਧਿਆਇ' },
+      subtitle: {
+        en: 'Gurmat De Moolik Sidhant in Unicode Gurmukhi, plus downloadable books.',
+        native: 'ਸ਼ੁੱਧ ਯੂਨੀਕੋਡ ਗੁਰਮੁਖੀ ਵਿੱਚ ਗੁਰਮਤਿ ਦੇ ਮੂਲਿਕ ਸਿਧਾਂਤ ਅਤੇ ਪ੍ਰਕਾਸ਼ਿਤ ਪੁਸਤਕਾਂ।',
+      },
+      chaptersHeading: { en: 'Chapters', native: 'ਅਧਿਆਇ ਸੂਚੀ' },
+      pdfHeading: { en: 'Published Books (PDF)', native: 'ਪ੍ਰਕਾਸ਼ਿਤ ਪੁਸਤਕਾਂ (PDF)' },
+      openPdf: { en: 'Open PDF', native: 'PDF ਖੋਲ੍ਹੋ' },
+      chapterLabel: { en: 'Chapter', native: 'ਅਧਿਆਇ' },
+      introLabel: { en: 'Introduction', native: 'ਭੂਮਿਕਾ' },
+      minRead: { en: 'min read', native: 'ਮਿੰਟ ਪਾਠ' },
+      contents: { en: 'Contents', native: 'ਸੂਚੀ' },
+      prevChapter: { en: 'Previous', native: 'ਪਿਛਲਾ' },
+      nextChapter: { en: 'Next', native: 'ਅਗਲਾ' },
+      backToBooks: { en: 'All Books', native: 'ਸਾਰੀਆਂ ਪੁਸਤਕਾਂ' },
+      pdfComingSoon: { en: 'PDF coming soon', native: 'PDF ਜਲਦੀ ਉਪਲਬਧ' },
     },
     kirtan: {
-      title: 'ਕੀਰਤਨ ਆਡੀਓ ਸੰਗ੍ਰਹਿ',
-      subtitle: 'ਕਿਸੇ ਵੀ ਸ਼ਬਦ ਨੂੰ ਚਲਾਓ — ਪੰਨੇ ਬਦਲਣ ਤੇ ਵੀ ਕੀਰਤਨ ਨਿਰੰਤਰ ਚੱਲਦਾ ਰਹੇਗਾ।',
-      playNow: 'ਚਲਾਓ',
-      addToQueue: 'ਕਤਾਰ ਵਿੱਚ ਜੋੜੋ',
-      inQueue: 'ਕਤਾਰ ਵਿੱਚ ਸ਼ਾਮਲ',
-      playing: 'ਚੱਲ ਰਿਹਾ ਹੈ',
-      downloadAudio: 'ਡਾਊਨਲੋਡ',
+      title: { en: 'Kirtan Archive', native: 'ਕੀਰਤਨ ਸੰਗ੍ਰਹਿ' },
+      subtitle: {
+        en: 'Browse by Ragi / Lecturer and collection. Playback continues as you read.',
+        native: 'ਕੀਰਤਨੀਏ ਅਤੇ ਸੰਗ੍ਰਹਿ ਅਨੁਸਾਰ ਚੁਣੋ। ਪੜ੍ਹਦਿਆਂ ਹੋਇਆਂ ਵੀ ਕੀਰਤਨ ਨਿਰੰਤਰ ਚੱਲਦਾ ਰਹੇਗਾ।',
+      },
+      recordingsCount: { en: 'recordings', native: 'ਰਿਕਾਰਡਿੰਗਾਂ' },
+      filterPlaceholder: { en: 'Filter by title…', native: 'ਸ਼ਬਦ ਖੋਜੋ…' },
+      noMatches: { en: 'No matching recordings found.', native: 'ਕੋਈ ਮਿਲਦਾ ਸ਼ਬਦ ਨਹੀਂ ਮਿਲਿਆ।' },
+      playAll: { en: 'Play all', native: 'ਸਾਰੇ ਚਲਾਓ' },
+      play: { en: 'Play', native: 'ਚਲਾਓ' },
+      audioComingSoon: { en: 'Audio coming soon', native: 'ਆਡੀਓ ਜਲਦੀ ਉਪਲਬਧ' },
+      moreActions: { en: 'More actions', native: 'ਹੋਰ ਵਿਕਲਪ' },
+      addToQueue: { en: 'Add to queue', native: 'ਕਤਾਰ ਵਿੱਚ ਜੋੜੋ' },
+      inQueue: { en: 'Added to queue', native: 'ਕਤਾਰ ਵਿੱਚ ਸ਼ਾਮਲ' },
+      addToPlaylist: { en: 'Add to playlist', native: 'ਪਲੇਲਿਸਟ ਵਿੱਚ ਜੋੜੋ' },
+      addedToPlaylist: { en: 'Added to playlist', native: 'ਪਲੇਲਿਸਟ ਵਿੱਚ ਸ਼ਾਮਲ' },
+      createPlaylistFirst: {
+        en: 'Create a playlist on your Account page first.',
+        native: 'ਪਹਿਲਾਂ ਖਾਤਾ ਪੰਨੇ ਤੇ ਪਲੇਲਿਸਟ ਬਣਾਓ।',
+      },
+      downloadAudio: { en: 'Download MP3', native: 'ਡਾਊਨਲੋਡ' },
+      openTrackPage: { en: 'Track details & share link', native: 'ਸ਼ਬਦ ਪੰਨਾ ਖੋਲ੍ਹੋ' },
+      backToKirtan: { en: 'All Kirtan', native: 'ਸਾਰਾ ਕੀਰਤਨ' },
+      backToCategory: { en: 'Back to collection', native: 'ਸੰਗ੍ਰਹਿ ਤੇ ਵਾਪਸ' },
+      uncategorized: {
+        pa: 'ਹੋਰ ਕੀਰਤਨ ਰਿਕਾਰਡਿੰਗਾਂ',
+        hi: 'अन्य कीर्तन रिकॉर्डिंग',
+        roman: 'Additional Recordings',
+      },
     },
     bookmark: {
-      save: 'ਬੁੱਕਮਾਰਕ',
-      saved: 'ਸੰਭਾਲਿਆ ਗਿਆ',
+      save: { en: 'Bookmark', native: 'ਬੁੱਕਮਾਰਕ' },
+      saved: { en: 'Bookmarked', native: 'ਸੰਭਾਲਿਆ ਗਿਆ' },
     },
     search: {
-      title: 'ਖੋਜ',
-      subtitle: 'ਸਾਰੇ ਪੰਜਾਬੀ (ਗੁਰਮੁਖੀ), ਹਿੰਦੀ ਅਤੇ ਕੀਰਤਨ ਪੰਨਿਆਂ ਵਿੱਚ ਖੋਜ ਕਰੋ।',
-      placeholder: 'ਸ਼ਬਦ, ਅਧਿਆਇ ਜਾਂ ਵਿਸ਼ਾ ਖੋਜੋ…',
-      devFallbackNote: 'ਖੋਜ ਇੰਡੈਕਸ (Pagefind) `npm run build` ਤੋਂ ਬਾਅਦ ਤਿਆਰ ਹੁੰਦਾ ਹੈ।',
+      title: { en: 'Search', native: 'ਖੋਜ' },
+      subtitle: {
+        en: 'Search across Punjabi & Hindi chapters and Kirtan recordings.',
+        native: 'ਪੰਜਾਬੀ, ਹਿੰਦੀ ਅਧਿਆਇਆਂ ਅਤੇ ਕੀਰਤਨ ਰਿਕਾਰਡਿੰਗਾਂ ਵਿੱਚ ਖੋਜ ਕਰੋ।',
+      },
+      placeholder: { en: 'Search shabads, chapters, or topics…', native: 'ਸ਼ਬਦ, ਅਧਿਆਇ ਜਾਂ ਵਿਸ਼ਾ ਖੋਜੋ…' },
+      allFilter: { en: 'All', native: 'ਸਭ' },
+      chaptersFilter: { en: 'Chapters', native: 'ਅਧਿਆਇ' },
+      kirtanFilter: { en: 'Kirtan', native: 'ਕੀਰਤਨ' },
+      bothLangsHint: { en: 'Searches both Punjabi and Hindi', native: 'ਪੰਜਾਬੀ ਅਤੇ ਹਿੰਦੀ ਦੋਵਾਂ ਵਿੱਚ ਖੋਜ' },
+      devFallbackNote: {
+        en: 'Search index is generated during `npm run build`.',
+        native: 'ਖੋਜ ਇੰਡੈਕਸ `npm run build` ਤੋਂ ਬਾਅਦ ਤਿਆਰ ਹੁੰਦਾ ਹੈ।',
+      },
     },
     account: {
-      title: 'ਮੇਰਾ ਖਾਤਾ',
-      subtitle: 'ਸਾਰੇ ਅਧਿਆਇ, ਕੀਰਤਨ ਅਤੇ ਬੁੱਕਮਾਰਕ ਬਿਨਾਂ ਖਾਤੇ ਦੇ ਵੀ ਉਪਲਬਧ ਹਨ। ਖਾਤਾ ਸਿਰਫ਼ ਡਿਵਾਈਸਾਂ ਵਿੱਚ ਸਿੰਕ ਕਰਨ ਲਈ ਵਿਕਲਪਿਕ ਹੈ।',
-      optionalNote: 'ਸਾਈਨ-ਇਨ ਵਿਕਲਪਿਕ ਹੈ — ਤੁਹਾਡੇ ਬੁੱਕਮਾਰਕ ਅਤੇ ਪਲੇਲਿਸਟ ਇਸ ਡਿਵਾਈਸ ਤੇ ਵੀ ਸੁਰੱਖਿਅਤ ਰਹਿੰਦੇ ਹਨ।',
-      signInHeading: 'ਸਾਈਨ-ਇਨ ਕਰੋ (ਵਿਕਲਪਿਕ)',
-      emailLabel: 'ਈਮੇਲ ਪਤਾ',
-      emailPlaceholder: 'you@example.com',
-      sendEmailLink: 'ਈਮੇਲ ਲਿੰਕ ਭੇਜੋ',
-      orDivider: 'ਜਾਂ',
-      signInWithGoogle: 'Google ਨਾਲ ਸਾਈਨ-ਇਨ',
-      signOut: 'ਸਾਈਨ-ਆਊਟ',
-      signedInAs: 'ਸਾਈਨ-ਇਨ ਖਾਤਾ',
-      localModeNotice: 'ਇਸ ਸਮੇਂ ਤੁਸੀਂ ਬਿਨਾਂ ਸਾਈਨ-ਇਨ ਦੇ ਲੋਕਲ ਬ੍ਰਾਊਜ਼ਰ ਸਟੋਰੇਜ ਵਿੱਚ ਸੇਵ ਕਰ ਰਹੇ ਹੋ।',
-      bookmarksHeading: 'ਬੁੱਕਮਾਰਕ ਅਤੇ ਮਨਪਸੰਦ',
-      bookmarksEmpty: 'ਅਜੇ ਕੋਈ ਬੁੱਕਮਾਰਕ ਨਹੀਂ ਹੈ। ਕਿਸੇ ਅਧਿਆਇ ਜਾਂ ਕੀਰਤਨ ਤੇ ਬੁੱਕਮਾਰਕ ਦਬਾਓ।',
-      historyHeading: 'ਸੁਣਨ ਦਾ ਇਤਿਹਾਸ / ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ',
-      historyEmpty: 'ਅਜੇ ਕੋਈ ਸੁਣਨ ਦਾ ਇਤਿਹਾਸ ਨਹੀਂ ਹੈ।',
-      resumeBtn: 'ਮੁੜ ਚਲਾਓ',
-      playlistsHeading: 'ਮੇਰੀਆਂ ਪਲੇਲਿਸਟਾਂ',
-      playlistsEmpty: 'ਅਜੇ ਕੋਈ ਪਲੇਲਿਸਟ ਨਹੀਂ ਬਣੀ।',
-      playlistPlaceholder: 'ਨਵੀਂ ਪਲੇਲਿਸਟ ਦਾ ਨਾਮ…',
-      createPlaylist: 'ਪਲੇਲਿਸਟ ਬਣਾਓ',
-      privacyToolsHeading: 'ਮੇਰਾ ਡਾਟਾ ਅਤੇ ਪਰਦੇਦਾਰੀ',
-      exportData: 'ਮੇਰਾ ਡਾਟਾ ਡਾਊਨਲੋਡ ਕਰੋ (JSON)',
-      deleteAccount: 'ਖਾਤਾ ਮਿਟਾਓ',
-      removeItem: 'ਹਟਾਓ',
+      title: { en: 'Account', native: 'ਮੇਰਾ ਖਾਤਾ' },
+      subtitle: {
+        en: 'All chapters and Kirtan are freely accessible without signing in. Sign in optionally to sync across devices.',
+        native: 'ਸਾਰੇ ਅਧਿਆਇ ਅਤੇ ਕੀਰਤਨ ਬਿਨਾਂ ਖਾਤੇ ਦੇ ਉਪਲਬਧ ਹਨ। ਖਾਤਾ ਸਿਰਫ਼ ਡਿਵਾਈਸਾਂ ਵਿੱਚ ਸਿੰਕ ਕਰਨ ਲਈ ਵਿਕਲਪਿਕ ਹੈ।',
+      },
+      optionalNote: {
+        en: 'Signing in is optional — bookmarks, progress, and playlists are saved privately in this browser.',
+        native: 'ਸਾਈਨ-ਇਨ ਵਿਕਲਪਿਕ ਹੈ — ਤੁਹਾਡੇ ਬੁੱਕਮਾਰਕ ਅਤੇ ਪਲੇਲਿਸਟ ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਸੁਰੱਖਿਅਤ ਰਹਿੰਦੇ ਹਨ।',
+      },
+      signInHeading: { en: 'Optional Sign-In', native: 'ਸਾਈਨ-ਇਨ ਕਰੋ (ਵਿਕਲਪਿਕ)' },
+      emailLabel: { en: 'Email address', native: 'ਈਮੇਲ ਪਤਾ' },
+      emailPlaceholder: { en: 'you@example.com', native: 'you@example.com' },
+      sendEmailLink: { en: 'Send Sign-In Link', native: 'ਈਮੇਲ ਲਿੰਕ ਭੇਜੋ' },
+      orDivider: { en: 'or', native: 'ਜਾਂ' },
+      signInWithGoogle: { en: 'Sign in with Google', native: 'Google ਨਾਲ ਸਾਈਨ-ਇਨ' },
+      signOut: { en: 'Sign Out', native: 'ਸਾਈਨ-ਆਊਟ' },
+      signedInAs: { en: 'Signed in as', native: 'ਸਾਈਨ-ਇਨ ਖਾਤਾ' },
+      localModeNotice: {
+        en: 'Browsing without an account — saved locally in this browser.',
+        native: 'ਇਸ ਸਮੇਂ ਤੁਸੀਂ ਬਿਨਾਂ ਸਾਈਨ-ਇਨ ਦੇ ਲੋਕਲ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਸੇਵ ਕਰ ਰਹੇ ਹੋ।',
+      },
+      bookmarksHeading: { en: 'Bookmarks', native: 'ਬੁੱਕਮਾਰਕ' },
+      bookmarksEmpty: {
+        en: 'No bookmarks yet. Bookmark any chapter or Kirtan recording.',
+        native: 'ਅਜੇ ਕੋਈ ਬੁੱਕਮਾਰਕ ਨਹੀਂ ਹੈ।',
+      },
+      historyHeading: { en: 'Recent History & Resume', native: 'ਹਾਲੀਆ ਇਤਿਹਾਸ / ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ' },
+      historyEmpty: { en: 'No recent reading or listening history yet.', native: 'ਅਜੇ ਕੋਈ ਇਤਿਹਾਸ ਨਹੀਂ ਹੈ।' },
+      resumeBtn: { en: 'Resume', native: 'ਮੁੜ ਸ਼ੁਰੂ' },
+      playlistsHeading: { en: 'Custom Playlists', native: 'ਮੇਰੀਆਂ ਪਲੇਲਿਸਟਾਂ' },
+      playlistsEmpty: { en: 'No custom playlists yet.', native: 'ਅਜੇ ਕੋਈ ਪਲੇਲਿਸਟ ਨਹੀਂ ਬਣੀ।' },
+      playlistPlaceholder: { en: 'New playlist name…', native: 'ਨਵੀਂ ਪਲੇਲਿਸਟ ਦਾ ਨਾਮ…' },
+      createPlaylist: { en: 'Create Playlist', native: 'ਪਲੇਲਿਸਟ ਬਣਾਓ' },
+      playPlaylist: { en: 'Play', native: 'ਚਲਾਓ' },
+      privacyToolsHeading: { en: 'Data Export & Deletion', native: 'ਮੇਰਾ ਡਾਟਾ ਅਤੇ ਪਰਦੇਦਾਰੀ' },
+      exportData: { en: 'Export My Data (JSON)', native: 'ਮੇਰਾ ਡਾਟਾ ਡਾਊਨਲੋਡ ਕਰੋ (JSON)' },
+      deleteAccount: { en: 'Delete Account / Clear Data', native: 'ਖਾਤਾ / ਡਾਟਾ ਮਿਟਾਓ' },
+      removeItem: { en: 'Remove', native: 'ਹਟਾਓ' },
     },
     privacy: {
-      title: 'ਪਰਦੇਦਾਰੀ ਨੀਤੀ (Privacy Policy)',
-      subtitle: 'ਤੁਹਾਡੀ ਪਰਦੇਦਾਰੀ ਦਾ ਸਤਿਕਾਰ — ਕੋਈ ਵਿਗਿਆਪਨ ਨਹੀਂ, ਸਹਿਮਤੀ ਤੋਂ ਬਿਨਾਂ ਕੋਈ ਵਿਸ਼ਲੇਸ਼ਣ ਕੁਕੀ ਨਹੀਂ।',
-      consentHeading: 'ਵਿਸ਼ਲੇਸ਼ਣ (Analytics) ਸਹਿਮਤੀ',
-      consentStatusLabel: 'ਮੌਜੂਦਾ ਸਥਿਤੀ',
-      manageConsentNote: 'ਤੁਸੀਂ ਕਿਸੇ ਵੀ ਸਮੇਂ ਆਪਣੀ ਸਹਿਮਤੀ ਬਦਲ ਸਕਦੇ ਹੋ।',
-      acceptBtn: 'ਸਵੀਕਾਰ ਕਰੋ',
-      declineBtn: 'ਅਸਵੀਕਾਰ ਕਰੋ',
+      title: { en: 'Privacy Policy', native: 'ਪਰਦੇਦਾਰੀ ਨੀਤੀ' },
+      subtitle: {
+        en: 'Non-commercial, ad-free devotional archive — self-hosted fonts, optional accounts, and consent-gated analytics.',
+        native: 'ਗੈਰ-ਵਪਾਰਕ, ਵਿਗਿਆਪਨ-ਰਹਿਤ ਸੰਗ੍ਰਹਿ — ਸੈਲਫ਼-ਹੋਸਟਡ ਫ਼ੌਂਟ, ਵਿਕਲਪਿਕ ਖਾਤੇ ਅਤੇ ਸਹਿਮਤੀ-ਅਧਾਰਤ ਵਿਸ਼ਲੇਸ਼ਣ।',
+      },
+      consentHeading: { en: 'Analytics Consent', native: 'ਵਿਸ਼ਲੇਸ਼ਣ ਸਹਿਮਤੀ' },
+      consentStatusLabel: { en: 'Current preference', native: 'ਮੌਜੂਦਾ ਸਥਿਤੀ' },
+      manageConsentNote: {
+        en: 'Update or withdraw your analytics consent at any time.',
+        native: 'ਤੁਸੀਂ ਕਿਸੇ ਵੀ ਸਮੇਂ ਆਪਣੀ ਸਹਿਮਤੀ ਬਦਲ ਸਕਦੇ ਹੋ।',
+      },
+      acceptBtn: { en: 'Accept Analytics', native: 'ਸਵੀਕਾਰ ਕਰੋ' },
+      declineBtn: { en: 'Decline Analytics', native: 'ਅਸਵੀਕਾਰ ਕਰੋ' },
     },
     consent: {
-      message: 'ਅਸੀਂ ਬਿਨਾਂ ਵਿਗਿਆਪਨ ਦੇ ਸਾਈਟ ਸੁਧਾਰਨ ਲਈ ਸਿਰਫ਼ ਤੁਹਾਡੀ ਸਹਿਮਤੀ ਨਾਲ Google Analytics ਵਰਤਦੇ ਹਾਂ।',
-      accept: 'ਸਵੀਕਾਰ ਕਰੋ',
-      decline: 'ਨਹੀਂ, ਧੰਨਵਾਦ',
-      privacyLink: 'ਪਰਦੇਦਾਰੀ ਨੀਤੀ',
+      message: {
+        en: 'We only load Google Analytics with your permission to improve this ad-free archive.',
+        native: 'ਅਸੀਂ ਬਿਨਾਂ ਵਿਗਿਆਪਨ ਦੇ ਸਾਈਟ ਸੁਧਾਰਨ ਲਈ ਸਿਰਫ਼ ਤੁਹਾਡੀ ਸਹਿਮਤੀ ਨਾਲ Google Analytics ਵਰਤਦੇ ਹਾਂ।',
+      },
+      accept: { en: 'Accept', native: 'ਸਵੀਕਾਰ ਕਰੋ' },
+      decline: { en: 'Decline', native: 'ਨਹੀਂ, ਧੰਨਵਾਦ' },
+      privacyLink: { en: 'Privacy Policy', native: 'ਪਰਦੇਦਾਰੀ ਨੀਤੀ' },
     },
     player: {
-      regionLabel: 'ਨਿਰੰਤਰ ਕੀਰਤਨ ਪਲੇਅਰ',
-      play: 'ਚਲਾਓ',
-      pause: 'ਰੋਕੋ',
-      previous: 'ਪਿਛਲਾ ਸ਼ਬਦ',
-      next: 'ਅਗਲਾ ਸ਼ਬਦ',
-      seek: 'ਸਮਾਂ ਬਦਲੋ',
-      queue: 'ਕਤਾਰ',
-      queueEmpty: 'ਕਤਾਰ ਖਾਲੀ ਹੈ',
-      nowPlaying: 'ਹੁਣ ਚੱਲ ਰਿਹਾ ਹੈ',
-      removeFromQueue: 'ਕਤਾਰ ਵਿੱਚੋਂ ਹਟਾਓ',
+      regionLabel: { en: 'Persistent Kirtan Player', native: 'ਨਿਰੰਤਰ ਕੀਰਤਨ ਪਲੇਅਰ' },
+      play: { en: 'Play', native: 'ਚਲਾਓ' },
+      pause: { en: 'Pause', native: 'ਰੋਕੋ' },
+      previous: { en: 'Previous track', native: 'ਪਿਛਲਾ ਸ਼ਬਦ' },
+      next: { en: 'Next track', native: 'ਅਗਲਾ ਸ਼ਬਦ' },
+      seek: { en: 'Seek playback position', native: 'ਸਮਾਂ ਬਦਲੋ' },
+      queue: { en: 'Queue', native: 'ਕਤਾਰ' },
+      speed: { en: 'Playback speed', native: 'ਗਤੀ' },
+      closeQueue: { en: 'Close queue', native: 'ਕਤਾਰ ਬੰਦ ਕਰੋ' },
+      queueEmpty: { en: 'Queue is empty', native: 'ਕਤਾਰ ਖਾਲੀ ਹੈ' },
+      removeFromQueue: { en: 'Remove from queue', native: 'ਕਤਾਰ ਵਿੱਚੋਂ ਹਟਾਓ' },
     },
     footer: {
-      note: 'ਗੁਰਮਤਿ ਸਿਧਾਂਤ — ਸ਼ੁੱਧ ਯੂਨੀਕੋਡ ਗੁਰਮੁਖੀ, ਦੇਵਨਾਗਰੀ ਅਤੇ ਨਿਰੰਤਰ ਕੀਰਤਨ।',
+      note: {
+        en: 'Gurmat Sidhant — Unicode Gurmukhi, Devanagari, and uninterrupted Kirtan.',
+        native: 'ਗੁਰਮਤਿ ਸਿਧਾਂਤ — ਸ਼ੁੱਧ ਯੂਨੀਕੋਡ ਗੁਰਮੁਖੀ, ਦੇਵਨਾਗਰੀ ਅਤੇ ਨਿਰੰਤਰ ਕੀਰਤਨ।',
+      },
     },
   },
   hi: {
-    siteTitle: 'गुरमत सिद्धांत',
-    siteTagline: 'कीर्तन, गुरमत साहित्य एवं नाम अभ्यास',
-    skipToContent: 'मुख्य सामग्री पर जाएँ',
+    siteTitleNative: 'गुरमत सिद्धांत',
+    siteTitleEn: 'Gurmat Sidhant',
+    siteTagline: {
+      en: 'Kirtan recordings, Gurmat literature & Naam Simran',
+      native: 'कीर्तन, गुरमत साहित्य एवं नाम अभ्यास',
+    },
+    skipToContent: { en: 'Skip to main content', native: 'मुख्य सामग्री पर जाएँ' },
+    mangal: 'ੴ सतिगुर प्रसादि',
     nav: {
-      home: 'मुख्य पृष्ठ',
-      books: 'पुस्तकें',
-      kirtan: 'कीर्तन',
-      search: 'खोज',
-      account: 'खाता',
-      privacy: 'गोपनीयता',
+      home: { en: 'Home', native: 'मुख्य पृष्ठ' },
+      books: { en: 'Books', native: 'पुस्तकें' },
+      kirtan: { en: 'Kirtan', native: 'कीर्तन' },
+      search: { en: 'Search', native: 'खोज' },
+      account: { en: 'Account', native: 'खाता' },
+      privacy: { en: 'Privacy', native: 'गोपनीयता' },
+      menu: { en: 'Menu', native: 'मेनू' },
+      close: { en: 'Close', native: 'बंद करें' },
     },
-    themes: {
-      label: 'थीम',
-      parchment: 'पार्चमेंट',
-      saffron: 'केसरी',
-      night: 'रात्रि',
+    settings: {
+      triggerLabel: { en: 'Reading & display settings', native: 'पठन एवं भाषा सेटिंग्स' },
+      contentLang: { en: 'Content language', native: 'पाठ भाषा' },
+      menuLang: { en: 'Menu language', native: 'मेनू भाषा' },
+      simplified: { en: 'English menus', native: 'अंग्रेज़ी मेनू' },
+      strict: { en: 'हिन्दी menus', native: 'हिन्दी मेनू' },
+      theme: { en: 'Theme', native: 'थीम' },
+      parchment: { en: 'Parchment', native: 'पार्चमेंट' },
+      saffron: { en: 'Saffron', native: 'केसरी' },
+      night: { en: 'Night', native: 'रात्रि' },
+      textSize: { en: 'Text size', native: 'अक्षर आकार' },
+      decreaseText: { en: 'Decrease text size', native: 'अक्षर छोटे करें' },
+      increaseText: { en: 'Increase text size', native: 'अक्षर बड़े करें' },
     },
-    langLabel: 'भाषा',
     home: {
-      eyebrow: 'ੴ सतिगुर प्रसादि',
-      heading: 'गुरमत सिद्धांत',
-      readCta: 'पाठ प्रारंभ करें',
-      kirtanCta: 'कीर्तन सुनें',
-      featuredChapters: 'मुख्य अध्याय (गुरमत दर्शन)',
-      featuredKirtan: 'कीर्तन संग्रह',
-      englishNoticeTitle: '',
-      englishNoticeBody: '',
-      switchToPunjabi: 'ਪੰਜਾਬੀ ਵਿੱਚ ਪੜ੍ਹੋ',
-      switchToHindi: 'हिन्दी में पढ़ें',
+      readCta: { en: 'Start Reading', native: 'पाठ प्रारंभ करें' },
+      kirtanCta: { en: 'Listen to Kirtan', native: 'कीर्तन सुनें' },
+      tocHeading: { en: 'Gurmat De Moolik Sidhant', native: 'गुरमत के मौलिक सिद्धांत' },
+      continueHeading: { en: 'Continue', native: 'आगे जारी रखें' },
+      continueReading: { en: 'Continue reading', native: 'पढ़ना जारी रखें' },
+      continueListening: { en: 'Continue listening', native: 'सुनना जारी रखें' },
+      kirtanHeading: { en: 'Kirtan Archive', native: 'कीर्तन संग्रह' },
+      browseKirtan: { en: 'Browse all Kirtan', native: 'संपूर्ण कीर्तन देखें' },
+      allBooks: { en: 'Published Books (PDF)', native: 'प्रकाशित पुस्तकें (PDF)' },
     },
     books: {
-      title: 'गुरमत पुस्तकें एवं अध्याय',
-      subtitle: 'शुद्ध यूनिकोड देवनागरी में गुरमत दर्शन के अध्याय तथा प्रकाशित पुस्तकें।',
-      chaptersHeading: 'गुरमत दर्शन — अध्याय',
-      pdfHeading: 'प्रकाशित पुस्तकें (PDF)',
-      readChapter: 'अध्याय पढ़ें',
-      openPdf: 'PDF खोलें',
-      prevChapter: 'पिछला अध्याय',
-      nextChapter: 'अगला अध्याय',
-      backToBooks: 'सभी पुस्तकें',
-      pannaLabel: 'पन्ना',
+      title: { en: 'Books & Chapters', native: 'पुस्तकें एवं अध्याय' },
+      subtitle: {
+        en: 'Gurmat De Moolik Sidhant in Unicode Devanagari, plus downloadable books.',
+        native: 'शुद्ध यूनिकोड देवनागरी में गुरमत के मौलिक सिद्धांत तथा प्रकाशित पुस्तकें।',
+      },
+      chaptersHeading: { en: 'Chapters', native: 'अध्याय सूची' },
+      pdfHeading: { en: 'Published Books (PDF)', native: 'प्रकाशित पुस्तकें (PDF)' },
+      openPdf: { en: 'Open PDF', native: 'PDF खोलें' },
+      chapterLabel: { en: 'Chapter', native: 'अध्याय' },
+      introLabel: { en: 'Introduction', native: 'भूमिका' },
+      minRead: { en: 'min read', native: 'मिनट पाठ' },
+      contents: { en: 'Contents', native: 'सूची' },
+      prevChapter: { en: 'Previous', native: 'पिछला' },
+      nextChapter: { en: 'Next', native: 'अगला' },
+      backToBooks: { en: 'All Books', native: 'सभी पुस्तकें' },
+      pdfComingSoon: { en: 'PDF coming soon', native: 'PDF शीघ्र उपलब्ध' },
     },
     kirtan: {
-      title: 'कीर्तन ऑडियो संग्रह',
-      subtitle: 'कोई भी शबद चलाएँ — पृष्ठ बदलने पर भी कीर्तन निरंतर चलता रहेगा।',
-      playNow: 'चलाएँ',
-      addToQueue: 'क़तार में जोड़ें',
-      inQueue: 'क़तार में शामिल',
-      playing: 'चल रहा है',
-      downloadAudio: 'डाउनलोड',
+      title: { en: 'Kirtan Archive', native: 'कीर्तन संग्रह' },
+      subtitle: {
+        en: 'Browse by Ragi / Lecturer and collection. Playback continues as you read.',
+        native: 'कीर्तनकार और संग्रह के अनुसार चुनें। पढ़ते समय भी कीर्तन निरंतर चलता रहेगा।',
+      },
+      recordingsCount: { en: 'recordings', native: 'रिकॉर्डिंग' },
+      filterPlaceholder: { en: 'Filter by title…', native: 'शबद खोजें…' },
+      noMatches: { en: 'No matching recordings found.', native: 'कोई मिलता शबद नहीं मिला।' },
+      playAll: { en: 'Play all', native: 'सभी चलाएँ' },
+      play: { en: 'Play', native: 'चलाएँ' },
+      audioComingSoon: { en: 'Audio coming soon', native: 'ऑडियो शीघ्र उपलब्ध' },
+      moreActions: { en: 'More actions', native: 'अन्य विकल्प' },
+      addToQueue: { en: 'Add to queue', native: 'क़तार में जोड़ें' },
+      inQueue: { en: 'Added to queue', native: 'क़तार में शामिल' },
+      addToPlaylist: { en: 'Add to playlist', native: 'प्लेलिस्ट में जोड़ें' },
+      addedToPlaylist: { en: 'Added to playlist', native: 'प्लेलिस्ट में शामिल' },
+      createPlaylistFirst: {
+        en: 'Create a playlist on your Account page first.',
+        native: 'पहले खाता पृष्ठ पर एक प्लेलिस्ट बनाएँ।',
+      },
+      downloadAudio: { en: 'Download MP3', native: 'डाउनलोड' },
+      openTrackPage: { en: 'Track details & share link', native: 'शबद पृष्ठ खोलें' },
+      backToKirtan: { en: 'All Kirtan', native: 'संपूर्ण कीर्तन' },
+      backToCategory: { en: 'Back to collection', native: 'संग्रह पर वापस' },
+      uncategorized: {
+        pa: 'ਹੋਰ ਕੀਰਤਨ ਰਿਕਾਰਡਿੰਗਾਂ',
+        hi: 'अन्य कीर्तन रिकॉर्डिंग',
+        roman: 'Additional Recordings',
+      },
     },
     bookmark: {
-      save: 'बुकमार्क',
-      saved: 'सहेजा गया',
+      save: { en: 'Bookmark', native: 'बुकमार्क' },
+      saved: { en: 'Bookmarked', native: 'सहेजा गया' },
     },
     search: {
-      title: 'खोज',
-      subtitle: 'सभी हिन्दी, पंजाबी (गुरमुखी) एवं कीर्तन पृष्ठों में खोजें।',
-      placeholder: 'शबद, अध्याय या विषय खोजें…',
-      devFallbackNote: 'खोज इंडेक्स (Pagefind) `npm run build` के बाद तैयार होता है।',
+      title: { en: 'Search', native: 'खोज' },
+      subtitle: {
+        en: 'Search across Hindi & Punjabi chapters and Kirtan recordings.',
+        native: 'हिन्दी, पंजाबी अध्यायों और कीर्तन रिकॉर्डिंग में खोजें।',
+      },
+      placeholder: { en: 'Search shabads, chapters, or topics…', native: 'शबद, अध्याय या विषय खोजें…' },
+      allFilter: { en: 'All', native: 'सभी' },
+      chaptersFilter: { en: 'Chapters', native: 'अध्याय' },
+      kirtanFilter: { en: 'Kirtan', native: 'कीर्तन' },
+      bothLangsHint: { en: 'Searches both Hindi and Punjabi', native: 'हिन्दी और पंजाबी दोनों में खोज' },
+      devFallbackNote: {
+        en: 'Search index is generated during `npm run build`.',
+        native: 'खोज इंडेक्स `npm run build` के बाद तैयार होता है।',
+      },
     },
     account: {
-      title: 'मेरा खाता',
-      subtitle: 'सभी अध्याय, कीर्तन और बुकमार्क बिना खाते के उपलब्ध हैं। खाता केवल डिवाइसों के बीच सिंक करने के लिए वैकल्पिक है।',
-      optionalNote: 'साइन-इन वैकल्पिक है — आपके बुकमार्क और प्लेलिस्ट इस ब्राउज़र में भी सुरक्षित रहते हैं।',
-      signInHeading: 'साइन-इन करें (वैकल्पिक)',
-      emailLabel: 'ईमेल पता',
-      emailPlaceholder: 'you@example.com',
-      sendEmailLink: 'ईमेल लिंक भेजें',
-      orDivider: 'या',
-      signInWithGoogle: 'Google से साइन-इन',
-      signOut: 'साइन-आउट',
-      signedInAs: 'साइन-इन खाता',
-      localModeNotice: 'आप अभी बिना साइन-इन के लोकल ब्राउज़र स्टोरेज में सहेज रहे हैं।',
-      bookmarksHeading: 'बुकमार्क एवं पसंदीदा',
-      bookmarksEmpty: 'अभी कोई बुकमार्क नहीं है। किसी अध्याय या कीर्तन पर बुकमार्क दबाएँ।',
-      historyHeading: 'सुनने का इतिहास / फिर से शुरू करें',
-      historyEmpty: 'अभी कोई सुनने का इतिहास नहीं है।',
-      resumeBtn: 'जारी रखें',
-      playlistsHeading: 'मेरी प्लेलिस्ट',
-      playlistsEmpty: 'अभी कोई प्लेलिस्ट नहीं है।',
-      playlistPlaceholder: 'नई प्लेलिस्ट का नाम…',
-      createPlaylist: 'प्लेलिस्ट बनाएँ',
-      privacyToolsHeading: 'मेरा डेटा एवं गोपनीयता',
-      exportData: 'मेरा डेटा निर्यात करें (JSON)',
-      deleteAccount: 'खाता हटाएँ',
-      removeItem: 'हटाएँ',
+      title: { en: 'Account', native: 'मेरा खाता' },
+      subtitle: {
+        en: 'All chapters and Kirtan are freely accessible without signing in. Sign in optionally to sync across devices.',
+        native: 'सभी अध्याय और कीर्तन बिना खाते के उपलब्ध हैं। खाता केवल डिवाइसों के बीच सिंक के लिए वैकल्पिक है।',
+      },
+      optionalNote: {
+        en: 'Signing in is optional — bookmarks, progress, and playlists are saved privately in this browser.',
+        native: 'साइन-इन वैकल्पिक है — आपके बुकमार्क और प्लेलिस्ट इस ब्राउज़र में सुरक्षित रहते हैं।',
+      },
+      signInHeading: { en: 'Optional Sign-In', native: 'साइन-इन करें (वैकल्पिक)' },
+      emailLabel: { en: 'Email address', native: 'ईमेल पता' },
+      emailPlaceholder: { en: 'you@example.com', native: 'you@example.com' },
+      sendEmailLink: { en: 'Send Sign-In Link', native: 'ईमेल लिंक भेजें' },
+      orDivider: { en: 'or', native: 'या' },
+      signInWithGoogle: { en: 'Sign in with Google', native: 'Google से साइन-इन' },
+      signOut: { en: 'Sign Out', native: 'साइन-आउट' },
+      signedInAs: { en: 'Signed in as', native: 'साइन-इन खाता' },
+      localModeNotice: {
+        en: 'Browsing without an account — saved locally in this browser.',
+        native: 'आप अभी बिना साइन-इन के लोकल ब्राउज़र में सहेज रहे हैं।',
+      },
+      bookmarksHeading: { en: 'Bookmarks', native: 'बुकमार्क' },
+      bookmarksEmpty: {
+        en: 'No bookmarks yet. Bookmark any chapter or Kirtan recording.',
+        native: 'अभी कोई बुकमार्क नहीं है।',
+      },
+      historyHeading: { en: 'Recent History & Resume', native: 'हालिया इतिहास / फिर शुरू करें' },
+      historyEmpty: { en: 'No recent reading or listening history yet.', native: 'अभी कोई इतिहास नहीं है।' },
+      resumeBtn: { en: 'Resume', native: 'जारी रखें' },
+      playlistsHeading: { en: 'Custom Playlists', native: 'मेरी प्लेलिस्ट' },
+      playlistsEmpty: { en: 'No custom playlists yet.', native: 'अभी कोई प्लेलिस्ट नहीं है।' },
+      playlistPlaceholder: { en: 'New playlist name…', native: 'नई प्लेलिस्ट का नाम…' },
+      createPlaylist: { en: 'Create Playlist', native: 'प्लेलिस्ट बनाएँ' },
+      playPlaylist: { en: 'Play', native: 'चलाएँ' },
+      privacyToolsHeading: { en: 'Data Export & Deletion', native: 'मेरा डेटा एवं गोपनीयता' },
+      exportData: { en: 'Export My Data (JSON)', native: 'मेरा डेटा निर्यात करें (JSON)' },
+      deleteAccount: { en: 'Delete Account / Clear Data', native: 'खाता / डेटा हटाएँ' },
+      removeItem: { en: 'Remove', native: 'हटाएँ' },
     },
     privacy: {
-      title: 'गोपनीयता नीति (Privacy Policy)',
-      subtitle: 'आपकी गोपनीयता का सम्मान — कोई विज्ञापन नहीं, सहमति के बिना कोई एनालिटिक्स कुकी नहीं।',
-      consentHeading: 'एनालिटिक्स सहमति',
-      consentStatusLabel: 'वर्तमान स्थिति',
-      manageConsentNote: 'आप किसी भी समय अपनी सहमति बदल सकते हैं।',
-      acceptBtn: 'स्वीकार करें',
-      declineBtn: 'अस्वीकार करें',
+      title: { en: 'Privacy Policy', native: 'गोपनीयता नीति' },
+      subtitle: {
+        en: 'Non-commercial, ad-free devotional archive — self-hosted fonts, optional accounts, and consent-gated analytics.',
+        native: 'गैर-व्यावसायिक, विज्ञापन-रहित संग्रह — सेल्फ़-होस्टेड फ़ॉन्ट, वैकल्पिक खाते एवं सहमति-आधारित एनालिटिक्स।',
+      },
+      consentHeading: { en: 'Analytics Consent', native: 'एनालिटिक्स सहमति' },
+      consentStatusLabel: { en: 'Current preference', native: 'वर्तमान स्थिति' },
+      manageConsentNote: {
+        en: 'Update or withdraw your analytics consent at any time.',
+        native: 'आप किसी भी समय अपनी सहमति बदल सकते हैं।',
+      },
+      acceptBtn: { en: 'Accept Analytics', native: 'स्वीकार करें' },
+      declineBtn: { en: 'Decline Analytics', native: 'अस्वीकार करें' },
     },
     consent: {
-      message: 'हम केवल आपकी सहमति से ही साइट सुधार के लिए Google Analytics का उपयोग करते हैं।',
-      accept: 'स्वीकार करें',
-      decline: 'नहीं, धन्यवाद',
-      privacyLink: 'गोपनीयता नीति',
+      message: {
+        en: 'We only load Google Analytics with your permission to improve this ad-free archive.',
+        native: 'हम केवल आपकी सहमति से ही साइट सुधार के लिए Google Analytics का उपयोग करते हैं।',
+      },
+      accept: { en: 'Accept', native: 'स्वीकार करें' },
+      decline: { en: 'Decline', native: 'नहीं, धन्यवाद' },
+      privacyLink: { en: 'Privacy Policy', native: 'गोपनीयता नीति' },
     },
     player: {
-      regionLabel: 'निरंतर कीर्तन प्लेयर',
-      play: 'चलाएँ',
-      pause: 'रोकें',
-      previous: 'पिछला शबद',
-      next: 'अगला शबद',
-      seek: 'समय बदलें',
-      queue: 'क़तार',
-      queueEmpty: 'क़तार खाली है',
-      nowPlaying: 'अभी चल रहा है',
-      removeFromQueue: 'क़तार से हटाएँ',
+      regionLabel: { en: 'Persistent Kirtan Player', native: 'निरंतर कीर्तन प्लेयर' },
+      play: { en: 'Play', native: 'चलाएँ' },
+      pause: { en: 'Pause', native: 'रोकें' },
+      previous: { en: 'Previous track', native: 'पिछला शबद' },
+      next: { en: 'Next track', native: 'अगला शबद' },
+      seek: { en: 'Seek playback position', native: 'समय बदलें' },
+      queue: { en: 'Queue', native: 'क़तार' },
+      speed: { en: 'Playback speed', native: 'गति' },
+      closeQueue: { en: 'Close queue', native: 'क़तार बंद करें' },
+      queueEmpty: { en: 'Queue is empty', native: 'क़तार खाली है' },
+      removeFromQueue: { en: 'Remove from queue', native: 'क़तार से हटाएँ' },
     },
     footer: {
-      note: 'गुरमत सिद्धांत — शुद्ध यूनिकोड गुरमुखी, देवनागरी एवं निरंतर कीर्तन।',
-    },
-  },
-  en: {
-    siteTitle: 'Gurmat Sidhant',
-    siteTagline: 'Kirtan recordings, Gurmat literature & Naam Simran',
-    skipToContent: 'Skip to main content',
-    nav: {
-      home: 'Home',
-      books: 'Books',
-      kirtan: 'Kirtan',
-      search: 'Search',
-      account: 'Account',
-      privacy: 'Privacy',
-    },
-    themes: {
-      label: 'Theme',
-      parchment: 'Parchment',
-      saffron: 'Saffron',
-      night: 'Night',
-    },
-    langLabel: 'Language',
-    home: {
-      eyebrow: 'Ik Onkar Satgur Prasad',
-      heading: 'Gurmat Sidhant',
-      readCta: 'Browse Books',
-      kirtanCta: 'Listen to Kirtan',
-      featuredChapters: 'Foundational Chapters (Available in Punjabi & Hindi)',
-      featuredKirtan: 'Featured Kirtan Recordings',
-      englishNoticeTitle: 'English Interface — Devotional Texts in Punjabi & Hindi',
-      englishNoticeBody:
-        'The English interface helps you navigate the archive, listen to Kirtan, and search titles. Full book chapters and spiritual discourses are authored in Punjabi (Unicode Gurmukhi) and Hindi (Unicode Devanagari).',
-      switchToPunjabi: 'Read in Punjabi (ਪੰਜਾਬੀ)',
-      switchToHindi: 'Read in Hindi (हिन्दी)',
-    },
-    books: {
-      title: 'Books & Chapters',
-      subtitle:
-        'Browse Fundamentals of Sikhism (Gurmat Darshan) chapters in Punjabi (Gurmukhi) or Hindi (Devanagari), plus downloadable books.',
-      chaptersHeading: 'Fundamentals of Sikhism — Chapters',
-      pdfHeading: 'Published Books (PDF)',
-      readChapter: 'Read Chapter',
-      openPdf: 'Open PDF',
-      prevChapter: 'Previous Chapter',
-      nextChapter: 'Next Chapter',
-      backToBooks: 'All Books',
-      pannaLabel: 'Ang / Panna',
-    },
-    kirtan: {
-      title: 'Kirtan Audio Archive',
-      subtitle:
-        'Start any recording — audio continues uninterrupted in the persistent mini-player as you browse.',
-      playNow: 'Play',
-      addToQueue: 'Add to Queue',
-      inQueue: 'Added to Queue',
-      playing: 'Playing',
-      downloadAudio: 'Download',
-    },
-    bookmark: {
-      save: 'Bookmark',
-      saved: 'Bookmarked',
-    },
-    search: {
-      title: 'Search Archive',
-      subtitle: 'Full-text static search across Punjabi (Gurmukhi), Hindi (Devanagari), and Kirtan titles.',
-      placeholder: 'Search chapters, shabads, or topics…',
-      devFallbackNote: 'Pagefind index is generated during `npm run build`.',
-    },
-    account: {
-      title: 'Your Account',
-      subtitle:
-        'All books, chapters, and Kirtan are freely accessible without signing in. Sign in optionally to sync bookmarks, listening progress, and playlists across devices.',
-      optionalNote:
-        'Signing in is optional — anonymous bookmarks, playback progress, and playlists are saved privately in your browser.',
-      signInHeading: 'Optional Sign-In',
-      emailLabel: 'Email address',
-      emailPlaceholder: 'you@example.com',
-      sendEmailLink: 'Send Sign-In Link',
-      orDivider: 'or',
-      signInWithGoogle: 'Sign in with Google',
-      signOut: 'Sign Out',
-      signedInAs: 'Signed in as',
-      localModeNotice: 'Browsing without an account — saved locally in this browser.',
-      bookmarksHeading: 'Bookmarks & Favorites',
-      bookmarksEmpty: 'No bookmarks yet. Use the Bookmark button on any chapter or Kirtan recording.',
-      historyHeading: 'Listening History & Resume',
-      historyEmpty: 'No listening history yet. Play any Kirtan recording to track progress.',
-      resumeBtn: 'Resume',
-      playlistsHeading: 'Custom Playlists',
-      playlistsEmpty: 'No custom playlists yet.',
-      playlistPlaceholder: 'New playlist name…',
-      createPlaylist: 'Create Playlist',
-      privacyToolsHeading: 'Data Export & Account Deletion',
-      exportData: 'Export My Data (JSON)',
-      deleteAccount: 'Delete Account',
-      removeItem: 'Remove',
-    },
-    privacy: {
-      title: 'Privacy Policy',
-      subtitle:
-        'Calm, non-commercial, ad-free archive — optional listener accounts and consent-gated analytics under DPDP Act & GDPR.',
-      consentHeading: 'Analytics Consent Preferences',
-      consentStatusLabel: 'Current preference',
-      manageConsentNote: 'You can update or withdraw your analytics consent at any time.',
-      acceptBtn: 'Accept Analytics',
-      declineBtn: 'Decline Analytics',
-    },
-    consent: {
-      message:
-        'We only load Google Analytics with your permission to understand archive usage. No ads or tracking before consent.',
-      accept: 'Accept',
-      decline: 'Decline',
-      privacyLink: 'Privacy Policy',
-    },
-    player: {
-      regionLabel: 'Persistent Kirtan Mini-Player',
-      play: 'Play',
-      pause: 'Pause',
-      previous: 'Previous track',
-      next: 'Next track',
-      seek: 'Seek playback position',
-      queue: 'Queue',
-      queueEmpty: 'Queue is empty',
-      nowPlaying: 'Now Playing',
-      removeFromQueue: 'Remove from queue',
-    },
-    footer: {
-      note: 'Gurmat Sidhant — Unicode Gurmukhi, Devanagari, and uninterrupted Kirtan playback.',
+      note: {
+        en: 'Gurmat Sidhant — Unicode Gurmukhi, Devanagari, and uninterrupted Kirtan.',
+        native: 'गुरमत सिद्धांत — शुद्ध यूनिकोड गुरमुखी, देवनागरी एवं निरंतर कीर्तन।',
+      },
     },
   },
 };
 
-/**
- * Default to noindex=true unless explicitly disabled via PUBLIC_NOINDEX="false" on production.
- */
+const GURMUKHI_DIGITS = ['੦', '੧', '੨', '੩', '੪', '੫', '੬', '੭', '੮', '੯'];
+const DEVANAGARI_DIGITS = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
+
+export function toIndicNumerals(num: number, lang: ContentLang): string {
+  const digits = lang === 'hi' ? DEVANAGARI_DIGITS : GURMUKHI_DIGITS;
+  return String(num)
+    .split('')
+    .map((ch) => {
+      const idx = ch.charCodeAt(0) - 48;
+      return idx >= 0 && idx <= 9 ? digits[idx] : ch;
+    })
+    .join('');
+}
+
+export function formatDuration(seconds?: number | null): string {
+  if (!seconds || !Number.isFinite(seconds) || seconds <= 0) return '';
+  const total = Math.floor(seconds);
+  const hrs = Math.floor(total / 3600);
+  const mins = Math.floor((total % 3600) / 60);
+  const secs = total % 60;
+  if (hrs > 0) {
+    return `${hrs}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  }
+  return `${mins}:${secs.toString().padStart(2, '0')}`;
+}
+
 export function isNoIndex(): boolean {
   const flag = import.meta.env.PUBLIC_NOINDEX;
   if (flag === undefined || flag === '') {
@@ -531,21 +612,16 @@ export function isNoIndex(): boolean {
   return flag.toLowerCase() !== 'false' && flag !== '0';
 }
 
-/**
- * Map a current pathname (e.g. /pa/books/gdms/ch01) to the equivalent path in targetLang.
- */
-export function getLocalizedPath(currentPath: string, targetLang: Lang): string {
+export function getLocalizedPath(currentPath: string, targetLang: ContentLang): string {
   const clean = currentPath.replace(/\/+$/, '') || '/';
-  const match = clean.match(/^\/(pa|hi|en)(\/.*)?$/);
+  const match = clean.match(/^\/(pa|hi)(\/.*)?$/);
   const rest = match?.[2] ?? '';
-
-  if (targetLang === 'en' && rest.startsWith('/books/')) {
-    return '/en/books';
-  }
-
   if (!rest || rest === '/') {
     return `/${targetLang}/`;
   }
-
   return `/${targetLang}${rest}`;
+}
+
+export function getSiteUrl(): string {
+  return (import.meta.env.PUBLIC_SITE_URL || 'https://gurmat-sidhant-dev.web.app').replace(/\/+$/, '');
 }
