@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('Wave 2: Consent, Privacy, Accounts & Admin Gate', () => {
-  test('consent banner gates GA4 until accepted and persists decision in localStorage', async ({
+test.describe('Wave 4: Default-On Analytics, Removed Privacy/Consent, Accounts & Admin Gate', () => {
+  test('privacy & consent UI are removed and GA4 loads automatically when configured', async ({
     page,
   }) => {
     const gtagRequests: string[] = [];
@@ -13,53 +13,30 @@ test.describe('Wave 2: Consent, Privacy, Accounts & Admin Gate', () => {
 
     await page.goto('/pa/');
 
-    const banner = page.getByTestId('consent-banner');
-    if (process.env.HAS_GA4 === 'false') {
-      await expect(banner).toBeHidden();
-      expect(gtagRequests).toEqual([]);
-      return;
+    // No consent banner and no privacy link anywhere
+    await expect(page.getByTestId('consent-banner')).toHaveCount(0);
+    await expect(page.getByTestId('nav-privacy')).toHaveCount(0);
+
+    // /pa/privacy and /hi/privacy routes are retired (404)
+    const paPrivacyResp = await page.request.get('/pa/privacy');
+    expect(paPrivacyResp.status()).toBe(404);
+    const hiPrivacyResp = await page.request.get('/hi/privacy');
+    expect(hiPrivacyResp.status()).toBe(404);
+
+    // When PUBLIC_GA4_MEASUREMENT_ID is set (CI build), GA4 script loads automatically without consent click
+    if (process.env.HAS_GA4 !== 'false') {
+      await expect
+        .poll(
+          async () => {
+            const hasScript =
+              (await page.locator('script[src*="googletagmanager.com/gtag/js"]').count()) > 0;
+            return hasScript || gtagRequests.length > 0;
+          },
+          { timeout: 10_000, message: 'Expected GA4 gtag.js to load automatically by default' },
+        )
+        .toBe(true);
     }
-
-    await expect(banner).toBeVisible();
-    expect(gtagRequests).toEqual([]);
-
-    // Decline: hides banner, keeps GA4 unloaded
-    await page.getByTestId('consent-decline-btn').click();
-    await expect(banner).toBeHidden();
-    expect(gtagRequests).toEqual([]);
-
-    // Clear storage and reload to test Accept flow
-    await page.evaluate(() => localStorage.clear());
-    await page.reload();
-
-    await expect(banner).toBeVisible();
-    await page.getByTestId('consent-accept-btn').click();
-    await expect(banner).toBeHidden();
-
-    // Verify "granted" is persisted in localStorage
-    const storedConsent = await page.evaluate(() => {
-      return Object.entries(localStorage).some(([, val]) => val.includes('granted'));
-    });
-    expect(storedConsent).toBe(true);
   });
-
-  for (const route of ['/pa/privacy', '/hi/privacy']) {
-    test(`privacy policy renders cleanly on ${route}`, async ({ page }) => {
-      const errors: string[] = [];
-      page.on('pageerror', (err) => errors.push(String(err)));
-      page.on('console', (msg) => {
-        if (msg.type() === 'error' && !msg.text().includes('ERR_INTERNET_DISCONNECTED')) {
-          errors.push(msg.text());
-        }
-      });
-
-      const resp = await page.goto(route);
-      expect(resp?.status()).toBeLessThan(400);
-      await expect(page.locator('main')).toBeVisible();
-      await expect(page.locator('h1').first()).toBeVisible();
-      expect(errors).toEqual([]);
-    });
-  }
 
   test('account page renders Email-link + Google sign-in and anonymous localStorage state works without Firebase errors', async ({
     page,
@@ -69,12 +46,10 @@ test.describe('Wave 2: Consent, Privacy, Accounts & Admin Gate', () => {
 
     await page.goto('/pa/account');
 
-    // Sign-in options visible
     await expect(page.getByTestId('account-email-input')).toBeVisible();
     await expect(page.getByTestId('account-email-submit')).toBeVisible();
     await expect(page.getByTestId('account-google-btn')).toBeVisible();
 
-    // Bookmark a chapter anonymously and verify it persists in localStorage
     await page.goto('/pa/books/gdms/ch01');
     const bookmarkBtn = page.getByTestId('bookmark-btn');
     if ((await bookmarkBtn.count()) > 0) {

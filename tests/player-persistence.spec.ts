@@ -79,7 +79,7 @@ test.describe('Persistent Mini-Player across Astro View Transitions', () => {
     expect(initial.paused).toBe(false);
     expect(initial.src).not.toBe('');
 
-    // Candidate routes covering Punjabi and Hindi pages (no /en/ routes)
+    // Candidate routes covering Punjabi and Hindi pages (no /en/ or /privacy routes)
     const candidateRoutes = [
       '/pa/',
       '/pa/books',
@@ -88,8 +88,8 @@ test.describe('Persistent Mini-Player across Astro View Transitions', () => {
       '/pa/books/gdms/ch02',
       '/pa/books/gdms/ch03',
       '/pa/books/gdms/ch04',
+      '/pa/books/gdms/ch05',
       '/pa/search',
-      '/pa/privacy',
       '/hi/',
       '/hi/books',
       '/hi/books/gdms/ch01',

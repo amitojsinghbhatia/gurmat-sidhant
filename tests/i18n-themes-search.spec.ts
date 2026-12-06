@@ -134,6 +134,32 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
     expect(tocText).not.toMatch(/gdms\/ch\d{2}/);
     expect(tocText).not.toMatch(/ਪੰਨਾ\s*\d+/);
 
+    // Wave 4 Home: 3-way doorways, Authors Tribute with loaded portraits, Website Introduction
+    const doorways = page.getByTestId('home-doorways');
+    await expect(doorways).toBeVisible();
+    await expect(doorways.locator('a[href*="#chapters"]')).toBeVisible();
+    await expect(doorways.locator('a[href*="/pa/kirtan"]')).toBeVisible();
+    await expect(doorways.locator('a[href*="/pa/books"]')).toBeVisible();
+
+    const authors = page.getByTestId('home-authors');
+    await expect(authors).toBeVisible();
+    const authorImgs = authors.locator('img');
+    expect(await authorImgs.count()).toBeGreaterThanOrEqual(2);
+    for (let i = 0; i < (await authorImgs.count()); i++) {
+      const loaded = await authorImgs
+        .nth(i)
+        .evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0);
+      expect(loaded, `Author portrait #${i} failed to load`).toBe(true);
+    }
+
+    const homeIntro = page.getByTestId('home-intro');
+    await expect(homeIntro).toBeVisible();
+    const introTabEn = homeIntro.locator('button, [role="tab"]').filter({ hasText: /English/i }).first();
+    if ((await introTabEn.count()) > 0) {
+      await introTabEn.click();
+      await expect(homeIntro).toContainText(/Waheguru Ji Ka Khalsa/i);
+    }
+
     // Punjabi chapter: reverent unboxed Gurbani quote + ਅੰਗ reference + no top panna pill
     await page.goto('/pa/books/gdms/ch01');
     const topMetaText = (await page.locator('main header, .chapter-header').first().textContent()) ?? '';
@@ -175,9 +201,27 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
     expect((await hiRef.textContent()) ?? '').toContain('अंग');
   });
 
-  test('Kirtan author -> category -> track flow and filter work', async ({ page }) => {
+  test('Kirtan author -> category -> track flow, merged Sifat Te Ardas (138), audio notes & filter work', async ({
+    page,
+  }) => {
+    for (const kirtanPath of ['/pa/kirtan', '/hi/kirtan']) {
+      await page.goto(kirtanPath);
+      await expect(page.getByTestId('kirtan-intro')).toBeVisible();
+      const audioNote = page.getByTestId('kirtan-audio-note');
+      await expect(audioNote).toBeVisible();
+      await expect(audioNote.locator('a[href*="youtube"]')).toBeVisible();
+    }
+
     await page.goto('/pa/kirtan');
     await expect(page.getByTestId('kirtan-author').first()).toBeVisible();
+
+    // Merged Sifat Te Ardas (138 tracks, no A to M / N to W split)
+    const kirtanMainText = (await page.locator('main').textContent()) ?? '';
+    expect(kirtanMainText).not.toContain('A to M');
+    expect(kirtanMainText).not.toContain('N to W');
+    const mergedSifat = page.locator('a[href*="/pa/kirtan/sifat-te-ardas-dr-kartar-singh-ji"]').first();
+    await expect(mergedSifat).toBeVisible();
+    expect((await mergedSifat.textContent()) ?? '').toContain('138');
 
     const firstCategory = page.getByTestId('kirtan-category').first();
     await expect(firstCategory).toBeVisible();
