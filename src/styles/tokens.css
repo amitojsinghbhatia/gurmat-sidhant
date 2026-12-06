@@ -1,0 +1,113 @@
+/**
+ * Gurmat Sidhant v2 — Design System Tokens
+ * Foundational typography, spacing, layout, motion, and elevation variables.
+ * Theme-specific colors are defined in themes.css.
+ */
+
+:root {
+  /* ==========================================================================
+     Font Stacks
+     ========================================================================== */
+  --font-gurmukhi: 'Noto Serif Gurmukhi', 'Noto Sans Gurmukhi', 'Mukta Mahee',
+    'Raavi', 'Gurmukhi MN', serif;
+  --font-gurmukhi-ui: 'Noto Sans Gurmukhi', 'Mukta Mahee', 'Raavi',
+    'Gurmukhi MN', system-ui, sans-serif;
+
+  --font-devanagari: 'Noto Serif Devanagari', 'Noto Sans Devanagari',
+    'Kohinoor Devanagari', 'Mangal', serif;
+  --font-devanagari-ui: 'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Mangal',
+    system-ui, sans-serif;
+
+  --font-latin-serif: 'Source Serif 4', 'Iowan Old Style', 'Palatino Linotype',
+    Georgia, serif;
+  --font-latin-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', 'Cascadia Code', Menlo, Consolas,
+    monospace;
+
+  /* Active semantic font aliases (overridden per-language in typography.css) */
+  --font-body: var(--font-latin-serif);
+  --font-heading: var(--font-latin-serif);
+  --font-ui: var(--font-latin-sans);
+
+  /* ==========================================================================
+     Fluid Type Scale
+     ========================================================================== */
+  --text-xs: 0.75rem;      /* 12px */
+  --text-sm: 0.875rem;     /* 14px */
+  --text-base: 1.0625rem;  /* 17px — comfortable reading default */
+  --text-md: 1.125rem;     /* 18px */
+  --text-lg: 1.25rem;      /* 20px */
+  --text-xl: clamp(1.375rem, 1.2rem + 0.6vw, 1.625rem);
+  --text-2xl: clamp(1.625rem, 1.35rem + 1vw, 2.125rem);
+  --text-3xl: clamp(1.95rem, 1.55rem + 1.5vw, 2.75rem);
+
+  /* Line Heights — generous for Indic matras, sihari/bihari, tippi/bindi */
+  --leading-tight: 1.28;
+  --leading-ui: 1.45;
+  --leading-latin: 1.68;
+  --leading-indic: 1.85;
+  --leading-indic-heading: 1.45;
+  --leading-gurbani: 1.9;
+
+  /* Reading Measure */
+  --measure-reading: 65ch;
+  --measure-reading-min: 60ch;
+  --measure-reading-max: 68ch;
+
+  /* ==========================================================================
+     Spacing Scale (4px base grid)
+     ========================================================================== */
+  --space-1: 0.25rem;   /* 4px */
+  --space-2: 0.5rem;    /* 8px */
+  --space-3: 0.75rem;   /* 12px */
+  --space-4: 1rem;      /* 16px */
+  --space-5: 1.25rem;   /* 20px */
+  --space-6: 1.5rem;    /* 24px */
+  --space-8: 2rem;      /* 32px */
+  --space-10: 2.5rem;   /* 40px */
+  --space-12: 3rem;     /* 48px */
+  --space-16: 4rem;     /* 64px */
+  --space-20: 5rem;     /* 80px */
+
+  /* ==========================================================================
+     Layout Dimensions
+     ========================================================================== */
+  --header-height: 4rem;
+  --player-height: 5.25rem;
+  --content-max-width: 72rem;
+  --reading-max-width: 46rem;
+  --page-gutter: clamp(1rem, 3vw, 2rem);
+
+  /* ==========================================================================
+     Radii
+     ========================================================================== */
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.25rem;
+  --radius-full: 9999px;
+
+  /* ==========================================================================
+     Z-Index Layers
+     ========================================================================== */
+  --z-base: 1;
+  --z-sticky: 20;
+  --z-header: 40;
+  --z-player: 50;
+  --z-popover: 60;
+  --z-skip-link: 100;
+
+  /* ==========================================================================
+     Motion
+     ========================================================================== */
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duration-fast: 140ms;
+  --duration-normal: 220ms;
+  --duration-slow: 360ms;
+
+  /* Focus ring geometry */
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+}
