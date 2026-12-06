@@ -206,15 +206,6 @@ small,
   margin-block: var(--space-8);
 }
 
-.prose blockquote:not(.gurbani-quote) {
-  margin-block: var(--space-6);
-  padding: var(--space-4) var(--space-5);
-  border-inline-start: 3px solid var(--color-border-strong);
-  background: var(--color-surface-subtle);
-  border-radius: 0 var(--radius-md) var(--radius-md) 0;
-  color: var(--color-text-muted);
-}
-
 /* ==========================================================================
    Chapter Header Typography
    ========================================================================== */
@@ -254,62 +245,128 @@ small,
 }
 
 /* ==========================================================================
-   Gurbani Quote Blocks
-   Distinct devotional styling for Gurbani pangtis within commentary prose.
+   Gurbani Quote Blocks (Reverent Sanctum Styling)
+   Prominent, centered, bold presentation with generous vertical breathing
+   room and delicate top/bottom ornamental rules — never an email-reply bar.
    ========================================================================== */
-.gurbani-quote {
+.gurbani-quote,
+.prose blockquote {
   position: relative;
-  margin-block: var(--space-8);
-  padding: var(--space-5) var(--space-6);
+  margin-inline: auto;
+  margin-block: clamp(2.5rem, 4vw, 3rem);
+  padding-block: 1.85rem;
+  padding-inline: clamp(1.25rem, 3vw, 2.25rem);
+  text-align: center;
+  font-weight: 700;
+  font-size: clamp(1.22rem, 1.08rem + 0.65vw, 1.5rem);
+  line-height: 1.95;
+  color: var(--color-heading);
   background: var(--color-surface-accent);
-  border-inline-start: 3px solid var(--color-accent);
-  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  border: 0;
+  border-left: 0;
+  border-inline-start: 0;
+  border-block: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
 }
 
+.gurbani-quote::before,
+.gurbani-quote::after,
+.prose blockquote::before,
+.prose blockquote::after {
+  content: '';
+  display: block;
+  width: min(7rem, 42%);
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--color-ornament) 50%,
+    transparent 100%
+  );
+  opacity: 0.85;
+}
+
+.gurbani-quote::before,
+.prose blockquote::before {
+  margin: 0 auto var(--space-4);
+}
+
+.gurbani-quote::after,
+.prose blockquote::after {
+  margin: var(--space-4) auto 0;
+}
+
 .gurbani-quote__text,
-.gurbani-quote p {
+.gurbani-quote p,
+.prose blockquote p {
   font-family: var(--font-gurmukhi);
-  font-size: clamp(1.15rem, 1.08rem + 0.35vw, 1.325rem);
-  line-height: var(--leading-gurbani);
-  font-weight: 500;
+  font-size: inherit;
+  line-height: 1.95;
+  font-weight: 700;
+  text-align: center;
   color: var(--color-heading);
   letter-spacing: 0;
   margin: 0;
 }
 
 :lang(hi) .gurbani-quote__text,
+:lang(hi) .gurbani-quote p,
+:lang(hi) .prose blockquote p,
 .gurbani-quote[data-script='devanagari'] .gurbani-quote__text {
   font-family: var(--font-devanagari);
 }
 
 .gurbani-quote__text + .gurbani-quote__text,
-.gurbani-quote p + p {
-  margin-top: var(--space-2);
+.gurbani-quote p + p,
+.prose blockquote p + p {
+  margin-top: var(--space-3);
 }
 
 .gurbani-quote__translation {
-  margin-top: var(--space-3);
+  margin-top: var(--space-4);
   padding-top: var(--space-3);
   border-top: 1px dashed var(--color-border-strong);
   font-size: var(--text-sm);
+  font-weight: 400;
   line-height: var(--leading-latin);
   color: var(--color-text-muted);
+  text-align: center;
 }
 
 .gurbani-quote__meta,
 .gurbani-quote cite,
-.gurbani-quote footer {
+.gurbani-quote footer,
+.prose blockquote cite,
+.prose blockquote footer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: center;
   gap: var(--space-2);
   margin-top: var(--space-3);
   font-family: var(--font-ui);
   font-style: normal;
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
+  font-weight: 500;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--color-accent-secondary);
+}
+
+/* Trailing panna/ang reference rendered from Markdown `> — *ਪੰਨਾ N*` */
+.gurbani-quote em,
+.prose blockquote em {
+  font-family: var(--font-ui);
+  font-style: normal;
+  font-weight: 500;
+  font-size: var(--text-sm);
+  color: var(--color-accent-secondary);
+  letter-spacing: 0;
+}
+
+.gurbani-quote .panna-ref,
+.prose blockquote .panna-ref {
+  margin-top: var(--space-2);
 }
 
 /* ==========================================================================
