@@ -1,0 +1,293 @@
+{
+  "defaultLang": "pa",
+  "langMap": {
+    "pb": "pa",
+    "pa": "pa",
+    "hn": "hi",
+    "hi": "hi",
+    "en": "en"
+  },
+  "homePathMap": {
+    "": "books/intro",
+    "intro": "books/intro",
+    "intro/intro": "books/intro",
+    "gdms/ch01": "books/gdms/ch01",
+    "gdms/ch02": "books/gdms/ch02",
+    "gdms/ch03": "books/gdms/ch03",
+    "gdms/ch04": "books/gdms/ch04",
+    "gdms/ch05": "books/gdms/ch05",
+    "gdms/ch06": "books/gdms/ch06",
+    "gdms/ch07": "books/gdms/ch07",
+    "gdms/ch08": "books/gdms/ch08",
+    "gdms/ch09": "books/gdms/ch09",
+    "gdms/ch10": "books/gdms/ch10",
+    "gdms/ch11": "books/gdms/ch11",
+    "gdms/ch12": "books/gdms/ch12",
+    "gdms/ch13": "books/gdms/ch13",
+    "gdms/ch14": "books/gdms/ch14",
+    "gdms/ch15": "books/gdms/ch15",
+    "gdms/ch16": "books/gdms/ch16",
+    "gdms/ch17": "books/gdms/ch17",
+    "gdms/ch18": "books/gdms/ch18"
+  },
+  "routeMap": {
+    "/": "/{lang}/",
+    "/home": "/{lang}/books/intro",
+    "/kirtan": "/{lang}/kirtan",
+    "/books": "/{lang}/books",
+    "/admin": "/{lang}/",
+    "/admin/kirtan": "/{lang}/"
+  },
+  "explicitExamples": [
+    {
+      "from": "/",
+      "to": "/pa/",
+      "note": "Root defaults to Punjabi"
+    },
+    {
+      "from": "/home",
+      "to": "/pa/books/intro",
+      "note": "Default home without query params"
+    },
+    {
+      "from": "/home?l=pb",
+      "to": "/pa/books/intro",
+      "note": "Default home (Punjabi)"
+    },
+    {
+      "from": "/home?l=hn",
+      "to": "/hi/books/intro",
+      "note": "Default home (Hindi)"
+    },
+    {
+      "from": "/home?p=intro/intro&l=pb",
+      "to": "/pa/books/intro",
+      "note": "Introduction (Punjabi)"
+    },
+    {
+      "from": "/home?p=intro/intro&l=hn",
+      "to": "/hi/books/intro",
+      "note": "Introduction (Hindi)"
+    },
+    {
+      "from": "/home?p=gdms/ch01&l=pb",
+      "to": "/pa/books/gdms/ch01",
+      "note": "Chapter 1: Purpose of Life (Punjabi)"
+    },
+    {
+      "from": "/home?p=gdms/ch01&l=hn",
+      "to": "/hi/books/gdms/ch01",
+      "note": "Chapter 1: Purpose of Life (Hindi)"
+    },
+    {
+      "from": "/home?p=gdms/ch02&l=pb",
+      "to": "/pa/books/gdms/ch02",
+      "note": "Chapter 2: What is Naam? (Punjabi)"
+    },
+    {
+      "from": "/home?p=gdms/ch02&l=hn",
+      "to": "/hi/books/gdms/ch02",
+      "note": "Chapter 2: What is Naam? (Hindi)"
+    },
+    {
+      "from": "/home?p=gdms/ch03&l=pb",
+      "to": "/pa/books/gdms/ch03",
+      "note": "Chapter 3: What is Haumai? (Punjabi)"
+    },
+    {
+      "from": "/home?p=gdms/ch03&l=hn",
+      "to": "/hi/books/gdms/ch03",
+      "note": "Chapter 3: What is Haumai? (Hindi)"
+    },
+    {
+      "from": "/home?p=gdms/ch04&l=pb",
+      "to": "/pa/books/gdms/ch04",
+      "note": "Chapter 4: Naam-Ras (Punjabi)"
+    },
+    {
+      "from": "/home?p=gdms/ch04&l=hn",
+      "to": "/hi/books/gdms/ch04",
+      "note": "Chapter 4: Naam-Ras (Hindi)"
+    },
+    {
+      "from": "/home?p=gdms/ch05&l=pb",
+      "to": "/pa/books/gdms/ch05",
+      "note": "Chapter 5: Gurmat Method of Naam Practice (Punjabi)"
+    },
+    {
+      "from": "/home?p=gdms/ch05&l=hn",
+      "to": "/hi/books/gdms/ch05",
+      "note": "Chapter 5: Gurmat Method of Naam Practice (Hindi)"
+    },
+    {
+      "from": "/home?p=gdms/ch06&l=pb",
+      "to": "/pa/books/gdms/ch06",
+      "note": "Chapter 6: Focus During Simran (Punjabi)"
+    },
+    {
+      "from": "/home?p=gdms/ch06&l=hn",
+      "to": "/hi/books/gdms/ch06",
+      "note": "Chapter 6: Focus During Simran (Hindi)"
+    },
+    {
+      "from": "/home?p=gdms/ch07&l=pb",
+      "to": "/pa/books/gdms/ch07",
+      "note": "Chapter 7: How is Gurbani the Guru? (Punjabi)"
+    },
+    {
+      "from": "/home?p=gdms/ch07&l=hn",
+      "to": "/hi/books/gdms/ch07",
+      "note": "Chapter 7: How is Gurbani the Guru? (Hindi)"
+    },
+    {
+      "from": "/home?p=gdms/ch08&l=pb",
+      "to": "/pa/books/gdms/ch08",
+      "note": "Chapter 8: Signs of the True Guru (Punjabi)"
+    },
+    {
+      "from": "/home?p=gdms/ch08&l=hn",
+      "to": "/hi/books/gdms/ch08",
+      "note": "Chapter 8: Signs of the True Guru (Hindi)"
+    },
+    {
+      "from": "/home?p=gdms/ch09&l=pb",
+      "to": "/pa/books/gdms/ch09",
+      "note": "Chapter 9: Rituals Without Naam (Punjabi)"
+    },
+    {
+      "from": "/home?p=gdms/ch09&l=hn",
+      "to": "/hi/books/gdms/ch09",
+      "note": "Chapter 9: Rituals Without Naam (Hindi)"
+    },
+    {
+      "from": "/home?p=gdms/ch10&l=pb",
+      "to": "/pa/books/gdms/ch10",
+      "note": "Chapter 10: The Unseen World (Punjabi)"
+    },
+    {
+      "from": "/home?p=gdms/ch10&l=hn",
+      "to": "/hi/books/gdms/ch10",
+      "note": "Chapter 10: The Unseen World (Hindi)"
+    },
+    {
+      "from": "/home?p=gdms/ch11&l=pb",
+      "to": "/pa/books/gdms/ch11",
+      "note": "Chapter 11: What is Hukam Razai? (Punjabi)"
+    },
+    {
+      "from": "/home?p=gdms/ch11&l=hn",
+      "to": "/hi/books/gdms/ch11",
+      "note": "Chapter 11: What is Hukam Razai? (Hindi)"
+    },
+    {
+      "from": "/home?p=gdms/ch12&l=pb",
+      "to": "/pa/books/gdms/ch12",
+      "note": "Chapter 12: Pilgrimage Bathing (Punjabi)"
+    },
+    {
+      "from": "/home?p=gdms/ch12&l=hn",
+      "to": "/hi/books/gdms/ch12",
+      "note": "Chapter 12: Pilgrimage Bathing (Hindi)"
+    },
+    {
+      "from": "/home?p=gdms/ch13&l=pb",
+      "to": "/pa/books/gdms/ch13",
+      "note": "Chapter 13: What and Where is Amritsar? (Punjabi)"
+    },
+    {
+      "from": "/home?p=gdms/ch13&l=hn",
+      "to": "/hi/books/gdms/ch13",
+      "note": "Chapter 13: What and Where is Amritsar? (Hindi)"
+    },
+    {
+      "from": "/home?p=gdms/ch14&l=pb",
+      "to": "/pa/books/gdms/ch14",
+      "note": "Chapter 14: How to Control the Mind (Punjabi)"
+    },
+    {
+      "from": "/home?p=gdms/ch14&l=hn",
+      "to": "/hi/books/gdms/ch14",
+      "note": "Chapter 14: How to Control the Mind (Hindi)"
+    },
+    {
+      "from": "/home?p=gdms/ch15&l=pb",
+      "to": "/pa/books/gdms/ch15",
+      "note": "Chapter 15: Removing the Illusion of Haumai (Punjabi)"
+    },
+    {
+      "from": "/home?p=gdms/ch15&l=hn",
+      "to": "/hi/books/gdms/ch15",
+      "note": "Chapter 15: Removing the Illusion of Haumai (Hindi)"
+    },
+    {
+      "from": "/home?p=gdms/ch16&l=pb",
+      "to": "/pa/books/gdms/ch16",
+      "note": "Chapter 16: Why Repeated Practice is Essential (Punjabi)"
+    },
+    {
+      "from": "/home?p=gdms/ch16&l=hn",
+      "to": "/hi/books/gdms/ch16",
+      "note": "Chapter 16: Why Repeated Practice is Essential (Hindi)"
+    },
+    {
+      "from": "/home?p=gdms/ch17&l=pb",
+      "to": "/pa/books/gdms/ch17",
+      "note": "Chapter 17: Is This Sikhi? (Punjabi)"
+    },
+    {
+      "from": "/home?p=gdms/ch17&l=hn",
+      "to": "/hi/books/gdms/ch17",
+      "note": "Chapter 17: Is This Sikhi? (Hindi)"
+    },
+    {
+      "from": "/home?p=gdms/ch18&l=pb",
+      "to": "/pa/books/gdms/ch18",
+      "note": "Chapter 18: Mindless Recitation vs Contemplation (Punjabi)"
+    },
+    {
+      "from": "/home?p=gdms/ch18&l=hn",
+      "to": "/hi/books/gdms/ch18",
+      "note": "Chapter 18: Mindless Recitation vs Contemplation (Hindi)"
+    },
+    {
+      "from": "/kirtan",
+      "to": "/pa/kirtan",
+      "note": "Kirtan archive default (Punjabi)"
+    },
+    {
+      "from": "/kirtan?l=pb",
+      "to": "/pa/kirtan",
+      "note": "Kirtan archive (Punjabi)"
+    },
+    {
+      "from": "/kirtan?l=hn",
+      "to": "/hi/kirtan",
+      "note": "Kirtan archive (Hindi)"
+    },
+    {
+      "from": "/books",
+      "to": "/pa/books",
+      "note": "Books library default (Punjabi)"
+    },
+    {
+      "from": "/books?l=pb",
+      "to": "/pa/books",
+      "note": "Books library (Punjabi)"
+    },
+    {
+      "from": "/books?l=hn",
+      "to": "/hi/books",
+      "note": "Books library (Hindi)"
+    },
+    {
+      "from": "/admin",
+      "to": "/pa/",
+      "note": "Legacy v1 admin route removed in static v2"
+    },
+    {
+      "from": "/admin/kirtan",
+      "to": "/pa/",
+      "note": "Legacy v1 admin kirtan form removed in static v2"
+    }
+  ]
+}

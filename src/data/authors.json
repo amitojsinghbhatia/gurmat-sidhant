@@ -1,0 +1,22 @@
+[
+  {
+    "id": "847d8a77-e5c0-47ce-bb38-232514c97a30",
+    "slug": "dr-kartar-singh-ji",
+    "name": "Dr. Kartar Singh Ji",
+    "brief": "1903-1980",
+    "about": "Dr. Kartar Singh Ji",
+    "order": 1,
+    "imagePath": "images/Dr-Kartar-Singh-Ji.png",
+    "visibility": "public"
+  },
+  {
+    "id": "4392a380-529c-496d-89f5-885ef1ef499c",
+    "slug": "s-baljeet-singh-ji",
+    "name": "S. Baljeet Singh Ji",
+    "brief": "1937-2006; IPS; IG, Punjab Police (retd)",
+    "about": "S. Baljeet Singh Ji",
+    "order": 2,
+    "imagePath": "images/Baljeet-Singh-Ji.jpg",
+    "visibility": "public"
+  }
+]

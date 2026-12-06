@@ -1,0 +1,74 @@
+[
+  {
+    "id": "cc5a663c-7b45-4d52-954a-d994f0cc490b",
+    "slug": "sifat-te-ardas-a-to-m-dr-kartar-singh-ji",
+    "name": "Sifat Te Ardas ( A to M ) - Dr. Kartar Singh Ji",
+    "authorId": "847d8a77-e5c0-47ce-bb38-232514c97a30",
+    "order": 1,
+    "recordingCount": 68,
+    "visibility": "public"
+  },
+  {
+    "id": "e657c515-fdd5-48ba-b965-5673309758b5",
+    "slug": "sifat-te-ardas-n-to-w-dr-kartar-singh-ji",
+    "name": "Sifat Te Ardas ( N to W ) - Dr. Kartar Singh Ji",
+    "authorId": "847d8a77-e5c0-47ce-bb38-232514c97a30",
+    "order": 10,
+    "recordingCount": 70,
+    "visibility": "public"
+  },
+  {
+    "id": "7401e0c6-afb8-4581-9bf8-cfebdf9a3100",
+    "slug": "satgur-bachan-kamavane-dr-kartar-singh-ji",
+    "name": "Satgur Bachan Kamavane - Dr. Kartar Singh Ji",
+    "authorId": "847d8a77-e5c0-47ce-bb38-232514c97a30",
+    "order": 20,
+    "recordingCount": 66,
+    "visibility": "public"
+  },
+  {
+    "id": "73248660-8ca7-4f8a-b078-9768839fa285",
+    "slug": "gurmat-vichar-dr-kartar-singh-ji",
+    "name": "Gurmat Vichar - Dr. Kartar Singh Ji",
+    "authorId": "847d8a77-e5c0-47ce-bb38-232514c97a30",
+    "order": 30,
+    "recordingCount": 38,
+    "visibility": "public"
+  },
+  {
+    "id": "f1fe0ec6-0fd3-4d9e-8c85-f2c562e56d02",
+    "slug": "sifat-te-ardas-s-baljeet-singh-ji",
+    "name": "Sifat Te Ardas - S. Baljeet Singh Ji",
+    "authorId": "4392a380-529c-496d-89f5-885ef1ef499c",
+    "order": 40,
+    "recordingCount": 36,
+    "visibility": "public"
+  },
+  {
+    "id": "e91837de-a76a-42c1-bed7-dd38de46e80a",
+    "slug": "satgur-bachan-kamavane-s-baljeet-singh-ji",
+    "name": "Satgur Bachan Kamavane - S. Baljeet Singh Ji",
+    "authorId": "4392a380-529c-496d-89f5-885ef1ef499c",
+    "order": 50,
+    "recordingCount": 24,
+    "visibility": "public"
+  },
+  {
+    "id": "28c6b826-30ed-48b1-9ed6-27f5df639436",
+    "slug": "gurmat-vichar-s-baljeet-singh-ji",
+    "name": "Gurmat Vichar - S. Baljeet Singh Ji",
+    "authorId": "4392a380-529c-496d-89f5-885ef1ef499c",
+    "order": 60,
+    "recordingCount": 17,
+    "visibility": "public"
+  },
+  {
+    "id": "cfb9082c-6a5d-4425-9ae8-f5865dea0e10",
+    "slug": "arth-sukhmani-sahib-s-baljeet-singh-ji",
+    "name": "Arth Sukhmani Sahib - S. Baljeet Singh Ji",
+    "authorId": "4392a380-529c-496d-89f5-885ef1ef499c",
+    "order": 70,
+    "recordingCount": 24,
+    "visibility": "public"
+  }
+]
