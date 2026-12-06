@@ -3,10 +3,11 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout
-  lang="en"
+  lang="pa"
   title="Admin Dashboard"
   description="Restricted administrative overview for Gurmat Sidhant."
   pagefindIndex={false}
+  robots="noindex, nofollow"
 >
   {/* Belt-and-suspenders noindex guard in case PUBLIC_NOINDEX=false on production */}
   <script is:inline>
@@ -30,10 +31,17 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   <section class="admin-page admin-shell" data-testid="admin-page" data-pagefind-ignore>
     <header class="admin-header">
       <div>
-        <p class="admin-eyebrow">Gurmat Sidhant · Restricted</p>
-        <h1 class="admin-title">Admin Dashboard</h1>
+        <p class="admin-eyebrow">
+          <span data-ui-en>Gurmat Sidhant · Restricted</span>
+          <span data-ui-native>ਗੁਰਮਤਿ ਸਿਧਾਂਤ · ਸੀਮਤ</span>
+        </p>
+        <h1 class="admin-title">
+          <span data-ui-en>Admin Dashboard</span>
+          <span data-ui-native>ਪ੍ਰਸ਼ਾਸਕ ਡੈਸ਼ਬੋਰਡ</span>
+        </h1>
         <p class="admin-subtitle">
-          Aggregate media activity and privacy-preserving authentication audit logs.
+          <span data-ui-en>Aggregate media activity and privacy-preserving authentication audit logs.</span>
+          <span data-ui-native>ਸਮੂਹਿਕ ਮੀਡੀਆ ਗਤੀਵਿਧੀ ਅਤੇ ਗੋਪਨੀਯਤਾ-ਸੁਰੱਖਿਅਤ ਪ੍ਰਮਾਣੀਕਰਨ ਆਡਿਟ ਲਾਗ।</span>
         </p>
       </div>
       <div class="admin-header-actions" id="admin-header-actions" hidden>
@@ -42,7 +50,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
           class="admin-btn admin-btn-secondary"
           id="admin-refresh-btn"
         >
-          Refresh
+          <span data-ui-en>Refresh</span>
+          <span data-ui-native>ਤਾਜ਼ਾ ਕਰੋ</span>
         </button>
         <button
           type="button"
@@ -50,7 +59,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
           id="admin-signout-btn"
           data-testid="admin-signout-btn"
         >
-          Sign out
+          <span data-ui-en>Sign out</span>
+          <span data-ui-native>ਸਾਈਨ ਆਊਟ</span>
         </button>
       </div>
     </header>
@@ -62,10 +72,13 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       data-testid="admin-auth-gate"
       aria-labelledby="admin-gate-heading"
     >
-      <h2 id="admin-gate-heading" class="admin-card-title">Admin Sign-In Required</h2>
+      <h2 id="admin-gate-heading" class="admin-card-title">
+        <span data-ui-en>Admin Sign-In Required</span>
+        <span data-ui-native>ਪ੍ਰਸ਼ਾਸਕ ਸਾਈਨ-ਇਨ ਲੋੜੀਂਦਾ ਹੈ</span>
+      </h2>
       <p class="admin-card-desc" id="admin-gate-message">
-        Sign in with an authorized administrator account to view aggregate media
-        statistics and recent sign-in audit logs.
+        <span data-ui-en>Sign in with an authorized administrator account to view aggregate media statistics and recent sign-in audit logs.</span>
+        <span data-ui-native>ਸਮੂਹਿਕ ਮੀਡੀਆ ਅੰਕੜੇ ਅਤੇ ਹਾਲੀਆ ਸਾਈਨ-ਇਨ ਆਡਿਟ ਲਾਗ ਦੇਖਣ ਲਈ ਅਧਿਕਾਰਤ ਪ੍ਰਸ਼ਾਸਕ ਖਾਤੇ ਨਾਲ ਸਾਈਨ ਇਨ ਕਰੋ।</span>
       </p>
       <div class="admin-gate-actions">
         <button
@@ -74,10 +87,12 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
           id="admin-google-btn"
           data-testid="admin-google-btn"
         >
-          Sign in with Google
+          <span data-ui-en>Sign in with Google</span>
+          <span data-ui-native>Google ਨਾਲ ਸਾਈਨ ਇਨ ਕਰੋ</span>
         </button>
-        <a href="/en/account" class="admin-btn admin-btn-secondary">
-          Sign in via Email Link (/en/account)
+        <a href="/pa/account" class="admin-btn admin-btn-secondary">
+          <span data-ui-en>Sign in via Email Link</span>
+          <span data-ui-native>ਈਮੇਲ ਲਿੰਕ ਰਾਹੀਂ ਸਾਈਨ ਇਨ ਕਰੋ</span>
         </a>
       </div>
       <p class="admin-status-note" id="admin-gate-error" role="alert" hidden></p>
@@ -92,12 +107,12 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       hidden
     >
       <h2 id="admin-denied-heading" class="admin-card-title">
-        Admin Access Required
+        <span data-ui-en>Admin Access Required</span>
+        <span data-ui-native>ਪ੍ਰਸ਼ਾਸਕ ਪਹੁੰਚ ਲੋੜੀਂਦੀ ਹੈ</span>
       </h2>
       <p class="admin-card-desc">
-        Your account is signed in, but it does not have administrator privileges
-        (<code>admin</code> custom claim). If you believe this is an error, contact
-        a project maintainer.
+        <span data-ui-en>Your account is signed in, but it does not have administrator privileges (<code>admin</code> custom claim). If you believe this is an error, contact a project maintainer.</span>
+        <span data-ui-native>ਤੁਹਾਡਾ ਖਾਤਾ ਸਾਈਨ ਇਨ ਹੈ, ਪਰ ਇਸ ਕੋਲ ਪ੍ਰਸ਼ਾਸਕ ਅਧਿਕਾਰ (<code>admin</code> ਕਸਟਮ ਕਲੇਮ) ਨਹੀਂ ਹਨ। ਜੇ ਤੁਹਾਨੂੰ ਲੱਗਦਾ ਹੈ ਕਿ ਇਹ ਗਲਤੀ ਹੈ, ਤਾਂ ਪ੍ਰੋਜੈਕਟ ਪ੍ਰਬੰਧਕ ਨਾਲ ਸੰਪਰਕ ਕਰੋ।</span>
       </p>
       <div class="admin-gate-actions">
         <button
@@ -105,9 +120,13 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
           class="admin-btn admin-btn-secondary"
           id="admin-denied-signout-btn"
         >
-          Sign out
+          <span data-ui-en>Sign out</span>
+          <span data-ui-native>ਸਾਈਨ ਆਊਟ</span>
         </button>
-        <a href="/en/" class="admin-btn admin-btn-secondary">Return Home</a>
+        <a href="/pa/" class="admin-btn admin-btn-secondary">
+          <span data-ui-en>Return Home</span>
+          <span data-ui-native>ਮੁੱਖ ਪੰਨੇ 'ਤੇ ਵਾਪਸ ਜਾਓ</span>
+        </a>
       </div>
     </section>
 
@@ -121,7 +140,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     >
       <div class="admin-meta-bar">
         <span id="admin-loading-status" class="admin-muted">
-          Loading statistics…
+          <span data-ui-en>Loading statistics…</span>
+          <span data-ui-native>ਅੰਕੜੇ ਲੋਡ ਹੋ ਰਹੇ ਹਨ…</span>
         </span>
         <span id="admin-generated-at" class="admin-muted"></span>
       </div>
@@ -134,21 +154,38 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       ></p>
 
       {/* Summary Cards */}
-      <div class="admin-grid admin-summary-grid" aria-label="Summary metrics">
+      <div
+        class="admin-grid admin-summary-grid"
+        aria-label="Summary metrics"
+        data-label-en="Summary metrics"
+        data-label-native="ਸੰਖੇਪ ਅੰਕੜੇ"
+      >
         <article class="admin-card admin-stat-card">
-          <span class="admin-card__label admin-stat-label">Total Plays</span>
+          <span class="admin-card__label admin-stat-label">
+            <span data-ui-en>Total Plays</span>
+            <span data-ui-native>ਕੁੱਲ ਪਲੇਅ</span>
+          </span>
           <strong class="admin-card__value admin-stat-value" id="stat-total-plays">—</strong>
         </article>
         <article class="admin-card admin-stat-card">
-          <span class="admin-card__label admin-stat-label">Total Downloads</span>
+          <span class="admin-card__label admin-stat-label">
+            <span data-ui-en>Total Downloads</span>
+            <span data-ui-native>ਕੁੱਲ ਡਾਊਨਲੋਡ</span>
+          </span>
           <strong class="admin-card__value admin-stat-value" id="stat-total-downloads">—</strong>
         </article>
         <article class="admin-card admin-stat-card">
-          <span class="admin-card__label admin-stat-label">Recent Sign-Ins (24h)</span>
+          <span class="admin-card__label admin-stat-label">
+            <span data-ui-en>Recent Sign-Ins (24h)</span>
+            <span data-ui-native>ਹਾਲੀਆ ਸਾਈਨ-ਇਨ (24 ਘੰਟੇ)</span>
+          </span>
           <strong class="admin-card__value admin-stat-value" id="stat-recent-signins">—</strong>
         </article>
         <article class="admin-card admin-stat-card">
-          <span class="admin-card__label admin-stat-label">Tracked Media Items</span>
+          <span class="admin-card__label admin-stat-label">
+            <span data-ui-en>Tracked Media Items</span>
+            <span data-ui-native>ਟਰੈਕ ਕੀਤੇ ਮੀਡੀਆ ਆਈਟਮ</span>
+          </span>
           <strong class="admin-card__value admin-stat-value" id="stat-tracked-items">—</strong>
         </article>
       </div>
@@ -157,26 +194,49 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       <section class="admin-card" aria-labelledby="admin-stats-heading">
         <div class="admin-section-head">
           <h2 id="admin-stats-heading" class="admin-card-title">
-            Top Played &amp; Downloaded Media
+            <span data-ui-en>Top Played &amp; Downloaded Media</span>
+            <span data-ui-native>ਸਭ ਤੋਂ ਵੱਧ ਸੁਣੇ ਅਤੇ ਡਾਊਨਲੋਡ ਕੀਤੇ ਮੀਡੀਆ</span>
           </h2>
-          <span class="admin-muted">Aggregate anonymous counts only</span>
+          <span class="admin-muted">
+            <span data-ui-en>Aggregate anonymous counts only</span>
+            <span data-ui-native>ਸਿਰਫ਼ ਸਮੂਹਿਕ ਅਗਿਆਤ ਗਿਣਤੀ</span>
+          </span>
         </div>
         <div class="admin-table-wrap">
           <table class="admin-table" data-testid="admin-stats-table">
             <thead>
               <tr>
-                <th scope="col">Item ID</th>
-                <th scope="col">Type</th>
-                <th scope="col">Lang</th>
-                <th scope="col" class="num">Plays</th>
-                <th scope="col" class="num">Downloads</th>
-                <th scope="col">Last Activity</th>
+                <th scope="col">
+                  <span data-ui-en>Item ID</span>
+                  <span data-ui-native>ਆਈਟਮ ID</span>
+                </th>
+                <th scope="col">
+                  <span data-ui-en>Type</span>
+                  <span data-ui-native>ਕਿਸਮ</span>
+                </th>
+                <th scope="col">
+                  <span data-ui-en>Lang</span>
+                  <span data-ui-native>ਭਾਸ਼ਾ</span>
+                </th>
+                <th scope="col" class="num">
+                  <span data-ui-en>Plays</span>
+                  <span data-ui-native>ਪਲੇਅ</span>
+                </th>
+                <th scope="col" class="num">
+                  <span data-ui-en>Downloads</span>
+                  <span data-ui-native>ਡਾਊਨਲੋਡ</span>
+                </th>
+                <th scope="col">
+                  <span data-ui-en>Last Activity</span>
+                  <span data-ui-native>ਆਖਰੀ ਗਤੀਵਿਧੀ</span>
+                </th>
               </tr>
             </thead>
             <tbody id="admin-stats-tbody">
               <tr>
                 <td colspan="6" class="admin-empty-cell">
-                  No media statistics loaded yet.
+                  <span data-ui-en>No media statistics loaded yet.</span>
+                  <span data-ui-native>ਅਜੇ ਤੱਕ ਕੋਈ ਮੀਡੀਆ ਅੰਕੜੇ ਲੋਡ ਨਹੀਂ ਹੋਏ।</span>
                 </td>
               </tr>
             </tbody>
@@ -188,26 +248,41 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       <section class="admin-card" aria-labelledby="admin-audit-heading">
         <div class="admin-section-head">
           <h2 id="admin-audit-heading" class="admin-card-title">
-            Recent Sign-In Audit Log
+            <span data-ui-en>Recent Sign-In Audit Log</span>
+            <span data-ui-native>ਹਾਲੀਆ ਸਾਈਨ-ਇਨ ਆਡਿਟ ਲਾਗ</span>
           </h2>
           <span class="admin-muted">
-            Salted SHA-256 IP prefixes only · 180-day TTL · zero raw IPs/PII
+            <span data-ui-en>Salted SHA-256 IP prefixes only · 180-day TTL · zero raw IPs/PII</span>
+            <span data-ui-native>ਸਿਰਫ਼ ਹੈਸ਼ਡ IP ਪ੍ਰੀਫਿਕਸ · 180-ਦਿਨ TTL · ਕੋਈ ਅਸਲ IP ਜਾਂ ਨਿੱਜੀ ਜਾਣਕਾਰੀ ਨਹੀਂ</span>
           </span>
         </div>
         <div class="admin-table-wrap">
           <table class="admin-table" data-testid="admin-audit-table">
             <thead>
               <tr>
-                <th scope="col">Timestamp</th>
-                <th scope="col">Event Type</th>
-                <th scope="col">Hashed IP Prefix</th>
-                <th scope="col">Status</th>
+                <th scope="col">
+                  <span data-ui-en>Timestamp</span>
+                  <span data-ui-native>ਸਮਾਂ</span>
+                </th>
+                <th scope="col">
+                  <span data-ui-en>Event Type</span>
+                  <span data-ui-native>ਘਟਨਾ ਕਿਸਮ</span>
+                </th>
+                <th scope="col">
+                  <span data-ui-en>Hashed IP Prefix</span>
+                  <span data-ui-native>ਹੈਸ਼ਡ IP ਪ੍ਰੀਫਿਕਸ</span>
+                </th>
+                <th scope="col">
+                  <span data-ui-en>Status</span>
+                  <span data-ui-native>ਸਥਿਤੀ</span>
+                </th>
               </tr>
             </thead>
             <tbody id="admin-audit-tbody">
               <tr>
                 <td colspan="4" class="admin-empty-cell">
-                  No audit events loaded yet.
+                  <span data-ui-en>No audit events loaded yet.</span>
+                  <span data-ui-native>ਅਜੇ ਤੱਕ ਕੋਈ ਆਡਿਟ ਘਟਨਾ ਲੋਡ ਨਹੀਂ ਹੋਈ।</span>
                 </td>
               </tr>
             </tbody>
@@ -218,64 +293,27 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   </section>
 
   <script>
-    interface MediaStatRow {
-      itemId: string;
-      itemType: string;
-      plays: number;
-      downloads: number;
-      lastEventAt?: string | null;
-      lang?: string;
-    }
+    import {
+      getAdminDashboardStats,
+      isAdminUser,
+      isFirebaseConfigured,
+      onAuthChange,
+      signInWithGoogle,
+      signOutUser,
+      type AdminAuditLogEntry,
+      type AdminMediaStat,
+    } from '../../lib/auth/index';
 
-    interface AuditLogRow {
-      id?: string;
-      eventType: string;
-      ipHashPrefix: string;
-      status: string;
-      createdAt?: string | null;
-      provider?: string;
-    }
-
-    interface AdminDashboardStats {
-      generatedAt?: string;
-      summary?: {
-        totalPlays?: number;
-        totalDownloads?: number;
-        trackedItems?: number;
-        recentSignIns24h?: number;
-        recentAuditEvents?: number;
-      };
-      topMedia?: MediaStatRow[];
-      recentAuditLogs?: AuditLogRow[];
-    }
-
-    interface AuthClientModule {
-      onAuthChange: (cb: (user: unknown | null) => void) => () => void;
-      isAdminUser: () => Promise<boolean>;
-      signInWithGoogle: () => Promise<unknown>;
-      signOutUser: () => Promise<void>;
-      getAdminDashboardStats: () => Promise<AdminDashboardStats>;
-    }
-
-    // Safe dynamic import via Vite glob so standalone builds pass before @auth merges
-    const authClientModules = import.meta.glob('../../lib/auth/authClient.ts');
-
-    async function loadAuthClient(): Promise<AuthClientModule | null> {
-      const loaders = Object.values(authClientModules);
-      if (loaders.length === 0) return null;
-      try {
-        const mod = (await loaders[0]()) as Partial<AuthClientModule>;
-        if (
-          typeof mod.onAuthChange === 'function' &&
-          typeof mod.isAdminUser === 'function' &&
-          typeof mod.getAdminDashboardStats === 'function'
-        ) {
-          return mod as AuthClientModule;
-        }
-      } catch {
-        // Fall through to unconfigured state
-      }
-      return null;
+    function setDualText(el: HTMLElement | null, en: string, pa: string): void {
+      if (!el) return;
+      el.textContent = '';
+      const enSpan = document.createElement('span');
+      enSpan.setAttribute('data-ui-en', '');
+      enSpan.textContent = en;
+      const paSpan = document.createElement('span');
+      paSpan.setAttribute('data-ui-native', '');
+      paSpan.textContent = pa;
+      el.append(enSpan, paSpan);
     }
 
     function formatNumber(value: unknown): string {
@@ -302,14 +340,18 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       }
     }
 
-    function renderMediaTable(tbody: HTMLElement, rows: MediaStatRow[]): void {
+    function renderMediaTable(tbody: HTMLElement, rows: AdminMediaStat[]): void {
       tbody.textContent = '';
       if (rows.length === 0) {
         const tr = document.createElement('tr');
         const td = document.createElement('td');
         td.colSpan = 6;
         td.className = 'admin-empty-cell';
-        td.textContent = 'No media events recorded yet.';
+        setDualText(
+          td,
+          'No media events recorded yet.',
+          'ਅਜੇ ਤੱਕ ਕੋਈ ਮੀਡੀਆ ਘਟਨਾ ਦਰਜ ਨਹੀਂ ਹੋਈ।'
+        );
         tr.appendChild(td);
         tbody.appendChild(tr);
         return;
@@ -345,14 +387,21 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       }
     }
 
-    function renderAuditTable(tbody: HTMLElement, rows: AuditLogRow[]): void {
+    function renderAuditTable(
+      tbody: HTMLElement,
+      rows: AdminAuditLogEntry[]
+    ): void {
       tbody.textContent = '';
       if (rows.length === 0) {
         const tr = document.createElement('tr');
         const td = document.createElement('td');
         td.colSpan = 4;
         td.className = 'admin-empty-cell';
-        td.textContent = 'No recent audit log entries.';
+        setDualText(
+          td,
+          'No recent audit log entries.',
+          'ਕੋਈ ਹਾਲੀਆ ਆਡਿਟ ਲਾਗ ਦਰਜ ਨਹੀਂ ਹੈ।'
+        );
         tr.appendChild(td);
         tbody.appendChild(tr);
         return;
@@ -385,7 +434,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         const statusModifier =
           statusText === 'ok' || statusText === 'success'
             ? 'ok'
-            : statusText === 'error' || statusText === 'denied' || statusText === 'failed'
+            : statusText === 'error' ||
+                statusText === 'denied' ||
+                statusText === 'failed'
               ? 'error'
               : 'warn';
         badge.className = `admin-badge admin-badge-${statusModifier === 'ok' ? 'ok' : 'warn'} admin-status--${statusModifier}`;
@@ -402,8 +453,10 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       __gsAdminPageLoadBound?: boolean;
     }
 
-    async function initAdminPage(): Promise<void> {
-      const root = document.querySelector<HTMLElement>('[data-testid="admin-page"]');
+    function initAdminPage(): void {
+      const root = document.querySelector<HTMLElement>(
+        '[data-testid="admin-page"]'
+      );
       if (!root) return;
 
       const win = window as AdminWindow;
@@ -418,10 +471,18 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       const deniedEl = document.getElementById('admin-access-denied');
       const dashboardEl = document.getElementById('admin-dashboard');
       const headerActionsEl = document.getElementById('admin-header-actions');
-      const googleBtn = document.getElementById('admin-google-btn') as HTMLButtonElement | null;
-      const signOutBtn = document.getElementById('admin-signout-btn') as HTMLButtonElement | null;
-      const deniedSignOutBtn = document.getElementById('admin-denied-signout-btn') as HTMLButtonElement | null;
-      const refreshBtn = document.getElementById('admin-refresh-btn') as HTMLButtonElement | null;
+      const googleBtn = document.getElementById(
+        'admin-google-btn'
+      ) as HTMLButtonElement | null;
+      const signOutBtn = document.getElementById(
+        'admin-signout-btn'
+      ) as HTMLButtonElement | null;
+      const deniedSignOutBtn = document.getElementById(
+        'admin-denied-signout-btn'
+      ) as HTMLButtonElement | null;
+      const refreshBtn = document.getElementById(
+        'admin-refresh-btn'
+      ) as HTMLButtonElement | null;
       const loadingStatusEl = document.getElementById('admin-loading-status');
       const generatedAtEl = document.getElementById('admin-generated-at');
       const dashboardErrorEl = document.getElementById('admin-dashboard-error');
@@ -452,12 +513,12 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
       showView('gate');
 
-      const auth = await loadAuthClient();
-      if (!auth) {
-        if (gateMessageEl) {
-          gateMessageEl.textContent =
-            'Authentication is not configured in this build environment. Admin access remains locked.';
-        }
+      if (!isFirebaseConfigured()) {
+        setDualText(
+          gateMessageEl,
+          'Authentication is not configured in this build environment. Admin access remains locked.',
+          'ਇਸ ਬਿਲਡ ਵਾਤਾਵਰਣ ਵਿੱਚ ਪ੍ਰਮਾਣੀਕਰਨ ਕੌਂਫਿਗਰ ਨਹੀਂ ਹੈ। ਪ੍ਰਸ਼ਾਸਕ ਪਹੁੰਚ ਬੰਦ ਰਹੇਗੀ।'
+        );
         if (googleBtn) {
           googleBtn.disabled = true;
         }
@@ -465,14 +526,18 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       }
 
       const loadStats = async () => {
-        if (loadingStatusEl) loadingStatusEl.textContent = 'Refreshing statistics…';
+        setDualText(
+          loadingStatusEl,
+          'Refreshing statistics…',
+          'ਅੰਕੜੇ ਤਾਜ਼ਾ ਕੀਤੇ ਜਾ ਰਹੇ ਹਨ…'
+        );
         if (dashboardErrorEl) {
           dashboardErrorEl.textContent = '';
           dashboardErrorEl.hidden = true;
         }
 
         try {
-          const stats = await auth.getAdminDashboardStats();
+          const stats = await getAdminDashboardStats();
           if (totalPlaysEl) {
             totalPlaysEl.textContent = formatNumber(stats.summary?.totalPlays);
           }
@@ -497,19 +562,39 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
           if (auditTbody) {
             renderAuditTable(auditTbody, stats.recentAuditLogs ?? []);
           }
-          if (loadingStatusEl) loadingStatusEl.textContent = 'Live admin overview';
+          setDualText(
+            loadingStatusEl,
+            'Live admin overview',
+            'ਲਾਈਵ ਪ੍ਰਸ਼ਾਸਕ ਸੰਖੇਪ'
+          );
           if (generatedAtEl) {
-            generatedAtEl.textContent = stats.generatedAt
-              ? `Updated ${formatTimestamp(stats.generatedAt)}`
-              : '';
+            if (stats.generatedAt) {
+              const formatted = formatTimestamp(stats.generatedAt);
+              setDualText(
+                generatedAtEl,
+                `Updated ${formatted}`,
+                `ਅੱਪਡੇਟ: ${formatted}`
+              );
+            } else {
+              generatedAtEl.textContent = '';
+            }
           }
         } catch (err) {
-          if (loadingStatusEl) loadingStatusEl.textContent = 'Failed to load stats';
+          setDualText(
+            loadingStatusEl,
+            'Failed to load stats',
+            'ਅੰਕੜੇ ਲੋਡ ਕਰਨ ਵਿੱਚ ਅਸਫਲ'
+          );
           if (dashboardErrorEl) {
-            dashboardErrorEl.textContent =
-              err instanceof Error
-                ? err.message
-                : 'Unable to load admin statistics. Please try again.';
+            if (err instanceof Error && err.message) {
+              dashboardErrorEl.textContent = err.message;
+            } else {
+              setDualText(
+                dashboardErrorEl,
+                'Unable to load admin statistics. Please try again.',
+                'ਪ੍ਰਸ਼ਾਸਕ ਅੰਕੜੇ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੇ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।'
+              );
+            }
             dashboardErrorEl.hidden = false;
           }
         }
@@ -519,7 +604,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         setGateError(null);
         if (googleBtn) googleBtn.disabled = true;
         try {
-          await auth.signInWithGoogle();
+          await signInWithGoogle();
         } catch (err) {
           setGateError(
             err instanceof Error
@@ -533,7 +618,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
       const onSignOutClick = async () => {
         try {
-          await auth.signOutUser();
+          await signOutUser();
         } catch {
           // Ignore sign-out errors
         }
@@ -548,14 +633,13 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       deniedSignOutBtn?.addEventListener('click', onSignOutClick);
       refreshBtn?.addEventListener('click', onRefreshClick);
 
-      const unsubscribe = auth.onAuthChange((user) => {
+      const unsubscribe = onAuthChange((user) => {
         if (!user) {
           showView('gate');
           return;
         }
 
-        void auth
-          .isAdminUser()
+        void isAdminUser()
           .then((isAdmin) => {
             if (!isAdmin) {
               showView('denied');
@@ -582,16 +666,25 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     if (!adminWin.__gsAdminPageLoadBound) {
       adminWin.__gsAdminPageLoadBound = true;
       document.addEventListener('astro:page-load', () => {
-        void initAdminPage();
+        initAdminPage();
       });
     }
 
     if (document.readyState !== 'loading') {
-      void initAdminPage();
+      initAdminPage();
     }
   </script>
 
   <style>
+    /* Default to Simplified (English) chrome unless html[data-ui="strict"] is active */
+    :global(html:not([data-ui='strict'])) .admin-shell [data-ui-native] {
+      display: none;
+    }
+
+    :global(html[data-ui='strict']) .admin-shell [data-ui-en] {
+      display: none;
+    }
+
     .admin-shell [hidden] {
       display: none !important;
     }

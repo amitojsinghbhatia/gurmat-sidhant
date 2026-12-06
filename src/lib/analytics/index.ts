@@ -8,6 +8,8 @@ export {
   CONSENT_VERSION,
   getConsentRecord,
   getConsentState,
+  getGa4MeasurementId,
+  isGa4Configured,
   onConsentChange,
   setConsentState,
   shouldShowConsentBanner,
