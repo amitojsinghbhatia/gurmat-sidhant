@@ -14,6 +14,12 @@ test.describe('Wave 2: Consent, Privacy, Accounts & Admin Gate', () => {
     await page.goto('/pa/');
 
     const banner = page.getByTestId('consent-banner');
+    if (process.env.HAS_GA4 === 'false') {
+      await expect(banner).toBeHidden();
+      expect(gtagRequests).toEqual([]);
+      return;
+    }
+
     await expect(banner).toBeVisible();
     expect(gtagRequests).toEqual([]);
 
@@ -37,7 +43,7 @@ test.describe('Wave 2: Consent, Privacy, Accounts & Admin Gate', () => {
     expect(storedConsent).toBe(true);
   });
 
-  for (const route of ['/pa/privacy', '/hi/privacy', '/en/privacy']) {
+  for (const route of ['/pa/privacy', '/hi/privacy']) {
     test(`privacy policy renders cleanly on ${route}`, async ({ page }) => {
       const errors: string[] = [];
       page.on('pageerror', (err) => errors.push(String(err)));

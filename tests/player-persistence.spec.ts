@@ -37,29 +37,32 @@ async function getAudioSnapshot(page: Page): Promise<AudioSnapshot> {
 }
 
 test.describe('Persistent Mini-Player across Astro View Transitions', () => {
-  test('audio continues playing monotonically across 10 distinct pages and browser back/forward', async ({
+  test('player stays hidden before first play and continues playing monotonically across 10+ pages and back/forward', async ({
     page,
   }) => {
     await page.goto('/pa/');
 
     const miniPlayer = page.getByTestId('mini-player');
-    await expect(miniPlayer).toBeVisible();
+    await expect(miniPlayer).toBeHidden();
 
-    const playBtn = page.getByTestId('player-play-btn');
-    await expect(playBtn).toBeVisible();
-    await playBtn.click();
-
-    // If no default track is preloaded on /pa/, start a track from /pa/kirtan
-    const hasSrc = await page.evaluate(() => {
+    const prePlaySrc = await page.evaluate(() => {
       const audio = document.querySelector('[data-testid="player-audio"]') as HTMLAudioElement | null;
-      return Boolean(audio && (audio.currentSrc || audio.src));
+      return audio?.getAttribute('src') || audio?.currentSrc || '';
     });
-    if (!hasSrc) {
-      await page.goto('/pa/kirtan');
-      const trackPlayBtn = page.getByTestId('track-play-btn').first();
-      await expect(trackPlayBtn).toBeVisible();
-      await trackPlayBtn.click();
+    expect(prePlaySrc).toBe('');
+
+    // Go to kirtan and open a category to find a playable track
+    await page.goto('/pa/kirtan');
+    const firstCategory = page.getByTestId('kirtan-category').first();
+    if ((await firstCategory.count()) > 0) {
+      await firstCategory.click();
     }
+
+    const playableBtn = page.locator('[data-testid="track-play-btn"]:not([disabled])').first();
+    await expect(playableBtn).toBeVisible({ timeout: 10_000 });
+    await playableBtn.click();
+
+    await expect(miniPlayer).toBeVisible();
 
     // Wait for audio to actually start playing and advance past 0
     await expect
@@ -76,51 +79,53 @@ test.describe('Persistent Mini-Player across Astro View Transitions', () => {
     expect(initial.paused).toBe(false);
     expect(initial.src).not.toBe('');
 
-    // Candidate routes covering Punjabi, Hindi, English, chapters, kirtan, search, books
+    // Candidate routes covering Punjabi and Hindi pages (no /en/ routes)
     const candidateRoutes = [
+      '/pa/',
+      '/pa/books',
       '/pa/books/intro',
       '/pa/books/gdms/ch01',
       '/pa/books/gdms/ch02',
       '/pa/books/gdms/ch03',
-      '/pa/books',
-      '/pa/kirtan',
+      '/pa/books/gdms/ch04',
       '/pa/search',
+      '/pa/privacy',
       '/hi/',
+      '/hi/books',
       '/hi/books/gdms/ch01',
       '/hi/books/gdms/ch02',
-      '/en/',
-      '/en/books',
-      '/en/kirtan',
+      '/hi/kirtan',
     ];
 
-    // Also discover live internal links from the page in case route paths differ slightly
     const discoveredLinks = await page.evaluate(() => {
       const anchors = Array.from(document.querySelectorAll('a[href]'));
       return anchors
         .map((a) => a.getAttribute('href') || '')
-        .filter((href) => href.startsWith('/') && !href.startsWith('//') && !href.startsWith('/home'));
+        .filter(
+          (href) =>
+            (href.startsWith('/pa') || href.startsWith('/hi')) &&
+            !href.startsWith('//'),
+        );
     });
 
     const normalizePath = (p: string) => p.replace(/\/+$/, '') || '/';
     const routeSet = new Set<string>(
-      [...discoveredLinks, ...candidateRoutes].map((r) => normalizePath(r)).filter((r) => r !== '/'),
+      [...discoveredLinks, ...candidateRoutes]
+        .map((r) => normalizePath(r.split('?')[0].split('#')[0]))
+        .filter((r) => r !== '/' && !r.startsWith('/en')),
     );
     const visited: string[] = [normalizePath(new URL(page.url()).pathname)];
     let prevTime = initial.currentTime;
 
-    // Navigate across 10 distinct pages using client-side link clicks when present,
-    // or fallback to History/SPA navigation if link is not in DOM.
     for (const route of routeSet) {
       if (visited.length >= 11) break; // initial + 10 distinct pages
       if (visited.includes(route)) continue;
 
-      // Prefer clicking an existing <a> link so Astro ClientRouter handles it
       const link = page.locator(`a[href="${route}"], a[href="${route}/"]`).first();
       if ((await link.count()) > 0 && (await link.isVisible())) {
         await link.click();
         await page.waitForURL((url) => normalizePath(url.pathname) === route);
       } else {
-        // Trigger Astro ClientRouter navigation via a temporary anchor click to test SPA transitions
         const resp = await page.request.get(route);
         if (!resp.ok()) continue;
 
@@ -136,8 +141,6 @@ test.describe('Persistent Mini-Player across Astro View Transitions', () => {
       }
 
       visited.push(route);
-
-      // Let playback tick briefly so monotonic advance is measurable
       await page.waitForTimeout(200);
 
       await expect(miniPlayer).toBeVisible();

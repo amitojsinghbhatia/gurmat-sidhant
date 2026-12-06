@@ -3,7 +3,6 @@ import { test, expect } from '@playwright/test';
 const CORE_ROUTES = [
   '/pa/',
   '/hi/',
-  '/en/',
   '/pa/books/gdms/ch01',
   '/pa/kirtan',
   '/pa/search',
@@ -22,28 +21,25 @@ test.describe('SEO noindex & Basic Accessibility', () => {
     }) => {
       const consoleErrors: string[] = [];
       const pageErrors: string[] = [];
-      const sameOriginFailedRequests: string[] = [];
+      const failedRequests: string[] = [];
+      const googleFontsRequests: string[] = [];
 
       page.on('console', (msg) => {
         if (msg.type() === 'error') {
-          const text = msg.text();
-          // In offline sandbox environments, external font CDNs may log ERR_INTERNET_DISCONNECTED
-          if (!text.includes('ERR_INTERNET_DISCONNECTED')) {
-            consoleErrors.push(text);
-          }
+          consoleErrors.push(msg.text());
         }
       });
       page.on('pageerror', (err) => {
         pageErrors.push(String(err));
       });
-      page.on('requestfailed', (req) => {
+      page.on('request', (req) => {
         const reqUrl = req.url();
-        const isExternalFont =
-          reqUrl.startsWith('https://fonts.googleapis.com/') ||
-          reqUrl.startsWith('https://fonts.gstatic.com/');
-        if (!isExternalFont) {
-          sameOriginFailedRequests.push(`${req.method()} ${reqUrl}: ${req.failure()?.errorText}`);
+        if (reqUrl.includes('fonts.googleapis.com') || reqUrl.includes('fonts.gstatic.com')) {
+          googleFontsRequests.push(reqUrl);
         }
+      });
+      page.on('requestfailed', (req) => {
+        failedRequests.push(`${req.method()} ${req.url()}: ${req.failure()?.errorText}`);
       });
 
       const response = await page.goto(route);
@@ -79,12 +75,14 @@ test.describe('SEO noindex & Basic Accessibility', () => {
       const focusedTag = await page.evaluate(() => document.activeElement?.tagName ?? '');
       expect(['A', 'BUTTON', 'INPUT', 'SELECT', 'TEXTAREA']).toContain(focusedTag);
 
-      // Zero console errors, zero uncaught page errors, and zero failed app requests
+      // Zero Google Fonts CDN requests (self-hosted @fontsource only)
+      expect(googleFontsRequests, `Unexpected Google Fonts requests: ${googleFontsRequests.join('; ')}`).toEqual([]);
+      // Zero console errors, zero uncaught page errors, and zero failed requests
       expect(consoleErrors, `Console errors on ${route}: ${consoleErrors.join('; ')}`).toEqual([]);
       expect(pageErrors, `Uncaught page errors on ${route}: ${pageErrors.join('; ')}`).toEqual([]);
       expect(
-        sameOriginFailedRequests,
-        `Failed non-font requests on ${route}: ${sameOriginFailedRequests.join('; ')}`,
+        failedRequests,
+        `Failed requests on ${route}: ${failedRequests.join('; ')}`,
       ).toEqual([]);
     });
   }

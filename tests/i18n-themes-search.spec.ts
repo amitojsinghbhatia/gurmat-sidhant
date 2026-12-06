@@ -1,128 +1,237 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('i18n, Themes, Pagefind Search & Proofreading', () => {
-  test('language switcher navigates between pa, hi, and en and sets <html lang>', async ({
-    page,
-  }) => {
+async function openSettingsPopover(page: import('@playwright/test').Page) {
+  const popover = page.getByTestId('settings-popover');
+  if (!(await popover.isVisible())) {
+    await page.getByTestId('settings-popover-btn').click();
+    await expect(popover).toBeVisible();
+  }
+}
+
+test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & Polish', () => {
+  test('language switcher in Aa popover navigates between pa and hi', async ({ page }) => {
     await page.goto('/pa/');
     await expect(page.locator('html')).toHaveAttribute('lang', /^pa/);
 
-    const langSwitcher = page.getByTestId('lang-switcher');
-    await expect(langSwitcher).toBeVisible();
-
+    await openSettingsPopover(page);
     await page.getByTestId('lang-hi').click();
     await page.waitForURL(/\/hi(\/|$)/);
     await expect(page.locator('html')).toHaveAttribute('lang', /^hi/);
 
-    await page.getByTestId('lang-en').click();
-    await page.waitForURL(/\/en(\/|$)/);
-    await expect(page.locator('html')).toHaveAttribute('lang', /^en/);
-    await expect(page.getByTestId('en-content-notice')).toBeVisible();
-
+    await openSettingsPopover(page);
     await page.getByTestId('lang-pa').click();
     await page.waitForURL(/\/pa(\/|$)/);
     await expect(page.locator('html')).toHaveAttribute('lang', /^pa/);
   });
 
-  test('theme switcher updates data-theme on <html> and persists across navigation & reload', async ({
+  test('Simplified/Strict UI mode defaults to simple, switches to strict, hides .roman-sub, and persists', async ({
+    page,
+  }) => {
+    await page.goto('/pa/');
+    await expect(page.locator('html')).toHaveAttribute('data-ui', 'simple');
+
+    // Simplified mode: English nav chrome on /pa/
+    const navTextSimple = (await page.getByTestId('site-header').textContent()) ?? '';
+    expect(navTextSimple).toContain('Home');
+    expect(navTextSimple).toContain('Books');
+    expect(navTextSimple).toContain('Kirtan');
+    expect(navTextSimple).toContain('Search');
+
+    // On kirtan, .roman-sub is visible in Simplified mode
+    await page.goto('/pa/kirtan');
+    const romanSub = page.locator('.roman-sub').first();
+    if ((await romanSub.count()) > 0) {
+      await expect(romanSub).toBeVisible();
+    }
+
+    // Switch to Strict mode via Aa popover
+    await openSettingsPopover(page);
+    await page.getByTestId('ui-mode-strict').click();
+    await expect(page.locator('html')).toHaveAttribute('data-ui', 'strict');
+
+    if ((await romanSub.count()) > 0) {
+      await expect(romanSub).toBeHidden();
+    }
+
+    // Native chrome visible in Strict mode
+    const navBooksText = (await page.getByTestId('nav-books').innerText()).trim();
+    expect(navBooksText).not.toBe('Books');
+
+    // Persists across reload and navigation
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-ui', 'strict');
+    await page.getByTestId('nav-home').click();
+    await page.waitForURL(/\/pa\/?$/);
+    await expect(page.locator('html')).toHaveAttribute('data-ui', 'strict');
+  });
+
+  test('theme switcher and text-size controls in Aa popover update <html> and persist', async ({
     page,
   }) => {
     await page.goto('/pa/');
 
-    const themeSwitcher = page.getByTestId('theme-switcher');
-    await expect(themeSwitcher).toBeVisible();
-
+    await openSettingsPopover(page);
     for (const theme of ['saffron', 'night', 'parchment'] as const) {
       await page.getByTestId(`theme-${theme}`).click();
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
     }
 
-    // Set to night, navigate, and reload to verify persistence
     await page.getByTestId('theme-night').click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'night');
 
-    await page.getByTestId('nav-books').click();
-    await page.waitForURL(/\/pa\/books/);
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'night');
+    // Text size controls
+    const initialSize = (await page.locator('html').getAttribute('data-text-size')) ?? '1';
+    await page.getByTestId('text-size-inc').click();
+    const incSize = await page.locator('html').getAttribute('data-text-size');
+    expect(Number(incSize)).toBeGreaterThan(Number(initialSize));
 
+    await page.getByTestId('text-size-dec').click();
+    await expect(page.locator('html')).toHaveAttribute('data-text-size', initialSize);
+
+    await page.getByTestId('text-size-inc').click();
+    const targetSize = await page.locator('html').getAttribute('data-text-size');
+
+    // Reload and verify both theme and text-size persist
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'night');
+    await expect(page.locator('html')).toHaveAttribute('data-text-size', targetSize!);
   });
 
-  test('Pagefind search renders and returns results for a query', async ({ page }) => {
+  test('Pagefind search returns results for Punjabi and Hindi queries', async ({ page }) => {
     await page.goto('/pa/search');
+    const paSearch = page.getByTestId('pagefind-search');
+    await expect(paSearch).toBeVisible();
+    await paSearch.locator('input.pagefind-ui__search-input, input[type="search"]').first().fill('ਗੁਰਮਤਿ');
+    await expect(paSearch.locator('.pagefind-ui__result').first()).toBeVisible({ timeout: 10_000 });
 
-    const searchContainer = page.getByTestId('pagefind-search');
-    await expect(searchContainer).toBeVisible();
-
-    const searchInput = searchContainer.locator(
-      'input.pagefind-ui__search-input, input[type="search"], input[type="text"]',
-    );
-    await expect(searchInput.first()).toBeVisible();
-
-    await searchInput.first().fill('ਗੁਰਮਤਿ');
-
-    // Pagefind should render at least one result or status message once indexed
-    const resultsOrMessage = searchContainer.locator(
-      '.pagefind-ui__result, .pagefind-ui__message',
-    );
-    await expect(resultsOrMessage.first()).toBeVisible({ timeout: 10_000 });
-  });
-
-  test('Pagefind search returns results for Hindi query on /hi/search', async ({ page }) => {
     await page.goto('/hi/search');
-
-    const searchContainer = page.getByTestId('pagefind-search');
-    await expect(searchContainer).toBeVisible();
-
-    const searchInput = searchContainer.locator(
-      'input.pagefind-ui__search-input, input[type="search"], input[type="text"]',
-    );
-    await expect(searchInput.first()).toBeVisible();
-
-    await searchInput.first().fill('नाम');
-
-    const results = searchContainer.locator('.pagefind-ui__result');
-    await expect(results.first()).toBeVisible({ timeout: 10_000 });
+    const hiSearch = page.getByTestId('pagefind-search');
+    await expect(hiSearch).toBeVisible();
+    await hiSearch.locator('input.pagefind-ui__search-input, input[type="search"]').first().fill('नाम');
+    await expect(hiSearch.locator('.pagefind-ui__result').first()).toBeVisible({ timeout: 10_000 });
   });
 
-  test('proofread route is removed from navigation and home/chapter polish matches spec', async ({
+  test('Home Mangal/TOC/no-IkOnkar header and Chapter Gurbani quote styling match spec', async ({
     page,
   }) => {
-    for (const langPath of ['/pa/', '/hi/', '/en/']) {
-      await page.goto(langPath);
-      await expect(page.getByTestId('nav-proofread')).toHaveCount(0);
+    await page.goto('/pa/');
+    await expect(page.getByTestId('nav-proofread')).toHaveCount(0);
 
-      // No hero subtitle on home page
-      const bodyText = (await page.locator('main').textContent()) ?? '';
-      expect(bodyText).not.toContain('ਸ਼ਬਦ ਕੀਰਤਨ, ਗੁਰਮਤਿ ਦਰਸ਼ਨ');
+    // Header wordmark has no ੴ
+    const headerText = (await page.getByTestId('site-header').textContent()) ?? '';
+    expect(headerText).not.toContain('ੴ');
 
-      // Main card tiles do not display ਪੰਨਾ page numbers
-      const cards = page.locator('main .card, main article, main [class*="card"]');
-      const cardCount = await cards.count();
-      for (let i = 0; i < cardCount; i++) {
-        const cardText = (await cards.nth(i).textContent()) ?? '';
-        expect(cardText).not.toMatch(/ਪੰਨਾ\s*\d+/);
-      }
-    }
+    // Mangal is the first line in main
+    const mainText = ((await page.locator('main').innerText()) ?? '').trim();
+    expect(mainText.startsWith('ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ')).toBe(true);
 
-    // Chapter reading page: centered bold Gurbani quotes without left email-reply border
+    // 19-row chapter TOC without slug badges or ਪੰਨਾ page numbers
+    const toc = page.getByTestId('chapter-toc');
+    await expect(toc).toBeVisible();
+    const tocRows = toc.locator('a, li, [data-testid="chapter-toc-row"]');
+    expect(await tocRows.count()).toBeGreaterThanOrEqual(19);
+    const tocText = (await toc.textContent()) ?? '';
+    expect(tocText).not.toMatch(/gdms\/ch\d{2}/);
+    expect(tocText).not.toMatch(/ਪੰਨਾ\s*\d+/);
+
+    // Punjabi chapter: reverent unboxed Gurbani quote + ਅੰਗ reference + no top panna pill
     await page.goto('/pa/books/gdms/ch01');
+    const topMetaText = (await page.locator('main header, .chapter-header').first().textContent()) ?? '';
+    expect(topMetaText).not.toMatch(/ਪੰਨਾ\s*\d+/);
+
     const quote = page.locator('main blockquote, main .gurbani-quote').first();
     await expect(quote).toBeVisible();
-
-    const styles = await quote.evaluate((el) => {
+    const qStyles = await quote.evaluate((el) => {
       const cs = window.getComputedStyle(el);
       return {
+        bg: cs.backgroundColor,
+        borderTopWidth: cs.borderTopWidth,
+        borderLeftWidth: cs.borderLeftWidth,
+        boxShadow: cs.boxShadow,
         textAlign: cs.textAlign,
         fontWeight: parseInt(cs.fontWeight, 10) || 400,
-        borderLeftWidth: cs.borderLeftWidth,
-        borderLeftStyle: cs.borderLeftStyle,
+      };
+    });
+    expect(qStyles.bg === 'rgba(0, 0, 0, 0)' || qStyles.bg === 'transparent').toBe(true);
+    expect(qStyles.borderTopWidth).toBe('0px');
+    expect(qStyles.borderLeftWidth).toBe('0px');
+    expect(qStyles.boxShadow).toBe('none');
+    expect(qStyles.textAlign).toBe('center');
+    expect(qStyles.fontWeight).toBeGreaterThanOrEqual(600);
+
+    const paRef = page.locator('main blockquote cite, main .gurbani-quote .panna-ref, main .panna-ref').first();
+    await expect(paRef).toBeVisible();
+    expect((await paRef.textContent()) ?? '').toContain('ਅੰਗ');
+    const refBox = await paRef.boundingBox();
+    const quoteBox = await quote.boundingBox();
+    if (refBox && quoteBox) {
+      expect(refBox.width).toBeLessThan(quoteBox.width * 0.9);
+    }
+
+    // Hindi chapter uses अंग
+    await page.goto('/hi/books/gdms/ch01');
+    const hiRef = page.locator('main blockquote cite, main .gurbani-quote .panna-ref, main .panna-ref').first();
+    await expect(hiRef).toBeVisible();
+    expect((await hiRef.textContent()) ?? '').toContain('अंग');
+  });
+
+  test('Kirtan author -> category -> track flow and filter work', async ({ page }) => {
+    await page.goto('/pa/kirtan');
+    await expect(page.getByTestId('kirtan-author').first()).toBeVisible();
+
+    const firstCategory = page.getByTestId('kirtan-category').first();
+    await expect(firstCategory).toBeVisible();
+    await firstCategory.click();
+
+    await page.waitForURL(/\/pa\/kirtan\/[^/]+/);
+    const filter = page.getByTestId('kirtan-filter');
+    await expect(filter).toBeVisible();
+
+    const rows = page.getByTestId('track-row');
+    const initialCount = await rows.count();
+    expect(initialCount).toBeGreaterThan(0);
+
+    await filter.fill('zzzz-nonexistent-query');
+    await expect(rows.filter({ hasText: /./ })).toHaveCount(0).catch(async () => {
+      // If rows are hidden via CSS/hidden attribute instead of removed from DOM
+      const visibleCount = await rows.evaluateAll((els) =>
+        els.filter((el) => window.getComputedStyle(el).display !== 'none' && !el.hasAttribute('hidden')).length,
+      );
+      expect(visibleCount).toBe(0);
+    });
+  });
+
+  test('Mobile 390x844 chapter page keeps at least 70% of viewport readable', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/pa/books/gdms/ch01');
+
+    const metrics = await page.evaluate(() => {
+      const header = document.querySelector('[data-testid="site-header"]');
+      const player = document.querySelector('[data-testid="mini-player"]');
+      const banner = document.querySelector('[data-testid="consent-banner"]');
+
+      const headerPos = header ? window.getComputedStyle(header).position : 'static';
+      const headerH =
+        header && (headerPos === 'fixed' || headerPos === 'sticky')
+          ? header.getBoundingClientRect().height
+          : 0;
+      const playerH =
+        player && window.getComputedStyle(player).display !== 'none'
+          ? player.getBoundingClientRect().height
+          : 0;
+      const bannerH =
+        banner && window.getComputedStyle(banner).display !== 'none'
+          ? banner.getBoundingClientRect().height
+          : 0;
+
+      const occluded = headerH + playerH + bannerH;
+      return {
+        viewportHeight: window.innerHeight,
+        occluded,
+        readableRatio: (window.innerHeight - occluded) / window.innerHeight,
       };
     });
 
-    expect(styles.textAlign).toBe('center');
-    expect(styles.fontWeight).toBeGreaterThanOrEqual(600);
-    expect(styles.borderLeftWidth === '0px' || styles.borderLeftStyle === 'none').toBe(true);
+    expect(metrics.readableRatio).toBeGreaterThanOrEqual(0.7);
   });
 });

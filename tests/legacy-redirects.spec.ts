@@ -1,5 +1,12 @@
 import { test, expect } from '@playwright/test';
 
+const isStagingOrRemote =
+  Boolean(
+    process.env.BASE_URL &&
+      !process.env.BASE_URL.includes('localhost') &&
+      !process.env.BASE_URL.includes('127.0.0.1'),
+  );
+
 const REDIRECT_CASES: Array<{ from: string; expectedPath: RegExp }> = [
   { from: '/home?p=gdms/ch01&l=pb', expectedPath: /\/pa\/books\/gdms\/ch01\/?$/ },
   { from: '/home?p=gdms/ch03&l=hn', expectedPath: /\/hi\/books\/gdms\/ch03\/?$/ },
@@ -14,7 +21,7 @@ const REDIRECT_CASES: Array<{ from: string; expectedPath: RegExp }> = [
   { from: '/', expectedPath: /\/pa\/?$/ },
 ];
 
-test.describe('Legacy v1 URL Redirect Shims', () => {
+test.describe('Legacy v1 URL Redirect Shims & /en/ Retirement', () => {
   for (const { from, expectedPath } of REDIRECT_CASES) {
     test(`redirects ${from} -> ${expectedPath}`, async ({ page }) => {
       await page.goto(from);
@@ -38,5 +45,17 @@ test.describe('Legacy v1 URL Redirect Shims', () => {
     await page.waitForURL(/\/pa\/books\/intro\/?$/, { timeout: 10_000 });
 
     await context.close();
+  });
+
+  test('/en/ routes are retired (301 to /pa/ on staging, 404 locally)', async ({ page }) => {
+    if (isStagingOrRemote) {
+      await page.goto('/en/');
+      await page.waitForURL(/\/pa\/?$/, { timeout: 10_000 });
+      await page.goto('/en/books');
+      await page.waitForURL(/\/pa\/books\/?$/, { timeout: 10_000 });
+    } else {
+      const resp = await page.request.get('/en/');
+      expect(resp.status()).toBe(404);
+    }
   });
 });
