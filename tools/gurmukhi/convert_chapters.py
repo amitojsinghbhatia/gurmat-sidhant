@@ -155,7 +155,7 @@ def build_intro_outputs(
             after = after.lstrip(" ।").strip()
             if before:
                 pa_lines.append(before)
-            pa_lines.append("> ਕੀਰਤਨ ਨਾਮੁ ਸਿਮਰਤ ਰਹਉ ਜਬ ਲਗੁ ਘਟਿ ਸਾਸੁ ॥  \n> — *ਪੰਨਾ 818*")
+            pa_lines.append("> ਕੀਰਤਨ ਨਾਮੁ ਸਿਮਰਤ ਰਹਉ ਜਬ ਲਗੁ ਘਟਿ ਸਾਸੁ ॥  \n> — *ਅੰਗ 818*")
             if after:
                 pa_lines.append(after)
         else:
@@ -170,7 +170,7 @@ def build_intro_outputs(
             after = after.lstrip(" ।").strip()
             if before:
                 hi_lines.append(before)
-            hi_lines.append("> कीरतन नामु सिमरत रहउ जब लगु घटि सासु ॥  \n> — *पन्ना 818*")
+            hi_lines.append("> कीरतन नामु सिमरत रहउ जब लगु घटि सासु ॥  \n> — *अंग 818*")
             if after:
                 hi_lines.append(after)
         else:
@@ -212,7 +212,6 @@ def convert_all(
         ("legacyPath", "intro/intro"),
         ("lang", "pa"),
         ("order", 0),
-        ("panna", "ਪੰਨਾ 818"),
         ("visibility", "public"),
     ])
     (pa_dir / "intro.md").write_text(pa_intro_fm + pa_intro_body, encoding="utf-8")
@@ -225,7 +224,6 @@ def convert_all(
         ("legacyPath", "intro/intro"),
         ("lang", "hi"),
         ("order", 0),
-        ("panna", "पन्ना 818"),
         ("visibility", "public"),
     ])
     (hi_dir / "intro.md").write_text(hi_intro_fm + hi_intro_body, encoding="utf-8")
@@ -280,10 +278,8 @@ def convert_all(
             ("legacyPath", slug),
             ("lang", "pa"),
             ("order", order),
+            ("visibility", "public"),
         ]
-        if pa_res.first_panna:
-            pa_fm_fields.append(("panna", pa_res.first_panna))
-        pa_fm_fields.append(("visibility", "public"))
         pa_out_path.write_text(
             format_frontmatter(pa_fm_fields) + pa_res.markdown_body,
             encoding="utf-8",
@@ -307,10 +303,8 @@ def convert_all(
             ("legacyPath", slug),
             ("lang", "hi"),
             ("order", order),
+            ("visibility", "public"),
         ]
-        if hi_res.first_panna:
-            hi_fm_fields.append(("panna", hi_res.first_panna))
-        hi_fm_fields.append(("visibility", "public"))
         hi_out_path.write_text(
             format_frontmatter(hi_fm_fields) + hi_res.markdown_body,
             encoding="utf-8",

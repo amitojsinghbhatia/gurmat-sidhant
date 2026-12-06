@@ -11,7 +11,9 @@
     "audioPath": "audio/LC2-11-Extr-Man-Te-Dhokha-LEC-2-Shabad-Razai.mp3",
     "audioSizeBytes": 9604054,
     "youtubeId": "8tuHSN8dsLw",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "मन ते धोखा तां लहै",
+    "titleRoman": "Man Te Dhokha Ta Lahe"
   },
   {
     "id": "ee20d894-23e6-46f6-9459-02a0652d3fcd",
@@ -25,7 +27,9 @@
     "audioPath": "audio/Aakhan-Wala-Kya-Vichara.mp3",
     "audioSizeBytes": 86529152,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "आखण वाला किआ वेचरा",
+    "titleRoman": "Aakhan Wala Kya Vechara"
   },
   {
     "id": "2c55c416-f89e-4f73-9d40-3d862ca76df1",
@@ -39,7 +43,9 @@
     "audioPath": "audio/Ab-ki-baar-bakash-SA02.mp3",
     "audioSizeBytes": 57809795,
     "youtubeId": "d9kYnD4Jr2M",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "अब की बार बखसि बंदे कउ",
+    "titleRoman": "Ab Ki Baar Baksh Bande Ko"
   },
   {
     "id": "ea59e1e2-adce-42e8-b145-981851170bdb",
@@ -53,7 +59,9 @@
     "audioPath": "audio/Agam-agochara-SA02.mp3",
     "audioSizeBytes": 47494562,
     "youtubeId": "27_jRJJVUx0",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "अगम अगोचरा तेरा अंतु न पाइआ",
+    "titleRoman": "Agam Agochara Tera Ant Na Paya"
   },
   {
     "id": "1ec3d062-2b3d-4220-8fc1-1eb39a1ed5ff",
@@ -67,7 +75,9 @@
     "audioPath": "audio/Aisi-Kirpa-Karo-Prabh-Mere-SA02-10-2mt-onward.mp3",
     "audioSizeBytes": 38222555,
     "youtubeId": "Zz2oIZuOqWA",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "ऐसी क्रिपा करहु प्रभ मेरे",
+    "titleRoman": "Aisi Kirpa Karo Prabh Mere"
   },
   {
     "id": "deaff080-ce3e-44a9-8630-97f60dded931",
@@ -81,7 +91,9 @@
     "audioPath": "audio/SA12-3m4m-SA12-03m4m-Aisi-Kirpa-Mohe-Karo.mp3",
     "audioSizeBytes": 87178661,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "ऐसी किरपा मोहि करहु",
+    "titleRoman": "Aisi Kirpa Mohe Karo"
   },
   {
     "id": "cf76a3d6-8934-47df-ae78-3c2fdecc84f3",
@@ -95,13 +107,15 @@
     "audioPath": "audio/SA02-0910-SA02-0910-Amul-Gunn-Amul-Vaapaar.mp3",
     "audioSizeBytes": 81537883,
     "youtubeId": "Zz2oIZuOqWA",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "अमुल गुण अमुल वापार / ऐसी क्रिपा करहु प्रभ मेरे",
+    "titleRoman": "Amul Gunn Amul Vaapaar"
   },
   {
     "id": "1688f5a5-fe82-4cfa-9371-4566c84f3443",
     "code": "SA09-0506",
     "title": "Anth Na Sifati Kahan Na Anth",
-    "gurmukhiTitle": "ਅੰਤੁ ਨ ਸਿਫਤੀ ਕਹਣਿ  ਨ ਅੰਤੁ",
+    "gurmukhiTitle": "ਅੰਤੁ ਨ ਸਿਫਤੀ ਕਹਣਿ ਨ ਅੰਤੁ",
     "description": null,
     "authorId": "847d8a77-e5c0-47ce-bb38-232514c97a30",
     "categoryId": "cc5a663c-7b45-4d52-954a-d994f0cc490b",
@@ -109,7 +123,9 @@
     "audioPath": "audio/SA09-0506-SA09-0506-Anth-Na-Sifati-Kahan-Na-Anth.mp3",
     "audioSizeBytes": 87066230,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "अंतु न सिफती कहणि न अंतु",
+    "titleRoman": "Anth Na Sifati Kahan Na Anth"
   },
   {
     "id": "96936041-b75a-49f6-b72a-15b5c92c7663",
@@ -123,7 +139,9 @@
     "audioPath": "audio/SA15-0304-SA15-0304-Apna-Naam-Deho.mp3",
     "audioSizeBytes": 48647711,
     "youtubeId": "xI6qp2knP0g",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "अपणा नामु देहि जपि जीवा",
+    "titleRoman": "Apna Naam Deho Jap Jiwa"
   },
   {
     "id": "f12bfc93-cf52-4d97-9bd7-5d7bc3dc0cb2",
@@ -137,7 +155,9 @@
     "audioPath": "audio/APNE-SEWAK-KO-KABHOON-NA-VISAARO-SA19.mp3",
     "audioSizeBytes": 50095940,
     "youtubeId": "riIZ-UBs_oE",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "अपने सेवक कउ कबहु न बिसारहु",
+    "titleRoman": "Apne Sewak Kau Kabahu Na Bisaraho"
   },
   {
     "id": "89c3e46c-9a11-4a59-86f3-a77cd8abc44c",
@@ -151,7 +171,9 @@
     "audioPath": "audio/SA08-0304-SA08-0304-Baho-Beant-Ooch-Te-Oocha.mp3",
     "audioSizeBytes": 88499412,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "बहु बेअंत ऊच ते ऊचा",
+    "titleRoman": "Baho Beant Ooch Te Oocha"
   },
   {
     "id": "6f0d3065-5412-4196-b91b-73f4616b1942",
@@ -165,7 +187,9 @@
     "audioPath": "audio/SA06-0102-SA06-0102-Bhi-Teri-Kimat-Na-Pave.mp3",
     "audioSizeBytes": 110332217,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "भी तेरी कीमति ना पावै",
+    "titleRoman": "Bhi Teri Kimat Na Pave"
   },
   {
     "id": "497338ce-6586-48e5-babe-6d0e4b70b6e6",
@@ -179,7 +203,9 @@
     "audioPath": "audio/D10-M102-Bure-Bhale-Hum-Thaare---Saran-Pareo-Darbare-D10.mp3",
     "audioSizeBytes": 39759391,
     "youtubeId": "VSas07FV9vw",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "बुरे भले हम थारे",
+    "titleRoman": "Bure Bhale Hum Thaare"
   },
   {
     "id": "90750405-5d79-4048-8732-6406a709813e",
@@ -193,7 +219,9 @@
     "audioPath": "audio/Dar-Mangat-Jaachai-Daan-SA18-0-34-mts.mp3",
     "audioSizeBytes": 33163160,
     "youtubeId": "DE_DECAzwNQ",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "दरि मंगतु जाचै दानु",
+    "titleRoman": "Dar Mangat Jaachai Daan"
   },
   {
     "id": "4ccc6b6c-84c3-4553-892a-13cf46a3b904",
@@ -207,7 +235,9 @@
     "audioPath": "audio/SA17-1314-Daya-Karo-Basaho--Mann-Aaye-SA17.mp3",
     "audioSizeBytes": 55778223,
     "youtubeId": "BN9_ore_Suk",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "दइआ करहु बसहु मनि आइ",
+    "titleRoman": "Daya Karol Basaho Man Aye"
   },
   {
     "id": "efadbe47-082a-4245-87af-29baa9fdd971",
@@ -221,7 +251,9 @@
     "audioPath": "audio/DEEN-DARAD-DUKH-BHANJANA-SA17.mp3",
     "audioSizeBytes": 72005778,
     "youtubeId": "OfDbAUmZYIo",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "दीन दरद दुख भंजना",
+    "titleRoman": "Deen Dard Dukh Bhanjana"
   },
   {
     "id": "167ebbdd-9db5-4e83-960f-22fc549a153a",
@@ -235,7 +267,9 @@
     "audioPath": "audio/Dhyan-Dharo-Teh-Ko-Man-Meh-SA18-7-8-34mts-onwards.mp3",
     "audioSizeBytes": 26919813,
     "youtubeId": "FA8ZXyNjmUY",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "धिआन धरो तिह को मन मैं",
+    "titleRoman": "Dhyan Dharo Teh Ko Man Meh"
   },
   {
     "id": "1deb13d9-2828-4fa2-9a37-5f6e147b352f",
@@ -249,7 +283,9 @@
     "audioPath": "audio/Dukh-Bhanjan-Tero-Naam-KA-10-1314.mp3",
     "audioSizeBytes": 74769324,
     "youtubeId": "WUJ98csSnDU",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "दुख भंजनु तेरा नामु जी",
+    "titleRoman": "Dukh Bhanjan Tera Naam Ji"
   },
   {
     "id": "1dab3c2e-48cf-4435-ad8d-c3d4afafb59c",
@@ -263,7 +299,9 @@
     "audioPath": "audio/Eh-Benanti-Sun-Prabh-Mere-SA15.mp3",
     "audioSizeBytes": 43961553,
     "youtubeId": "RB6i67QmC64",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "इह बेनंती सुणि प्रभ मेरे ॥",
+    "titleRoman": "Eh Benanti Sun Prabh Mere"
   },
   {
     "id": "f6ca4c2a-9a4e-443b-bb78-20294122dd5c",
@@ -277,13 +315,15 @@
     "audioPath": "audio/SA09-0304-SA09-0304-EkTuhi-EkTuhi.mp3",
     "audioSizeBytes": 89201165,
     "youtubeId": "Cr1HWrwFFyg",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "एक तूही एक तूही",
+    "titleRoman": "Ek Tuhi Ek Tuhi"
   },
   {
     "id": "bcd470aa-b86e-43e2-9c51-fdc0c3fa9927",
     "code": "KA04-0102",
     "title": "Garib Nivaz Na Dusar To So",
-    "gurmukhiTitle": "ਗਰੀਬ ਨਿਵਾਜ  ਦੂਸਰ ਤੋ ਸੋ",
+    "gurmukhiTitle": "ਗਰੀਬ ਨਿਵਾਜ ਦੂਸਰ ਤੋ ਸੋ",
     "description": null,
     "authorId": "847d8a77-e5c0-47ce-bb38-232514c97a30",
     "categoryId": "cc5a663c-7b45-4d52-954a-d994f0cc490b",
@@ -291,7 +331,9 @@
     "audioPath": "audio/KA04-0102-KA04-0102-Garib-Niwaz-Na-Dusar-Tau-Sau.mp3",
     "audioSizeBytes": 90674471,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "गरीब निवाज दूसर तो सो",
+    "titleRoman": "Garib Nivaz Na Dusar To So"
   },
   {
     "id": "6177a40f-1476-4f9c-9f0b-82d85331a376",
@@ -305,7 +347,9 @@
     "audioPath": "audio/Hamari-Ganat-Na-Gania-Kahi.mp3",
     "audioSizeBytes": 43775979,
     "youtubeId": "jmBWdUw6iqs",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "हमरी गणत न गणीआ काई",
+    "titleRoman": "Hamari Ganat Na Gania Kai"
   },
   {
     "id": "225065de-bb2d-477e-b315-bbd699142a21",
@@ -319,7 +363,9 @@
     "audioPath": "audio/SA06-0910-SA06-0910-Hamri-Ganat-Na-Gania-Kahi.mp3",
     "audioSizeBytes": 76820378,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "हमरी गणत न गणीआ काई -II",
+    "titleRoman": "Hamri Ganat Na Gania Kai - II"
   },
   {
     "id": "e7f0ec5a-31ae-4024-a163-88ce1cb893cb",
@@ -333,7 +379,9 @@
     "audioPath": "audio/KA10-Har-Ko-Naam-Sada-Sukhdai-KA10.mp3",
     "audioSizeBytes": 62208397,
     "youtubeId": "DoMFJMql7H8",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "हरि को नामु सदा सुखदाई",
+    "titleRoman": "Har Ko Naam Sada Sukhdai"
   },
   {
     "id": "a122638c-2850-475b-9c7f-f06cb791e86a",
@@ -347,7 +395,9 @@
     "audioPath": "audio/SA11-0910-SA11-0910-Hey-Achut-Hey-Paarbrahm.mp3",
     "audioSizeBytes": 78425341,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "हे अचुत हे पारब्रहम",
+    "titleRoman": "Hey Achut Hey Paarbrahm"
   },
   {
     "id": "ee543506-6c5f-4be2-a6d3-067826d8bf8b",
@@ -361,13 +411,15 @@
     "audioPath": "audio/HEY-GOBIND-HEY-GOPAL.mp3",
     "audioSizeBytes": 54155288,
     "youtubeId": "dw6bvhdNuas",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "हे गोबिंद हे गोपाल",
+    "titleRoman": "Hey Gobind Hey Gopal"
   },
   {
     "id": "8bd9fb91-4eac-4e93-895b-35a1e110108e",
     "code": "SA18-1112",
     "title": "Hey Pran Nath Gobindeh",
-    "gurmukhiTitle": "ਹੇ  ਪ੍ਰਾਣ  ਨਾਥ ਗੋਬਿੰਦਹ",
+    "gurmukhiTitle": "ਹੇ ਪ੍ਰਾਣ ਨਾਥ ਗੋਬਿੰਦਹ",
     "description": null,
     "authorId": "847d8a77-e5c0-47ce-bb38-232514c97a30",
     "categoryId": "cc5a663c-7b45-4d52-954a-d994f0cc490b",
@@ -375,7 +427,9 @@
     "audioPath": "audio/SA18-1112-SA18-1112-Hey-Pran-Nath-Gobinde.mp3",
     "audioSizeBytes": 57066373,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "हे प्राण नाथ गोबिंदह",
+    "titleRoman": "Hey Pran Nath Gobindeh"
   },
   {
     "id": "b238709f-74e7-49ac-920f-295a9974f3af",
@@ -389,7 +443,9 @@
     "audioPath": "audio/SA04-0506-SA04-0506-Hum-Andhley-Gyanheen-Agyani.mp3",
     "audioSizeBytes": 86028309,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "हम अंधुले गिआनहीन अगिआनी",
+    "titleRoman": "Hum Andhley Gyanheen Agyani"
   },
   {
     "id": "626f106d-5d31-4a24-a550-7f78e393c243",
@@ -403,7 +459,9 @@
     "audioPath": "audio/SA09-0708-SA09-0708-Hum-apradhi-sad-bhulte.mp3",
     "audioSizeBytes": 87243444,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "हम अपराधी सद भूलते",
+    "titleRoman": "Hum Apradhi Sad Bhulate"
   },
   {
     "id": "c7c39913-282b-4f36-8d0a-f0b04bbaa919",
@@ -417,7 +475,9 @@
     "audioPath": "audio/SA07-0102-SA07-0102-Hum-Apradhi.mp3",
     "audioSizeBytes": 109597863,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "हम अपराधी सद भूलते - II",
+    "titleRoman": "Hum Apradhi Sad Bhulate - II"
   },
   {
     "id": "e97ed842-fd68-4a5c-8d87-6fbb8c86e612",
@@ -431,7 +491,9 @@
     "audioPath": "audio/Hum-Barak-Pita-Prabh-Daata-D14.mp3",
     "audioSizeBytes": 44651314,
     "youtubeId": "pIM9TD4CKmc",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "हम बारिक पिता प्रभु दाता",
+    "titleRoman": "Hum Barak Pita Prabh Daata"
   },
   {
     "id": "c8047e44-fc04-4ff8-9c94-750f55bd0dca",
@@ -445,7 +507,9 @@
     "audioPath": "audio/Hum-Bhikhak-Bhikhari-Tere-SA19.mp3",
     "audioSizeBytes": 41769376,
     "youtubeId": "_Y_RIzwafTc",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "हम भीखक भेखारी तेरे",
+    "titleRoman": "Hum Bhikhak Bikhari Tere"
   },
   {
     "id": "794d2a6e-f255-45b7-9e3f-dcbfc4eaea52",
@@ -459,7 +523,9 @@
     "audioPath": "audio/SA14-0102-SA14-0102-Hum-bhikhak-bhekari-tere.mp3",
     "audioSizeBytes": 68483764,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "हम भीखक भेखारी तेरे - II",
+    "titleRoman": "Hum Bhikhak Bikhari Tere - II"
   },
   {
     "id": "6755f58e-ab34-4e24-8585-10b78b3df877",
@@ -473,7 +539,9 @@
     "audioPath": "audio/Hum-Kyon-Kar-Mile-Juthari.mp3",
     "audioSizeBytes": 56519973,
     "youtubeId": "PE-LcJ1Kmw0",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "हम किउ करि मिलह जूठारी",
+    "titleRoman": "Hum Kyon Kar Mile Juthari"
   },
   {
     "id": "7b92cc97-c85b-475c-a06b-b3f169e5308c",
@@ -487,7 +555,9 @@
     "audioPath": "audio/SA05-0102-SA05-0102-Ik-Nanak-Ki-Ardaas.mp3",
     "audioSizeBytes": 111252274,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "इक नानक की अरदासि",
+    "titleRoman": "Ik Nanak Ki Ardaas"
   },
   {
     "id": "a0d3ad85-351a-4821-941c-5a473a05fd36",
@@ -501,7 +571,9 @@
     "audioPath": "audio/Je-Bhuli-Je-Chuki-Saain-SA04.mp3",
     "audioSizeBytes": 71972470,
     "youtubeId": "9oJ2mhb5Xmw",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "जे भुली जे चुकी साईं",
+    "titleRoman": "Je Bhuli Je Chuki Saain"
   },
   {
     "id": "07a6c021-3541-4296-9f3f-e0d9822ced96",
@@ -515,7 +587,9 @@
     "audioPath": "audio/SA09-0910-SA09-0910-Jihava-Ek-Kawan-Gun-Kahiye.mp3",
     "audioSizeBytes": 86035960,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "जिहवा एक कवन गुन कहीऐ",
+    "titleRoman": "Jihava Ek Kawan Gun Kahiye"
   },
   {
     "id": "f38178aa-19cb-4d49-9230-ae6ca00c7de2",
@@ -529,7 +603,9 @@
     "audioPath": "audio/D18-JO-MANGE-THAKUR-APNE-TE-203-D18.mp3",
     "audioSizeBytes": 32733915,
     "youtubeId": "7dUmxT9cjVg",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "जो मागहि ठाकुर अपुने ते",
+    "titleRoman": "Jo Mange Thakur Apne Te"
   },
   {
     "id": "7f7d4a2d-a8c3-42a7-91bc-ce22cd4a3d9b",
@@ -543,7 +619,9 @@
     "audioPath": "audio/SA11-1112-SA11-1112-Kar-Kirpa-Apna-Naam-Deho.mp3",
     "audioSizeBytes": 76089785,
     "youtubeId": "9Cm5iE51KTo",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "करि किरपा अपुना नामु देहु",
+    "titleRoman": "Kar Kirpa Apna Naam Deho"
   },
   {
     "id": "bedc5d69-2839-45a5-9275-2e4280943327",
@@ -557,7 +635,9 @@
     "audioPath": "audio/SA01-0910-SA01-0910-Kar-Kirpa-Prabh-Deen-Dayal.mp3",
     "audioSizeBytes": 86598951,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "कर किरपा प्रभ",
+    "titleRoman": "Kar Kirpa Prabh"
   },
   {
     "id": "1ba58a15-0885-42a3-9b6a-591484a41750",
@@ -571,7 +651,9 @@
     "audioPath": "audio/Keta-Taan-Suhaleyo-Roop-SA01.mp3",
     "audioSizeBytes": 82113831,
     "youtubeId": "0WAS1XRBA8k",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "केता ताणु सुआलिहु रूपु",
+    "titleRoman": "Keta Taan Suhaleyo Roop"
   },
   {
     "id": "d1059c20-c3f7-4033-a554-c86dc4ee94ef",
@@ -585,7 +667,9 @@
     "audioPath": "audio/SA05-0304-SA05-0304-Keta-Taan-Suhalio-Roop.mp3",
     "audioSizeBytes": 87571960,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "केता ताणु सुआलिहु रूपु - II",
+    "titleRoman": "Keta Taan Suhalio Roop - II"
   },
   {
     "id": "977af093-47e9-487e-829c-28b67284c8e9",
@@ -599,7 +683,9 @@
     "audioPath": "audio/E-67-KETE-AGANAT-UDHARE-E67.mp3",
     "audioSizeBytes": 97430071,
     "youtubeId": "aA7nC49gViM",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "केते अगनत उधारे",
+    "titleRoman": "Kete Aganat Udhare"
   },
   {
     "id": "74d1141b-eb41-4a3b-a1af-69cd43fa8661",
@@ -613,7 +699,9 @@
     "audioPath": "audio/Khair-Deeje-Bandagi-SA07.mp3",
     "audioSizeBytes": 88416946,
     "youtubeId": "JSdrM4F1EgA",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "खैरु दीजै बंदगी",
+    "titleRoman": "Khair Deeje Bandagi"
   },
   {
     "id": "32c054bc-6050-4fdb-963c-1f13eb515bf6",
@@ -627,7 +715,9 @@
     "audioPath": "audio/SA18-1718-SA18-1718-Khoob-Khoob-Khoob-Tero-Naam.mp3",
     "audioSizeBytes": 66477560,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "खूबु खूबु खूबु खूबु खूबु तेरो नामु",
+    "titleRoman": "Khoob Khoob Khoob Khoob Khoob Tero Naam"
   },
   {
     "id": "832031ef-ca42-4a25-ace1-3d0976230bcc",
@@ -641,7 +731,9 @@
     "audioPath": "audio/Kiv-Kar-Aakhan-Kiv-Salahi-SA19.mp3",
     "audioSizeBytes": 59481213,
     "youtubeId": "m-YXf-vh8BQ",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "किव करि आखा किव सालाही",
+    "titleRoman": "Kiv Kar Aakhan Kiv Salahi"
   },
   {
     "id": "a5314c3a-3dea-48cc-9f10-7181e9b48bef",
@@ -655,7 +747,9 @@
     "audioPath": "audio/SA01-0506-SA01-0506-Kiv-Kar-Aakhaan-Kiv-Salahi---II.mp3",
     "audioSizeBytes": 81127448,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "किव करि आखा किव सालाही - II",
+    "titleRoman": "Kiv Kar Aakhan Kiv Salahi - II"
   },
   {
     "id": "a027c4ee-d1c0-4bcc-a907-706640c98353",
@@ -669,7 +763,9 @@
     "audioPath": "audio/SA13-0304-SA13-0304-Kiv-Kar-Aakhan-KIvSalahi.mp3",
     "audioSizeBytes": 89021861,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "किव करि आखा किव सालाही - III",
+    "titleRoman": "Kiv Kar Aakhan Kiv Salahi - III"
   },
   {
     "id": "f581a055-ec2f-4d71-b787-df4447e3612f",
@@ -683,7 +779,9 @@
     "audioPath": "audio/SA04-0102m-SA04-0102-Kirpa-Nidh-Basaho-RIdai-Har-Neet.mp3",
     "audioSizeBytes": 110582285,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "क्रिपा निधि बसहु रिदै हरि नीत",
+    "titleRoman": "Kripa Nidh Basaho Ridai Har Neet"
   },
   {
     "id": "abb44299-711b-4816-a20d-b0c2c4819127",
@@ -697,7 +795,9 @@
     "audioPath": "audio/Kya-gun-tere-saar-samaali-SA17.mp3",
     "audioSizeBytes": 67194778,
     "youtubeId": "q3qas5YG7WQ",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "किआ गुण तेरे सारि सम्ह्हाली",
+    "titleRoman": "Kya Gun Tere Saae Samhali"
   },
   {
     "id": "45e9926c-c52e-4dd8-87e9-5ae5954c4641",
@@ -711,7 +811,9 @@
     "audioPath": "audio/Kiyon-Chhutoo-Kaise-Taru-SA08-0910.mp3",
     "audioSizeBytes": 30484459,
     "youtubeId": "ApMTMWD_8GI",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "किउ छूटउ कैसे तरउ",
+    "titleRoman": "Kyun Chhutu Kaise Taru"
   },
   {
     "id": "9677a4c7-13d2-4ccc-96b0-c1fc1dfe1884",
@@ -725,7 +827,9 @@
     "audioPath": "audio/SA06-0304-SA06-0304-Kyon-Chhutun-Kaise-TarunJAYON-CHHUTO-KESE-TARUN.mp3",
     "audioSizeBytes": 80305322,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "किउ छूटउ कैसे तरउ - II",
+    "titleRoman": "Kyun Chhutun Kaise Taru - II"
   },
   {
     "id": "8040c5bc-7cab-4a0c-abee-b768dfa67eea",
@@ -739,7 +843,9 @@
     "audioPath": "audio/Lal-Gopal-Dayal-Rangeele-SA14.mp3",
     "audioSizeBytes": 54154034,
     "youtubeId": "_puu6lTdApE",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "लाल गोपाल दइआल रंगीले",
+    "titleRoman": "Lal Gopal Dayal Rangeele"
   },
   {
     "id": "e7d6eb11-8102-40be-b227-b258f537f54e",
@@ -753,7 +859,9 @@
     "audioPath": "audio/SA07-0506-SA07-0506-Lal-Gopal-Dayal-Rangeele.mp3",
     "audioSizeBytes": 85168695,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "लाल गोपाल दइआल रंगीले - II",
+    "titleRoman": "Lal Gopal Dayal Rangeele - II"
   },
   {
     "id": "fe4a79c6-9fe8-4695-8848-50512ce72efa",
@@ -767,7 +875,9 @@
     "audioPath": "audio/SA14-1718-Madho-Hum-Aise-Tu-Aisa-SA14-1718.mp3",
     "audioSizeBytes": 48662758,
     "youtubeId": "NasfhzGb1EU",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "माधो हम ऐसे तू ऐसा",
+    "titleRoman": "Madho Hum Aise Tu Aisa"
   },
   {
     "id": "226a6934-ec0a-4f10-9c6d-30429419e785",
@@ -781,7 +891,9 @@
     "audioPath": "audio/SA15-0102-SA15-0102-Madho-Hum-Aise-Tu-Aisa.mp3",
     "audioSizeBytes": 43814141,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "माधो हम ऐसे तू ऐसा - II",
+    "titleRoman": "Madho Hum Aise Tu Aisa - II"
   },
   {
     "id": "d2b9f3af-e09f-4291-b620-d00f92db35ed",
@@ -795,7 +907,9 @@
     "audioPath": "audio/SA12-0910-0-62-SA12-0910-0-62-Mein-Tudh-Aage-Ardaas.mp3",
     "audioSizeBytes": 59521883,
     "youtubeId": "C9vGi-k3dt4",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "मै तुधु आगै अरदासि",
+    "titleRoman": "Mein Tudh Aage Ardaas"
   },
   {
     "id": "97cbd960-5381-4387-94af-b4a05728b28b",
@@ -809,7 +923,9 @@
     "audioPath": "audio/SA18-0910-SA18-0910-Mein-Tudh-Aagey-Ardas.mp3",
     "audioSizeBytes": 60180587,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "मै तुधु आगै अरदासि - II",
+    "titleRoman": "Mein Tudh Aage Ardaas - II"
   },
   {
     "id": "bf1e7866-e198-40f3-86ad-ba9b97447a4f",
@@ -823,7 +939,9 @@
     "audioPath": "audio/Meil-Leho-Dayal-SA08-10.mp3",
     "audioSizeBytes": 30999385,
     "youtubeId": "djg0seKPUQk",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "मेलि लैहु दइआल",
+    "titleRoman": "Mel Leho Dayal"
   },
   {
     "id": "e4dced42-2498-42be-a1df-32a40ff06870",
@@ -837,7 +955,9 @@
     "audioPath": "audio/Hau-Paapi-Wad-Gunehgaar-SA16-0708.mp3",
     "audioSizeBytes": 75642360,
     "youtubeId": "wPcd7SwbYaI",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "हउ पापी वड गुनहगारु",
+    "titleRoman": "Mercy Petition - Hau Paapi Wad Gunehgaar"
   },
   {
     "id": "acc2bf7b-ab0f-4dfc-82a0-0cf796f2b280",
@@ -851,7 +971,9 @@
     "audioPath": "audio/Mere-Lal-Jiyo-Tera-Ant-Na-Jana-SA19.mp3",
     "audioSizeBytes": 69772123,
     "youtubeId": "PdYFtjgaRzU",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "मेरे लाल जीउ तेरा अंतु न जाणा",
+    "titleRoman": "Mere Lal Jiyo Tera Ant Na Jana"
   },
   {
     "id": "033b95dc-d9c2-46e9-8ef6-4975bd6af3d4",
@@ -865,7 +987,9 @@
     "audioPath": "audio/SA15-0505-SA15-0505-Mere-Lal-Jeeyo-Tera-Ant-Na-Jaana.mp3",
     "audioSizeBytes": 41470226,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "मेरे लाल जीउ तेरा अंतु न जाणा - II",
+    "titleRoman": "Mere Lal Jiyo Tera Ant Na Jana - II"
   },
   {
     "id": "2014576d-32ae-4d06-a2b5-8db14604c039",
@@ -879,7 +1003,9 @@
     "audioPath": "audio/MERE-RAM-JI-TU-PRABH-ANTARJAAMI-SA16.mp3",
     "audioSizeBytes": 60753899,
     "youtubeId": "BhECib_Fb0I",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "मेरे राम जी तूं प्रभ अंतरजामी - I",
+    "titleRoman": "Mere Ram Ji Tu Prabh Antarjami - I"
   },
   {
     "id": "ef0e2f7a-df7b-4d29-bd76-68796b1f2125",
@@ -893,7 +1019,9 @@
     "audioPath": "audio/MERE-RAM-JI-SA03.mp3",
     "audioSizeBytes": 83579614,
     "youtubeId": "4mwDbrimduQ",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "मेरे राम जी तूं प्रभ अंतरजामी - II",
+    "titleRoman": "Mere Ram Ji Tu Prabh Antarjami - II"
   },
   {
     "id": "31543607-3a1f-4f66-9dcd-75df905fbb8f",
@@ -907,7 +1035,9 @@
     "audioPath": "audio/SA04-0910-SA04-0910-Mere-Sahib-Tu-Mein-Maan-Nimani.mp3",
     "audioSizeBytes": 83162491,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "मेरे साहिब तूं मै माणु निमाणी",
+    "titleRoman": "Mere Sahib Tu Mein Maan Nimani"
   },
   {
     "id": "723f6b16-f5f0-42a6-a3ba-7ca52a26a248",
@@ -921,7 +1051,9 @@
     "audioPath": "audio/SA18-0102-SA18-0102-Mere-Sahib-Tu-Mein-Maan-Nimani.mp3",
     "audioSizeBytes": 75244254,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "मेरे साहिब तूं मै माणु निमाणी - II",
+    "titleRoman": "Mere Sahib Tu Mein Maan Nimani - II"
   },
   {
     "id": "f1faa680-7418-4841-8af1-7e94a77b9dfc",
@@ -935,13 +1067,15 @@
     "audioPath": "audio/SA18-0304-Mith-Bolara-Jee-Har-Sajjan-Swami-Mora-SA18.mp3",
     "audioSizeBytes": 63636982,
     "youtubeId": "SOhtTCSBzdk",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "मिठ बोलड़ा जी हरि सजणु सुआमी मोरा",
+    "titleRoman": "Mithbolara Ji Har Sajjan Swami Mora"
   },
   {
     "id": "b8fa3637-2588-466c-b86f-559ddaa77dee",
     "code": "SA19-0304",
     "title": "Mohe Na Bisaraho Mein Jan Tera",
-    "gurmukhiTitle": "ਮੋਹਿ ਨ ਬਿਸਾਰਹੁ ਮੈ  ਜਨੁ ਤੇਰਾ",
+    "gurmukhiTitle": "ਮੋਹਿ ਨ ਬਿਸਾਰਹੁ ਮੈ ਜਨੁ ਤੇਰਾ",
     "description": null,
     "authorId": "847d8a77-e5c0-47ce-bb38-232514c97a30",
     "categoryId": "cc5a663c-7b45-4d52-954a-d994f0cc490b",
@@ -949,7 +1083,9 @@
     "audioPath": "audio/SA19-0304-SA19-0304-Mohe-Na-Bisaraho-Mein-Jan-Tera.mp3",
     "audioSizeBytes": 60240773,
     "youtubeId": "ieNZ0B5KUn0",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "मोहि न बिसारहु मै जनु तेरा",
+    "titleRoman": "Mohe Na Bisaraho Mein Jan Tera"
   },
   {
     "id": "9107056b-96f5-4e10-9467-ab7627b5ccec",
@@ -963,7 +1099,9 @@
     "audioPath": "audio/Hey-Achut-Hey-Paarbraham-SA10-as-Nanak-Deeje-Naam-Daan.mp3",
     "audioSizeBytes": 76964028,
     "youtubeId": "0P0UYUmjWqA",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "नानक दीजै नाम दानु",
+    "titleRoman": "Nanak Deeje Naam Daan"
   },
   {
     "id": "5d0af2ac-f9d4-4fd1-87eb-fbe0027ec2b4",
@@ -977,7 +1115,9 @@
     "audioPath": "audio/SA02-0102-SA02-0102-Nanak-Deeje-Naam-Daan.mp3",
     "audioSizeBytes": 113794719,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "नानक दीजै नाम दानु - II",
+    "titleRoman": "Nanak Deeje Naam Daan - II"
   },
   {
     "id": "0a60e07c-290e-4536-92c9-ac74b78bea2e",
@@ -991,7 +1131,9 @@
     "audioPath": "audio/SA19-0708--SA19-0708-Nanak-Deeje-Naam-Daan.mp3",
     "audioSizeBytes": 58953041,
     "youtubeId": "tE6yzz6686I",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "नानक दीजै नाम दानु - III",
+    "titleRoman": "Nanak Deeje Naam Daan - III"
   },
   {
     "id": "35086aec-807b-43c1-8223-09a8c762bb2b",
@@ -1005,7 +1147,9 @@
     "audioPath": "audio/SA01-0708-SA01-0708-Nanak-Ki-DHar.mp3",
     "audioSizeBytes": 86234909,
     "youtubeId": "qTa-HTRCXq8",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "नानक की धर तूहै ठाकुर",
+    "titleRoman": "Nanak Ki Dhar Tu Hai Thakur"
   },
   {
     "id": "ecce8a99-8c8e-4567-a3f7-93d859088bc4",
@@ -1019,7 +1163,9 @@
     "audioPath": "audio/SA03-0102-SA03-0102-Nanak-Tumri-Saran-Purakh-Bhagwan.mp3",
     "audioSizeBytes": 110019294,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "नानक तुमरी सरनि पुरख भगवान",
+    "titleRoman": "Nanak Tumri Saran Purakh Bhagwan"
   },
   {
     "id": "d6649317-cb7c-4501-ae1e-7228a9cbead9",
@@ -1033,7 +1179,9 @@
     "audioPath": "audio/Nirankar-Achchal-Adolo.mp3",
     "audioSizeBytes": 84616989,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "निरंकार अछल अडोलों",
+    "titleRoman": "Nirankar Achhal Adolo"
   },
   {
     "id": "90c1407e-b18d-421f-ab98-25f2ee5703c4",
@@ -1047,7 +1195,9 @@
     "audioPath": "audio/SA03-1112-SA03-1112--Prabh-Dori-Haath-Tumhare.mp3",
     "audioSizeBytes": 81639030,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "प्रभ डोरी हाथि तुमारे",
+    "titleRoman": "Prabh Dori Haath Tumhare"
   },
   {
     "id": "f5bb7e87-cfe5-4d99-9f52-9f79da5c6a16",
@@ -1061,7 +1211,9 @@
     "audioPath": "audio/SA19-0102-SA19-0102-Prabh-Ji-Tu-Mere-Pran-Adhare.mp3",
     "audioSizeBytes": 67258308,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "प्रभ जी तू मेरे प्रान अधरै",
+    "titleRoman": "Prabh Ji Tu Mere Pran Adhare"
   },
   {
     "id": "687be3fd-e8c6-4db9-85da-4fe83f6d7544",
@@ -1075,7 +1227,9 @@
     "audioPath": "audio/SA12-0708-SA12-0708-Tu-Mere-Praan-Aadhare.mp3",
     "audioSizeBytes": 83544088,
     "youtubeId": "R8W_zQNE97M",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "प्रभ जी तू मेरे प्रान अधारै - बुरे भले हम थारे",
+    "titleRoman": "Prabh Ji Tu Mere Pran Adhare - Bure Bhale Hum Thaare"
   },
   {
     "id": "fc35e58d-9def-4319-b83e-16132bd74f71",
@@ -1089,7 +1243,9 @@
     "audioPath": "audio/SA14-0304-SA14-0304-Prabh-Ji-Tu-Mere-PranAdhare.mp3",
     "audioSizeBytes": 59124404,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "प्रभ जी तू मेरे प्रान अधरै - II",
+    "titleRoman": "Prabh Ji Tu Mere Pran Adhare - II"
   },
   {
     "id": "ba235213-ce0f-4994-adfc-4199177dc36b",
@@ -1103,7 +1259,9 @@
     "audioPath": "audio/PUARN-HOI-HAMARI-AASA-SA05.mp3",
     "audioSizeBytes": 75823835,
     "youtubeId": "33WSBQ25dsw",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "पूरन होइ हमारी आसा ॥",
+    "titleRoman": "Puran Hoye Hamari Asa"
   },
   {
     "id": "01c5ae51-cb85-464e-8fcb-45baee26444a",
@@ -1117,7 +1275,9 @@
     "audioPath": "audio/SA14-0708-RAAKH-LEHO-HUM-TE-BIGRI-SA14.mp3",
     "audioSizeBytes": 56300254,
     "youtubeId": "eI-NGAaUb8c",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "राखि लेहु हम ते बिगरी",
+    "titleRoman": "Raakh Leho Hum Te Bigri"
   },
   {
     "id": "8afcedff-fa5d-4a2e-8bd6-e3725032de88",
@@ -1131,7 +1291,9 @@
     "audioPath": "audio/SA17-0506-SA17-0506-Rakh-Leho-Hum-Te-Bigri.mp3",
     "audioSizeBytes": 68580731,
     "youtubeId": "kSnpYioYTgA",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "राखि लेहु हम ते बिगरी - ॥",
+    "titleRoman": "Raakh Leho Hum Te Bigri - II"
   },
   {
     "id": "bc1373c8-0568-42ee-85dc-9913e5cbc487",
@@ -1145,7 +1307,9 @@
     "audioPath": "audio/RAKHA-EK-HAMARA-SWAMI-SA17.mp3",
     "audioSizeBytes": 63672926,
     "youtubeId": "MCBr_Zp-Yt8",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "राखा एकु हमारा सुआमी",
+    "titleRoman": "Rakha Ek Hamara Suami"
   },
   {
     "id": "c45bf36a-f46c-4a43-aa52-171ecb2dedf8",
@@ -1159,7 +1323,9 @@
     "audioPath": "audio/SA11-0506-RAKHO-APNI-SHARAN-PRABHU-MOHE-KIRPA-DHAREY-SA11-0506.mp3",
     "audioSizeBytes": 87250004,
     "youtubeId": "p3y6z-Xirx0",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "राखहु आपनी सरणि प्रभ",
+    "titleRoman": "Rakho Apni Saran Prabh"
   },
   {
     "id": "b2ef99e1-7036-44e3-9139-32d299562a46",
@@ -1173,7 +1339,9 @@
     "audioPath": "audio/SA-WADIYAEE-DEY-JIT-NAAM-TERE-LAAG-RAHAN-SA17.mp3",
     "audioSizeBytes": 72215722,
     "youtubeId": "uNSwcHKNY3w",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "सा वडिआई देहि",
+    "titleRoman": "Sa Wadiayi Deh"
   },
   {
     "id": "5e9bf679-8914-469f-8176-e24bfdc267c5",
@@ -1187,13 +1355,15 @@
     "audioPath": "audio/SA17-1112-Sahib-Mera-Eko-Hai-SA17.mp3",
     "audioSizeBytes": 52324080,
     "youtubeId": "tc91Zb2viB0",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "साहिबु मेरा एको है - I",
+    "titleRoman": "Sahib Mera Eko Hai - I"
   },
   {
     "id": "622aea3f-2e65-42b6-87a9-e7247855e2d9",
     "code": "SA03-0506",
     "title": "Sahib Mera Eko Hai - II",
-    "gurmukhiTitle": "ਸਾਹਿਬੁ ਮੇਰਾ ਏਕੋ ਹੈ  - II",
+    "gurmukhiTitle": "ਸਾਹਿਬੁ ਮੇਰਾ ਏਕੋ ਹੈ - II",
     "description": null,
     "authorId": "847d8a77-e5c0-47ce-bb38-232514c97a30",
     "categoryId": "e657c515-fdd5-48ba-b965-5673309758b5",
@@ -1201,7 +1371,9 @@
     "audioPath": "audio/SA03-0506-SA03-0506-Sahib-Mera-Eko-Hai---II.mp3",
     "audioSizeBytes": 84336538,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "साहिबु मेरा एको है - II",
+    "titleRoman": "Sahib Mera Eko Hai - II"
   },
   {
     "id": "0449af30-cdc1-4a9a-8f37-416cb002afa2",
@@ -1215,7 +1387,9 @@
     "audioPath": "audio/Satgur-Bhikhya-Deh-Mein-SA02-Agam-Agochara.mp3",
     "audioSizeBytes": 37814209,
     "youtubeId": "Ny-Sbv6W1rQ",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "सतिगुर भीखिआ देहि मै",
+    "titleRoman": "Satgur Bhikhiya Deh Mein"
   },
   {
     "id": "1c04c2ed-05dd-4f10-8363-1abac19dc7ec",
@@ -1229,7 +1403,9 @@
     "audioPath": "audio/SA01-0304-SATGURU-PASS-VINTIYAAN-SA01-0304.mp3",
     "audioSizeBytes": 82051427,
     "youtubeId": "V2G5H6FDEgs",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "सतिगुर पासि बेनंतीआ",
+    "titleRoman": "Satgur Paas Benantiya"
   },
   {
     "id": "eb17cd24-db2e-4209-a7e7-26723844ff10",
@@ -1243,7 +1419,9 @@
     "audioPath": "audio/SA03-0304-SA03-0304-Satgur-Paas-Benantiya.mp3",
     "audioSizeBytes": 114506922,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "सतिगुर पासि बेनंतीआ - II",
+    "titleRoman": "Satgur Paas Benantiya - II"
   },
   {
     "id": "6d6a275a-68f0-47ea-ac56-9cab45501271",
@@ -1257,7 +1435,9 @@
     "audioPath": "audio/SA12-10-16-E-Sewak-Ki-Ardaas-Pyare-SA12-1010-16-E.mp3",
     "audioSizeBytes": 25653397,
     "youtubeId": "uLSj8mg3aIU",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "सेवक की अरदासि पिआरे",
+    "titleRoman": "Sewak Ki Ardas Pyare"
   },
   {
     "id": "f58642ee-3f52-4f4f-a4a9-8f8247b12f45",
@@ -1271,7 +1451,9 @@
     "audioPath": "audio/SA05-0506-SA05-0506-Sewak-Ki-Ardaas-Pyare.mp3",
     "audioSizeBytes": 89335748,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "सेवक की अरदासि पिआरे - II",
+    "titleRoman": "Sewak Ki Ardas Pyare - II"
   },
   {
     "id": "2af9c1bf-7475-45ef-9375-fe9bb04ab545",
@@ -1285,7 +1467,9 @@
     "audioPath": "audio/SA10-0708-SA10-0708-Sewak-Ki-Ardas-Pyare.mp3",
     "audioSizeBytes": 81481459,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "सेवक की अरदासि पिआरे - III",
+    "titleRoman": "Sewak Ki Ardas Pyare - III"
   },
   {
     "id": "e0788877-abf9-4ae9-b86c-269a33d5f4da",
@@ -1299,7 +1483,9 @@
     "audioPath": "audio/SA11-0304-SO-KYO-WISRE-MERI-MAAYE-SA-11-0304.mp3",
     "audioSizeBytes": 68438207,
     "youtubeId": "UPb0ZUYJyOs",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "सो किउ विसरै मेरी माइ",
+    "titleRoman": "So Kyon Visare Meri Maaye"
   },
   {
     "id": "1d0f4811-a61a-40d5-88a4-15c082b8f3db",
@@ -1313,7 +1499,9 @@
     "audioPath": "audio/SA08-1112-SOI-SOI-SADA-SACH-SAHIB-SA08-1112.mp3",
     "audioSizeBytes": 75304022,
     "youtubeId": "UMpP2KF_CWQ",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "सोई सोई सदा सचु साहिबु",
+    "titleRoman": "Soi Soi Sada Sach Sahib"
   },
   {
     "id": "c6b345ae-a16c-4dfa-8346-9bf1d1f4fa32",
@@ -1327,7 +1515,9 @@
     "audioPath": "audio/SA13-0708-SA13-0708-Soi-Soi-Sada-Sach-Sahib---II.mp3",
     "audioSizeBytes": 87229652,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "सोई सोई सदा सचु साहिबु - II",
+    "titleRoman": "Soi Soi Sada Sach Sahib - II"
   },
   {
     "id": "069af82c-068c-41e8-ac27-bc1bf3836532",
@@ -1341,7 +1531,9 @@
     "audioPath": "audio/SA05-0708-SA05-0708-Soi-Soi-Sada-Sach-Sahib---III.mp3",
     "audioSizeBytes": 83108156,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "सोई सोई सदा सचु साहिबु - III",
+    "titleRoman": "Soi Soi Sada Sach Sahib - III"
   },
   {
     "id": "3f5ca96b-a79c-4521-8969-3596eaadd243",
@@ -1355,13 +1547,15 @@
     "audioPath": "audio/SA07-0304-SA07-0304-Soi-Soi-Sada-Sach-Sahib.mp3",
     "audioSizeBytes": 87223800,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "सोई सोई सदा सचु साहिबु - IV",
+    "titleRoman": "Soi Soi Sada Sach Sahib - IV"
   },
   {
     "id": "32b6cfb7-3ab5-43d4-b896-37878ba09965",
     "code": "SA04-0304",
     "title": "Sun Vada Aakhai Sabh Koi",
-    "gurmukhiTitle": "ਸੁਣਿ ਵਡਾ ਆਖੈ  ਸਭੁ ਕੋਇ",
+    "gurmukhiTitle": "ਸੁਣਿ ਵਡਾ ਆਖੈ ਸਭੁ ਕੋਇ",
     "description": null,
     "authorId": "847d8a77-e5c0-47ce-bb38-232514c97a30",
     "categoryId": "e657c515-fdd5-48ba-b965-5673309758b5",
@@ -1369,7 +1563,9 @@
     "audioPath": "audio/SA04-0304-SA04-0304-Sun-Vada-Aakhai-Sabh-Koi.mp3",
     "audioSizeBytes": 115196554,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "सुणि वडा आखै सभु कोइ",
+    "titleRoman": "Sun Vada Aakhai Sabh Koi"
   },
   {
     "id": "a91fe6c3-3f88-4b64-bc8a-9e352645346f",
@@ -1383,7 +1579,9 @@
     "audioPath": "audio/Sun-Yaar-Hamaare-Sajan-SA13.mp3",
     "audioSizeBytes": 80756590,
     "youtubeId": "6ZQBHDOhAzM",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "सुणि यार हमारे सजण",
+    "titleRoman": "Sun Yaar Hamare Sajan"
   },
   {
     "id": "9af2d53b-65b3-48ff-aae7-0d2ca0e2de89",
@@ -1397,7 +1595,9 @@
     "audioPath": "audio/SA14-0506-SA14-0506-Sun-Yaar-Hamare-Sajan.mp3",
     "audioSizeBytes": 57232721,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "सुणि यार हमारे सजण - II",
+    "titleRoman": "Sun Yaar Hamare Sajan - II"
   },
   {
     "id": "a7f71ee7-aef4-48e0-9300-96f696d0b586",
@@ -1411,7 +1611,9 @@
     "audioPath": "audio/SA120102-SA12-0102-Sun-Yaar-Hamaare-Sajjan.mp3",
     "audioSizeBytes": 100226092,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "सुणि यार हमारे सजण - III",
+    "titleRoman": "Sun Yaar Hamare Sajan - III"
   },
   {
     "id": "7b1c3e1a-7d32-4bf2-904a-0ea8d66a8c52",
@@ -1425,7 +1627,9 @@
     "audioPath": "audio/SA17-0708-SA17-0708-Tero-Anth-Na-Kinhi-Laheeye.mp3",
     "audioSizeBytes": 62308639,
     "youtubeId": "DDQ793zBu78",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "तेरो अंतु न किन ही लहीऐ",
+    "titleRoman": "Tero Anth Na Kinhi Lahiye"
   },
   {
     "id": "03539355-39d5-475b-8cc0-e81a213c64d7",
@@ -1439,7 +1643,9 @@
     "audioPath": "audio/SA02-0506-SA02-0506-Tu-Aad-Purakh-Aprampar-Karta-Ji.mp3",
     "audioSizeBytes": 86046827,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "तूं आदि पुरखु अपरंपरु करता जी",
+    "titleRoman": "Tu Aad Purakh Aprampar Karta Ji"
   },
   {
     "id": "9345b38f-6e74-4b05-9d84-f33c5f02a756",
@@ -1453,7 +1659,9 @@
     "audioPath": "audio/SA08-0808-SA08-0808-Tu-Jan-Ke-Hai-Sang.mp3",
     "audioSizeBytes": 36930772,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "तु जन कै है संगि",
+    "titleRoman": "Tu Jan Ke Hai Sang"
   },
   {
     "id": "7fa804bb-2094-4a6f-925f-93f417aa9e85",
@@ -1467,7 +1675,9 @@
     "audioPath": "audio/KA07-0202-KA07-0202-Tu-Mera-Pita-Tu-Hain-Mera-Mata.mp3",
     "audioSizeBytes": 36646141,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "तूं मेरा पिता तूंहै मेरा माता",
+    "titleRoman": "Tu Mera Pita Tu Hain Mera Mata"
   },
   {
     "id": "4e09eab0-15c1-4075-ac54-ff5798718028",
@@ -1481,7 +1691,9 @@
     "audioPath": "audio/SA08-0506-SA08-0506-Tu-Paarbrahm-Beant-Beant-Ji-new.mp3",
     "audioSizeBytes": 83220587,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "तूं पारब्रहमु बेअंतु बेअंतु जी",
+    "titleRoman": "Tu Paarbrahm Beant Beant Ji"
   },
   {
     "id": "71d9c99d-fedb-43a2-bc91-4eb9c71bfdc8",
@@ -1495,7 +1707,9 @@
     "audioPath": "audio/SA10-0102-SA10-0102-Tu-Samrath-Saran-Ko-Daata.mp3",
     "audioSizeBytes": 113444888,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "तूं समरथु सरनि को दाता",
+    "titleRoman": "Tu Samrath Saran Ko Daata"
   },
   {
     "id": "298cd155-97cd-48b6-b36b-6421a8afbd3a",
@@ -1509,7 +1723,9 @@
     "audioPath": "audio/Mere-Ram-Rai-tu-santa-ka-sant-SA14.mp3",
     "audioSizeBytes": 55846222,
     "youtubeId": "QrM_LowoELo",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "तूं संता का संत तेरे",
+    "titleRoman": "Tu Santa Ka Sant Tere"
   },
   {
     "id": "f665cce8-67a8-49b9-aee9-1c918f07e1ff",
@@ -1523,7 +1739,9 @@
     "audioPath": "audio/SA08-0707-SA08-0707-Tu-Sultan-Kahan-Hau-Miyan.mp3",
     "audioSizeBytes": 43663130,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "तू सुलतानु कहा हउ मीआ",
+    "titleRoman": "Tu Sultan Kahan Hau Mian"
   },
   {
     "id": "96a7647b-50b7-4d1c-a5f0-299268ee4e58",
@@ -1537,7 +1755,9 @@
     "audioPath": "audio/SA11-0102-SA11-0102-Tu-Sultan-Kaha-Hau-Mian.mp3",
     "audioSizeBytes": 113542272,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "तू सुलतानु कहा हउ मीआ - II",
+    "titleRoman": "Tu Sultan Kahan Hau Mian - II"
   },
   {
     "id": "63def39a-1c97-4654-9c1c-67e3d0b58b71",
@@ -1551,7 +1771,9 @@
     "audioPath": "audio/SA19-0910-Tu-Wad-Data-Antarjami-SA19-0910.mp3",
     "audioSizeBytes": 58882824,
     "youtubeId": "wHzPlBFioJ8",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "तूं वड दाता अंतरजामी",
+    "titleRoman": "Tu Wad Data Antarjami"
   },
   {
     "id": "47ca5a8c-25bd-4779-aced-04891778361d",
@@ -1565,7 +1787,9 @@
     "audioPath": "audio/SA15-1111-SA15-1111-Tu-Wada-Data-Antarjami.mp3",
     "audioSizeBytes": 38626014,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "तूं वड दाता अंतरजामी - II",
+    "titleRoman": "Tu Wad Data Antarjami - II"
   },
   {
     "id": "c61c231d-5929-488c-8a2c-ae3d325df83b",
@@ -1579,7 +1803,9 @@
     "audioPath": "audio/SA06-0708-SA06-0708-Tudh-Jevad-Avar-Na-Koi.mp3",
     "audioSizeBytes": 86339816,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "तुधु जेवडु अवरु न कोई",
+    "titleRoman": "Tudh Jevad Avar Na Koi"
   },
   {
     "id": "a2a699c5-92cf-4d19-91f3-a8565ae71c97",
@@ -1593,7 +1819,9 @@
     "audioPath": "audio/SA02-1112-SA02-1112-Tudh-Jevad-Avar-Na-Koi.mp3",
     "audioSizeBytes": 85568682,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "तुधु जेवडु अवरु न कोई - II",
+    "titleRoman": "Tudh Jevad Avar Na Koi - II"
   },
   {
     "id": "746f1bc6-b35e-49df-afd9-58e41cc085ea",
@@ -1607,7 +1835,9 @@
     "audioPath": "audio/Tujh-Bin-Avar-Nahi-Mein-Duja---I.mp3",
     "audioSizeBytes": 50517243,
     "youtubeId": "RE7c5GncG88",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "तुझ बिनु अवरु नाही मै दूजा - I",
+    "titleRoman": "Tujh BIn Avar Nahi Mein Duja - I"
   },
   {
     "id": "dc2e4417-643e-4807-9606-e94c9b1c1646",
@@ -1621,7 +1851,9 @@
     "audioPath": "audio/Tujh-Bin-Avar-Nahi-Mein-Duja---II.mp3",
     "audioSizeBytes": 56482066,
     "youtubeId": "bmJ_fS8tmL4",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "तुझ बिनु अवरु नाही मै दूजा - II",
+    "titleRoman": "Tujh BIn Avar Nahi Mein Duja - II"
   },
   {
     "id": "8538fb9a-d205-41e0-ab2e-5f8ed4db3fc1",
@@ -1635,7 +1867,9 @@
     "audioPath": "audio/SA13-1112-SA13-1112-Tujh-Bin-Avar-Naahi-Mein-Duja---III-Eh-Manorath-Mool-Mantar.mp3",
     "audioSizeBytes": 83691213,
     "youtubeId": "AvFvfZ3-080",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "तुझ बिनु अवरु नाही मै दूजा - III / प्रभ इहै मनोरथु मेरा / मूल मंतर",
+    "titleRoman": "Tujh Bin Avar Nahi Mein Duja - III / Prabh Eh Manorath Mera / Mool Mantar"
   },
   {
     "id": "cf789c26-5968-4e7d-82bd-b73df7f6d709",
@@ -1649,13 +1883,15 @@
     "audioPath": "audio/SA15-0707-SA15-0707-Tum-Daate-Thakur-Pratipalak.mp3",
     "audioSizeBytes": 39941332,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "तुम दाते ठाकुर प्रतिपालक",
+    "titleRoman": "Tum Daate Thakur Pratipalak"
   },
   {
     "id": "375a20d8-32b3-47aa-9b3a-4a48fc6de671",
     "code": "SA06-1112",
     "title": "Tum Karo Daya Mere Saain - I",
-    "gurmukhiTitle": "ਤੁਮ੍ਹ੍ਹ ਕਰਹੁ ਦਇਆ ਮੇਰੇ ਸਾਈ  - I",
+    "gurmukhiTitle": "ਤੁਮ੍ਹ੍ਹ ਕਰਹੁ ਦਇਆ ਮੇਰੇ ਸਾਈ - I",
     "description": null,
     "authorId": "847d8a77-e5c0-47ce-bb38-232514c97a30",
     "categoryId": "e657c515-fdd5-48ba-b965-5673309758b5",
@@ -1663,7 +1899,9 @@
     "audioPath": "audio/Tum-Karo-Daya-Mere-Sai-SA06.mp3",
     "audioSizeBytes": 82898631,
     "youtubeId": "xJWNq9djC5I",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "तुम्ह्ह करहु दइआ मेरे साई - I",
+    "titleRoman": "Tum Karo Daya Mere Saain - I"
   },
   {
     "id": "0ecd81ef-5d99-4a40-ba50-025b6f0354d1",
@@ -1677,7 +1915,9 @@
     "audioPath": "audio/SA04-0708-SA04-0708-Tum-Karo-Daya-Mere-Saain.mp3",
     "audioSizeBytes": 81894821,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "तुम्ह्ह करहु दइआ मेरे साई ॥ - II",
+    "titleRoman": "Tum Karo Daya Mere Saain - II"
   },
   {
     "id": "a8cfcf3f-5419-496f-9ac9-7665c02cc007",
@@ -1691,7 +1931,9 @@
     "audioPath": "audio/SA05-1112-SA05-1112-Tum-Karo-Daya-Mere-Saain.mp3",
     "audioSizeBytes": 68371751,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "तुम्ह्ह करहु दइआ मेरे साई - III",
+    "titleRoman": "Tum Karo Daya Mere Saain - III"
   },
   {
     "id": "43ec8101-fdd3-441b-bef6-eb4ba6469d50",
@@ -1705,7 +1947,9 @@
     "audioPath": "audio/SA16-0910-SA16-0910-Tum-Samratha-Kaaran-Karan.mp3",
     "audioSizeBytes": 58830161,
     "youtubeId": "jH3dtJ3sAeM",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "तुम समरथा कारन करन",
+    "titleRoman": "Tum Samratha Kaaran Karan"
   },
   {
     "id": "9b1cc799-b9af-45aa-88cb-346487fec3fe",
@@ -1719,7 +1963,9 @@
     "audioPath": "audio/SA18-1314-SA18-1314-Tum-Samratha-Kaaran-Karan.mp3",
     "audioSizeBytes": 55775715,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "तुम समरथा कारन करन - II",
+    "titleRoman": "Tum Samratha Kaaran Karan - II"
   },
   {
     "id": "314bf02d-53d4-47e7-bc75-0d83393e6fe3",
@@ -1733,7 +1979,9 @@
     "audioPath": "audio/TUM-TO-RAKHAN-HAAR-DAYAL-SA18.mp3",
     "audioSizeBytes": 64274787,
     "youtubeId": "8uq9Moa6LjE",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "तुम तउ राखनहार दइआल",
+    "titleRoman": "Tum To Raakhanhaar Dayal"
   },
   {
     "id": "e5790600-b0cd-4885-9c4d-f91c81756a91",
@@ -1747,7 +1995,9 @@
     "audioPath": "audio/D13SA18-10-Sat-Saach-Sri-Niwas-D13-final.mp3",
     "audioSizeBytes": 16343646,
     "youtubeId": "T8TfNjS0-7s",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "वाहिगुरू वाहिगुरू वाहि जीउ",
+    "titleRoman": "Vaheguru Vaheguru Vah Jio - Mool Mantar"
   },
   {
     "id": "3330696b-40ab-4593-854d-b1328aa841f5",
@@ -1761,7 +2011,9 @@
     "audioPath": "audio/SA03-0910-SA03-0910-Wade-Mere-Sahiba.mp3",
     "audioSizeBytes": 66059183,
     "youtubeId": "E7z0XXPlGqQ",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "वडे मेरे साहिबा",
+    "titleRoman": "Wade Mere Sahiba"
   },
   {
     "id": "577792c0-495d-4ac2-9d0f-e43b20570192",
@@ -1775,7 +2027,9 @@
     "audioPath": "audio/SA13-0506-SA13-0506-Wade-Mere-Sahiba.mp3",
     "audioSizeBytes": 86073576,
     "youtubeId": "QAUiSFU7678",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "वडे मेरे साहिबा - II",
+    "titleRoman": "Wade Mere Sahiba - II"
   },
   {
     "id": "4de655ab-3875-4f0a-b0b2-1b9a09660a89",
@@ -1789,13 +2043,15 @@
     "audioPath": "audio/SA10-0506-SA10-0506-Wadey-Mere-Sahiba.mp3",
     "audioSizeBytes": 85844953,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "वडे मेरे साहिबा - III",
+    "titleRoman": "Wade Mere Sahiba - III"
   },
   {
     "id": "c095fb02-5743-4b6c-877d-4280e6f3b1bb",
     "code": "SA10-0304",
     "title": "Wah Khasam Tu Wah - I",
-    "gurmukhiTitle": "ਵਾਹੁ ਖਸਮ ਤੂ ਵਾਹੁ  - I",
+    "gurmukhiTitle": "ਵਾਹੁ ਖਸਮ ਤੂ ਵਾਹੁ - I",
     "description": null,
     "authorId": "847d8a77-e5c0-47ce-bb38-232514c97a30",
     "categoryId": "e657c515-fdd5-48ba-b965-5673309758b5",
@@ -1803,7 +2059,9 @@
     "audioPath": "audio/Wah-khasam-tu-wah-SA10-0304.mp3",
     "audioSizeBytes": 89041087,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "वाहु खसम तू वाहु - I",
+    "titleRoman": "Wah Khasam Tu Wah - I"
   },
   {
     "id": "2e826281-6407-4f7c-9218-1aebc674e415",
@@ -1817,7 +2075,9 @@
     "audioPath": "audio/SA06-0606-Wah-Khasam-Tu-Wah-SA06--Prabh-Jeeo-Side-B.mp3",
     "audioSizeBytes": 45618343,
     "youtubeId": "ISBxeUBt5CE",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "वाहु खसम तू वाहु - II",
+    "titleRoman": "Wah Khasam Tu Wah - II"
   },
   {
     "id": "5570bae9-5f9f-4d0b-a242-9dbef1e35b78",
@@ -1831,7 +2091,9 @@
     "audioPath": "audio/SA16-0304-SA16-0304-Wah-kKasam-Tu-Wah---III.mp3",
     "audioSizeBytes": 70955993,
     "youtubeId": "0l0TPhqjYYk",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "वाहु खसम तू वाहु - III",
+    "titleRoman": "Wah Khasam Tu Wah - III"
   },
   {
     "id": "4b0036ea-2789-4f3b-b4ed-2e1b38a3d806",
@@ -1845,7 +2107,9 @@
     "audioPath": "audio/SA12-0506-SA12-0506-Wah-mere-saahib-wah.mp3",
     "audioSizeBytes": 87157763,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "वाहु मेरे साहिबा वाहु",
+    "titleRoman": "Wah Mere Sahiba Wah"
   },
   {
     "id": "283428b7-eb10-430d-9673-19abc6fef089",
@@ -1859,7 +2123,9 @@
     "audioPath": "audio/SA11-0708-SA11-0708-Wah-Mere-Sahiba-Wah.mp3",
     "audioSizeBytes": 85804829,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "वाहु मेरे साहिबा वाहु - II",
+    "titleRoman": "Wah Mere Sahiba Wah - II"
   },
   {
     "id": "ddfeb060-0635-4151-a2ae-a857ebfa0049",
@@ -1873,7 +2139,9 @@
     "audioPath": "audio/SA16-0102-SA16-0102-Wah-Mere-Sahiba-Wah.mp3",
     "audioSizeBytes": 87064140,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "वाहु मेरे साहिबा वाहु - III",
+    "titleRoman": "Wah Mere Sahiba Wah - III"
   },
   {
     "id": "3f79c9b0-3276-4add-b546-aa6487a22b27",
@@ -1887,7 +2155,9 @@
     "audioPath": "audio/SA09-0102-SA09-0102-Wah-Mere-Sahiba-Wah.mp3",
     "audioSizeBytes": 117214043,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "वाहु मेरे साहिबा वाहु - IV",
+    "titleRoman": "Wah Mere Sahiba Wah - IV"
   },
   {
     "id": "3b12cf37-2298-4fc4-8bab-e1faa028453e",
@@ -1901,7 +2171,9 @@
     "audioPath": "audio/Wah-Sirjanhaar-Wah-Paalanhar.mp3",
     "audioSizeBytes": 42561936,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "वाहु सिरजणहार वाहु पालणहार",
+    "titleRoman": "Wah Sirjanhaar Wah Paalanhar"
   },
   {
     "id": "4882e595-9a63-43de-b762-891c5ccc8038",
@@ -1915,7 +2187,9 @@
     "audioPath": "audio/SA16-1314-SA16-1314-Wah-Wah-Kartayan-Man-Nirmal-Howe.mp3",
     "audioSizeBytes": 53400871,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "वाहु वाहु करतिआ मनु निरमलु होवै",
+    "titleRoman": "Wah Wah Kartayan Man Nirmal Hoye"
   },
   {
     "id": "16312317-90ec-43de-9468-5bbca9deaa75",
@@ -1929,7 +2203,9 @@
     "audioPath": "audio/SA15-1010-Wah-Wah-Sifat-Salah-Hai-SA15-10.mp3",
     "audioSizeBytes": 41605935,
     "youtubeId": "fUjOswkpNsc",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "वाहु वाहु सिफति सलाह है",
+    "titleRoman": "Wah Wah Sifat Salah Hai"
   },
   {
     "id": "c6f10523-dc00-4c5e-9456-76ffa275d2a8",
@@ -1943,7 +2219,9 @@
     "audioPath": "audio/KA01-03--Satgur-Bachan-Kamawane.mp3",
     "audioSizeBytes": 22629752,
     "youtubeId": "l51GSPYMAs8",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "सतिगुर बचन कमावणे",
+    "titleRoman": "Satgur Bachan Kamavane"
   },
   {
     "id": "0beb7bc5-d11a-4639-acf1-c5c15bf825fb",
@@ -1957,7 +2235,9 @@
     "audioPath": "audio/KA09-0708-Ab-Na-Bhajas-Bhajas-Kab-Bhai-KA09-0708.mp3",
     "audioSizeBytes": 54658092,
     "youtubeId": "DQK3cWRJak4",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "अब न भजसि भजसि कब भाई",
+    "titleRoman": "Ab Na Bhajas Bhajas Kab Bhai"
   },
   {
     "id": "05048cc9-333c-4c79-9f22-50bbd09b4cce",
@@ -1971,7 +2251,9 @@
     "audioPath": "audio/KA03-0101-Antar-Meil-Lobh-Baho-Jhuthe---Excerpts-Man-Re-Thir-Raho-KA03.mp3",
     "audioSizeBytes": 26364635,
     "youtubeId": "PUpK6qZUIF4",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "अंतरि मैलु लोभ बहु झूठे",
+    "titleRoman": "Antar Meil Lobh Baho Jhuthe"
   },
   {
     "id": "a3589f03-46f0-4b3b-b28f-d16af3848003",
@@ -1985,7 +2267,9 @@
     "audioPath": "audio/Barambaar-Bar-Prabh-KA07-0-to-44-mts.mp3",
     "audioSizeBytes": 42026402,
     "youtubeId": "TnXpFqv46w",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "बारंबार बार प्रभु जपीऐ",
+    "titleRoman": "Barambaar Bar Prabh Japiye"
   },
   {
     "id": "c0a7d060-2f22-4580-af2b-74f88d0f0c46",
@@ -1999,7 +2283,9 @@
     "audioPath": "audio/KA08-0506-BEET-JEHEY-BEET-JEHEY-JANAM-AKAJ-RE-KA08.mp3",
     "audioSizeBytes": 57824423,
     "youtubeId": "IZn21_wO3UE",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "बीत जैहै बीत जैहै जनमु अकाजु रे",
+    "titleRoman": "Beet Jehey Beet Jehey Janam Akaj Re"
   },
   {
     "id": "84acbe4d-3e0c-4730-9c40-792af24a17eb",
@@ -2013,7 +2299,9 @@
     "audioPath": "audio/KA09-0304-KA09-0304-BEET-JEHEY-BEET-JEHEY-JANAM-AKAJ-RE.mp3",
     "audioSizeBytes": 57540757,
     "youtubeId": "vSFLhF0pwUU",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "बीत जैहै बीत जैहै जनमु अकाजु रे - II",
+    "titleRoman": "Beet Jehey Beet Jehey Janam Akaj Re - II"
   },
   {
     "id": "715ae246-b1e1-4db2-9517-bd3222d40b7d",
@@ -2027,7 +2315,9 @@
     "audioPath": "audio/KA08-1314-BHAI-RE-RAM-KAHO-CHiT-LAAYE-KA08.mp3",
     "audioSizeBytes": 54289034,
     "youtubeId": "2UrmTbzmZaQ",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "भाई रे रामु कहहु",
+    "titleRoman": "Bhai Re Ram Kaho"
   },
   {
     "id": "26286d7c-f944-4685-8133-08f06e6bc616",
@@ -2041,7 +2331,9 @@
     "audioPath": "audio/Bolo-Sach-Naam-Kartar-KA03.mp3",
     "audioSizeBytes": 74705087,
     "youtubeId": "ryEfBkvIfPc",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "बोलहु सचु नामु करतार",
+    "titleRoman": "Bolo Sach Naam Kartar"
   },
   {
     "id": "6f74033e-3201-4be7-9f7a-6072a38d13e0",
@@ -2055,7 +2347,9 @@
     "audioPath": "audio/CHHODO-CHHODO-RE-KA01.mp3",
     "audioSizeBytes": 83198307,
     "youtubeId": "JjhDZUPwjJY",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "छोडि छोडि रे बिखिआ के रसूआ",
+    "titleRoman": "Chhod Chhod Re Bikhia Ke Rasua"
   },
   {
     "id": "62cef657-ecc6-47ac-ae43-47dd98fc5102",
@@ -2069,7 +2363,9 @@
     "audioPath": "audio/Eanariye-Manara-Kahe-Kare-KA02.mp3",
     "audioSizeBytes": 86044191,
     "youtubeId": "KzJ3rebUt8k",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "इआनड़ीए मानड़ा काइ करेहि",
+    "titleRoman": "Eanariye Manara Kahe Kare"
   },
   {
     "id": "4ba8a5c6-5d27-4cd2-ae2c-5b4d20255be6",
@@ -2083,7 +2379,9 @@
     "audioPath": "audio/KA091111-E-man-merya-tu-sada-raho-KA09.mp3",
     "audioSizeBytes": 41286614,
     "youtubeId": "tVX_lTqbxo0",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "ए मन मेरिआ तू सदा रहु हरि नाले",
+    "titleRoman": "Eh Man Mereya Tu Sada Raho"
   },
   {
     "id": "3564e888-15b7-43c8-a308-02e3d9c409d8",
@@ -2097,7 +2395,9 @@
     "audioPath": "audio/Eh-Manorath-Mera-Prabh-KA07-11.mp3",
     "audioSizeBytes": 28609204,
     "youtubeId": "gEPMVxpX48k",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "प्रभ इहै मनोरथु मेरा",
+    "titleRoman": "Eh Manorath Mera Prabh"
   },
   {
     "id": "a91db4c2-a04c-46f3-8cb0-2780936f5add",
@@ -2111,7 +2411,9 @@
     "audioPath": "audio/Eko-naam-hukum-hai-KA09.mp3",
     "audioSizeBytes": 47840214,
     "youtubeId": "Dofz3jVbhk8",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "एको नामु हुकमु है नानक",
+    "titleRoman": "Eko Naam Hukam Hai Nanak"
   },
   {
     "id": "9b51b759-9791-4755-ba74-34a86c0166da",
@@ -2125,7 +2427,9 @@
     "audioPath": "audio/Man-Re-Samajh-Kavan-Mat-Laga-KA07.mp3",
     "audioSizeBytes": 51053902,
     "youtubeId": "PVAt4Y16gV0",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "मन रे समझु कवन मति लागा",
+    "titleRoman": "Extramarital Affairs and their Consequences - Man Re Samajh Kawan Mat Laaga"
   },
   {
     "id": "8fdc52b0-3f05-4e1f-b850-221f091124a5",
@@ -2139,7 +2443,9 @@
     "audioPath": "audio/KA08-1516-Eyon-Ratan-Janam-Ka-KA08.mp3",
     "audioSizeBytes": 54413876,
     "youtubeId": "qdZAjjgBBB4",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "इउ रतन जनम का होइ उधारु",
+    "titleRoman": "Eyon ratan janam ka hoye udhar"
   },
   {
     "id": "a4b7b9db-a02b-49b2-aab1-ed473cf42828",
@@ -2153,7 +2459,9 @@
     "audioPath": "audio/Ghar-bahar-Tera-bharwasa_1-KA08.mp3",
     "audioSizeBytes": 56674200,
     "youtubeId": "cAA2KdYKI7Y",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "घरि बाहरि तेरा भरवासा",
+    "titleRoman": "Ghar Bahar Tera Bharwasa"
   },
   {
     "id": "5976fbd8-c3ae-4b7f-80b9-4b4b5f6caa6f",
@@ -2167,7 +2475,9 @@
     "audioPath": "audio/Gobind-Ke-Gun-Gao-Sadho.mp3",
     "audioSizeBytes": 85766666,
     "youtubeId": "62-F9ysdE18",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "साधो गोबिंद के गुन गावउ",
+    "titleRoman": "Gobind Ke Gun Gao Sadho"
   },
   {
     "id": "7ff485cc-1bfa-4b35-91f0-0c850020cedb",
@@ -2181,7 +2491,9 @@
     "audioPath": "audio/Gobind-Milan-Ki-Eh-Teri-Bariya-KA9-12.mp3",
     "audioSizeBytes": 45678239,
     "youtubeId": "fRxs3IJ5ccA",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "गोबिंद मिलण की इह तेरी बरीआ",
+    "titleRoman": "Gobind Milan Ki Eh Teri Bariya"
   },
   {
     "id": "028d1358-c925-46f1-b730-f390f8a07ba4",
@@ -2195,7 +2507,9 @@
     "audioPath": "audio/KA03-0304-KA03-0304-Gobind-Milan-Ki-Eh-Teri-Baria.mp3",
     "audioSizeBytes": 86677945,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "गोबिंद मिलण की इह तेरी बरीआ - II",
+    "titleRoman": "Gobind Milan Ki Eh Teri Bariya - II"
   },
   {
     "id": "2881c111-fdf6-412a-a606-b209733d9bff",
@@ -2209,13 +2523,15 @@
     "audioPath": "audio/Gurbaani-Guarantees---Nanak-Aakhe-Re-Mana-KA04.mp3",
     "audioSizeBytes": 19139503,
     "youtubeId": "5sGMcg3TBEA",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "गुरबाणी दीआं गारंटीआ",
+    "titleRoman": "Guarantees by Gurbani"
   },
   {
     "id": "64f3c377-7119-48ef-aaee-1a5099fddbad",
     "code": "KA06-0102",
     "title": "Gur Nanak Ja Ko Bhaya Dayala",
-    "gurmukhiTitle": "ਗੁਰੁ  ਨਾਨਕ ਜਾ ਕਉ ਭਇਆ ਦਇਆਲਾ",
+    "gurmukhiTitle": "ਗੁਰੁ ਨਾਨਕ ਜਾ ਕਉ ਭਇਆ ਦਇਆਲਾ",
     "description": null,
     "authorId": "847d8a77-e5c0-47ce-bb38-232514c97a30",
     "categoryId": "7401e0c6-afb8-4581-9bf8-cfebdf9a3100",
@@ -2223,7 +2539,9 @@
     "audioPath": "audio/Gur-Nanak-Ja-Ko-Bhaya-Dayala-KA06.mp3",
     "audioSizeBytes": 103687421,
     "youtubeId": "z_urdC8gGFY",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "गुरु नानक जा कउ भइआ दइआला",
+    "titleRoman": "Gur Nanak Ja Ko Bhaya Dayala"
   },
   {
     "id": "b9ac473b-4171-4457-9133-6e4d6c6924e0",
@@ -2237,7 +2555,9 @@
     "audioPath": "audio/Gurcharani-Chitt-Lavo-Maai-KA05-0-to-38-mts.mp3",
     "audioSizeBytes": 36848306,
     "youtubeId": "oNCJS0MNzzw",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "गुर चरणी चितु लाईऐ",
+    "titleRoman": "Gurcharani Chitt Laiye Maai"
   },
   {
     "id": "4879024c-8e76-4c32-b422-0d6c9b6eea53",
@@ -2251,7 +2571,9 @@
     "audioPath": "audio/Hamare-Eke-Hari-Hari-KA10-11.mp3",
     "audioSizeBytes": 70756289,
     "youtubeId": "MB4ekIj3sv0",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "हमारै एकै हरी हरी",
+    "titleRoman": "Hamare Eke Hari Hari"
   },
   {
     "id": "09dc109b-967e-4e39-9190-2884d0961388",
@@ -2265,7 +2587,9 @@
     "audioPath": "audio/KA02-07m8-KA02-07m8-Har-Jio-Nimaniaa-Tu-Maan.mp3",
     "audioSizeBytes": 86502403,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "हरि जीउ निमाणिआ तूं माणु",
+    "titleRoman": "Har Jio Nimaniyaa Tu Maan"
   },
   {
     "id": "35e72684-7934-4b50-ba3d-46dbe87ea9af",
@@ -2279,7 +2603,9 @@
     "audioPath": "audio/Jaag-Le-Re-Mana-KA01.mp3",
     "audioSizeBytes": 71226830,
     "youtubeId": "cO0e04BxtAw",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "जाग लेहु रे मना जाग लेहु",
+    "titleRoman": "Jaag Leh Re Mana"
   },
   {
     "id": "ca6bb9cc-0ac1-4363-981e-03ef6e54ebdc",
@@ -2293,7 +2619,9 @@
     "audioPath": "audio/KA01-0506-KA01-0506-Japo-Ta-Eko-Naama.mp3",
     "audioSizeBytes": 78024519,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "जपहु त एको नामा",
+    "titleRoman": "Japo Ta Eko Nama"
   },
   {
     "id": "2706f664-9db3-44db-9a10-325bdaf41426",
@@ -2307,7 +2635,9 @@
     "audioPath": "audio/D18-JHUTHI-DEKHI-PREET-E56-D18-final_2.mp3",
     "audioSizeBytes": 73303124,
     "youtubeId": "y22uG0wjcqM",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "झूठी देखी प्रीति",
+    "titleRoman": "Jhuthi Dekhi Preet"
   },
   {
     "id": "48ab8a3e-8d39-430b-b737-67f4c4f0594b",
@@ -2321,7 +2651,9 @@
     "audioPath": "audio/KA07-0304-KA07-0304--Jhoothi-Dekhi-Preet-jagat-mein.mp3",
     "audioSizeBytes": 75213325,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "झूठी देखी प्रीति - II",
+    "titleRoman": "Jhuthi Dekhi Preet - II"
   },
   {
     "id": "162e321d-9b7f-43fd-8676-50d447ef00d3",
@@ -2335,7 +2667,9 @@
     "audioPath": "audio/JO-BIJE-SO-KHAYE-KA01.mp3",
     "audioSizeBytes": 75451852,
     "youtubeId": "F5TqU0rF28Y",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "जो बीजे सो खाइ - I",
+    "titleRoman": "Jo Beeje So Khaye - I"
   },
   {
     "id": "2022d6af-eb60-4947-8596-72d9122c859a",
@@ -2349,7 +2683,9 @@
     "audioPath": "audio/JO-BEEJE-SO-KHAYE---II-KA04.mp3",
     "audioSizeBytes": 87293889,
     "youtubeId": "rE-S38CnoKU",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "जो बीजे सो खाइ",
+    "titleRoman": "Jo Beeje So Khaye - II"
   },
   {
     "id": "dbf66b23-757c-4ad3-aa65-735cae65f31c",
@@ -2363,7 +2699,9 @@
     "audioPath": "audio/Jo-Simrai-So-Jiwai-KA08.mp3",
     "audioSizeBytes": 56123039,
     "youtubeId": "2D_v3B0lN7E",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "जो सिमरै सो जीवै",
+    "titleRoman": "Jo Simrai So Jiwai"
   },
   {
     "id": "76eaab87-81c6-4117-ae5d-e65e95f4d2e6",
@@ -2377,7 +2715,9 @@
     "audioPath": "audio/Kahe-Re-Ban-Khojan-Jahi-Vaheguru-Vaheguru-KA05-Gurcharani-38-to-84-mts.mp3",
     "audioSizeBytes": 44176512,
     "youtubeId": "nAYQY58FpTk",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "काहे रे बन खोजन जाई",
+    "titleRoman": "Kahe Re Ban Khojan Jahi"
   },
   {
     "id": "310f1332-a119-458e-8c92-8bdd64c35c6d",
@@ -2391,7 +2731,9 @@
     "audioPath": "audio/KA09-0506-KA09-0506-Kahe-Re-Man-Chitvey-Udham.mp3",
     "audioSizeBytes": 57919010,
     "youtubeId": "cdPtZngO0Is",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "काहे रे मन चितवहि उदमु",
+    "titleRoman": "Kahe Re Man Chitvey Udham"
   },
   {
     "id": "eab51cc0-5cf9-44a8-8c97-d23de2691bf4",
@@ -2405,7 +2747,9 @@
     "audioPath": "audio/Kin-Bidh-Kusal-Hot-Mere-Bhai-KA02-So-Sukh-Side-B.mp3",
     "audioSizeBytes": 42547597,
     "youtubeId": "GkeJxEdAnGU",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "किन बिधि कुसलु होत मेरे भाई",
+    "titleRoman": "Kin Bidh Kusal Haut Mere Bhai"
   },
   {
     "id": "02890045-ca98-4b0e-a828-d5a2d2eb733f",
@@ -2419,7 +2763,9 @@
     "audioPath": "audio/KA03-0910-KA03-0910-Kis-Bharwase-Bichare-Bhawan.mp3",
     "audioSizeBytes": 75784675,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "किसु भरवासै बिचरहि भवन",
+    "titleRoman": "Kis Bharwase Bichare Bhawan"
   },
   {
     "id": "69c10e95-4f21-4f37-a663-d1f9f470621f",
@@ -2433,7 +2779,9 @@
     "audioPath": "audio/KA09-1313-KA09-1313-Ko-Kahu-Ko-Nahi.mp3",
     "audioSizeBytes": 42535604,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "को काहू को नाही",
+    "titleRoman": "Ko Kahu Ko Nahi"
   },
   {
     "id": "029f3fb9-7f11-4fbd-8043-7ee2378c1dc3",
@@ -2447,7 +2795,9 @@
     "audioPath": "audio/KYA-MANGOO-KICH-THIR-NA-RAHAAYEE-KA08.mp3",
     "audioSizeBytes": 57392671,
     "youtubeId": "gdu8Y9W50AE",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "किआ मागउ किछु थिरु न रहाई",
+    "titleRoman": "Kya Mangu Kichh Thir Na Rahai"
   },
   {
     "id": "09d4858e-2f5c-45dd-9513-a76692c2d846",
@@ -2461,7 +2811,9 @@
     "audioPath": "audio/KA01-0910-KA01-0910-Kya-Mangu-Kichh-Thir-Na-Rahai.mp3",
     "audioSizeBytes": 88286542,
     "youtubeId": "OpoF0XX5l4o",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "किआ मागउ किछु थिरु न रहाई - II",
+    "titleRoman": "Kya Mangu Kichh Thir Na Rahai - II"
   },
   {
     "id": "58eb0c51-c0f4-4d4d-891d-bca2d4bb8718",
@@ -2475,7 +2827,9 @@
     "audioPath": "audio/KYA-THORARI-BAAT-GUMAN-KA03.mp3",
     "audioSizeBytes": 62434931,
     "youtubeId": "nCEYcLhfUY0",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "किआ थोड़ड़ी बात गुमानु",
+    "titleRoman": "Kya Thorari Baat Gumaan"
   },
   {
     "id": "419b8e38-180c-4c38-b221-545daeb1cec9",
@@ -2489,7 +2843,9 @@
     "audioPath": "audio/KA01-0304-KA01-0304-Kya-Thorari-Baat-Gumaan.mp3",
     "audioSizeBytes": 85828234,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "किआ थोड़ड़ी बात गुमानु - II",
+    "titleRoman": "Kya Thorari Baat Gumaan - II"
   },
   {
     "id": "b5b8455b-8f84-44f7-ba7e-235af02d8a2d",
@@ -2503,7 +2859,9 @@
     "audioPath": "audio/SA06-0708-KA06-0708-Man-Re-Samajh-Kawan-Mat-Laaga.mp3",
     "audioSizeBytes": 74613554,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "मन रे समझु कवन मति लागा",
+    "titleRoman": "Man Re Samajh Kavan Mat Laaga"
   },
   {
     "id": "df3ad412-03bb-47b7-b152-22cfdb487950",
@@ -2517,7 +2875,9 @@
     "audioPath": "audio/KA05-0910-Man-Re-Thir-Raho-KA05.mp3",
     "audioSizeBytes": 78285743,
     "youtubeId": "C6x8GHU-_jA",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "मन रे थिरु रहु - I",
+    "titleRoman": "Man Re Thir Raho - I"
   },
   {
     "id": "cdf02cf3-8344-483b-9e82-c4edd0e813fe",
@@ -2531,7 +2891,9 @@
     "audioPath": "audio/KA03-0102-KA03-0102-Man-Re-Thir-Raho---II.mp3",
     "audioSizeBytes": 86838860,
     "youtubeId": "PUpK6qZUIF4",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "मन रे थिरु रहु - II",
+    "titleRoman": "Man Re Thir Raho - II"
   },
   {
     "id": "beb507f9-0d49-46d3-924c-cd374024e87d",
@@ -2545,7 +2907,9 @@
     "audioPath": "audio/KA06-0910-KA06-0910-Man-Re-Thir-Raho.mp3",
     "audioSizeBytes": 70831859,
     "youtubeId": "F3jvITUmn2M",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "मन रे थिरु रहु - III",
+    "titleRoman": "Man Re Thir Raho - III"
   },
   {
     "id": "814d5781-b6a4-4a13-a5f6-a525d141c3ea",
@@ -2559,13 +2923,15 @@
     "audioPath": "audio/KA04-0708-KA04-0708-Man-Re-Thir-Raho.mp3",
     "audioSizeBytes": 87109697,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "मन रे थिरु रहु - IV",
+    "titleRoman": "Man Re Thir Raho - IV"
   },
   {
     "id": "fb424aa4-5c64-4798-9964-2f4c7453e525",
     "code": "KA06-0304",
     "title": "Mar Na Jahi Jina Bisarat Ram",
-    "gurmukhiTitle": "ਮਰਿ ਨਾ  ਜਾਹੀ  ਜਿਨਾ ਬਿਸਰਤ ਰਾਮ",
+    "gurmukhiTitle": "ਮਰਿ ਨਾ ਜਾਹੀ ਜਿਨਾ ਬਿਸਰਤ ਰਾਮ",
     "description": null,
     "authorId": "847d8a77-e5c0-47ce-bb38-232514c97a30",
     "categoryId": "7401e0c6-afb8-4581-9bf8-cfebdf9a3100",
@@ -2573,7 +2939,9 @@
     "audioPath": "audio/Mar-Na-Jahi-KA06.mp3",
     "audioSizeBytes": 86210539,
     "youtubeId": "oakeexHLcqk",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "मरि ना जाही जिना बिसरत राम",
+    "titleRoman": "Mar Na Jahi Jina Bisarat Ram"
   },
   {
     "id": "31df871e-1218-43d4-9c0d-fc934fbfb972",
@@ -2587,7 +2955,9 @@
     "audioPath": "audio/KA07-0708-KA07-0708-Moorh-Mugadh-Tera-Sangi-Kavan.mp3",
     "audioSizeBytes": 55377818,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "मूड़ मुगध तेरा संगी कवन",
+    "titleRoman": "Moorh Mugadh Tera Sangi Kawan"
   },
   {
     "id": "48bee1e4-72bc-4ee6-8fbf-5e0b0b0772f4",
@@ -2601,7 +2971,9 @@
     "audioPath": "audio/KA04-0304-0-65-Nanak-Aakhe-Re-Mana-KA04-0-to-65-mts.mp3",
     "audioSizeBytes": 63022292,
     "youtubeId": "H17iT54zgwk",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "नानकु आखै रे मना",
+    "titleRoman": "Nanak Aakhey Re Mana"
   },
   {
     "id": "364b8789-fa27-42dc-be1c-e366ef30bebe",
@@ -2615,7 +2987,9 @@
     "audioPath": "audio/KA04-0506-Prabh-Ju-Toh-Keh-Laaj-Hamari-NOD-KA04.mp3",
     "audioSizeBytes": 85977736,
     "youtubeId": "kKY6NSRcTPw",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "प्रभ जू तो कह लाज हमारी",
+    "titleRoman": "Prabh Ju To Kah Laaj Hamari"
   },
   {
     "id": "706f3cdf-348a-4c23-acc6-4e80011e4770",
@@ -2629,7 +3003,9 @@
     "audioPath": "audio/KA05-0506-KA05-0506-Prabh-Milbe-Ko-Preet-Man-Lagi.mp3",
     "audioSizeBytes": 85398572,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "प्रभ मिलबे कउ प्रीति मनि लागी",
+    "titleRoman": "Prabh Milbe Ko Preet Man Lagi"
   },
   {
     "id": "54638db3-964a-487b-9f12-64c9532567ef",
@@ -2643,7 +3019,9 @@
     "audioPath": "audio/Prani-Param-Purakh-Pag-Lago-KA07.mp3",
     "audioSizeBytes": 65614056,
     "youtubeId": "v6Xi89NLDOk",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "प्रानी परम पुरख पख लागो",
+    "titleRoman": "Prani Param Purakh Pag Lago"
   },
   {
     "id": "c4bb7a07-4b57-4ec4-b613-b2aedae74581",
@@ -2657,7 +3035,9 @@
     "audioPath": "audio/KA08-1718-KA08-1718-Pyare-Tu-Mero-Sukhdata.mp3",
     "audioSizeBytes": 45738843,
     "youtubeId": "ot0xNHMULuQ",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "पिआरे तू मेरो सुखदाता",
+    "titleRoman": "Pyare Tu Mero Sukhdata"
   },
   {
     "id": "d61ed218-e7f5-4f66-bb22-107b86982759",
@@ -2671,7 +3051,9 @@
     "audioPath": "audio/KA09-1414-KA09-1414-Pyare-Tu-Mero-Sukh-daata.mp3",
     "audioSizeBytes": 42566951,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "पिआरे तू मेरो सुखदाता - II",
+    "titleRoman": "Pyare Tu Mero Sukhdata - II"
   },
   {
     "id": "dca3e07d-4b93-42e7-9530-20e34888b9d5",
@@ -2685,7 +3067,9 @@
     "audioPath": "audio/KA06-1314-KA06-1314-Re-Nar-Eh-Sachi-Jeeye-Dhaar.mp3",
     "audioSizeBytes": 63193655,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "रे नर इह साची जीअ धारि",
+    "titleRoman": "Re Nar Eh Sachi Jeeye Dhaar"
   },
   {
     "id": "343da1a0-8e17-4bf1-9199-fc5f8370aaf5",
@@ -2699,7 +3083,9 @@
     "audioPath": "audio/SAHIB-MERA-MEHARBAAN-KA08.mp3",
     "audioSizeBytes": 59868662,
     "youtubeId": "wLNsmDuuJOY",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "साहिबु मेरा मिहरवानु",
+    "titleRoman": "Sahib Mera Meharwan"
   },
   {
     "id": "bd0deb71-68f7-4b15-be43-59a7e93b6cbf",
@@ -2713,7 +3099,9 @@
     "audioPath": "audio/KA03-0506-KA03-0506-Sahib-Mera-Meharvaan.mp3",
     "audioSizeBytes": 87648865,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "साहिबु मेरा मिहरवानु - II",
+    "titleRoman": "Sahib Mera Meharwan - II"
   },
   {
     "id": "a4873d58-ad83-4fa2-994d-6693200c9cdc",
@@ -2727,7 +3115,9 @@
     "audioPath": "audio/KA04-1112-So-Ghar-Sev-Jit-Udharai-Meet-KA04.mp3",
     "audioSizeBytes": 75596884,
     "youtubeId": "PGxdbtXIm7s",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "सो घरु सेवि जितु उधरहि मीत",
+    "titleRoman": "So Ghar Sev Jit Udharai Meet"
   },
   {
     "id": "bff68e67-f3ec-4a02-a791-aa50926add5c",
@@ -2741,7 +3131,9 @@
     "audioPath": "audio/KA02-09m10-KA02-09m10-So-Ghar-Sev-Jit-Udharai-Meet.mp3",
     "audioSizeBytes": 83873857,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "सो घरु सेवि जितु उधरहि मीत - II",
+    "titleRoman": "So Ghar Sev Jit Udharai Meet - II"
   },
   {
     "id": "f78bddc0-b8ec-4fed-9e1e-363447d43fe1",
@@ -2755,7 +3147,9 @@
     "audioPath": "audio/KA09-0102-Kis-Bharwase-Vichare-Bhawan-KA09-0102.mp3",
     "audioSizeBytes": 59100581,
     "youtubeId": "JvoFGJ5U4UM",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "सो घरु सेवि जितु उधरहि मीत - III",
+    "titleRoman": "So Ghar Sev Jit Udharai Meet - III"
   },
   {
     "id": "14ada527-3806-4d7f-8cac-d43df405a800",
@@ -2769,7 +3163,9 @@
     "audioPath": "audio/SO-SUKH-MO-KO-SANT-BATAVO-KA02.mp3",
     "audioSizeBytes": 43152930,
     "youtubeId": "Hpx0NjY0z7s",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "सो सुखु मो कउ संत बतावहु",
+    "titleRoman": "So Sukh Mo Kau Sant Batavo"
   },
   {
     "id": "7c887791-78e6-4430-9813-aadf213a1e7e",
@@ -2783,7 +3179,9 @@
     "audioPath": "audio/Suno-Sant-Pyare-KA05.mp3",
     "audioSizeBytes": 77530363,
     "youtubeId": "ViIngwiQmTI",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "सुनहु संत पिआरे",
+    "titleRoman": "Suno Sant Pyare"
   },
   {
     "id": "e91990d1-a214-4ccc-b5e1-35508615bb6b",
@@ -2797,7 +3195,9 @@
     "audioPath": "audio/KA02-1112-Tera-Koi-Na-Beli-KA02-11-12.mp3",
     "audioSizeBytes": 73390605,
     "youtubeId": "dR9ubJ-HKls",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "तेरा कोइ न बेली",
+    "titleRoman": "Tera Koi Na Beli"
   },
   {
     "id": "56345044-957f-4edd-8f9a-6400ba89f3af",
@@ -2811,7 +3211,9 @@
     "audioPath": "audio/KA05-0101-Tera-Koi-Na-Beli---Explanation-KA-05.mp3",
     "audioSizeBytes": 28432280,
     "youtubeId": "KAop6_26zUU",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "तेरा कोइ न बेली ( विआखिआ )",
+    "titleRoman": "Tera Koi Na Beli (Explanation)"
   },
   {
     "id": "d243e4f3-e1d1-4ba7-9444-cbd5be58c38f",
@@ -2825,7 +3227,9 @@
     "audioPath": "audio/KA05-0102-KA05-0102-Tera-Koi-Na-Beli.mp3",
     "audioSizeBytes": 87586589,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "तेरा कोइ न बेली - II",
+    "titleRoman": "Tera Koi Na Beli - II"
   },
   {
     "id": "dc4d0a9d-3052-49ff-b73a-5ea0550edf10",
@@ -2839,7 +3243,9 @@
     "audioPath": "audio/KA07-0101-KA07-0101-Tu-Kahe-Dole-Prania.mp3",
     "audioSizeBytes": 41392486,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "तूं काहे डोलहि प्राणीआ",
+    "titleRoman": "Tu Kahe Dole Prania"
   },
   {
     "id": "bab02084-839b-4169-9050-35ec0d205a82",
@@ -2853,7 +3259,9 @@
     "audioPath": "audio/Vaah-Vaah-Guru-Gobind-Singh-Aape-Gur-Chela.mp3",
     "audioSizeBytes": 65940901,
     "youtubeId": "h9mYvx8zioI",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "वाह वाह गुरू गोबिंद सिंघ",
+    "titleRoman": "Vaah Vaah Guru Gobind Singh Aape Gur Chela"
   },
   {
     "id": "7fbca831-4589-4897-8ea6-1d18c2a63e05",
@@ -2867,7 +3275,9 @@
     "audioPath": "audio/LEC-1-01-Purpose-of-Life.mp3",
     "audioSizeBytes": 70377409,
     "youtubeId": "pDE_CMOcv9Y",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "जीवन मनोरथ",
+    "titleRoman": "Jeewan Manorath - Purpose of Life"
   },
   {
     "id": "8c3935a0-aafa-4356-ab0f-ede6adca5a62",
@@ -2881,7 +3291,9 @@
     "audioPath": "audio/Naam-Ki-Hai-LEC01-02.mp3",
     "audioSizeBytes": 22325478,
     "youtubeId": "ynTIUrWdmxc",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "नाम की है ?",
+    "titleRoman": "Naam Kee Hai"
   },
   {
     "id": "36745688-ff8f-43f1-813d-4d6ef9c6978e",
@@ -2895,7 +3307,9 @@
     "audioPath": "audio/Haume-Kee-Hai-LEC01-02.mp3",
     "audioSizeBytes": 14319470,
     "youtubeId": "9Y85nSxlvcg",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "हउमै की है ?",
+    "titleRoman": "Haume Kee Hai"
   },
   {
     "id": "8a245fff-3a55-41a1-9e56-03d99c2b8dc0",
@@ -2909,7 +3323,9 @@
     "audioPath": "audio/Haume-Dur-Kiwein-Hove-LEC01-02.mp3",
     "audioSizeBytes": 21430627,
     "youtubeId": "2LRdJDC6v34",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "हउमै दूर किवें होवे ?",
+    "titleRoman": "Haume Dur Kiwein Hove"
   },
   {
     "id": "c7f639bf-406e-4814-8fd2-cd8beaf7ca52",
@@ -2923,7 +3339,9 @@
     "audioPath": "audio/LEC-1-03-Haume-Di-Nivirti-De-Sadhan.mp3",
     "audioSizeBytes": 70015039,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "हउमै दी निविरती दे साधन",
+    "titleRoman": "Haume Di Nivirti De Sadhan"
   },
   {
     "id": "5579298d-d748-48a4-95fb-0bca74d972dd",
@@ -2937,7 +3355,9 @@
     "audioPath": "audio/LEC1-4-30-E-Naam-Ras-LEC01-4-30-mts-onwards.mp3",
     "audioSizeBytes": 44392051,
     "youtubeId": "qSt5lWjUxdY",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "नाम रस",
+    "titleRoman": "Naam Ras"
   },
   {
     "id": "cd425650-5934-4cf3-bdfd-4ec9ee291f1b",
@@ -2951,7 +3371,9 @@
     "audioPath": "audio/Bina-Soche-Samajhe-0-to-45-mts-LEC01-05.mp3",
     "audioSizeBytes": 40742013,
     "youtubeId": "HqWKhch9jSM",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "बिना सोचे समझे पाठ",
+    "titleRoman": "Gurmat Vidhi - Bina Soche Samajhe Path"
   },
   {
     "id": "48d5f6c6-0faa-48f6-8c3b-b98031b4c503",
@@ -2965,7 +3387,9 @@
     "audioPath": "audio/Sewa-LEC01-05-43-to-52-mts.mp3",
     "audioSizeBytes": 8779003,
     "youtubeId": "MN6OFGbOg3Q",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "गुरमति विधी - सतिगुर की सेवा",
+    "titleRoman": "Gurmat Vidhi - Satgur Ki Sewa"
   },
   {
     "id": "01445e1b-b158-4b66-afd3-622447828d67",
@@ -2979,7 +3403,9 @@
     "audioPath": "audio/LC1-5-Vidhi-LEC01-05-52-mts-till-end.mp3",
     "audioSizeBytes": 10328505,
     "youtubeId": "tN1ZuuuEL8Q",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "गुरमति विधी",
+    "titleRoman": "Gurmat Vidhi"
   },
   {
     "id": "98b39203-6eb6-4d65-83ef-7245e5296cbe",
@@ -2993,7 +3419,9 @@
     "audioPath": "audio/LC-Vidhi_Japan-Gurmat-Vidhi-Naam-Japan-Di.mp3",
     "audioSizeBytes": 7297883,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "मन बच क्रम प्रभु एकु धिआए",
+    "titleRoman": "Gurmat Vidhi - Naam Japan Di"
   },
   {
     "id": "33e458e4-f13a-4f04-8d7e-940b5283fde2",
@@ -3007,7 +3435,9 @@
     "audioPath": "audio/LC1-7B-Jap-Simran-Dhyan-Pyar-7B.mp3",
     "audioSizeBytes": 4438915,
     "youtubeId": "5hofrHw8f9Y",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "जप - सिमरन - धिआन - प्रेम ?",
+    "titleRoman": "Jap Simran Dhyan Prem - Difference ?"
   },
   {
     "id": "c28d4dcf-0f9d-45f8-b9a3-4ac5b9c84884",
@@ -3021,13 +3451,15 @@
     "audioPath": "audio/LEC1-6-21-64-Simran-Wele-Dhyan-Kis-Te-LEC01-6-21-64-mts.mp3",
     "audioSizeBytes": 41477622,
     "youtubeId": "XFoK3GVUNIQ",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "सिमरन वेले धिआन किस ते रखणा है ?",
+    "titleRoman": "Simran Wele Dhyan Kis Te Rakhna Hai ?"
   },
   {
     "id": "a55d0635-ea0f-45fc-aef6-f39aa304478c",
     "code": "LEC1-6-64-E",
     "title": "06B. Gur Ki Murat Man Mein Dhyan - Clarification",
-    "gurmukhiTitle": "ਗੁਰ ਕੀ ਮੂਰਤਿ ਮਨ ਮਹਿ ਧਿਆਨੁ  - ਵਿਆਖਿਆ",
+    "gurmukhiTitle": "ਗੁਰ ਕੀ ਮੂਰਤਿ ਮਨ ਮਹਿ ਧਿਆਨੁ - ਵਿਆਖਿਆ",
     "description": "Continuation of \"Simran Wele Dhyan Kis Te Rakhna Hai\"",
     "authorId": "847d8a77-e5c0-47ce-bb38-232514c97a30",
     "categoryId": "73248660-8ca7-4f8a-b078-9768839fa285",
@@ -3035,7 +3467,9 @@
     "audioPath": "audio/LEC1-6-64-E-Gur-Ki-Murat-LEC01-06-64-onwards.mp3",
     "audioSizeBytes": 26294000,
     "youtubeId": "PL_Z6i2H1ck",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "गुर की मूरति मन महि धिआनु - विआखिआ",
+    "titleRoman": "Gur Ki Murat Man Mein Dhyan - Clarification"
   },
   {
     "id": "c69745fc-909c-4cb5-ab0c-642a81d151f8",
@@ -3049,13 +3483,15 @@
     "audioPath": "audio/LC1-7Ai-Guru-Kaun-Hai---Part-I---Guru-Nanak-Da-Guru-Kaun-Si-LEC-1-7A.mp3",
     "audioSizeBytes": 17890095,
     "youtubeId": "1Rr4UAQaz6g",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "गुरू नानक दा गुरू कौण सी",
+    "titleRoman": "Guru Nanak Da Guru Kaun Si"
   },
   {
     "id": "29377521-8c59-42e3-8073-d3717b1897d2",
     "code": "LC1-7Aii",
     "title": "07Aii. Guru Nanak Ne Sanu Kere Guru De Larh Laiya",
-    "gurmukhiTitle": "ਗੁਰੂ ਨਾਨਕ ਨੇ ਸਾਨੂ ਕੇੜੇ  ਗੁਰੂ ਦੇ ਲੜ ਲਾਇਆ",
+    "gurmukhiTitle": "ਗੁਰੂ ਨਾਨਕ ਨੇ ਸਾਨੂ ਕੇੜੇ ਗੁਰੂ ਦੇ ਲੜ ਲਾਇਆ",
     "description": "Continuation of 'Guru Nanak Da Guru Kaun Si'",
     "authorId": "847d8a77-e5c0-47ce-bb38-232514c97a30",
     "categoryId": "73248660-8ca7-4f8a-b078-9768839fa285",
@@ -3063,7 +3499,9 @@
     "audioPath": "audio/LC1-7Aii-Guru-Kaun-Hai---Part-II---Guru-Nanak-Ne-Sanu-Kere-Guru-De-Larh-Laya-Hai-LEC-1-7A.mp3",
     "audioSizeBytes": 19427767,
     "youtubeId": "xsuwR5go6I4",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "गुरू नानक ने सानू केड़े गुरू दे लड़ लाइआ",
+    "titleRoman": "Guru Nanak Ne Sanu Kere Guru De Larh Laiya"
   },
   {
     "id": "a9a54bcb-3aad-4790-bc62-cd439b9d4d36",
@@ -3077,7 +3515,9 @@
     "audioPath": "audio/LC1-7Aiii-Guru-Kaun-Hai---Part-III---Ki-Dehdhari-Guru-Di-Lorh-Hai-LEC--1-7A.mp3",
     "audioSizeBytes": 24777644,
     "youtubeId": "IsjT6yGkous",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "की देहधारी गुरू दी लोड़ है ?",
+    "titleRoman": "Kee Dehdhari Guru Di Lorh Hai ?"
   },
   {
     "id": "b8b8e6c8-9f44-404f-9c40-7e001c45342f",
@@ -3091,7 +3531,9 @@
     "audioPath": "audio/LC1-7B-Extr-Guru-Padh-De-Arth-LEC-01-7B.mp3",
     "audioSizeBytes": 14686720,
     "youtubeId": "sfbAV1d4MrI",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "'गुरू' पद दे अरथ",
+    "titleRoman": "Guru Padh De Arrh"
   },
   {
     "id": "2b01a170-92d7-4f39-b359-51896b8917f1",
@@ -3105,7 +3547,9 @@
     "audioPath": "audio/LC1-7B-Dhur-Dhur-Ki-Bani-Lec-01-7B.mp3",
     "audioSizeBytes": 18684160,
     "youtubeId": "nLJWQWLXTeI",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "धुर की बाणी",
+    "titleRoman": "Dhur Ki Bani"
   },
   {
     "id": "29a88635-4388-449f-aa08-a0e0c7f20c10",
@@ -3119,7 +3563,9 @@
     "audioPath": "audio/LC-Bani-Naam-Bani-Naam-Ik-Hai.mp3",
     "audioSizeBytes": 8364387,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "बाणी ते नाम इक्क है",
+    "titleRoman": "Bani Te Naam Ik Hai"
   },
   {
     "id": "fd1e27ef-5495-4a0c-86f2-5af368818816",
@@ -3133,7 +3579,9 @@
     "audioPath": "audio/LC-Idol-Guru-Shabad-Hai-Deh-Nahi.mp3",
     "audioSizeBytes": 16077742,
     "youtubeId": "dU1SJLZbrGI",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "गुरू शबद है देह नहीं",
+    "titleRoman": "Shabad Guru or Idol Worship ?"
   },
   {
     "id": "eb33692a-cc36-43e7-86fd-c94670c84332",
@@ -3147,7 +3595,9 @@
     "audioPath": "audio/KA05-07-Murti-Puja-Tasveer-Puja-Deh-Puja-KA05-07.mp3",
     "audioSizeBytes": 17476942,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "मूरती पूजा / तसवीर पूजा",
+    "titleRoman": "Murti Puja / Tasveer Puja"
   },
   {
     "id": "65d86760-1ecc-4be6-b0e0-fccafca89e40",
@@ -3161,7 +3611,9 @@
     "audioPath": "audio/LEC1-9-1-Naam-Bina-Fokat-Sab-Karma-PART-I-Lec-01-09.mp3",
     "audioSizeBytes": 41079016,
     "youtubeId": "wZ2jY09NLWw",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "नाम बिना फोकट सभि करमा - I",
+    "titleRoman": "Naam Bina Fokat Sab Karma - I"
   },
   {
     "id": "012ad2e9-c5fa-4b8b-b3a4-03e4fd3d8ccd",
@@ -3175,7 +3627,9 @@
     "audioPath": "audio/LEC1-9-2-Naam-Bina-Fokat-Sab-Karma-PART-II-Lec-01-09.mp3",
     "audioSizeBytes": 26266833,
     "youtubeId": "cJf6sID-XzI",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "नाम बिना फोकट सभि करमा - II",
+    "titleRoman": "Naam Bina Fokat Sab Karma - II"
   },
   {
     "id": "73af0391-4538-41b2-ae33-98560c6bcd84",
@@ -3189,7 +3643,9 @@
     "audioPath": "audio/LEC-2-10-Karma-Da-Lekha.mp3",
     "audioSizeBytes": 85090954,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "अणडिट्ठ दुनीआं",
+    "titleRoman": "Unseen World"
   },
   {
     "id": "54ead6ab-f89c-4bd4-82cc-6c26b82332ba",
@@ -3203,7 +3659,9 @@
     "audioPath": "audio/Bhai-Bin-Bhagat-Unseen-World-L2-Dharam-Raje.mp3",
     "audioSizeBytes": 45893360,
     "youtubeId": "5HSDfXbbspQ",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "भै बिनु भगति न होवई",
+    "titleRoman": "Bhei BinBhagat Na Hovai"
   },
   {
     "id": "f22c6bbd-1748-4c96-85b3-0c2d6ac59a5b",
@@ -3217,13 +3675,15 @@
     "audioPath": "audio/Karma-Da-Lekha-33-to-73-mts-LEC02-10.mp3",
     "audioSizeBytes": 38166967,
     "youtubeId": "VoC6X-4HDsg",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "करमां दा लेखा अते सज़ावां",
+    "titleRoman": "Karma Da Lekha Te Sajawaan"
   },
   {
     "id": "49ae2c2e-0b7c-40fc-86c7-3728dcfa7523",
     "code": "LEC-1111",
     "title": "11. Hukam Razai Kee Hai ?",
-    "gurmukhiTitle": "ਹੁਕਮਿ  ਰਜਾਈ ਕੀ ਹੈ ?",
+    "gurmukhiTitle": "ਹੁਕਮਿ ਰਜਾਈ ਕੀ ਹੈ ?",
     "description": null,
     "authorId": "847d8a77-e5c0-47ce-bb38-232514c97a30",
     "categoryId": "73248660-8ca7-4f8a-b078-9768839fa285",
@@ -3231,13 +3691,15 @@
     "audioPath": "audio/LEC-1111-Hukam-Razai-Kee-Hai-LEC-2.mp3",
     "audioSizeBytes": 47690585,
     "youtubeId": "lW3qcVx1DMA",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "हुकमि रजाई की है ?",
+    "titleRoman": "Hukam Razai Kee Hai ?"
   },
   {
     "id": "de978046-17dc-4404-831b-3731c8689df5",
     "code": "LEC2-12",
     "title": "12. Tirath Ishnan Nishfal Hai. Amritsar Kee Hai & Kithe Hai ? \"Ramdas Saroval Naate\" - Clarification",
-    "gurmukhiTitle": "ਤੀਰਥ ਇਸ਼ਨਾਨ ਨਿਸ਼ਫ਼ਲ ਹਨ। ਅੰਮ੍ਰਿਤਸਰ ਕੀ ਹੈ ਤੇ ਕਿੱਥੇ ਹੈ ? \"ਰਾਮਦਾਸ ਸਰੋਵਰਿ  ਨਾਤੇ\" - ਵਿਆਖਿਆ",
+    "gurmukhiTitle": "ਤੀਰਥ ਇਸ਼ਨਾਨ ਨਿਸ਼ਫ਼ਲ ਹਨ। ਅੰਮ੍ਰਿਤਸਰ ਕੀ ਹੈ ਤੇ ਕਿੱਥੇ ਹੈ ? \"ਰਾਮਦਾਸ ਸਰੋਵਰਿ ਨਾਤੇ\" - ਵਿਆਖਿਆ",
     "description": null,
     "authorId": "847d8a77-e5c0-47ce-bb38-232514c97a30",
     "categoryId": "73248660-8ca7-4f8a-b078-9768839fa285",
@@ -3245,7 +3707,9 @@
     "audioPath": "audio/LEC2-12-Tirath-Ishnaan-Extracted-LEC_12.mp3",
     "audioSizeBytes": 39269543,
     "youtubeId": "pq_Q-yh1VOs",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "तीरथ इशनान निशफ़ल हन। अंम्रितसर की है ते कित्थे है ? \"रामदास सरोवरि नाते\" - विआखिआ",
+    "titleRoman": "Tirath Ishnan Nishfal Hai. Amritsar Kee Hai & Kithe Hai ? \"Ramdas Saroval Naate\" - Clarification"
   },
   {
     "id": "0d9578ce-1305-4198-8ec8-705501eb404f",
@@ -3259,7 +3723,9 @@
     "audioPath": "audio/LEC2-14-I-Eh-Manua-Kiyon-Kar-Vas-Aawe-PART--I.mp3",
     "audioSizeBytes": 43365543,
     "youtubeId": "Glhtcs6S570",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "इहु मनूआ किउ करि वसि आवै - I",
+    "titleRoman": "How to Control the Mind - I"
   },
   {
     "id": "26668792-5a8d-4c83-865a-cd11c8083e43",
@@ -3273,7 +3739,9 @@
     "audioPath": "audio/LEC2-14-II-Eh-Manua-Kiyon-Kar-Vas-Aawe-PART--II.mp3",
     "audioSizeBytes": 42665044,
     "youtubeId": "7j8F8NcSxi8",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "इहु मनूआ किउ करि वसि आवै - II",
+    "titleRoman": "How to Control the Mind - II"
   },
   {
     "id": "e79ec950-fab6-4832-ae3b-d986fdbcfc0a",
@@ -3287,7 +3755,9 @@
     "audioPath": "audio/LEC2-17-0-16-LEC-2-17-Kee-Eh-Sikhi-Hai---Kewal-Ik-Dee-Tek.mp3",
     "audioSizeBytes": 16144280,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "की इह सिक्खी है ? 1- केवल इक्क दी टेक",
+    "titleRoman": "Kee Eh Sikhi Hai ? 1-Kewal Ik Dee Tek"
   },
   {
     "id": "e6d1cfef-c427-4db6-9bf9-f5f648b0222b",
@@ -3301,7 +3771,9 @@
     "audioPath": "audio/LEC2-17-16.50-32.36-LEC-2-17-Kee-Eh-Sikhi-Hai---Jaat-Paat.mp3",
     "audioSizeBytes": 15694137,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "की इह सिक्खी है ? 2-जात पात",
+    "titleRoman": "Kee Eh Sikhi Hai ? 2-Jaat Paat"
   },
   {
     "id": "79ef903e-e515-4255-8c74-015738491cd4",
@@ -3315,7 +3787,9 @@
     "audioPath": "audio/LEC2-17-46.43-79.52-LEC-2-17-Kee-Eh-Sikhi-Hai---Akhand-Paath.mp3",
     "audioSizeBytes": 32309687,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "की इह सिक्खी है ? 3-अखंड पाठ",
+    "titleRoman": "Kee Eh Sikhi Hai ? 3-Akhand Paath"
   },
   {
     "id": "b8c8b894-33fc-43c2-9f37-7cfd50518772",
@@ -3329,7 +3803,9 @@
     "audioPath": "audio/LEC2-17-79.52-86.37-LEC-2-17-Kee-Eh-Sikhi-Hai---Mala-Da-Jaap.mp3",
     "audioSizeBytes": 7077909,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "की इह सिक्खी है ? 4-माला दा जाप",
+    "titleRoman": "Kee Eh Sikhi Hai ? 3-Mala Da Jaap"
   },
   {
     "id": "c7aabef6-f7b1-43d1-87d0-bfb39f63867e",
@@ -3343,7 +3819,9 @@
     "audioPath": "audio/Gurbani-Kamauni-Hai-LEC02.mp3",
     "audioSizeBytes": 51149197,
     "youtubeId": "kRTFqdf166A",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "गुरबाणी कमाउणी है",
+    "titleRoman": "Gurbani Kamauni Hai"
   },
   {
     "id": "4095c5fb-e745-49f2-83d4-d0ee7e20038e",
@@ -3357,7 +3835,9 @@
     "audioPath": "audio/Karan-Karaavan--Aape-Aap-LEC2-19.mp3",
     "audioSizeBytes": 34224068,
     "youtubeId": "tapPlp6q0jw",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "करन करावन आपे आपि",
+    "titleRoman": "Karan Karaavan Aape Aap"
   },
   {
     "id": "c9464ef3-40e0-4252-8ce4-230158ea0bb9",
@@ -3371,7 +3851,9 @@
     "audioPath": "audio/Kya-Maangu-for-Excerpts-KA01.mp3",
     "audioSizeBytes": 23478755,
     "youtubeId": "OpoF0XX5l4o",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "रब्ब कोलों की मंगणा है ?",
+    "titleRoman": "What is to be requested from GOD ?"
   },
   {
     "id": "e4640694-0977-47e7-bb34-21bfaf2c2da5",
@@ -3385,7 +3867,9 @@
     "audioPath": "audio/LEC1-4-0-30-Waheguru-Gur-Mantr.mp3",
     "audioSizeBytes": 10904325,
     "youtubeId": "0KrTAIGGIQU",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "वाहिगुरू गुरमंत्र है ? वाहिगुरू दे अरथ (कीरतन दवारा - सिरफ़ यू टिऊब विच्च )",
+    "titleRoman": "Vaheguru Gurmantr Hai ? Meaning of Waheguru (only in youtube version)"
   },
   {
     "id": "9ed6849b-57d4-4573-87bd-ca3a6f6c3ad0",
@@ -3399,7 +3883,9 @@
     "audioPath": "audio/BSSA3-5A5B-BSSA3-05AB-Aad-Purakh-Kartaar.mp3",
     "audioSizeBytes": 91122105,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "आदि पुरख करतार",
+    "titleRoman": "Aad Purakh Kartaar"
   },
   {
     "id": "9e76b456-28d7-4305-8f6e-a7962ab59704",
@@ -3413,7 +3899,9 @@
     "audioPath": "audio/BSSA1-0910-BSSA1-0910-AGAM-AGOCHARA-TERA-ANT-NA-PAYA.mp3",
     "audioSizeBytes": 91723549,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "अगम अगोचरा तेरा अंतु न पाइआ",
+    "titleRoman": "Agam Agochara Tera At Na Paya"
   },
   {
     "id": "08b0ed92-4a46-4e3a-a95a-7570c32124c9",
@@ -3427,7 +3915,9 @@
     "audioPath": "audio/BSSA1-0102-BSSA1-0102-ALAKH-APAAR-AGAM-AGOCHAR-.mp3",
     "audioSizeBytes": 86660809,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "अलख अपार अगम अगोचर",
+    "titleRoman": "Alakh Apaar Agam Agochar"
   },
   {
     "id": "9a5dee0b-f027-48cb-95e3-4775639f1a82",
@@ -3441,7 +3931,9 @@
     "audioPath": "audio/BSSA1-0708-BSSA1-0708-AMUL-GUN-AMUL-VAPAR.mp3",
     "audioSizeBytes": 86890269,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "अमुल गुण अमुल वापार",
+    "titleRoman": "Amul Gun Amul Vapaar"
   },
   {
     "id": "d5bb19b7-1768-4b58-804f-d48c4f389d90",
@@ -3455,13 +3947,15 @@
     "audioPath": "audio/BSSA5-0708-BSSA5-0708-Bhav-Khandan-Dukh-Bhanjan-Suami.mp3",
     "audioSizeBytes": 86838860,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "भव खंडन दुख भंजन स्वामी",
+    "titleRoman": "Bhav Khandan Dukh Bhanjan Swami"
   },
   {
     "id": "cee3c670-f781-4c82-b95b-3af9667b36db",
     "code": "BSSA2-2A2B",
     "title": "Darpe Dharat Aakaas Nakhatra",
-    "gurmukhiTitle": "ਡਰਪੈ  ਧਰਤਿ ਅਕਾਸੁ ਨਖੱਤਰਾ",
+    "gurmukhiTitle": "ਡਰਪੈ ਧਰਤਿ ਅਕਾਸੁ ਨਖੱਤਰਾ",
     "description": null,
     "authorId": "4392a380-529c-496d-89f5-885ef1ef499c",
     "categoryId": "f1fe0ec6-0fd3-4d9e-8c85-f2c562e56d02",
@@ -3469,7 +3963,9 @@
     "audioPath": "audio/BSSA2-2A2B-BSSA2-02AB-Darpe-Dharat-Akaas-Nakhatra.mp3",
     "audioSizeBytes": 91919990,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "डरपै धरति अकासु नखत्तरा",
+    "titleRoman": "Darpe Dharat Aakaas Nakhatra"
   },
   {
     "id": "90866492-7b73-44e9-977f-0e4a39d3b726",
@@ -3483,7 +3979,9 @@
     "audioPath": "audio/BSSA6-1213-BSSA6-1213-Ek-Tuhi-Ek-Tuhi.mp3",
     "audioSizeBytes": 72833465,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "एक तुही एक तुही",
+    "titleRoman": "Ek Tuhi Ek Tuhi"
   },
   {
     "id": "a1dcacd7-6234-4c75-8cfd-1fdc58e8b8b1",
@@ -3497,7 +3995,9 @@
     "audioPath": "audio/BSSA2-5A5B-BSSA2-5AB-Kaaran-Karan-Kareem.mp3",
     "audioSizeBytes": 91943813,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "कारन करन करीम",
+    "titleRoman": "Kaaran Karan Kareem"
   },
   {
     "id": "a9e43665-dbbf-4e92-98f5-67f94271cbb9",
@@ -3511,7 +4011,9 @@
     "audioPath": "audio/BSSA3-4A4B-BSSA3-04AB-Kala-Upai-Dhari--JIN--Dharna.mp3",
     "audioSizeBytes": 88680388,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "कला उपाइ धरी जिनि धरणा",
+    "titleRoman": "Kala Upaai Dhari Jin Dharna"
   },
   {
     "id": "310fcc8a-4d32-4e87-95fe-87eb5280648c",
@@ -3525,7 +4027,9 @@
     "audioPath": "audio/BSSA1-0506-BSSA1-0506-KARAN-KARAVAN-KARNE-YOG-.mp3",
     "audioSizeBytes": 59283354,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "करन करावन करनै जोगु",
+    "titleRoman": "Karan Karaavan Karne Jog"
   },
   {
     "id": "5e6abe1d-1d97-4c6c-9361-6193ea46f213",
@@ -3539,7 +4043,9 @@
     "audioPath": "audio/BSSA4-0708-BSSA4-0708-Keemat-Kahan-Na-Jaee.mp3",
     "audioSizeBytes": 89726540,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "कीमति कहणु न जाइ",
+    "titleRoman": "Keemat Kahan Na Jaee"
   },
   {
     "id": "f91ed343-22d0-48b9-99e9-b7abd391c77b",
@@ -3553,7 +4059,9 @@
     "audioPath": "audio/BSSA3-6A6B-BSSA3-6AB-Kya-Gun-Tere-Saar-Samali.mp3",
     "audioSizeBytes": 79279232,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "किआ गुण तेरे सारि समाली",
+    "titleRoman": "Kya Gun Tere Saar Samali"
   },
   {
     "id": "51fc0a1f-6f3f-42c0-877e-e7304a975b11",
@@ -3567,7 +4075,9 @@
     "audioPath": "audio/BSSA6-0102-BSSA6-0102-Lal-Gopal-Dayal-Rangeele.mp3",
     "audioSizeBytes": 119060587,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "लाल गोपाल दइआल रंगीले",
+    "titleRoman": "Lal Gopal Dayal Rangeele"
   },
   {
     "id": "2991d0fa-3ebb-40e8-b81e-98c017f2f134",
@@ -3581,7 +4091,9 @@
     "audioPath": "audio/BSSA5-0506-BSSA5-0506-Madho-Hum-Aise-Tu-Aisa.mp3",
     "audioSizeBytes": 101852790,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "माधो हम ऐसे तू ऐसा",
+    "titleRoman": "Madho Hum Aise Tu Aisa"
   },
   {
     "id": "48a73ebf-9064-462d-97b3-933c9858fd53",
@@ -3595,7 +4107,9 @@
     "audioPath": "audio/BSSA3-2Am2Bm-BSSA3-02AmBm-Mohe-Anaath-Ki--Karo-Samaee.mp3",
     "audioSizeBytes": 87312408,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "मोहि अनाथ की करहु समाई",
+    "titleRoman": "Mohe Anaath Ki Karo Samaaee"
   },
   {
     "id": "684e9a43-17d4-4b6f-a85b-35ef31f9767f",
@@ -3609,7 +4123,9 @@
     "audioPath": "audio/BSSA1-0304-BSSA1-0304-MOOL-MANTAR-.mp3",
     "audioSizeBytes": 90924411,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "मूल मंतर -१",
+    "titleRoman": "Mool Mantar - I"
   },
   {
     "id": "d4f21033-f0b9-4ae6-b5f1-ea7352d291bc",
@@ -3623,7 +4139,9 @@
     "audioPath": "audio/BSSA5-0102-BS-SA5-0102-Mool-Mantar---II.mp3",
     "audioSizeBytes": 111104316,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "मूल मंतर - II",
+    "titleRoman": "Mool Mantar - II"
   },
   {
     "id": "0a7a1e22-7c8e-4178-a17a-a9011b90e68f",
@@ -3637,7 +4155,9 @@
     "audioPath": "audio/BSSA6-0506-BSSA6-0506-Aprampar-Parbrahm-Deva.mp3",
     "audioSizeBytes": 80174501,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "पारब्रहम अपरंपर देवा",
+    "titleRoman": "Parbrahm Aprampar Deva"
   },
   {
     "id": "b3855cec-4ab7-4508-ab31-8d92f12fd3e6",
@@ -3651,7 +4171,9 @@
     "audioPath": "audio/BSSA2-4A4B-BSSA2-04AB-Pooranma-Pooran-Prabh-Ek.mp3",
     "audioSizeBytes": 91567650,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "पूरनमा पूरन प्रभ एकु",
+    "titleRoman": "Pooranma Pooran Prabh Ek"
   },
   {
     "id": "c7a3cd7f-3b2c-442a-a7b1-03eb9b075081",
@@ -3665,7 +4187,9 @@
     "audioPath": "audio/BSSA5-0910-BSSA5-0910-Rakh-Leho-Hum-Te-Bigri.mp3",
     "audioSizeBytes": 63879526,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "राखि लेहु हम ते बिगरी",
+    "titleRoman": "Rakh Leho Hum Te Bigri"
   },
   {
     "id": "39346b19-013b-446b-b075-eb9f728b1d40",
@@ -3679,7 +4203,9 @@
     "audioPath": "audio/BSSA2-3A3B-BSSA2-03AB-RAKHO-Apni-Saran-Prabh.mp3",
     "audioSizeBytes": 75325756,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "राखहु अपनी सरणि प्रभ",
+    "titleRoman": "Rakho Apni Saran Prabh"
   },
   {
     "id": "156f2b70-655c-4060-ae2f-199d4f5541b8",
@@ -3693,7 +4219,9 @@
     "audioPath": "audio/BSSA2-1A1B-BSSA2-01AB-Sabh-Gobind-Hai-Sabh-Gobind-Hai.mp3",
     "audioSizeBytes": 104205064,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "सभु गोबिंदु है सभु गोबिंदु है",
+    "titleRoman": "Sabh Gobind Hai Sabh Gobind Hai"
   },
   {
     "id": "00e33de7-dc95-4b80-921a-328a9698659f",
@@ -3707,7 +4235,9 @@
     "audioPath": "audio/BSSA4-0304-BSSA4-0304-Sabh-Upar-Wade-Widona.mp3",
     "audioSizeBytes": 100213554,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "सभ ऊपरि वडे वडोना",
+    "titleRoman": "Sabh Upar Wade Wadona"
   },
   {
     "id": "46af4a02-e53b-44df-a12c-1ad433b77157",
@@ -3721,7 +4251,9 @@
     "audioPath": "audio/BSSA2-6A6B-BSSA2-06AB-So-Dar-Keha-So-Ghar-Keha.mp3",
     "audioSizeBytes": 91737341,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "सो दरु केहा सो घरु केहा",
+    "titleRoman": "So Dar Keha So Ghar Keha"
   },
   {
     "id": "5bef6363-7176-4792-bdc9-ce103cd7da76",
@@ -3735,7 +4267,9 @@
     "audioPath": "audio/BSSA4-0506-BSSA4-0506-So-Purakh-Niranjan-Har-Purakh-Niranjan.mp3",
     "audioSizeBytes": 88341005,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "सो पुरखु निरंजनु हरि पुरखु निरंजनु",
+    "titleRoman": "So Purakh Niranjan Har Purakh Niranjan"
   },
   {
     "id": "782435fa-fea6-42fc-b677-d8cbec7f75b4",
@@ -3749,7 +4283,9 @@
     "audioPath": "audio/BSSA6-070809-BSSA6-070809-Sunho-Benantia-Swami-Mere-Ram.mp3",
     "audioSizeBytes": 83368963,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "सुनहु बेनंतीआ सुआमी मेरे राम",
+    "titleRoman": "Sunho Benantia Swami Mere Ram"
   },
   {
     "id": "29e1033a-8566-4e38-b5e9-bac81f567861",
@@ -3763,7 +4299,9 @@
     "audioPath": "audio/BSSA4-0910-BSSA4-0910-Teri-Kimat-Kahe-Kaun.mp3",
     "audioSizeBytes": 87477083,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "तेरी कीमति कहै कउणु",
+    "titleRoman": "Teri Kimat Kahe Kaun"
   },
   {
     "id": "c21a616a-7b9b-4366-a1cb-d9e28ee28c57",
@@ -3777,7 +4315,9 @@
     "audioPath": "audio/BSSA3-1A1B-BSSA3-01AB-Tooti-Gadanhaar-Gopal.mp3",
     "audioSizeBytes": 75177799,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "टूटी गाडनहार गोपाल",
+    "titleRoman": "Tooti Gadanhaar Gopal"
   },
   {
     "id": "5392cd0a-6888-4b87-97e5-d8a7e8599f64",
@@ -3791,7 +4331,9 @@
     "audioPath": "audio/BSSA4-1112-BSSA4-1112-Tu-Sultan-Kahan-haun-Mia.mp3",
     "audioSizeBytes": 82518416,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "तू सुलतानु कहा हउ मीआ",
+    "titleRoman": "Tu Sultan Kaha Hau Mia"
   },
   {
     "id": "ace6ce25-71ed-40b2-a206-3f282c17e46f",
@@ -3805,7 +4347,9 @@
     "audioPath": "audio/BSSA6-0304-BSSA6-0304-Tudh-Roop-Na-Rekhya.mp3",
     "audioSizeBytes": 88109874,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "तुधु रूपु न रेखीआ",
+    "titleRoman": "Tudh Roop Na Rekhya"
   },
   {
     "id": "980864ea-c4e6-456e-8c34-cb74f9be2ef0",
@@ -3819,7 +4363,9 @@
     "audioPath": "audio/BSSA4-0102-BSSA4-0102-Tum-Daate-Thakur-Pritpalak.mp3",
     "audioSizeBytes": 96348685,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "तुम दाते ठाकुर प्रतिपालक",
+    "titleRoman": "Tum Daate Thakur Pratipalak"
   },
   {
     "id": "78212a7f-c803-44a0-ba96-58029d9f920a",
@@ -3833,7 +4379,9 @@
     "audioPath": "audio/BSSA1-1112-BSSA1-1112-TUM-SAMRATHA-KAARAN-KARA.mp3",
     "audioSizeBytes": 86828411,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "तुम समरथा कारन करन",
+    "titleRoman": "Tum Samratha Kaaran Karan"
   },
   {
     "id": "9c2544a2-4a16-45ca-bd3a-9fe0d1e5b025",
@@ -3847,7 +4395,9 @@
     "audioPath": "audio/BSSA3-3Am3Bm-BSSA3-03AmBm-Vemohtaja-Veparwaha.mp3",
     "audioSizeBytes": 87601217,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "वेमुहताजा वेपरवाहु",
+    "titleRoman": "Vemohtaja Veparwaha"
   },
   {
     "id": "714f12ea-cf18-496e-8d47-e888a1e24b0b",
@@ -3861,7 +4411,9 @@
     "audioPath": "audio/BSSA5-1112-BSSA5-1112-Bemohtaja-Beparwaha.mp3",
     "audioSizeBytes": 87606233,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "वेमुहताजा वेपरवाहु - II",
+    "titleRoman": "Vemohtaja Veparwaha - II"
   },
   {
     "id": "daa4f4bb-eb69-48e5-9c37-cfc6e0bcaf5d",
@@ -3875,7 +4427,9 @@
     "audioPath": "audio/BSSA6-1011-BSSA6-1011-Wadda-mera-Gobind.mp3",
     "audioSizeBytes": 76896865,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "वडा मेरा गोविंद",
+    "titleRoman": "Wadda Mera Gobind"
   },
   {
     "id": "4f6d1b25-d58f-46fb-a8db-efe84b4bcb04",
@@ -3889,7 +4443,9 @@
     "audioPath": "audio/BSSA5-0304-BSSA5-0304-Wade-Kiyan-Wadiaian.mp3",
     "audioSizeBytes": 91354909,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "वडे कीआ वडिआईआ",
+    "titleRoman": "Wade Kiyaan Wadiaian"
   },
   {
     "id": "534a9f44-9f3a-439c-a5a5-b740e35d025b",
@@ -3903,7 +4459,9 @@
     "audioPath": "audio/BSKA1-0708-Andin-Ram-Ke-Gun-Kahiye-BSKA1-0708.mp3",
     "audioSizeBytes": 83976675,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "अनदिनु राम के गुण कहीऐ",
+    "titleRoman": "Andin Ram Ke Gun Kahiye"
   },
   {
     "id": "d33f417f-c55f-4c50-a656-03659b4afbaa",
@@ -3917,7 +4475,9 @@
     "audioPath": "audio/BSKA2-0506-BSKA2-0506-Avan-Jana-Kyon-Rahe.mp3",
     "audioSizeBytes": 85364718,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "आवण जाणा किउ रहे",
+    "titleRoman": "Avan Jana Kyon Rahe"
   },
   {
     "id": "ce5ab3d7-6622-459d-b826-8b3e8ce2f927",
@@ -3931,7 +4491,9 @@
     "audioPath": "audio/BSKA3-0304-BSKA3-0304-BHAI-RE-GUR-BIN-GIAN-NA-HOYE.mp3",
     "audioSizeBytes": 91302664,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "भाई रे गुर बिनु गिआनु न होइ",
+    "titleRoman": "Bhai Re Gur Bin Gian Na Hoye"
   },
   {
     "id": "d8c21797-3c5d-4107-8960-b0e3e761f2f3",
@@ -3945,7 +4507,9 @@
     "audioPath": "audio/BSKA3-0910-BSKA3-0910--E-MAN-MEREA-TU-SADA-RAHO.mp3",
     "audioSizeBytes": 80881270,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "ए मन मेरिआ तू सदा रहु नाले",
+    "titleRoman": "Eh Man Merea Tu Sada Raho"
   },
   {
     "id": "194aa88a-8358-45a2-a587-7cee91feeedc",
@@ -3959,7 +4523,9 @@
     "audioPath": "audio/BSKA4-04v05v-BSKA4-045vn-EH-MAN-SUNDAR-APNA.mp3",
     "audioSizeBytes": 84594001,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "इहु मनु सुंदरि आपणा",
+    "titleRoman": "Eh Man Sundar Aapna"
   },
   {
     "id": "375f39d0-347a-4111-8adf-836fd9175ecc",
@@ -3973,7 +4539,9 @@
     "audioPath": "audio/BSKA2-0910-BSKA2-0910--Gur-Shabdi-Har-Eko-Jaan.mp3",
     "audioSizeBytes": 83676999,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "गुर सबदी हरि एको जाणु",
+    "titleRoman": "Gur Shabdi Har Eko Jaan"
   },
   {
     "id": "765b0b8a-89ca-4ace-b53a-1dcf59374e0d",
@@ -3987,7 +4555,9 @@
     "audioPath": "audio/BSKA1--0102--Har-Har-Naam-Japo-Man-Mere-BSKA1-0102.mp3",
     "audioSizeBytes": 84422638,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "हरि हरि नामु जपहु मन मेरे",
+    "titleRoman": "Har Har Naam Japo Man Mere"
   },
   {
     "id": "40bc86a5-1ed3-4c7c-9883-1951dd53b757",
@@ -4001,7 +4571,9 @@
     "audioPath": "audio/BSKA2-0304-BSKA2-0304-Har-Har-Nirmal-Dhiaye.mp3",
     "audioSizeBytes": 82431480,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "हरि हरि निरमलु धिआइ",
+    "titleRoman": "Har Har Nirmal Dhiaye"
   },
   {
     "id": "50b0fc53-5491-4577-b15c-1e03c2021bd7",
@@ -4015,7 +4587,9 @@
     "audioPath": "audio/BSKA3-0708-BSKA3-0708-HAR-JAS-RE-MANA-GAYE-LE.mp3",
     "audioSizeBytes": 76637312,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "हरि जसु रे मना गाइ लै",
+    "titleRoman": "Har Jas Re Mana Gaye Le"
   },
   {
     "id": "d6770ad8-19b3-463b-a791-9d8f965f2b46",
@@ -4029,7 +4603,9 @@
     "audioPath": "audio/BSKA4-10vn11vn-BSKA41011vn-HAR-KE-NAAM-BINA-JAG.mp3",
     "audioSizeBytes": 65372058,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "हरि के नाम बिना जगु धंधा",
+    "titleRoman": "Har Ke Naam Bina Jag Dhandha"
   },
   {
     "id": "050415d4-9760-4841-9535-7bfe02c88b7e",
@@ -4043,7 +4619,9 @@
     "audioPath": "audio/BSKA1-0910-Jeti-Samagri-Dekho-Re-Nar-BSKA1-0910.mp3",
     "audioSizeBytes": 70584845,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "जेती समग्री देखहु रे नर",
+    "titleRoman": "Jeti Samagri Dekho Re Nar"
   },
   {
     "id": "41cc14c8-9f59-409c-a7e8-59b32f2623f6",
@@ -4057,7 +4635,9 @@
     "audioPath": "audio/BSKA3-1112-BSKA3-1112--Kahe-nar-garbas-thori-baat.mp3",
     "audioSizeBytes": 68090465,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "कहा नर गरबसि थोरी बात",
+    "titleRoman": "Kaha Nar Garbas Thori Baat"
   },
   {
     "id": "be2deae3-addd-4bce-af08-41787e5731bf",
@@ -4071,7 +4651,9 @@
     "audioPath": "audio/BSKA1-03m-04m--Man-Haali-Kirsani-Karni-BSKA1-03m04m.mp3",
     "audioSizeBytes": 89275144,
     "youtubeId": "JpWctGOMn_E",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "मनु हाली किरसाणी करणी",
+    "titleRoman": "Man Haali Kirsani Karni"
   },
   {
     "id": "097cc825-8579-4086-9042-db0b63807aad",
@@ -4085,7 +4667,9 @@
     "audioPath": "audio/BSKA4-01v0203-BSKA4-1v23--MAN-PYAREYA-JIO.MP3",
     "audioSizeBytes": 91023049,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "मन पिआरिआ जीउ मित्रा",
+    "titleRoman": "Man Pyareya Jio Mitra"
   },
   {
     "id": "417c9367-9ca6-4977-9c00-3672af242d2b",
@@ -4099,7 +4683,9 @@
     "audioPath": "audio/BSKA3-0102-BSKA3-0102-Man-Re-Ram-Naam-Jas-Le.mp3",
     "audioSizeBytes": 84642066,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "मन रे राम नाम जसु लेइ",
+    "titleRoman": "Man Re Raam Naam Jas Le"
   },
   {
     "id": "336756e5-e578-4bed-875a-5b851f2a8f53",
@@ -4113,7 +4699,9 @@
     "audioPath": "audio/BSKA2-1112-BSKA2-1112--Meethe-Har-Gun-Gao.mp3",
     "audioSizeBytes": 72280505,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "मीठे हरि गुण गाउ",
+    "titleRoman": "Meethe Har Gun Gao"
   },
   {
     "id": "3612d45e-b035-43af-9243-60581aac9e7d",
@@ -4127,7 +4715,9 @@
     "audioPath": "audio/BSKA4-12vnt13vnt-BSKA4-1213vnt-MERE-MAN-EKAS-SION-CHIT.mp3",
     "audioSizeBytes": 57966239,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "मेरे मन एकस सिउ चितु लाइ",
+    "titleRoman": "Mere Man Ekas Sion Chit Lai"
   },
   {
     "id": "94e1efb9-9741-4266-976d-901b534e5c4d",
@@ -4141,7 +4731,9 @@
     "audioPath": "audio/BSKA1-0506-Mere-Man-Japiye-Har-Bhagwanta-BSKA1-0506.mp3",
     "audioSizeBytes": 80151513,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "मेरे मन जपीऐ हरि भगवंता",
+    "titleRoman": "Mere Man Japiye Har Bhagwanta"
   },
   {
     "id": "ab20cfc1-8e3d-442e-835f-b08feac59b33",
@@ -4155,7 +4747,9 @@
     "audioPath": "audio/BSKA2-0102-BSKA2-0102-Naam-Tero-Aarti.mp3",
     "audioSizeBytes": 83024564,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "नामु तेरो आरती मजनु मुरारे",
+    "titleRoman": "Naam Tero Aarti Majan Murare"
   },
   {
     "id": "770f2311-406e-45bb-948d-2ef752e722fa",
@@ -4169,7 +4763,9 @@
     "audioPath": "audio/BSKA1-1112-Pure-Gur-Ka-Sun-Updes-BSKA1-1112.mp3",
     "audioSizeBytes": 80136048,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "पूरे गुर क सुनि उपदेसु",
+    "titleRoman": "Pure Gur Ka Sun Updes"
   },
   {
     "id": "edc37128-d67d-49de-81ed-034ce4832e68",
@@ -4183,7 +4779,9 @@
     "audioPath": "audio/BSKA4-06v07v-BSKA4-67-vn-RAM-NAAM-GUN-GAYE---ii-.mp3",
     "audioSizeBytes": 83422461,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "राम नाम गुण गाइ लै मीता - II",
+    "titleRoman": "Raam Naam Gun Gaye - II"
   },
   {
     "id": "6d97eebc-f76c-4693-af25-d505d664910f",
@@ -4197,7 +4795,9 @@
     "audioPath": "audio/BSKA3-0506-BS-KA3-0506--RAM-NAM-GUN-GAYE-LE-RE-MITA.mp3",
     "audioSizeBytes": 85548620,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "राम नाम गुण गाइ लै मीता",
+    "titleRoman": "Raam Naam Gun Gaye Le Re Mita"
   },
   {
     "id": "0c3a2188-61c9-4301-9fce-20cb8ab4e398",
@@ -4211,7 +4811,9 @@
     "audioPath": "audio/BSKA2-0708-BSKA2-0708-Satgur-Bachan-Kamawane.mp3",
     "audioSizeBytes": 86497805,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "सतिगुर बचन कमावणे",
+    "titleRoman": "Satgur Bachan Kamavane"
   },
   {
     "id": "c8146f53-37a4-492a-a5a7-1413dd4e860b",
@@ -4225,7 +4827,9 @@
     "audioPath": "audio/BSKA4-08vn09vn-BSKA4-89vn-SOI-SACH-ARADHNA-BHAI.mp3",
     "audioSizeBytes": 79636587,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "सोई सचु अराधणा भाई",
+    "titleRoman": "Soi Sach Aradhana Bhai"
   },
   {
     "id": "e88cd145-aa3c-445d-b535-bb66d8cbb35d",
@@ -4239,7 +4843,9 @@
     "audioPath": "audio/BSLE-01-BSLE-01-DARGAHI-HUKUM.mp3",
     "audioSizeBytes": 42255073,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "दरगाही हुकम",
+    "titleRoman": "Dargahi Hukam"
   },
   {
     "id": "c97c16a0-f660-4dc6-829e-2b8dae1f0bd1",
@@ -4253,7 +4859,9 @@
     "audioPath": "audio/BSLE-02-BSLE-02-JAG-RACHNA.mp3",
     "audioSizeBytes": 49171043,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "जग रचना",
+    "titleRoman": "Jag Rachna"
   },
   {
     "id": "2833c371-4962-4544-aac2-8a89dfcabf10",
@@ -4267,7 +4875,9 @@
     "audioPath": "audio/BSLE-03-BSLE-03-JEEVAN-MANORATH.mp3",
     "audioSizeBytes": 45671053,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "जीवन मनोरथ",
+    "titleRoman": "Jeevan Manorath"
   },
   {
     "id": "65bf4794-0ef5-42f8-aa02-c305bd16e650",
@@ -4281,7 +4891,9 @@
     "audioPath": "audio/BSLE-04-BSLE-04-SATGURU--NISHANIYAN.mp3",
     "audioSizeBytes": 43118994,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "सतिगुरू निशानीआं",
+    "titleRoman": "Satguru Nishaniyan"
   },
   {
     "id": "a76f0a9f-a32f-4b0d-9064-9e3fc6a5cb16",
@@ -4295,7 +4907,9 @@
     "audioPath": "audio/BSLE-05-BSLE-05-NAAM-KI-HAI.mp3",
     "audioSizeBytes": 41970860,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "नाम की है",
+    "titleRoman": "Naam Ki Hai"
   },
   {
     "id": "39ae19bf-506d-4556-bb69-1732bbba6c87",
@@ -4309,7 +4923,9 @@
     "audioPath": "audio/BSLE-06-BSLE-06-HOMEY-KI-HAI.mp3",
     "audioSizeBytes": 45718700,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "हउमै की है",
+    "titleRoman": "Haume Ki Hai"
   },
   {
     "id": "3e82240e-3f7d-46d4-b117-3cc6edad775d",
@@ -4323,7 +4939,9 @@
     "audioPath": "audio/2616-BSLE-07m-NAAM-RAS.mp3",
     "audioSizeBytes": 36634258,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "नाम रस",
+    "titleRoman": "Naam Ras"
   },
   {
     "id": "ac385998-ed67-4c46-9ee7-348805a4b054",
@@ -4337,7 +4955,9 @@
     "audioPath": "audio/BSLE-08-BSLE-08-NAAM-ABHIYAS---GURMAT-VIDI.mp3",
     "audioSizeBytes": 42339082,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "नाम अभिआस",
+    "titleRoman": "Naam Abhiyas"
   },
   {
     "id": "73da2694-da0c-4d8e-aeec-6fa1b4cee56c",
@@ -4351,7 +4971,9 @@
     "audioPath": "audio/BSLE-09-BSLE-09-DHYAN-KIS-TE-JODNA-HAI.mp3",
     "audioSizeBytes": 34186788,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "नाम अभिआस धिआन किस ते जोड़ना है",
+    "titleRoman": "Dhyan Kis Te Jodna Hai"
   },
   {
     "id": "0f62fa89-4c43-44f3-b167-6816b2fe4b8d",
@@ -4365,7 +4987,9 @@
     "audioPath": "audio/BSLE-10-BSLE-10-NAAM-BINA-FOKUT-SABH-KARMA.mp3",
     "audioSizeBytes": 39522873,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "नाम बिना फोकट सभ करमा",
+    "titleRoman": "Naam Bina Fokat Sab Karma"
   },
   {
     "id": "e731fcec-e8d9-4745-a047-991fd4ff64bb",
@@ -4379,13 +5003,15 @@
     "audioPath": "audio/BSLE-11-BSLE-11-ANDITH-DUNIYA-KARMA.mp3",
     "audioSizeBytes": 41246955,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "अणडिट्ठ दुनीआं - करमा",
+    "titleRoman": "Andith Duniya - Karma"
   },
   {
     "id": "b4e43134-c802-4e9d-a4b1-40923b53e6ce",
     "code": "BSLE-12",
     "title": "12. Hukam Rajai Ki Hai",
-    "gurmukhiTitle": "ਹੁਕਮ ਰਜ਼ਾਈ  ਕੀ ਹੈ",
+    "gurmukhiTitle": "ਹੁਕਮ ਰਜ਼ਾਈ ਕੀ ਹੈ",
     "description": null,
     "authorId": "4392a380-529c-496d-89f5-885ef1ef499c",
     "categoryId": "28c6b826-30ed-48b1-9ed6-27f5df639436",
@@ -4393,7 +5019,9 @@
     "audioPath": "audio/BSLE-12-BSLE-12-HUKUAM-RAJAI-KI-HAI.mp3",
     "audioSizeBytes": 35115076,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "हुकम रज़ाई की है",
+    "titleRoman": "Hukam Rajai Ki Hai"
   },
   {
     "id": "70212b3f-497a-4456-a8b5-f6d6562733da",
@@ -4407,7 +5035,9 @@
     "audioPath": "audio/BSLE-13-BSLE-13-TEERTH-ISHNAN---AMRITSAR.mp3",
     "audioSizeBytes": 37986873,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "तीरथ इशनान",
+    "titleRoman": "Tirath Ishnan"
   },
   {
     "id": "4d5ccced-9cfd-4642-bdd3-d236ec97a130",
@@ -4421,7 +5051,9 @@
     "audioPath": "audio/BSLE-14-BSLE-14-EH-MANUA-KYON.mp3",
     "audioSizeBytes": 41066815,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "इहु मनूआ किउ करि वसि आवै",
+    "titleRoman": "Eh Manua Kyon Kar Vas Awe"
   },
   {
     "id": "b4e01f32-c210-4b90-9c2f-df02a2b63403",
@@ -4435,7 +5067,9 @@
     "audioPath": "audio/BSLE-15-BSLE-15-NAAM-BARAMBAR-SURAT-JOD.mp3",
     "audioSizeBytes": 27534968,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "नाम बारमबर सूरत जोड़ के",
+    "titleRoman": "Naam Barambaar Surat Jod Ke"
   },
   {
     "id": "d4a7ee8f-a938-4070-a36b-fc8fdded22d2",
@@ -4449,7 +5083,9 @@
     "audioPath": "audio/BSLE-16-BSLE-16-GURBANI-SIDHANT--TUTT-SAAR.mp3",
     "audioSizeBytes": 12578717,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "गुरबाणी सिधांत - तत्त सार",
+    "titleRoman": "Gurbani Sidhant - Summary"
   },
   {
     "id": "9aa096cd-5e10-45cc-8e25-bbe4ff82e84a",
@@ -4463,7 +5099,9 @@
     "audioPath": "audio/BSLE-17-BSLE-17-GURBANI-SIDHANT---KAVITA-VICH.mp3",
     "audioSizeBytes": 42382968,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "गुरबाणी सिधांत - कविता विच्च",
+    "titleRoman": "Gurbani Sidhant - in Poetry"
   },
   {
     "id": "cd200b2c-717e-4c96-b348-bd7e30914186",
@@ -4477,7 +5115,9 @@
     "audioPath": "audio/SS01-A-Ashtpadi-1.mp3",
     "audioSizeBytes": 32376618,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "आदि गुरए नमह",
+    "titleRoman": "Ashtapadi 01"
   },
   {
     "id": "d7cf9c8b-aaf9-44a4-a68e-1ba243625123",
@@ -4491,7 +5131,9 @@
     "audioPath": "audio/SS02-B-Ashtpadi-2.mp3",
     "audioSizeBytes": 30171047,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "दीन दरद दुख भंजना",
+    "titleRoman": "Ashtapadi 02"
   },
   {
     "id": "5df469e6-f10f-4a8e-855e-82e8feae217d",
@@ -4505,7 +5147,9 @@
     "audioPath": "audio/BSSS-03-C-Ashtpadi-3.mp3",
     "audioSizeBytes": 27643230,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "बहु सासत्र बहु सिम्रती",
+    "titleRoman": "Ashtapadi 03"
   },
   {
     "id": "fe9eb23d-10b6-4a3c-b786-3b292ff4095a",
@@ -4519,7 +5163,9 @@
     "audioPath": "audio/BSSS-04-D-Ashtpadi-4.mp3",
     "audioSizeBytes": 29865728,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "निरगुनीआर इआनिआ",
+    "titleRoman": "Ashtapadi 04"
   },
   {
     "id": "c3143d18-4b11-4fe2-9884-ab4a74fb7c03",
@@ -4533,7 +5179,9 @@
     "audioPath": "audio/BSSS-05-E-Ashtpadi-5.mp3",
     "audioSizeBytes": 28901496,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "देनहारु प्रभ छोडि कै",
+    "titleRoman": "Ashtapadi 05"
   },
   {
     "id": "86863cf6-62f6-44ed-8443-f1306e9e8fca",
@@ -4547,7 +5195,9 @@
     "audioPath": "audio/BSSS-06-F-Ashtpadi-6.mp3",
     "audioSizeBytes": 20657251,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "काम क्रोध अरु लोभ मोह",
+    "titleRoman": "Ashtapadi 06"
   },
   {
     "id": "affdb0eb-3824-4f9a-82f4-2871ad4e46b1",
@@ -4561,7 +5211,9 @@
     "audioPath": "audio/BSSS-07-G-Ashtpadi-7.mp3",
     "audioSizeBytes": 26405653,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "अगम अगाधि पारब्रहमु सोइ",
+    "titleRoman": "Ashtapadi 07"
   },
   {
     "id": "df9eb221-621f-4f5a-83db-e62b3860e0e1",
@@ -4575,7 +5227,9 @@
     "audioPath": "audio/BSSS-08-H-Ashtpadi-8.mp3",
     "audioSizeBytes": 24233310,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "मनि साचा मुखि साचा सोइ",
+    "titleRoman": "Ashtapadi 08"
   },
   {
     "id": "72d69866-8384-4900-bb2f-948b98115401",
@@ -4589,7 +5243,9 @@
     "audioPath": "audio/BSSS-09-I-Asthpadi-9.mp3",
     "audioSizeBytes": 30500817,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "उरि धरै जो अंतरि नामु",
+    "titleRoman": "Ashtapadi 09"
   },
   {
     "id": "adf8338b-d971-4a97-bbcd-8d8b20996afe",
@@ -4603,7 +5259,9 @@
     "audioPath": "audio/BSSS-10-J-Ashtpadi-10.mp3",
     "audioSizeBytes": 23990685,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "उसतति करहि अनेक जन",
+    "titleRoman": "Ashtapadi 10"
   },
   {
     "id": "9fce8de8-c41f-4824-841c-b702827b4e13",
@@ -4617,7 +5275,9 @@
     "audioPath": "audio/BSSS-11-K-Ashtpadi-11.mp3",
     "audioSizeBytes": 20740634,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "करण कारण प्रभु एकु है",
+    "titleRoman": "Ashtapadi 11"
   },
   {
     "id": "e5bfae42-fcdb-4f68-811b-74fd952ad68e",
@@ -4631,7 +5291,9 @@
     "audioPath": "audio/BSSS-12-L-Ashtpadi-12.mp3",
     "audioSizeBytes": 25574332,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "सुखी बसै मसकीनीआ",
+    "titleRoman": "Ashtapadi 12"
   },
   {
     "id": "96b2fbb5-9450-453a-ae9d-9b72bc56c34e",
@@ -4645,7 +5307,9 @@
     "audioPath": "audio/BSSS-13-M-Ashtpadi-13.mp3",
     "audioSizeBytes": 21847181,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "संत सरनि जो जनु परै",
+    "titleRoman": "Ashtapadi 13"
   },
   {
     "id": "ad493bd1-8181-46d1-a4dc-234426035cd2",
@@ -4659,7 +5323,9 @@
     "audioPath": "audio/BSSS-014-N-Ashtpadi-14.mp3",
     "audioSizeBytes": 27335403,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "तजहु सिआनप सुरि जनहु",
+    "titleRoman": "Ashtapadi 14"
   },
   {
     "id": "af0ca611-f58d-4186-ae1e-d37db9f6d3cc",
@@ -4673,7 +5339,9 @@
     "audioPath": "audio/BSSS-15-O-Ashtpadi-15.mp3",
     "audioSizeBytes": 30492667,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "सरब कला भरपूर प्रभ",
+    "titleRoman": "Ashtapadi 15"
   },
   {
     "id": "6896b0b1-f282-4b2b-9bb7-07c5d4f8741e",
@@ -4687,7 +5355,9 @@
     "audioPath": "audio/BSSS-16-P-Ashtpadi-16.mp3",
     "audioSizeBytes": 25111651,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "रूपु न रेख न रंगु किछू",
+    "titleRoman": "Ashtapadi 16"
   },
   {
     "id": "76affefa-d5ce-468a-af5a-4337a3de5442",
@@ -4701,7 +5371,9 @@
     "audioPath": "audio/BSSS-17-Q-Ashtpadi-17.mp3",
     "audioSizeBytes": 24015135,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "आदि सचु जुगादि सचु",
+    "titleRoman": "Ashtapadi 17"
   },
   {
     "id": "d52bc5c7-b421-49e4-bd59-e2ac2409e656",
@@ -4715,7 +5387,9 @@
     "audioPath": "audio/BSSS-18-R-Ashtpadi-18.mp3",
     "audioSizeBytes": 27887109,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "सति पुरखु जिनि जाणिआ",
+    "titleRoman": "Ashtapadi 18"
   },
   {
     "id": "be0a8a17-31f7-45b0-9345-e308e7eb7e52",
@@ -4729,7 +5403,9 @@
     "audioPath": "audio/BSSS-19-S-Ashtpadi-19.mp3",
     "audioSizeBytes": 27732255,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "साथि न चालै बिनु भजन",
+    "titleRoman": "Ashtapadi 19"
   },
   {
     "id": "36c52130-5d8a-49bf-a7ee-715eef015eb4",
@@ -4743,7 +5419,9 @@
     "audioPath": "audio/BSSS-20-T-Ashtpadi-20.mp3",
     "audioSizeBytes": 21120559,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "फिरत फिरत प्रभ आइआ",
+    "titleRoman": "Ashtapadi 20"
   },
   {
     "id": "4693caa8-7d20-46c4-a3a4-d81bb7b362cc",
@@ -4757,7 +5435,9 @@
     "audioPath": "audio/BSSS-021-U-Ashtpadi-21.mp3",
     "audioSizeBytes": 26129173,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "सरगुन निरगुन निरंकार",
+    "titleRoman": "Ashtapadi 21"
   },
   {
     "id": "5409779b-3962-4b70-8e80-b428eff6b537",
@@ -4771,7 +5451,9 @@
     "audioPath": "audio/BSSS-22-V-Ashtpadi-22.mp3",
     "audioSizeBytes": 20946897,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "जीअ जंत के ठाकुरा",
+    "titleRoman": "Ashtapadi 22"
   },
   {
     "id": "4ac378aa-58c7-49aa-a136-d4a2558dcc72",
@@ -4785,7 +5467,9 @@
     "audioPath": "audio/BSSS-23-W-Ashtpadi-23.mp3",
     "audioSizeBytes": 24056513,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "गिआन अंजनु गुरि दीआ",
+    "titleRoman": "Ashtapadi 23"
   },
   {
     "id": "135572a5-febb-4da9-ae7b-82a75093caef",
@@ -4799,13 +5483,15 @@
     "audioPath": "audio/BSSS-24-X-Ashtpadi-24.mp3",
     "audioSizeBytes": 35283106,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "पूरा प्रभु आराधिआ",
+    "titleRoman": "Ashtapadi 24"
   },
   {
     "id": "300b5627-5ef1-4a2f-a49f-f25a704a69ca",
     "code": "BSSA1-0102",
     "title": "Alakh Apaar Agam Agochar",
-    "gurmukhiTitle": null,
+    "gurmukhiTitle": "ਅਲਖ ਅਪਾਰ ਅਗਮ ਅਗੋਚਰ",
     "description": null,
     "authorId": null,
     "categoryId": null,
@@ -4813,7 +5499,9 @@
     "audioPath": "audio/BSSA1-0102-ALAKH-APAAR-AGAM-AGOCHAR.mp3",
     "audioSizeBytes": 86660809,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "अलख अपार अगम अगोचर",
+    "titleRoman": "Alakh Apaar Agam Agochar"
   },
   {
     "id": "caddc23d-6d34-4b0c-a5c9-5b22cc46d2fb",
@@ -4827,7 +5515,9 @@
     "audioPath": "audio/Bure-Bhale-Hum-Thaare---Saran-Pareo-Darbare-D10.mp3",
     "audioSizeBytes": 39759391,
     "youtubeId": "VSas07FV9vw",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "बुरे भले हम थारे",
+    "titleRoman": "Bure Bhale Hum Thaare - Saran Pareo Darbare"
   },
   {
     "id": "4320155e-f1ec-4950-9a88-152147928c42",
@@ -4841,7 +5531,9 @@
     "audioPath": "audio/Daya-Karo-Basaho--Mann-Aaye-SA17.mp3",
     "audioSizeBytes": 55778223,
     "youtubeId": "BN9_ore_Suk",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "दइआ करहु बसहु मनि आइ",
+    "titleRoman": "Daya Karo Basaho Man Aaye"
   },
   {
     "id": "5bfe076f-5db3-4732-b7b2-b0261fc59096",
@@ -4855,7 +5547,9 @@
     "audioPath": "audio/Dhur-Ki-Bani-Lec-01-7B.mp3",
     "audioSizeBytes": 18684160,
     "youtubeId": "nLJWQWLXTeI",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "धुर की बाणी",
+    "titleRoman": "Dhur Ki Bani (Excerpts from Lecture “Gurbani Guru Kiwein Hai ?” with transcriptions through you tube link)."
   },
   {
     "id": "049dbfb6-015a-42c4-aad2-79b8a27ad12a",
@@ -4869,7 +5563,9 @@
     "audioPath": "audio/Eh-Manua-Kiyon-Kar-Vas-Aawe-PART--I.mp3",
     "audioSizeBytes": 43365543,
     "youtubeId": "Glhtcs6S570",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "इहु मनूआ किउ करि वसि आवै - भाग पहिला",
+    "titleRoman": "Eh Manua Kyon Kar Vas Aawe PART - I (How to control the mind - Part I )"
   },
   {
     "id": "c8ebcd9a-db8d-43f1-8b2c-9e1bcaaf6aa0",
@@ -4883,7 +5579,9 @@
     "audioPath": "audio/Eh-Manua-Kiyon-Kar-Vas-Aawe-PART--II.mp3",
     "audioSizeBytes": 42665044,
     "youtubeId": "7j8F8NcSxi8",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "इहु मनूआ किउ करि वसि आवै - भाग दूजा",
+    "titleRoman": "Eh Manua Kyon Kar Vas Aawe PART II (How to control the mind PART II )"
   },
   {
     "id": "81562858-c080-4f1c-bffa-bbb7c759fb8a",
@@ -4897,7 +5595,9 @@
     "audioPath": "audio/Gur-Ki-Murat-LEC01-06-64-onwards.mp3",
     "audioSizeBytes": 26294000,
     "youtubeId": "PL_Z6i2H1ck",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "गुर की मूरति मन महि धिआनु - विआखिआ",
+    "titleRoman": "Gur Ki Murat Man Mein Dhyan - Explanation - (Excerpts from \"Simran Wele Dhyan Kis Utte Jodna Chahida Hai\" with transcription through youtube link)."
   },
   {
     "id": "25a38335-b415-449f-b709-a6b3d1d8880a",
@@ -4911,7 +5611,9 @@
     "audioPath": "audio/LEC-1-07B-Gurbani-Guru-Kiwein-Hai.mp3",
     "audioSizeBytes": 68148143,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "गुरबाणी गुरू किवें है",
+    "titleRoman": "Gurbani Guru Kiwein Hai"
   },
   {
     "id": "629c6e59-2942-4f4f-922c-22cec9b5be82",
@@ -4925,7 +5627,9 @@
     "audioPath": "audio/Vidhi-LEC01-05-52-mts-till-end.mp3",
     "audioSizeBytes": 10328505,
     "youtubeId": "tN1ZuuuEL8Q",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "गुरमति विधी की है नाम जपण दी ?",
+    "titleRoman": "Gurmat Vidhi Ki Hai - Naam Japan DI ?"
   },
   {
     "id": "83db1c03-e6c7-45ba-9dcc-2bc8615a0336",
@@ -4939,7 +5643,9 @@
     "audioPath": "audio/LEC-1-07A-Guru-Nanak-Dev-Ji-Da-Guru-Kaun-Si.mp3",
     "audioSizeBytes": 77272900,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "गुरू कौण है ?",
+    "titleRoman": "Guru Kaun Hai ?"
   },
   {
     "id": "7b7b310d-5c16-40e1-9f44-c8cf03d04e04",
@@ -4953,7 +5659,9 @@
     "audioPath": "audio/Guru-Kaun-Hai---Part-I---Guru-Nanak-Da-Guru-Kaun-Si-LEC-1-7A.mp3",
     "audioSizeBytes": 17890095,
     "youtubeId": "1Rr4UAQaz6g",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "गुरू नानक देव जी दा गुरू कौण सी ?",
+    "titleRoman": "Guru Nanak Dev Ji Da Guru Kaun Si ? (Excerpts from Lecture “Guru Kaun Hai ?” with transcriptions through you tube link."
   },
   {
     "id": "34c073b5-9c57-4244-b71e-14db97283c5f",
@@ -4967,7 +5675,9 @@
     "audioPath": "audio/Guru-Kaun-Hai---Part-II---Guru-Nanak-Ne-Sanu-Kere-Guru-De-Larh-Laya-Hai-LEC-1-7A.mp3",
     "audioSizeBytes": 19427767,
     "youtubeId": "xsuwR5go6I4",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "गुरू नानक ने सानू केड़े गुरू दे लड़ लाइआ है",
+    "titleRoman": "Guru Nanak Ne Sanu Kere Guru De Larh Laya Hai (Excerpts from Lecture “Guru Kaun Hai ?” with transcriptions through you tube link."
   },
   {
     "id": "7ca827c5-a14e-437d-9dfc-b6d7f40f9b0a",
@@ -4981,7 +5691,9 @@
     "audioPath": "audio/Guru-Padh-De-Arth-LEC-01-7B.mp3",
     "audioSizeBytes": 14686720,
     "youtubeId": "sfbAV1d4MrI",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "'गुरू' पद दे अरथ",
+    "titleRoman": "Guru Padh De Arth (Excerpts from Lecture “Gurbani Guru Kiwein Hai ?” with transcriptions through you tube link)."
   },
   {
     "id": "11a8e8e8-5cbb-42bb-aa3f-662f7b69b9ba",
@@ -4995,7 +5707,9 @@
     "audioPath": "audio/Hukam-Razai-Kee-Hai-LEC-2.mp3",
     "audioSizeBytes": 47690585,
     "youtubeId": "lW3qcVx1DMA",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "हुकमि रजाई की है ?",
+    "titleRoman": "Hukam Razai Kee Hai ?"
   },
   {
     "id": "183e137f-c19b-4984-ad6b-2dc8c99ee827",
@@ -5009,7 +5723,9 @@
     "audioPath": "audio/Jap-Simran-Dhyan-Pyar-7B.mp3",
     "audioSizeBytes": 4438915,
     "youtubeId": "5hofrHw8f9Y",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "जप ! सिमरन !! धिआन !!! प्रेम !!!!",
+    "titleRoman": "Jap ! Simran !! Dhyan !!! Prem !!!! (Excerpts from Lecture “Gurbani Guru Kiwein Hai ?” with transcriptions through you tube link)."
   },
   {
     "id": "8d6b322a-b7d8-4c5e-a8e1-d2f7c33b81c3",
@@ -5023,7 +5739,9 @@
     "audioPath": "audio/Guru-Kaun-Hai---Part-III---Ki-Dehdhari-Guru-Di-Lorh-Hai-LEC--1-7A.mp3",
     "audioSizeBytes": 24777644,
     "youtubeId": "IsjT6yGkous",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "की देहधारी गुरू दी लोड़ है ?",
+    "titleRoman": "Kee Dehdhari Guru Di Lorh Hai ? (Excerpts from Lecture “Guru Kaun Hai ?” with transcriptions through you tube link)."
   },
   {
     "id": "8e460f55-a8dc-4803-b03d-76f2cc21fc4c",
@@ -5037,7 +5755,9 @@
     "audioPath": "audio/LEC-1-05-Naam-Abhyaas-di-Gurmat-Vidhi.mp3",
     "audioSizeBytes": 62974098,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "नाम अभिआस दी गुरमति विधी",
+    "titleRoman": "Naam Abhyaas Di Gurmat Vidhi"
   },
   {
     "id": "2bc0a713-da03-4968-8f03-3c5f74138a8d",
@@ -5051,7 +5771,9 @@
     "audioPath": "audio/Naam-Bina-Fokat-Sab-Karma-PART-I-Lec-01-09.mp3",
     "audioSizeBytes": 41079016,
     "youtubeId": "wZ2jY09NLWw",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "नाम बिना फोकट सभि करमा ( भाग पहिला )",
+    "titleRoman": "Naam Bina Fokat Sab Karma - PART - I"
   },
   {
     "id": "18dddf4e-09d2-4c9f-bbaf-ca4d15d06b6b",
@@ -5065,7 +5787,9 @@
     "audioPath": "audio/Naam-Bina-Fokat-Sab-Karma-PART-II-Lec-01-09.mp3",
     "audioSizeBytes": 26266833,
     "youtubeId": "cJf6sID-XzI",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "नाम बिना फोकट सभि करम ( भाग दूजा )",
+    "titleRoman": "Naam Bina Fokat Sab Karma - PART - II ( Continuation of PART - I )"
   },
   {
     "id": "3e037ad2-2611-434b-a63a-de7e386c5d19",
@@ -5079,7 +5803,9 @@
     "audioPath": "audio/LEC-1-02-Naam-Kee-Hai-te-Kiwein-Prakat-Hunda-Hai.mp3",
     "audioSizeBytes": 82866576,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "नाम की है ते किवें प्रकट हुंदा है ?",
+    "titleRoman": "Naam Kee Hai te Kiwein Prakat Hunda Hai"
   },
   {
     "id": "b5198481-1787-488a-a4a8-37d543ef8d56",
@@ -5093,7 +5819,9 @@
     "audioPath": "audio/LEC-1-04-Naam-Ras-Di-Prapati.mp3",
     "audioSizeBytes": 72958853,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "नाम रस दी प्रापती",
+    "titleRoman": "Naam Ras Di Prapati"
   },
   {
     "id": "38a6907a-bcfa-4b14-803f-73997e9c4212",
@@ -5107,7 +5835,9 @@
     "audioPath": "audio/Prabh-Ju-Toh-Keh-Laaj-Hamari.mp3",
     "audioSizeBytes": 86045027,
     "youtubeId": "kKY6NSRcTPw",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "प्रभ जू तो कह लाज हमारी",
+    "titleRoman": "Prabh Ju Toh Keh Laaj Hamari"
   },
   {
     "id": "53c71e8c-63e3-4798-aadf-ad4e2d6dec64",
@@ -5121,7 +5851,9 @@
     "audioPath": "audio/RAAKH-LEHO-HUM-TE-BIGRI-SA14.mp3",
     "audioSizeBytes": 56300254,
     "youtubeId": "eI-NGAaUb8c",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "राखि लेहु हम ते बिगरी ॥",
+    "titleRoman": "Raakh Leho Hum Te Bigri"
   },
   {
     "id": "db2e1b48-e843-4c16-a9cf-846b2823e0a3",
@@ -5135,7 +5867,9 @@
     "audioPath": "audio/Sahib-Mera-Eko-Hai-SA17.mp3",
     "audioSizeBytes": 52324080,
     "youtubeId": "tc91Zb2viB0",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "साहिबु मेरा एको है - I",
+    "titleRoman": "Sahib Mera Eko Hai - I"
   },
   {
     "id": "55f82e62-6e04-4ed0-a0ad-f2eee27c8ca7",
@@ -5149,7 +5883,9 @@
     "audioPath": "audio/Simran-Wele-Dhyan-Kis-Te-LEC01-6-21-64-mts.mp3",
     "audioSizeBytes": 41477622,
     "youtubeId": "XFoK3GVUNIQ",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "सिमरन वेले धिआन किस उते ?",
+    "titleRoman": "Simran Wele Dhyan Kis Utte ? - (Excerpts from \"Simran Wele Dhyan Kis Utte Jodna Chahida Hai\" with transcription through youtube link)."
   },
   {
     "id": "234694f1-70d2-483d-a54d-6f92de15c74d",
@@ -5163,7 +5899,9 @@
     "audioPath": "audio/LEC-1-06-Simran-Wele-Dhyan.mp3",
     "audioSizeBytes": 86800408,
     "youtubeId": null,
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "सिमरन वेले धिआन किस उते जोड़ना चाहीदा है ?",
+    "titleRoman": "Simran Wele Dhyan Kis Utte Jodna Chahida Hai ?"
   },
   {
     "id": "a801866c-0ef5-4863-9643-5b84c282081e",
@@ -5177,7 +5915,9 @@
     "audioPath": "audio/Tirath-Ishnaan-Extracted-LEC_12.mp3",
     "audioSizeBytes": 39269543,
     "youtubeId": "pq_Q-yh1VOs",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "तीरथ इशनान - अंम्रितसर की है ते कित्थे है ?",
+    "titleRoman": "Tirath Ishnaan Nishfal Han - Amritsar Kee Hai aur Kithe Hai ?"
   },
   {
     "id": "cb5232f1-8efd-4535-961a-db8b9d6d1277",
@@ -5191,6 +5931,8 @@
     "audioPath": "audio/Wah-Khasam-Tu-Wah-SA06--Prabh-Jeeo-Side-B.mp3",
     "audioSizeBytes": 45618343,
     "youtubeId": "ISBxeUBt5CE",
-    "visibility": "public"
+    "visibility": "public",
+    "titleHi": "वाहु खसम तू वाहु",
+    "titleRoman": "Wah Khasam Tu Wah"
   }
 ]

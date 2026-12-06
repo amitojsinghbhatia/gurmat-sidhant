@@ -17,7 +17,7 @@ Inspection of the v1 stylesheets (`app.component.scss`, `content.component.scss`
 - **Canonical Combining Mark Order & Vowel Composition:** Normalizes visual-order sequences (`qMU` / `sz{` -> `ਤੂੰ`, `;wz[do` -> `ਸਮੁੰਦਰ`, `EZ[e` -> `ਥੁੱਕ`, `d?±F` -> `ਦ੍ਵੈਸ਼`), preserves legitimate Gurbani dual matras (`guoibMd` -> `ਗੁੋਬਿੰਦ`), and composes vowel-bearers (`ਆ, ਇ, ਈ, ਉ, ਊ, ਏ, ਐ, ਓ, ਔ`) while preserving Gurbani `ਕਉ` / `ਹਉਮੈ` / `ਰਹਾਉ`.
 - **Remnant Verifier (`verify.py`):** Flags unconverted ASCII letters inside Gurmukhi runs, stray legacy symbol remnants, orphan combining marks, uncomposed vowel sequences, and misordered combining marks.
 
-## Running Tests & Conversion
+## Running Tests, Chapter Conversion & Kirtan Enrichment
 
 ```bash
 # Run unit & integration tests (stdlib unittest — matches CI workflow)
@@ -26,9 +26,14 @@ python3 -m unittest discover -s tools/gurmukhi -p "test_*.py" -v
 # Or run via pytest
 pytest tools/gurmukhi -v
 
-# Re-generate src/content/{pa,hi,proofread} from read-only v1 sources
+# Re-generate src/content/{pa,hi} (with ਅੰਗ/अंग citations, Hindi pangti breaks, and । dandas)
 python3 tools/gurmukhi/convert_chapters.py \
   --books-dir /path/to/kirtan-app/src/assets/books \
   --home-html /path/to/kirtan-app/src/app/home/home.component.html \
   --out-content src/content
+
+# Deterministically enrich src/data/{authors,categories,recordings}.json & review-needed.json
+python3 tools/gurmukhi/enrich_kirtan_data.py \
+  --data-dir src/data \
+  --review-out tools/gurmukhi/review-needed.json
 ```

@@ -7,7 +7,10 @@
     "about": "Dr. Kartar Singh Ji",
     "order": 1,
     "imagePath": "images/Dr-Kartar-Singh-Ji.png",
-    "visibility": "public"
+    "visibility": "public",
+    "namePa": "ਡਾ. ਕਰਤਾਰ ਸਿੰਘ ਜੀ",
+    "nameHi": "डॉ. करतार सिंह जी",
+    "nameRoman": "Dr. Kartar Singh Ji"
   },
   {
     "id": "4392a380-529c-496d-89f5-885ef1ef499c",
@@ -17,6 +20,9 @@
     "about": "S. Baljeet Singh Ji",
     "order": 2,
     "imagePath": "images/Baljeet-Singh-Ji.jpg",
-    "visibility": "public"
+    "visibility": "public",
+    "namePa": "ਸ. ਬਲਜੀਤ ਸਿੰਘ ਜੀ",
+    "nameHi": "स. बलजीत सिंह जी",
+    "nameRoman": "S. Baljeet Singh Ji"
   }
 ]
