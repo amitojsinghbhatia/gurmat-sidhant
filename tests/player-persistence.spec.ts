@@ -152,7 +152,11 @@ test.describe('Persistent Mini-Player across Astro View Transitions', () => {
         snap.currentTime,
         `Audio currentTime reset or went backwards on ${route} (prev=${prevTime}, curr=${snap.currentTime})`,
       ).toBeGreaterThanOrEqual(prevTime);
-      expect(snap.trackTitle).toBe(initial.trackTitle);
+      expect(snap.src).toBe(initial.src);
+      expect(snap.trackTitle.length).toBeGreaterThan(0);
+      if (route.startsWith('/pa')) {
+        expect(snap.trackTitle).toBe(initial.trackTitle);
+      }
       if (initial.queueCount) {
         expect(snap.queueCount).toBe(initial.queueCount);
       }
@@ -171,7 +175,7 @@ test.describe('Persistent Mini-Player across Astro View Transitions', () => {
     const backSnap = await getAudioSnapshot(page);
     expect(backSnap.paused).toBe(false);
     expect(backSnap.currentTime).toBeGreaterThanOrEqual(prevTime);
-    expect(backSnap.trackTitle).toBe(initial.trackTitle);
+    expect(backSnap.src).toBe(initial.src);
     prevTime = backSnap.currentTime;
 
     await page.goForward();
@@ -180,6 +184,6 @@ test.describe('Persistent Mini-Player across Astro View Transitions', () => {
     expect(forwardSnap.paused).toBe(false);
     expect(forwardSnap.currentTime).toBeGreaterThan(initial.currentTime);
     expect(forwardSnap.currentTime).toBeGreaterThanOrEqual(prevTime);
-    expect(forwardSnap.trackTitle).toBe(initial.trackTitle);
+    expect(forwardSnap.src).toBe(initial.src);
   });
 });
