@@ -125,12 +125,39 @@ test(
         })
       );
       await assertSucceeds(
+        setDoc(doc(aliceDb, 'users/alice/bookmarks/rec-01'), {
+          id: 'rec-01',
+          itemType: 'recording',
+          title: 'Shabad 1',
+          url: '/pa/kirtan/track/rec-01',
+          artist: 'Dr. Kartar Singh Ji',
+          audioUrl: 'https://media.example.org/audio/rec-01.mp3',
+          lang: 'pa',
+          isFavorite: true,
+          createdAt: now,
+          updatedAt: now,
+        })
+      );
+      await assertSucceeds(
         setDoc(doc(aliceDb, 'users/alice/history/track-1'), {
           id: 'track-1',
           itemType: 'recording',
           title: 'Shabad 1',
+          artist: 'Dr. Kartar Singh Ji',
           positionSec: 120.5,
           durationSec: 600,
+          lang: 'pa',
+          updatedAt: now,
+        })
+      );
+      await assertSucceeds(
+        setDoc(doc(aliceDb, 'users/alice/history/gdms__ch01'), {
+          id: 'gdms__ch01',
+          itemType: 'chapter',
+          title: 'ਗੁਰਮਤਿ ਦਰਸ਼ਨ - ਅਧਿਆਇ ੧',
+          url: '/pa/books/gdms/ch01',
+          progressPct: 62.5,
+          scrollY: 1480,
           lang: 'pa',
           updatedAt: now,
         })
@@ -170,6 +197,35 @@ test(
           itemType: 'recording',
           title: 'Shabad',
           positionSec: -5,
+          updatedAt: now,
+        })
+      );
+      // Out-of-range chapter progressPct (> 100)
+      await assertFails(
+        setDoc(doc(aliceDb, 'users/alice/history/gdms__ch02'), {
+          id: 'gdms__ch02',
+          itemType: 'chapter',
+          title: 'Chapter 2',
+          progressPct: 105,
+          updatedAt: now,
+        })
+      );
+      // Negative scrollY
+      await assertFails(
+        setDoc(doc(aliceDb, 'users/alice/history/gdms__ch03'), {
+          id: 'gdms__ch03',
+          itemType: 'chapter',
+          title: 'Chapter 3',
+          scrollY: -10,
+          updatedAt: now,
+        })
+      );
+      // Missing all progress indicators (positionSec / progressPct / scrollY)
+      await assertFails(
+        setDoc(doc(aliceDb, 'users/alice/history/gdms__ch04'), {
+          id: 'gdms__ch04',
+          itemType: 'chapter',
+          title: 'Chapter 4',
           updatedAt: now,
         })
       );

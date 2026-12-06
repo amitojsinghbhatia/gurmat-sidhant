@@ -215,7 +215,7 @@ test('resolveSafeContinueUrl blocks untrusted external redirect origins', () => 
   );
   assert.equal(
     resolveSafeContinueUrl('https://evil.example.com/phish'),
-    'https://gurmat-sidhant-dev.web.app/en/account'
+    'https://gurmat-sidhant-dev.web.app/pa/account'
   );
 });
 
