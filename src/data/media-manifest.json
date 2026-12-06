@@ -1,0 +1,15 @@
+{
+  "mode": "starter",
+  "region": "us-west1",
+  "synced": false,
+  "objectCount": 0,
+  "totalBytes": 0,
+  "totalGiB": 0.0,
+  "generatedAtUtc": "2026-12-06T08:48:00Z",
+  "paths": [],
+  "countsByPrefix": {
+    "audio": 0,
+    "books": 0,
+    "images": 0
+  }
+}

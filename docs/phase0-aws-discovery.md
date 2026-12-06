@@ -198,6 +198,11 @@ All catalog JSON files store relative paths (`audio/...`, `books/...`, `images/.
 2. **Native HTTP Range support:** Cloudflare R2 + custom domain (`https://media.gurmatsidhant.com`) supports `Accept-Ranges: bytes` out of the box for instant audio seeking in the persistent mini-player.
 3. **Zero lock-in:** Because `src/data/*.json` stores relative paths (`audio/...`, `books/...`, `images/...`), switching `PUBLIC_MEDIA_BASE_URL` between R2, GCS, or a local dev server requires only an environment variable change.
 
+### Wave 2 Decision Addendum — Starting with GCS (`us-west1` Always Free Tier)
+- **Decision (2026-12):** To keep Milestone 2 / Wave 2 unified inside GCP/Firebase with zero extra vendor onboarding, the team chose to start with **Google Cloud Storage in `us-west1`** (a Google Cloud Always Free region: 5 GB Standard storage + 100 GB/month North America egress free) on `gurmat-sidhant-dev` (`gs://gurmat-sidhant-dev-media`), served behind `PUBLIC_MEDIA_BASE_URL`.
+- **Starter Sync Strategy:** `scripts/migrate/sync_media_to_gcs.py --mode starter` syncs all author portraits, all 9 book PDFs + covers, and a cross-category starter set of ~35 recordings (< 4.2 GiB total, comfortably inside the 5 GB Always Free storage limit), emitting `src/data/media-manifest.json` so the frontend knows which paths are live in GCS.
+- **Future Revisit:** Once traffic scales or India (`ap-south-1` / `asia-south1`) latency and global egress warrant it, switching `PUBLIC_MEDIA_BASE_URL` to Cloudflare R2 (or an India edge/CDN) requires no schema or catalog changes.
+
 ---
 
 ## 8. Complete v1 -> v2 URL Mapping Table
