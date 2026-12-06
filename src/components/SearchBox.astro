@@ -1,85 +1,251 @@
 ---
-import { UI_STRINGS, type Lang } from '../lib/i18n';
+import UiText from './UiText.astro';
+import { UI_CHROME, type ContentLang } from '../lib/i18n';
 
 interface Props {
-  lang: Lang;
+  lang: ContentLang;
 }
 
 const { lang } = Astro.props;
-const t = UI_STRINGS[lang];
+const t = UI_CHROME[lang];
 ---
 
-<section class="search-container" aria-label={t.search.title}>
-  <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+<section class="search-container" aria-label={t.search.title.en}>
+  <div class="search-type-filters switcher-group" role="group" data-testid="search-type-filters">
+    <button type="button" class="switcher-btn is-active" data-search-type="all" aria-pressed="true">
+      <UiText label={t.search.allFilter} />
+    </button>
+    <button type="button" class="switcher-btn" data-search-type="chapter" aria-pressed="false">
+      <UiText label={t.search.chaptersFilter} />
+    </button>
+    <button type="button" class="switcher-btn" data-search-type="kirtan" aria-pressed="false">
+      <UiText label={t.search.kirtanFilter} />
+    </button>
+  </div>
+
   <div
     id="search"
+    class="pagefind-ui"
     data-testid="pagefind-search"
-    data-placeholder={t.search.placeholder}
-    data-fallback-note={t.search.devFallbackNote}
+    data-lang={lang}
+    data-fallback-note={t.search.devFallbackNote.en}
   >
+    <form class="pagefind-ui__form" role="search" onsubmit="return false;">
+      <input
+        type="search"
+        class="pagefind-ui__search-input"
+        data-testid="search-input"
+        placeholder={t.search.placeholder.en}
+        data-placeholder-en={t.search.placeholder.en}
+        data-placeholder-native={t.search.placeholder.native}
+        aria-label={t.search.placeholder.en}
+        data-label-en={t.search.placeholder.en}
+        data-label-native={t.search.placeholder.native}
+        autocomplete="off"
+      />
+    </form>
+    <p class="pagefind-ui__message" data-testid="search-status" aria-live="polite" hidden></p>
+    <ol class="pagefind-ui__results" data-testid="search-results"></ol>
   </div>
 </section>
 
 <script>
-  declare global {
-    interface Window {
-      PagefindUI?: new (options: Record<string, unknown>) => unknown;
-      __gsSearchBound?: boolean;
+  interface PagefindResultData {
+    url: string;
+    excerpt: string;
+    meta?: { title?: string; lang?: string };
+    filters?: { type?: string[] };
+  }
+
+  interface PagefindResultItem {
+    id: string;
+    score: number;
+    data: () => Promise<PagefindResultData>;
+  }
+
+  interface PagefindInstance {
+    init: () => Promise<void>;
+    search: (
+      term: string,
+      opts?: { filters?: Record<string, string[]> },
+    ) => Promise<{ results: PagefindResultItem[] }>;
+  }
+
+  interface PagefindModule {
+    createInstance?: (opts: { basePath?: string; language?: string }) => PagefindInstance;
+    search?: (
+      term: string,
+      opts?: { filters?: Record<string, string[]> },
+    ) => Promise<{ results: PagefindResultItem[] }>;
+  }
+
+  let pfInstances: { pa: PagefindInstance; hi: PagefindInstance } | null = null;
+  let pfInitPromise: Promise<{ pa: PagefindInstance; hi: PagefindInstance } | null> | null = null;
+
+  async function getPagefindInstances(): Promise<{ pa: PagefindInstance; hi: PagefindInstance } | null> {
+    if (pfInstances) return pfInstances;
+    if (!pfInitPromise) {
+      pfInitPromise = (async () => {
+        try {
+          const url = '/pagefind/pagefind.js';
+          const mod = (await import(/* @vite-ignore */ url)) as PagefindModule;
+          if (typeof mod.createInstance !== 'function') return null;
+          const pa = mod.createInstance({ basePath: '/pagefind/', language: 'pa' });
+          const hi = mod.createInstance({ basePath: '/pagefind/', language: 'hi' });
+          await Promise.all([pa.init(), hi.init()]);
+          pfInstances = { pa, hi };
+          return pfInstances;
+        } catch {
+          return null;
+        }
+      })();
     }
+    return pfInitPromise;
   }
 
-  function loadPagefindScript(): Promise<boolean> {
-    return new Promise((resolve) => {
-      if (window.PagefindUI) {
-        resolve(true);
-        return;
-      }
-      const existing = document.querySelector<HTMLScriptElement>(
-        'script[data-gs-pagefind="true"]',
-      );
-      if (existing) {
-        existing.addEventListener('load', () => resolve(Boolean(window.PagefindUI)), { once: true });
-        existing.addEventListener('error', () => resolve(false), { once: true });
-        return;
-      }
-      const script = document.createElement('script');
-      script.src = '/pagefind/pagefind-ui.js';
-      script.dataset.gsPagefind = 'true';
-      script.async = true;
-      script.onload = () => resolve(Boolean(window.PagefindUI));
-      script.onerror = () => resolve(false);
-      document.head.appendChild(script);
-    });
-  }
-
-  async function mountPagefind(): Promise<void> {
+  function initSearchBox(): void {
     const container = document.getElementById('search');
     if (!container || container.dataset.gsMounted === '1') return;
     container.dataset.gsMounted = '1';
 
-    const ok = await loadPagefindScript();
-    if (ok && window.PagefindUI) {
-      container.innerHTML = '';
-      new window.PagefindUI({
-        element: '#search',
-        showSubResults: true,
-        showImages: false,
-        translations: {
-          placeholder: container.dataset.placeholder || 'Search…',
-        },
+    const input = container.querySelector<HTMLInputElement>('.pagefind-ui__search-input');
+    const statusEl = container.querySelector<HTMLElement>('[data-testid="search-status"]');
+    const listEl = container.querySelector<HTMLOListElement>('[data-testid="search-results"]');
+    const filterBtns = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('[data-search-type]'),
+    );
+    if (!input || !statusEl || !listEl) return;
+
+    const currentLang = container.dataset.lang === 'hi' ? 'hi' : 'pa';
+    let activeType = 'all';
+    let searchSeq = 0;
+    let debounceTimer: number | null = null;
+
+    const runSearch = async () => {
+      const seq = ++searchSeq;
+      const query = input.value.trim();
+      if (!query) {
+        statusEl.hidden = true;
+        statusEl.textContent = '';
+        listEl.innerHTML = '';
+        return;
+      }
+
+      const instances = await getPagefindInstances();
+      if (seq !== searchSeq) return;
+      if (!instances) {
+        statusEl.hidden = false;
+        statusEl.textContent =
+          container.dataset.fallbackNote || 'Run npm run build to generate Pagefind index.';
+        return;
+      }
+
+      const filters: Record<string, string[]> = activeType === 'all' ? {} : { type: [activeType] };
+      const [paRes, hiRes] = await Promise.all([
+        instances.pa.search(query, { filters }).catch(() => ({ results: [] })),
+        instances.hi.search(query, { filters }).catch(() => ({ results: [] })),
+      ]);
+      if (seq !== searchSeq) return;
+
+      const combined: Array<{ item: PagefindResultItem; lang: 'pa' | 'hi'; score: number }> = [
+        ...paRes.results.map((item) => ({
+          item,
+          lang: 'pa' as const,
+          score: item.score + (currentLang === 'pa' ? 0.05 : 0),
+        })),
+        ...hiRes.results.map((item) => ({
+          item,
+          lang: 'hi' as const,
+          score: item.score + (currentLang === 'hi' ? 0.05 : 0),
+        })),
+      ].sort((a, b) => b.score - a.score);
+
+      const top = combined.slice(0, 20);
+      const loaded = await Promise.all(
+        top.map(async (entry) => ({
+          lang: entry.lang,
+          data: await entry.item.data(),
+        })),
+      );
+      if (seq !== searchSeq) return;
+
+      // Deduplicate by URL
+      const seenUrls = new Set<string>();
+      const unique = loaded.filter(({ data }) => {
+        if (!data.url || seenUrls.has(data.url)) return false;
+        seenUrls.add(data.url);
+        return true;
       });
-    } else {
-      container.innerHTML = `<p class="card" style="color: var(--color-text-muted);">${container.dataset.fallbackNote || 'Run npm run build to generate Pagefind search index.'}</p>`;
-    }
+
+      statusEl.hidden = false;
+      statusEl.textContent =
+        unique.length === 0
+          ? `No results for "${query}"`
+          : `${combined.length} result${combined.length === 1 ? '' : 's'} for "${query}"`;
+
+      listEl.innerHTML = '';
+      for (const { lang, data } of unique) {
+        const li = document.createElement('li');
+        li.className = 'pagefind-ui__result';
+
+        const inner = document.createElement('div');
+        inner.className = 'pagefind-ui__result-inner';
+
+        const titleP = document.createElement('p');
+        titleP.className = 'pagefind-ui__result-title';
+
+        const link = document.createElement('a');
+        link.className = 'pagefind-ui__result-link';
+        link.href = data.url;
+        link.textContent = data.meta?.title || data.url;
+
+        const langBadge = document.createElement('span');
+        langBadge.className = 'badge';
+        langBadge.textContent = lang === 'hi' ? 'हिन्दी' : 'ਪੰਜਾਬੀ';
+
+        titleP.appendChild(link);
+        titleP.appendChild(document.createTextNode(' '));
+        titleP.appendChild(langBadge);
+        inner.appendChild(titleP);
+
+        if (data.excerpt) {
+          const excerpt = document.createElement('p');
+          excerpt.className = 'pagefind-ui__result-excerpt';
+          excerpt.innerHTML = data.excerpt;
+          inner.appendChild(excerpt);
+        }
+
+        li.appendChild(inner);
+        listEl.appendChild(li);
+      }
+    };
+
+    input.addEventListener('input', () => {
+      if (debounceTimer) window.clearTimeout(debounceTimer);
+      debounceTimer = window.setTimeout(() => void runSearch(), 120);
+    });
+
+    filterBtns.forEach((btn) => {
+      if (btn.dataset.gsBound === '1') return;
+      btn.dataset.gsBound = '1';
+      btn.addEventListener('click', () => {
+        activeType = btn.dataset.searchType || 'all';
+        filterBtns.forEach((b) => {
+          const active = b.dataset.searchType === activeType;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+        void runSearch();
+      });
+    });
+
+    // Warm Pagefind instances quietly once user focuses search
+    input.addEventListener('focus', () => void getPagefindInstances(), { once: true });
   }
 
-  if (!window.__gsSearchBound) {
-    window.__gsSearchBound = true;
-    document.addEventListener('astro:page-load', () => {
-      void mountPagefind();
-    });
-  }
-  if (document.readyState !== 'loading') {
-    void mountPagefind();
+  const win = window as Window & { __gsSearchBound?: boolean };
+  if (!win.__gsSearchBound) {
+    win.__gsSearchBound = true;
+    document.addEventListener('astro:page-load', initSearchBox);
   }
 </script>

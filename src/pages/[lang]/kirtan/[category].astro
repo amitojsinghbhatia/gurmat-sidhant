@@ -1,0 +1,156 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import TrackList from '../../../components/TrackList.astro';
+import UiText from '../../../components/UiText.astro';
+import {
+  getAuthors,
+  getCategories,
+  getRecordingsByCategory,
+  type AuthorItem,
+  type CategoryItem,
+  type TrackItem,
+} from '../../../lib/catalog';
+import { SUPPORTED_LANGS, UI_CHROME, type ContentLang } from '../../../lib/i18n';
+
+export function getStaticPaths() {
+  const categories = getCategories();
+  const authorsById = new Map(getAuthors().map((a) => [a.id, a]));
+  const paths: Array<{
+    params: { lang: ContentLang; category: string };
+    props: {
+      category: CategoryItem;
+      author: AuthorItem | null;
+      tracks: TrackItem[];
+    };
+  }> = [];
+
+  for (const lang of SUPPORTED_LANGS) {
+    for (const cat of categories) {
+      const tracks = getRecordingsByCategory(cat.slug);
+      paths.push({
+        params: { lang, category: cat.slug },
+        props: {
+          category: cat,
+          author: cat.authorId ? (authorsById.get(cat.authorId) ?? null) : null,
+          tracks,
+        },
+      });
+    }
+  }
+
+  return paths;
+}
+
+const lang = Astro.params.lang as ContentLang;
+const { category, author, tracks } = Astro.props;
+const t = UI_CHROME[lang];
+
+const catNative = lang === 'hi' ? category.nameHi : category.namePa;
+const authorNative = author ? (lang === 'hi' ? author.nameHi : author.namePa) : null;
+const hasPlayable = tracks.some((tr) => tr.playable);
+---
+
+<BaseLayout
+  lang={lang}
+  title={catNative}
+  description={`${catNative}${author ? ` — ${author.nameRoman}` : ''} (${tracks.length} recordings)`}
+  activeNav="kirtan"
+  pagefindIndex={false}
+>
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href={`/${lang}/kirtan`}>
+      ← <UiText label={t.kirtan.backToKirtan} />
+    </a>
+  </nav>
+
+  <header class="page-header kirtan-cat-header">
+    <div>
+      <h1>
+        {catNative}
+        {category.nameRoman && category.nameRoman !== catNative && (
+          <span class="roman-sub" lang="en">{category.nameRoman}</span>
+        )}
+      </h1>
+      {
+        authorNative && (
+          <p class="page-subtitle">
+            {authorNative}
+            {author?.nameRoman && author.nameRoman !== authorNative && (
+              <span class="roman-sub" lang="en"> · {author.nameRoman}</span>
+            )}
+          </p>
+        )
+      }
+    </div>
+
+    <div class="kirtan-cat-header__actions">
+      {
+        hasPlayable && (
+          <button
+            type="button"
+            class="btn btn-primary"
+            data-testid="kirtan-play-all"
+          >
+            ▶ <UiText label={t.kirtan.playAll} />
+          </button>
+        )
+      }
+    </div>
+  </header>
+
+  <div class="kirtan-filter">
+    <input
+      type="search"
+      class="auth-input kirtan-filter__input"
+      data-testid="kirtan-filter"
+      placeholder={t.kirtan.filterPlaceholder.en}
+      data-placeholder-en={t.kirtan.filterPlaceholder.en}
+      data-placeholder-native={t.kirtan.filterPlaceholder.native}
+      aria-label={t.kirtan.filterPlaceholder.en}
+      data-label-en={t.kirtan.filterPlaceholder.en}
+      data-label-native={t.kirtan.filterPlaceholder.native}
+    />
+    <span class="kirtan-filter__count" data-testid="kirtan-filter-count" aria-live="polite">
+      {tracks.length}
+    </span>
+  </div>
+
+  <TrackList lang={lang} tracks={tracks} />
+
+  <p class="account-empty" data-testid="kirtan-filter-empty" hidden>
+    <UiText label={t.kirtan.noMatches} />
+  </p>
+</BaseLayout>
+
+<script>
+  function initKirtanFilter(): void {
+    const input = document.querySelector<HTMLInputElement>('[data-testid="kirtan-filter"]');
+    if (!input || input.dataset.gsBound === '1') return;
+    input.dataset.gsBound = '1';
+
+    const rows = Array.from(document.querySelectorAll<HTMLElement>('[data-testid="track-row"]'));
+    const countEl = document.querySelector<HTMLElement>('[data-testid="kirtan-filter-count"]');
+    const emptyEl = document.querySelector<HTMLElement>('[data-testid="kirtan-filter-empty"]');
+
+    const applyFilter = () => {
+      const q = input.value.trim().toLowerCase();
+      let visible = 0;
+      for (const row of rows) {
+        const haystack = row.dataset.searchText || row.textContent?.toLowerCase() || '';
+        const match = !q || haystack.includes(q);
+        row.hidden = !match;
+        if (match) visible += 1;
+      }
+      if (countEl) countEl.textContent = String(visible);
+      if (emptyEl) emptyEl.hidden = visible > 0;
+    };
+
+    input.addEventListener('input', applyFilter);
+  }
+
+  const win = window as Window & { __gsKirtanFilterBound?: boolean };
+  if (!win.__gsKirtanFilterBound) {
+    win.__gsKirtanFilterBound = true;
+    document.addEventListener('astro:page-load', initKirtanFilter);
+  }
+</script>

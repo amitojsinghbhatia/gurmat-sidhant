@@ -1,122 +1,208 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import Ornament from '../../components/Ornament.astro';
-import TrackList from '../../components/TrackList.astro';
-import { getRecordings } from '../../lib/catalog';
+import UiText from '../../components/UiText.astro';
+import { getAuthors, getCategories } from '../../lib/catalog';
 import { getChapters } from '../../lib/content';
-import { SUPPORTED_LANGS, UI_STRINGS, type Lang } from '../../lib/i18n';
+import {
+  SUPPORTED_LANGS,
+  toIndicNumerals,
+  UI_CHROME,
+  type ContentLang,
+} from '../../lib/i18n';
 
 export function getStaticPaths() {
   return SUPPORTED_LANGS.map((lang) => ({ params: { lang } }));
 }
 
-const lang = Astro.params.lang as Lang;
-const t = UI_STRINGS[lang];
-const contentLang: 'pa' | 'hi' = lang === 'hi' ? 'hi' : 'pa';
-const chapters = getChapters(contentLang).slice(0, 4);
-const recordings = getRecordings().slice(0, 3);
+const lang = Astro.params.lang as ContentLang;
+const t = UI_CHROME[lang];
+const chapters = await getChapters(lang);
+const authors = getAuthors();
+const categories = getCategories();
+const featuredCategories = categories.filter((c) => c.authorId !== null).slice(0, 6);
 ---
 
-<BaseLayout lang={lang} title={t.siteTitle} activeNav="home">
-  <section class="ornament-frame" style="text-align: center; margin-bottom: 2.5rem;">
-    <p
-      style="margin: 0 0 0.5rem; font-family: var(--font-heading); color: var(--color-accent); font-weight: 600;"
-    >
-      {t.home.eyebrow}
-    </p>
-    <h1 style="margin: 0 0 0.75rem; font-size: clamp(1.85rem, 4vw, 2.75rem); color: var(--color-heading);">
-      {t.home.heading}
-    </h1>
-    <Ornament name="divider-floral" variant="divider" />
-    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-top: 1.25rem;">
-      <a class="btn btn-primary" href={lang === 'en' ? '/en/books' : `/${lang}/books/intro`}>
-        {t.home.readCta}
+<BaseLayout lang={lang} title={t.siteTitleNative} activeNav="home" pagefindIndex={false}>
+  <section class="hero-devotional">
+    <p class="hero-mangal">{t.mangal}</p>
+    <h1 class="hero-title">{t.siteTitleNative}</h1>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href={`/${lang}/books/intro`}>
+        <UiText label={t.home.readCta} />
       </a>
       <a class="btn" href={`/${lang}/kirtan`}>
-        {t.home.kirtanCta}
+        <UiText label={t.home.kirtanCta} />
       </a>
     </div>
   </section>
 
-  {
-    lang === 'en' && (
-      <section
-        class="card"
-        data-testid="en-content-notice"
-        style="margin-bottom: 2.5rem; border-left: 4px solid var(--color-accent);"
-      >
-        <h2 style="margin: 0 0 0.5rem; font-size: 1.15rem; color: var(--color-heading);">
-          {t.home.englishNoticeTitle}
-        </h2>
-        <p style="margin: 0 0 1rem; color: var(--color-text-muted);">
-          {t.home.englishNoticeBody}
-        </p>
-        <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
-          <a class="btn btn-primary" href="/pa/books/intro">
-            {t.home.switchToPunjabi}
-          </a>
-          <a class="btn" href="/hi/books/intro">
-            {t.home.switchToHindi}
-          </a>
-        </div>
-      </section>
-    )
-  }
+  <section
+    class="continue-row"
+    data-testid="continue-reading"
+    data-lang={lang}
+    data-reading-en={t.home.continueReading.en}
+    data-reading-native={t.home.continueReading.native}
+    data-listening-en={t.home.continueListening.en}
+    data-listening-native={t.home.continueListening.native}
+    aria-label={t.home.continueHeading.en}
+    hidden
+  >
+  </section>
 
-  <section style="margin-bottom: 2.75rem;">
-    <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1rem;">
-      <h2 style="margin: 0; font-size: 1.4rem; color: var(--color-heading);">
-        {t.home.featuredChapters}
+  <section class="home-section" aria-labelledby="home-toc-heading">
+    <div class="section-header">
+      <h2 id="home-toc-heading">
+        <UiText label={t.home.tocHeading} />
       </h2>
-      <a href={`/${lang}/books`} style="font-size: 0.9rem; font-weight: 600;">
-        {t.books.backToBooks} →
+      <a class="section-link" href={`/${lang}/books`}>
+        <UiText label={t.home.allBooks} /> →
       </a>
     </div>
 
-    <div class="card-grid">
+    <ol class="toc" data-testid="chapter-toc">
       {
-        chapters.map((ch) => (
-          <article class="card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 0.75rem;">
-            <div>
-              <h3 style="margin: 0 0 0.45rem; font-size: 1.15rem; color: var(--color-heading);">
-                <a
-                  href={`/${contentLang}/books/${ch.slug}`}
-                  style="color: inherit; text-decoration: none;"
-                >
-                  {ch.title}
-                </a>
-              </h3>
-              <p style="margin: 0; font-size: 0.92rem; color: var(--color-text-muted);">
-                {ch.excerpt}
-              </p>
-            </div>
-            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.25rem;">
-              <a class="btn" href={`/${contentLang}/books/${ch.slug}`}>
-                {lang === 'en' ? 'Read (ਪੰਜਾਬੀ)' : t.books.readChapter}
+        chapters.map((ch) => {
+          const numeral =
+            ch.chapterNumber !== null ? toIndicNumerals(ch.chapterNumber, lang) : '—';
+          return (
+            <li class="toc__item">
+              <a class="toc__link" href={`/${lang}/books/${ch.slug}`}>
+                <span class="toc__num" aria-hidden="true">{numeral}</span>
+                <span class="toc__title">{ch.title}</span>
+                <span class="toc__meta">
+                  ~{ch.readingMinutes}{' '}
+                  <UiText label={t.books.minRead} />
+                </span>
               </a>
-              {lang === 'en' && (
-                <a class="btn" href={`/hi/books/${ch.slug}`}>
-                  Read (हिन्दी)
-                </a>
-              )}
-            </div>
-          </article>
-        ))
+            </li>
+          );
+        })
+      }
+    </ol>
+  </section>
+
+  <section class="home-section" aria-labelledby="home-kirtan-heading">
+    <div class="section-header">
+      <h2 id="home-kirtan-heading">
+        <UiText label={t.home.kirtanHeading} />
+      </h2>
+      <a class="section-link" href={`/${lang}/kirtan`}>
+        <UiText label={t.home.browseKirtan} /> →
+      </a>
+    </div>
+
+    <div class="kirtan-categories">
+      {
+        featuredCategories.map((cat) => {
+          const author = authors.find((a) => a.id === cat.authorId);
+          const nativeName = lang === 'hi' ? cat.nameHi : cat.namePa;
+          const authorNative = author ? (lang === 'hi' ? author.nameHi : author.namePa) : '';
+          return (
+            <a
+              class="kirtan-category"
+              href={`/${lang}/kirtan/${cat.slug}`}
+              data-testid="kirtan-category"
+            >
+              <div class="kirtan-category__body">
+                <span class="kirtan-category__title">{nativeName}</span>
+                {cat.nameRoman && cat.nameRoman !== nativeName && (
+                  <span class="roman-sub" lang="en">{cat.nameRoman}</span>
+                )}
+                {authorNative && (
+                  <span class="kirtan-category__author">
+                    {authorNative}
+                    {author?.nameRoman && author.nameRoman !== authorNative && (
+                      <span class="roman-sub" lang="en"> · {author.nameRoman}</span>
+                    )}
+                  </span>
+                )}
+              </div>
+              <span class="kirtan-category__count">
+                {cat.recordingCount}
+              </span>
+            </a>
+          );
+        })
       }
     </div>
   </section>
-
-  <Ornament name="flourish-center" variant="flourish" />
-
-  <section>
-    <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1rem;">
-      <h2 style="margin: 0; font-size: 1.4rem; color: var(--color-heading);">
-        {t.home.featuredKirtan}
-      </h2>
-      <a href={`/${lang}/kirtan`} style="font-size: 0.9rem; font-weight: 600;">
-        {t.nav.kirtan} →
-      </a>
-    </div>
-    <TrackList lang={lang} tracks={recordings} />
-  </section>
 </BaseLayout>
+
+<script>
+  import { listHistory } from '../../lib/userActions';
+
+  function formatMinSec(sec: number): string {
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m}:${s.toString().padStart(2, '0')}`;
+  }
+
+  async function renderContinueRow(): Promise<void> {
+    const container = document.querySelector<HTMLElement>('[data-testid="continue-reading"]');
+    if (!container) return;
+
+    const history = await listHistory(20);
+    const latestChapter = history.find((h) => h.itemType === 'chapter');
+    const latestAudio = history.find((h) => h.itemType === 'recording');
+
+    if (!latestChapter && !latestAudio) {
+      container.hidden = true;
+      container.innerHTML = '';
+      return;
+    }
+
+    const readEn = container.dataset.readingEn || 'Continue reading';
+    const readNative = container.dataset.readingNative || readEn;
+    const listenEn = container.dataset.listeningEn || 'Continue listening';
+    const listenNative = container.dataset.listeningNative || listenEn;
+
+    container.innerHTML = '';
+
+    if (latestChapter && latestChapter.url) {
+      const card = document.createElement('a');
+      card.className = 'continue-card';
+      card.href = `${latestChapter.url}?resume=1`;
+      card.innerHTML = `<span class="continue-card__kicker"><span data-ui-en>${readEn}</span><span data-ui-native>${readNative}</span></span>`;
+      const title = document.createElement('span');
+      title.className = 'continue-card__title';
+      title.textContent = latestChapter.title;
+      card.appendChild(title);
+      if (latestChapter.positionSec > 0) {
+        const meta = document.createElement('span');
+        meta.className = 'continue-card__meta';
+        meta.textContent = `${Math.min(100, latestChapter.positionSec)}%`;
+        card.appendChild(meta);
+      }
+      container.appendChild(card);
+    }
+
+    if (latestAudio) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'continue-card';
+      btn.innerHTML = `<span class="continue-card__kicker"><span data-ui-en>${listenEn}</span><span data-ui-native>${listenNative}</span></span>`;
+      const title = document.createElement('span');
+      title.className = 'continue-card__title';
+      title.textContent = latestAudio.title;
+      btn.appendChild(title);
+      const meta = document.createElement('span');
+      meta.className = 'continue-card__meta';
+      meta.textContent = formatMinSec(latestAudio.positionSec || 0);
+      btn.appendChild(meta);
+      btn.addEventListener('click', () => {
+        void window.__gsPlayer?.playTrackById(latestAudio.id, latestAudio.positionSec || 0);
+      });
+      container.appendChild(btn);
+    }
+
+    container.hidden = false;
+  }
+
+  const win = window as Window & { __gsContinueBound?: boolean };
+  if (!win.__gsContinueBound) {
+    win.__gsContinueBound = true;
+    document.addEventListener('astro:page-load', () => {
+      void renderContinueRow();
+    });
+  }
+</script>

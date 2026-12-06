@@ -1,28 +1,41 @@
 ---
+import { render } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Ornament from '../../../components/Ornament.astro';
-import { getChapters, type ChapterEntry } from '../../../lib/content';
-import { UI_STRINGS } from '../../../lib/i18n';
+import UiText from '../../../components/UiText.astro';
+import { getChapters, type ChapterMeta } from '../../../lib/content';
+import {
+  getSiteUrl,
+  SUPPORTED_LANGS,
+  toIndicNumerals,
+  UI_CHROME,
+  type ContentLang,
+} from '../../../lib/i18n';
 
-export function getStaticPaths() {
+export async function getStaticPaths() {
   const paths: Array<{
-    params: { lang: 'pa' | 'hi'; slug: string };
+    params: { lang: ContentLang; slug: string };
     props: {
-      chapter: ChapterEntry;
-      prevChapter: ChapterEntry | null;
-      nextChapter: ChapterEntry | null;
+      chapter: ChapterMeta;
+      allChapters: ChapterMeta[];
+      prevChapter: ChapterMeta | null;
+      nextChapter: ChapterMeta | null;
+      totalNumbered: number;
     };
   }> = [];
 
-  for (const lang of ['pa', 'hi'] as const) {
-    const chapters = getChapters(lang);
+  for (const lang of SUPPORTED_LANGS) {
+    const chapters = await getChapters(lang);
+    const totalNumbered = chapters.filter((c) => c.chapterNumber !== null).length;
     chapters.forEach((chapter, idx) => {
       paths.push({
         params: { lang, slug: chapter.slug },
         props: {
           chapter,
+          allChapters: chapters,
           prevChapter: idx > 0 ? chapters[idx - 1] : null,
           nextChapter: idx < chapters.length - 1 ? chapters[idx + 1] : null,
+          totalNumbered,
         },
       });
     });
@@ -31,73 +44,282 @@ export function getStaticPaths() {
   return paths;
 }
 
-const lang = Astro.params.lang as 'pa' | 'hi';
-const { chapter, prevChapter, nextChapter } = Astro.props;
-const t = UI_STRINGS[lang];
+const lang = Astro.params.lang as ContentLang;
+const { chapter, allChapters, prevChapter, nextChapter, totalNumbered } = Astro.props;
+const { Content } = await render(chapter.entry);
+const t = UI_CHROME[lang];
+
+const metaLabelEn =
+  chapter.chapterNumber !== null
+    ? `${t.books.chapterLabel.en} ${chapter.chapterNumber} of ${totalNumbered} · ~${chapter.readingMinutes} ${t.books.minRead.en}`
+    : `${t.books.introLabel.en} · ~${chapter.readingMinutes} ${t.books.minRead.en}`;
+
+const metaLabelNative =
+  chapter.chapterNumber !== null
+    ? `${t.books.chapterLabel.native} ${toIndicNumerals(chapter.chapterNumber, lang)} / ${toIndicNumerals(totalNumbered, lang)} · ~${toIndicNumerals(chapter.readingMinutes, lang)} ${t.books.minRead.native}`
+    : `${t.books.introLabel.native} · ~${toIndicNumerals(chapter.readingMinutes, lang)} ${t.books.minRead.native}`;
+
+const siteUrl = getSiteUrl();
+const chapterJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Chapter',
+  name: chapter.title,
+  inLanguage: lang,
+  isPartOf: {
+    '@type': 'Book',
+    name: chapter.bookTitle,
+    author: chapter.author
+      ? { '@type': 'Person', name: chapter.author }
+      : { '@type': 'Organization', name: 'Gurmat Sidhant' },
+  },
+  ...(chapter.chapterNumber !== null ? { position: chapter.chapterNumber } : {}),
+  url: `${siteUrl}/${lang}/books/${chapter.slug}`,
+};
 ---
 
-<BaseLayout lang={lang} title={chapter.title} description={chapter.excerpt} activeNav="books">
-  <article class="prose" lang={lang}>
-    <header class="chapter-header" style="text-align: center; margin-bottom: 1.5rem;">
-      {
-        chapter.bookTitle && (
-          <p style="margin: 0 0 0.35rem; font-size: 0.9rem; color: var(--color-text-muted);">
-            {chapter.bookTitle}
-          </p>
-        )
-      }
-      <h1 style="margin: 0 0 0.5rem; color: var(--color-heading);">{chapter.title}</h1>
-      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.75rem; margin-top: 0.5rem;">
-        {chapter.panna && <span class="panna-ref">{chapter.panna}</span>}
+<BaseLayout
+  lang={lang}
+  title={chapter.title}
+  description={chapter.summary || `${chapter.title} — ${chapter.bookTitle}`}
+  activeNav="books"
+  pagefindIndex={true}
+  pagefindType="chapter"
+  ogType="article"
+  jsonLd={chapterJsonLd}
+>
+  <div class="reading-progress" aria-hidden="true">
+    <div class="reading-progress__bar" data-testid="reading-progress-bar"></div>
+  </div>
+
+  <article
+    class="prose"
+    lang={lang}
+    data-chapter-id={`chapter:${lang}:${chapter.slug}`}
+    data-chapter-title={chapter.title}
+    data-chapter-url={`/${lang}/books/${chapter.slug}`}
+    data-chapter-lang={lang}
+  >
+    <header class="chapter-header">
+      <p class="chapter-header__book">{chapter.bookTitle}</p>
+      <h1 class="chapter-header__title">{chapter.title}</h1>
+      <p class="chapter-meta" data-pagefind-ignore>
+        <span data-ui-en>{metaLabelEn}</span>
+        <span data-ui-native>{metaLabelNative}</span>
+      </p>
+
+      <div class="chapter-actions" data-pagefind-ignore>
         <button
           type="button"
-          class="btn bookmark-btn"
+          class="btn btn-sm chapter-toc-btn"
+          data-testid="chapter-drawer-btn"
+          aria-expanded="false"
+          aria-controls="gs-chapter-drawer"
+        >
+          ☰ <UiText label={t.books.contents} />
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-sm bookmark-btn"
           data-testid="bookmark-btn"
           data-bookmark-id={`chapter:${lang}:${chapter.slug}`}
           data-bookmark-type="chapter"
           data-bookmark-title={chapter.title}
+          data-bookmark-subtitle={chapter.bookTitle}
           data-bookmark-url={`/${lang}/books/${chapter.slug}`}
-          data-save-label={t.bookmark.save}
-          data-saved-label={t.bookmark.saved}
+          data-save-en={t.bookmark.save.en}
+          data-save-native={t.bookmark.save.native}
+          data-saved-en={t.bookmark.saved.en}
+          data-saved-native={t.bookmark.saved.native}
+          aria-label={t.bookmark.save.en}
+          data-label-en={t.bookmark.save.en}
+          data-label-native={t.bookmark.save.native}
           aria-pressed="false"
         >
-          ☆ {t.bookmark.save}
+          <span data-bookmark-star aria-hidden="true">☆</span>{' '}
+          <UiText label={t.bookmark.save} />
         </button>
       </div>
+
       <Ornament name="divider-floral" variant="divider" />
     </header>
 
-    <div set:html={chapter.html} />
+    <div class="chapter-body">
+      <Content />
+    </div>
 
     <Ornament name="chapter-end" variant="endmark" />
 
-    <nav
-      aria-label="Chapter navigation"
-      style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--color-border);"
-    >
-      <div>
-        {
-          prevChapter ? (
-            <a class="btn" href={`/${lang}/books/${prevChapter.slug}`}>
-              ← {t.books.prevChapter}: {prevChapter.title}
-            </a>
-          ) : (
-            <a class="btn" href={`/${lang}/books`}>
-              ← {t.books.backToBooks}
-            </a>
-          )
-        }
-      </div>
+    <nav class="chapter-nav" aria-label="Chapter navigation" data-pagefind-ignore>
+      {
+        prevChapter ? (
+          <a class="chapter-nav__link chapter-nav__link--prev" href={`/${lang}/books/${prevChapter.slug}`}>
+            <span class="chapter-nav__dir">
+              ← <UiText label={t.books.prevChapter} />
+            </span>
+            <span class="chapter-nav__title">{prevChapter.title}</span>
+          </a>
+        ) : (
+          <a class="chapter-nav__link chapter-nav__link--prev" href={`/${lang}/books`}>
+            <span class="chapter-nav__dir">
+              ← <UiText label={t.books.backToBooks} />
+            </span>
+          </a>
+        )
+      }
 
-      <div>
-        {
-          nextChapter && (
-            <a class="btn btn-primary" href={`/${lang}/books/${nextChapter.slug}`}>
-              {t.books.nextChapter}: {nextChapter.title} →
-            </a>
-          )
-        }
-      </div>
+      {
+        nextChapter && (
+          <a class="chapter-nav__link chapter-nav__link--next" href={`/${lang}/books/${nextChapter.slug}`}>
+            <span class="chapter-nav__dir">
+              <UiText label={t.books.nextChapter} /> →
+            </span>
+            <span class="chapter-nav__title">{nextChapter.title}</span>
+          </a>
+        )
+      }
     </nav>
+
+    <aside
+      id="gs-chapter-drawer"
+      class="chapter-drawer"
+      data-testid="chapter-drawer"
+      data-pagefind-ignore
+      hidden
+    >
+      <div class="mobile-menu-sheet__header">
+        <strong><UiText label={t.books.contents} /></strong>
+        <button
+          type="button"
+          class="btn btn-sm btn-ghost"
+          data-testid="chapter-drawer-close"
+          aria-label={t.nav.close.en}
+          data-label-en={t.nav.close.en}
+          data-label-native={t.nav.close.native}
+        >
+          ✕
+        </button>
+      </div>
+      <ol class="toc toc--compact">
+        {
+          allChapters.map((c) => {
+            const num = c.chapterNumber !== null ? toIndicNumerals(c.chapterNumber, lang) : '—';
+            const isCurrent = c.slug === chapter.slug;
+            return (
+              <li class="toc__item">
+                <a
+                  class:list={['toc__link', isCurrent && 'is-current']}
+                  href={`/${lang}/books/${c.slug}`}
+                  aria-current={isCurrent ? 'page' : undefined}
+                >
+                  <span class="toc__num" aria-hidden="true">{num}</span>
+                  <span class="toc__title">{c.title}</span>
+                </a>
+              </li>
+            );
+          })
+        }
+      </ol>
+    </aside>
   </article>
 </BaseLayout>
+
+<script>
+  import { getResumeItem, saveHistoryProgress } from '../../../lib/userActions';
+
+  let lastProgressSave = 0;
+
+  function initChapterReader(): void {
+    const article = document.querySelector<HTMLElement>('article[data-chapter-id]');
+    if (!article) return;
+
+    const chapterId = article.dataset.chapterId || '';
+    const chapterTitle = article.dataset.chapterTitle || document.title;
+    const chapterUrl = article.dataset.chapterUrl || window.location.pathname;
+    const chapterLang = article.dataset.chapterLang === 'hi' ? 'hi' : 'pa';
+
+    // Bind chapter TOC drawer
+    const drawerBtn = document.querySelector<HTMLButtonElement>('[data-testid="chapter-drawer-btn"]');
+    const drawer = document.querySelector<HTMLElement>('[data-testid="chapter-drawer"]');
+    const drawerClose = document.querySelector<HTMLButtonElement>('[data-testid="chapter-drawer-close"]');
+    if (drawerBtn && drawer && drawerBtn.dataset.gsBound !== '1') {
+      drawerBtn.dataset.gsBound = '1';
+      const closeDrawer = () => {
+        drawer.hidden = true;
+        drawerBtn.setAttribute('aria-expanded', 'false');
+      };
+      drawerBtn.addEventListener('click', () => {
+        const willOpen = drawer.hidden;
+        drawer.hidden = !willOpen;
+        drawerBtn.setAttribute('aria-expanded', String(willOpen));
+        if (willOpen) drawerClose?.focus();
+      });
+      drawerClose?.addEventListener('click', () => {
+        closeDrawer();
+        drawerBtn.focus();
+      });
+      drawer.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape') {
+          closeDrawer();
+          drawerBtn.focus();
+        }
+      });
+    }
+
+    // Resume scroll position if navigated via Continue Reading (?resume=1)
+    if (new URLSearchParams(window.location.search).get('resume') === '1') {
+      void getResumeItem(chapterId).then((item) => {
+        if (!item || !item.positionSec) return;
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        if (maxScroll > 0 && item.positionSec > 5 && item.positionSec < 98) {
+          window.scrollTo({ top: Math.round((item.positionSec / 100) * maxScroll), behavior: 'smooth' });
+        }
+      });
+    }
+
+    // Record initial chapter visit immediately (with 0% if new, or preserve existing)
+    const bar = document.querySelector<HTMLElement>('[data-testid="reading-progress-bar"]');
+    const computePct = (): number => {
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      if (scrollable <= 0) return 0;
+      return Math.max(0, Math.min(100, Math.round((window.scrollY / scrollable) * 100)));
+    };
+
+    const onScroll = () => {
+      const pct = computePct();
+      if (bar) bar.style.width = `${pct}%`;
+      const now = Date.now();
+      if (pct >= 5 && now - lastProgressSave >= 10_000) {
+        lastProgressSave = now;
+        void saveHistoryProgress(
+          {
+            id: chapterId,
+            itemType: 'chapter',
+            title: chapterTitle,
+            url: chapterUrl,
+            positionSec: pct,
+            durationSec: 100,
+            lang: chapterLang,
+          },
+          { immediate: false },
+        );
+      }
+    };
+
+    onScroll();
+
+    // Cleanly replace previous scroll handler across View Transitions
+    const win = window as Window & { __gsChapterScroll?: () => void };
+    if (win.__gsChapterScroll) {
+      window.removeEventListener('scroll', win.__gsChapterScroll);
+    }
+    win.__gsChapterScroll = onScroll;
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
+
+  const win = window as Window & { __gsChapterReaderBound?: boolean };
+  if (!win.__gsChapterReaderBound) {
+    win.__gsChapterReaderBound = true;
+    document.addEventListener('astro:page-load', initChapterReader);
+  }
+</script>

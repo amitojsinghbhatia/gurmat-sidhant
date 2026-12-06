@@ -1,26 +1,22 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import Ornament from '../../components/Ornament.astro';
 import SearchBox from '../../components/SearchBox.astro';
-import { SUPPORTED_LANGS, UI_STRINGS, type Lang } from '../../lib/i18n';
+import UiText from '../../components/UiText.astro';
+import { SUPPORTED_LANGS, UI_CHROME, type ContentLang } from '../../lib/i18n';
 
 export function getStaticPaths() {
   return SUPPORTED_LANGS.map((lang) => ({ params: { lang } }));
 }
 
-const lang = Astro.params.lang as Lang;
-const t = UI_STRINGS[lang];
+const lang = Astro.params.lang as ContentLang;
+const t = UI_CHROME[lang];
 ---
 
-<BaseLayout lang={lang} title={t.search.title} activeNav="search" pagefindIndex={false}>
-  <header style="margin-bottom: 1.5rem; text-align: center;">
-    <h1 style="margin: 0 0 0.5rem; color: var(--color-heading);">{t.search.title}</h1>
-    <p style="margin: 0 auto; color: var(--color-text-muted); max-width: 60ch;">
-      {t.search.subtitle}
-    </p>
+<BaseLayout lang={lang} title={t.search.title.native} activeNav="search" pagefindIndex={false}>
+  <header class="page-header page-header--centered">
+    <h1><UiText label={t.search.title} /></h1>
+    <p class="page-subtitle"><UiText label={t.search.subtitle} /></p>
   </header>
-
-  <Ornament name="divider-floral" variant="divider" />
 
   <SearchBox lang={lang} />
 </BaseLayout>

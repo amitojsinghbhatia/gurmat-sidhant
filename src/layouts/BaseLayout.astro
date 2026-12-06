@@ -1,85 +1,169 @@
 ---
 import { ClientRouter } from 'astro:transitions';
+
+// Self-hosted @fontsource subsets (zero Google Fonts third-party requests)
+import '@fontsource/noto-serif-gurmukhi/gurmukhi-400.css';
+import '@fontsource/noto-serif-gurmukhi/gurmukhi-600.css';
+import '@fontsource/noto-sans-gurmukhi/gurmukhi-400.css';
+import '@fontsource/noto-sans-gurmukhi/gurmukhi-500.css';
+import '@fontsource/noto-sans-gurmukhi/gurmukhi-600.css';
+import '@fontsource/noto-serif-devanagari/devanagari-400.css';
+import '@fontsource/noto-serif-devanagari/devanagari-600.css';
+import '@fontsource/noto-sans-devanagari/devanagari-400.css';
+import '@fontsource/noto-sans-devanagari/devanagari-500.css';
+import '@fontsource/source-serif-4/latin-400.css';
+import '@fontsource/source-serif-4/latin-600.css';
+import '@fontsource-variable/inter/wght.css';
+
+import gurmukhiBodyWoff2 from '@fontsource/noto-serif-gurmukhi/files/noto-serif-gurmukhi-gurmukhi-400-normal.woff2?url';
+import devanagariBodyWoff2 from '@fontsource/noto-serif-devanagari/files/noto-serif-devanagari-devanagari-400-normal.woff2?url';
+
+import '../styles/global.css';
+
 import ConsentBanner from '../components/ConsentBanner.astro';
 import Header from '../components/Header.astro';
 import MiniPlayer from '../components/MiniPlayer.astro';
-import { isNoIndex, LANG_META, UI_STRINGS, type Lang } from '../lib/i18n';
-import fallbackCss from '../lib/fallback-styles.css?raw';
-
-// Dynamically import @design's global.css when merged; fall back cleanly on standalone branch
-const designGlobalCss = import.meta.glob('../styles/global.css', { eager: true });
-const hasDesignCss = Object.keys(designGlobalCss).length > 0;
+import UiText from '../components/UiText.astro';
+import {
+  getLocalizedPath,
+  getSiteUrl,
+  isNoIndex,
+  LANG_META,
+  UI_CHROME,
+  type ContentLang,
+} from '../lib/i18n';
 
 interface Props {
-  lang: Lang;
+  lang: ContentLang | 'en';
   title: string;
   description?: string;
   activeNav?: 'home' | 'books' | 'kirtan' | 'search' | 'account' | 'privacy' | 'admin';
   pagefindIndex?: boolean;
+  pagefindType?: 'chapter' | 'kirtan';
   robots?: string;
+  ogType?: 'website' | 'article' | 'music.song';
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
 const {
-  lang,
+  lang: rawLang,
   title,
   description,
   activeNav,
   pagefindIndex = true,
+  pagefindType,
   robots,
+  ogType = 'website',
+  jsonLd,
 } = Astro.props;
 
-const t = UI_STRINGS[lang];
+const lang: ContentLang = rawLang === 'hi' ? 'hi' : 'pa';
+const t = UI_CHROME[lang];
 const langMeta = LANG_META[lang];
 const isAdminRoute = Astro.url.pathname.startsWith('/admin');
 const robotsContent = robots || (isAdminRoute || isNoIndex() ? 'noindex, nofollow' : '');
-const fullTitle = title === t.siteTitle ? title : `${title} — ${t.siteTitle}`;
-const metaDescription = description || t.siteTagline;
+const fullTitle =
+  title === t.siteTitleNative || title === t.siteTitleEn
+    ? `${t.siteTitleNative} — ${t.siteTitleEn}`
+    : `${title} — ${t.siteTitleNative}`;
+const metaDescription = description || t.siteTagline.en;
+
+const siteUrl = getSiteUrl();
+const pathname = Astro.url.pathname;
+const canonicalUrl = `${siteUrl}${pathname}`;
+const paAltUrl = `${siteUrl}${getLocalizedPath(pathname, 'pa')}`;
+const hiAltUrl = `${siteUrl}${getLocalizedPath(pathname, 'hi')}`;
+const preloadFontUrl = lang === 'hi' ? devanagariBodyWoff2 : gurmukhiBodyWoff2;
 ---
 
 <!doctype html>
-<html lang={langMeta.htmlLang} dir={langMeta.dir} data-theme="parchment">
+<html lang={langMeta.htmlLang} dir={langMeta.dir} data-ui="simple" data-theme="parchment" data-text-size="1">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={metaDescription} />
     {robotsContent && <meta name="robots" content={robotsContent} />}
+    <link rel="canonical" href={canonicalUrl} />
+    {
+      !isAdminRoute && (
+        <>
+          <link rel="alternate" hreflang="pa" href={paAltUrl} />
+          <link rel="alternate" hreflang="hi" href={hiAltUrl} />
+          <link rel="alternate" hreflang="x-default" href={paAltUrl} />
+        </>
+      )
+    }
+    <meta property="og:site_name" content="Gurmat Sidhant" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={metaDescription} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content={langMeta.ogLocale} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Gurmukhi:wght@400;600;700&family=Noto+Serif+Devanagari:wght@400;600;700&family=Noto+Serif+Gurmukhi:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="preload" as="font" type="font/woff2" href={preloadFontUrl} crossorigin />
+    {
+      jsonLd && (
+        <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+      )
+    }
     <ClientRouter />
-    {!hasDesignCss && <style is:global set:html={fallbackCss} />}
     <script is:inline>
       (function () {
+        var root = document.documentElement;
         try {
-          var saved = localStorage.getItem('gs_theme');
-          var valid = saved === 'parchment' || saved === 'saffron' || saved === 'night';
-          var theme = valid
-            ? saved
+          var savedUi = localStorage.getItem('gs_ui_mode_v1');
+          root.setAttribute('data-ui', savedUi === 'strict' ? 'strict' : 'simple');
+        } catch (e) {
+          root.setAttribute('data-ui', 'simple');
+        }
+        try {
+          var savedTheme = localStorage.getItem('gs_theme');
+          var validTheme = savedTheme === 'parchment' || savedTheme === 'saffron' || savedTheme === 'night';
+          var theme = validTheme
+            ? savedTheme
             : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
               ? 'night'
               : 'parchment';
-          document.documentElement.setAttribute('data-theme', theme);
+          root.setAttribute('data-theme', theme);
         } catch (e) {
-          document.documentElement.setAttribute('data-theme', 'parchment');
+          root.setAttribute('data-theme', 'parchment');
+        }
+        try {
+          var savedSize = localStorage.getItem('gs_text_size_v1');
+          var n = savedSize !== null ? parseInt(savedSize, 10) : 1;
+          root.setAttribute('data-text-size', String(n >= 0 && n <= 3 ? n : 1));
+        } catch (e) {
+          root.setAttribute('data-text-size', '1');
         }
       })();
     </script>
+    <style is:global>
+      /* Contract #68 fallback rules (zero-flash guarantee even before merged design CSS updates) */
+      html[data-ui='simple'] [data-ui-native] {
+        display: none;
+      }
+      html[data-ui='strict'] [data-ui-en] {
+        display: none;
+      }
+      html[data-ui='strict'] .roman-sub {
+        display: none;
+      }
+    </style>
   </head>
   <body>
-    <a class="skip-link" href="#main-content">{t.skipToContent}</a>
+    <a class="skip-link" href="#main-content">
+      <UiText label={t.skipToContent} />
+    </a>
 
-    <Header lang={lang} currentPath={Astro.url.pathname} activeNav={activeNav} />
+    <Header lang={lang} currentPath={pathname} activeNav={activeNav} />
 
     <main
       id="main-content"
       class="site-main"
       data-pagefind-body={pagefindIndex ? '' : undefined}
-      data-pagefind-meta={`lang:${lang}`}
+      data-pagefind-meta={pagefindIndex ? `lang:${lang}` : undefined}
+      data-pagefind-filter={pagefindIndex && pagefindType ? `type:${pagefindType}` : undefined}
     >
       <div class="container">
         <slot />
@@ -87,14 +171,17 @@ const metaDescription = description || t.siteTagline;
     </main>
 
     <footer class="site-footer" data-pagefind-ignore>
-      <div
-        class="container"
-        style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;"
-      >
-        <p style="margin: 0;">{t.footer.note}</p>
-        <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
-          <a href={`/${lang}/privacy`} data-testid="nav-privacy">{t.nav.privacy}</a>
-          <a href={`/${lang}/account`}>{t.nav.account}</a>
+      <div class="container site-footer__inner">
+        <p class="site-footer__note">
+          <UiText label={t.footer.note} />
+        </p>
+        <div class="site-footer__links">
+          <a href={`/${lang}/privacy`} data-testid="nav-privacy">
+            <UiText label={t.nav.privacy} />
+          </a>
+          <a href={`/${lang}/account`}>
+            <UiText label={t.nav.account} />
+          </a>
         </div>
       </div>
     </footer>
@@ -104,45 +191,25 @@ const metaDescription = description || t.siteTagline;
     <MiniPlayer lang={lang} />
 
     <script>
-      import {
-        initPersistentPlayer,
-        initThemeSwitcher,
-        type PlayerTrack,
-      } from '../lib/player';
-      import {
-        initBookmarkButtons,
-        initDownloadEventButtons,
-        initSiteAnalytics,
-      } from '../lib/wave2Bridge';
-
-      function readDefaultTracks(): PlayerTrack[] {
-        const el = document.getElementById('gs-default-tracks');
-        if (!el?.textContent) return [];
-        try {
-          const parsed = JSON.parse(el.textContent);
-          return Array.isArray(parsed) ? parsed : [];
-        } catch {
-          return [];
-        }
-      }
+      import { initAnalytics } from '../lib/analytics';
+      import { initPersistentPlayer } from '../lib/player';
+      import { initPreferencesUi } from '../lib/preferences';
+      import { initBookmarkButtons, initDownloadEventButtons } from '../lib/userActions';
 
       function bootstrapPage(): void {
-        initThemeSwitcher();
-        initPersistentPlayer(readDefaultTracks());
+        initPreferencesUi();
+        initPersistentPlayer();
         initBookmarkButtons();
         initDownloadEventButtons();
-        initSiteAnalytics();
+        initAnalytics();
       }
 
-      // Register astro:page-load once; Astro fires it on initial load AND every ClientRouter navigation
+      // Astro <ClientRouter /> fires `astro:page-load` once on initial load AND on every transition.
+      // Register once only — fixes duplicate bootstrap execution (P6).
       const win = window as Window & { __gsPageLoadBound?: boolean };
       if (!win.__gsPageLoadBound) {
         win.__gsPageLoadBound = true;
         document.addEventListener('astro:page-load', bootstrapPage);
-      }
-
-      if (document.readyState !== 'loading') {
-        bootstrapPage();
       }
     </script>
   </body>
