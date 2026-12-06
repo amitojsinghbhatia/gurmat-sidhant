@@ -1,0 +1,126 @@
+---
+import type { ProofreadChapter } from '../lib/content';
+import { UI_STRINGS, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+  chapters: ProofreadChapter[];
+}
+
+const { lang, chapters } = Astro.props;
+const t = UI_STRINGS[lang];
+---
+
+<section data-testid="proofread-view">
+  <div
+    class="switcher-group"
+    role="group"
+    aria-label="Filter proofread chapters"
+    style="margin-bottom: 1.25rem; flex-wrap: wrap;"
+  >
+    <button
+      type="button"
+      class="switcher-btn is-active"
+      data-proofread-filter="all"
+      aria-pressed="true"
+    >
+      {t.proofread.allChapters}
+    </button>
+    {
+      chapters.map((ch) => (
+        <button
+          type="button"
+          class="switcher-btn"
+          data-proofread-filter={ch.slug}
+          aria-pressed="false"
+        >
+          {ch.slug}
+        </button>
+      ))
+    }
+  </div>
+
+  {
+    chapters.map((chapter) => (
+      <div
+        data-proofread-chapter={chapter.slug}
+        style="margin-bottom: 2rem;"
+      >
+        <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.75rem;">
+          <h2 style="margin: 0; font-size: 1.25rem;">{chapter.title}</h2>
+          {chapter.sourceFile && <span class="badge">{chapter.sourceFile}</span>}
+        </div>
+
+        <div class="proofread-table-wrap">
+          <table class="proofread-table" data-testid="proofread-table">
+            <thead>
+              <tr>
+                <th scope="col">{t.proofread.encodingColumn}</th>
+                <th scope="col">{t.proofread.legacyColumn}</th>
+                <th scope="col">{t.proofread.unicodeColumn}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {chapter.blocks.map((block) => (
+                <tr data-testid="proofread-row">
+                  <td>
+                    <span class="proofread-encoding-tag">{block.encoding}</span>
+                    {block.blockType && (
+                      <div style="margin-top: 0.35rem; font-size: 0.75rem; color: var(--color-text-muted);">
+                        {block.blockType}
+                      </div>
+                    )}
+                    {block.warnings && block.warnings.length > 0 && (
+                      <div class="proofread-status--warn" style="margin-top: 0.35rem;">
+                        ⚠ {block.warnings.join('; ')}
+                      </div>
+                    )}
+                  </td>
+                  <td class="proofread-legacy" lang="en">
+                    <code>{block.legacyText}</code>
+                  </td>
+                  <td class="proofread-unicode" lang="pa">
+                    {block.unicodeText}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    ))
+  }
+</section>
+
+<script>
+  function bindProofreadFilters(): void {
+    const buttons = document.querySelectorAll<HTMLButtonElement>('[data-proofread-filter]');
+    const sections = document.querySelectorAll<HTMLElement>('[data-proofread-chapter]');
+    if (buttons.length === 0) return;
+
+    buttons.forEach((btn) => {
+      if (btn.dataset.gsBound === '1') return;
+      btn.dataset.gsBound = '1';
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.proofreadFilter || 'all';
+        buttons.forEach((b) => {
+          const active = b.dataset.proofreadFilter === target;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+        sections.forEach((sec) => {
+          sec.hidden = target !== 'all' && sec.dataset.proofreadChapter !== target;
+        });
+      });
+    });
+  }
+
+  const win = window as Window & { __gsProofreadBound?: boolean };
+  if (!win.__gsProofreadBound) {
+    win.__gsProofreadBound = true;
+    document.addEventListener('astro:page-load', bindProofreadFilters);
+  }
+  if (document.readyState !== 'loading') {
+    bindProofreadFilters();
+  }
+</script>

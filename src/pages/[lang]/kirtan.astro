@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Ornament from '../../components/Ornament.astro';
+import TrackList from '../../components/TrackList.astro';
+import { getRecordings } from '../../lib/catalog';
+import { SUPPORTED_LANGS, UI_STRINGS, type Lang } from '../../lib/i18n';
+
+export function getStaticPaths() {
+  return SUPPORTED_LANGS.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const t = UI_STRINGS[lang];
+const recordings = getRecordings();
+---
+
+<BaseLayout lang={lang} title={t.kirtan.title} activeNav="kirtan">
+  <header style="margin-bottom: 1.5rem;">
+    <h1 style="margin: 0 0 0.5rem; color: var(--color-heading);">{t.kirtan.title}</h1>
+    <p style="margin: 0; color: var(--color-text-muted); max-width: 65ch;">
+      {t.kirtan.subtitle}
+    </p>
+  </header>
+
+  <Ornament name="divider-floral" variant="divider" />
+
+  <section aria-label={t.kirtan.title}>
+    <TrackList lang={lang} tracks={recordings} />
+  </section>
+</BaseLayout>

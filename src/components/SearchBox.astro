@@ -1,0 +1,85 @@
+---
+import { UI_STRINGS, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = UI_STRINGS[lang];
+---
+
+<section class="search-container" aria-label={t.search.title}>
+  <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+  <div
+    id="search"
+    data-testid="pagefind-search"
+    data-placeholder={t.search.placeholder}
+    data-fallback-note={t.search.devFallbackNote}
+  >
+  </div>
+</section>
+
+<script>
+  declare global {
+    interface Window {
+      PagefindUI?: new (options: Record<string, unknown>) => unknown;
+      __gsSearchBound?: boolean;
+    }
+  }
+
+  function loadPagefindScript(): Promise<boolean> {
+    return new Promise((resolve) => {
+      if (window.PagefindUI) {
+        resolve(true);
+        return;
+      }
+      const existing = document.querySelector<HTMLScriptElement>(
+        'script[data-gs-pagefind="true"]',
+      );
+      if (existing) {
+        existing.addEventListener('load', () => resolve(Boolean(window.PagefindUI)), { once: true });
+        existing.addEventListener('error', () => resolve(false), { once: true });
+        return;
+      }
+      const script = document.createElement('script');
+      script.src = '/pagefind/pagefind-ui.js';
+      script.dataset.gsPagefind = 'true';
+      script.async = true;
+      script.onload = () => resolve(Boolean(window.PagefindUI));
+      script.onerror = () => resolve(false);
+      document.head.appendChild(script);
+    });
+  }
+
+  async function mountPagefind(): Promise<void> {
+    const container = document.getElementById('search');
+    if (!container || container.dataset.gsMounted === '1') return;
+    container.dataset.gsMounted = '1';
+
+    const ok = await loadPagefindScript();
+    if (ok && window.PagefindUI) {
+      container.innerHTML = '';
+      new window.PagefindUI({
+        element: '#search',
+        showSubResults: true,
+        showImages: false,
+        translations: {
+          placeholder: container.dataset.placeholder || 'Search…',
+        },
+      });
+    } else {
+      container.innerHTML = `<p class="card" style="color: var(--color-text-muted);">${container.dataset.fallbackNote || 'Run npm run build to generate Pagefind search index.'}</p>`;
+    }
+  }
+
+  if (!window.__gsSearchBound) {
+    window.__gsSearchBound = true;
+    document.addEventListener('astro:page-load', () => {
+      void mountPagefind();
+    });
+  }
+  if (document.readyState !== 'loading') {
+    void mountPagefind();
+  }
+</script>

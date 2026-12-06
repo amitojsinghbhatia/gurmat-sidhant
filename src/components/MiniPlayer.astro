@@ -1,0 +1,122 @@
+---
+import { getRecordings } from '../lib/catalog';
+import { UI_STRINGS, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = UI_STRINGS[lang];
+const recordings = getRecordings().slice(0, 3);
+const initialTracks = recordings.map((r) => ({
+  id: r.id,
+  title: r.title,
+  artist: r.artist,
+  category: r.category,
+  audioUrl: r.audioUrl,
+}));
+const firstTrack = initialTracks[0];
+---
+
+<aside
+  class="mini-player"
+  role="region"
+  aria-label={t.player.regionLabel}
+  data-testid="mini-player"
+  data-pagefind-ignore
+  transition:persist="mini-player"
+>
+  <audio data-testid="player-audio" preload="metadata"></audio>
+
+  <script
+    type="application/json"
+    id="gs-default-tracks"
+    set:html={JSON.stringify(initialTracks)}
+  />
+
+  <div class="mini-player__inner">
+    <div class="mini-player__info">
+      <p class="mini-player__title" data-testid="player-track-title">
+        {firstTrack?.title ?? 'Kirtan Recording'}
+      </p>
+      <p class="mini-player__subtitle" data-testid="player-track-artist">
+        {firstTrack?.artist ?? 'Gurmat Sidhant'}
+      </p>
+    </div>
+
+    <div class="mini-player__controls">
+      <button
+        type="button"
+        class="mini-player__btn"
+        data-testid="player-prev-btn"
+        aria-label={t.player.previous}
+        title={t.player.previous}
+      >
+        ⏮
+      </button>
+      <button
+        type="button"
+        class="mini-player__btn mini-player__btn--play"
+        data-testid="player-play-btn"
+        data-play-label={t.player.play}
+        data-pause-label={t.player.pause}
+        aria-label={t.player.play}
+        aria-pressed="false"
+      >
+        ▶
+      </button>
+      <button
+        type="button"
+        class="mini-player__btn"
+        data-testid="player-next-btn"
+        aria-label={t.player.next}
+        title={t.player.next}
+      >
+        ⏭
+      </button>
+    </div>
+
+    <div class="mini-player__progress-wrap">
+      <span class="mini-player__time" data-testid="player-current-time">0:00</span>
+      <input
+        type="range"
+        class="mini-player__progress"
+        data-testid="player-seek"
+        min="0"
+        max="20"
+        step="0.1"
+        value="0"
+        aria-label={t.player.seek}
+      />
+      <span class="mini-player__time" data-testid="player-duration">0:20</span>
+    </div>
+
+    <div class="mini-player__controls">
+      <button
+        type="button"
+        class="mini-player__btn"
+        data-testid="player-queue-toggle"
+        aria-expanded="false"
+        aria-controls="mini-player-queue-panel"
+        aria-label={t.player.queue}
+      >
+        <span>☰</span>
+        <span
+          data-testid="player-queue-count"
+          style="margin-left: 0.25rem; font-size: 0.75rem;"
+        >
+          {initialTracks.length}
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <div
+    id="mini-player-queue-panel"
+    class="mini-player__queue-panel"
+    data-testid="player-queue-list"
+    hidden
+  >
+  </div>
+</aside>

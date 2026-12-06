@@ -1,0 +1,93 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Ornament from '../../../components/Ornament.astro';
+import { getChapters, type ChapterEntry } from '../../../lib/content';
+import { UI_STRINGS } from '../../../lib/i18n';
+
+export function getStaticPaths() {
+  const paths: Array<{
+    params: { lang: 'pa' | 'hi'; slug: string };
+    props: {
+      chapter: ChapterEntry;
+      prevChapter: ChapterEntry | null;
+      nextChapter: ChapterEntry | null;
+    };
+  }> = [];
+
+  for (const lang of ['pa', 'hi'] as const) {
+    const chapters = getChapters(lang);
+    chapters.forEach((chapter, idx) => {
+      paths.push({
+        params: { lang, slug: chapter.slug },
+        props: {
+          chapter,
+          prevChapter: idx > 0 ? chapters[idx - 1] : null,
+          nextChapter: idx < chapters.length - 1 ? chapters[idx + 1] : null,
+        },
+      });
+    });
+  }
+
+  return paths;
+}
+
+const lang = Astro.params.lang as 'pa' | 'hi';
+const { chapter, prevChapter, nextChapter } = Astro.props;
+const t = UI_STRINGS[lang];
+---
+
+<BaseLayout lang={lang} title={chapter.title} description={chapter.excerpt} activeNav="books">
+  <article class="prose" lang={lang}>
+    <header class="chapter-header" style="text-align: center; margin-bottom: 1.5rem;">
+      {
+        chapter.bookTitle && (
+          <p style="margin: 0 0 0.35rem; font-size: 0.9rem; color: var(--color-text-muted);">
+            {chapter.bookTitle}
+          </p>
+        )
+      }
+      <h1 style="margin: 0 0 0.5rem; color: var(--color-heading);">{chapter.title}</h1>
+      {
+        chapter.panna && (
+          <p class="panna-ref" style="margin: 0;">
+            {chapter.panna}
+          </p>
+        )
+      }
+      <Ornament name="divider-floral" variant="divider" />
+    </header>
+
+    <div set:html={chapter.html} />
+
+    <Ornament name="chapter-end" variant="endmark" />
+
+    <nav
+      aria-label="Chapter navigation"
+      style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--color-border);"
+    >
+      <div>
+        {
+          prevChapter ? (
+            <a class="btn" href={`/${lang}/books/${prevChapter.slug}`}>
+              ← {t.books.prevChapter}: {prevChapter.title}
+            </a>
+          ) : (
+            <a class="btn" href={`/${lang}/books`}>
+              ← {t.books.backToBooks}
+            </a>
+          )
+        }
+      </div>
+
+      <div>
+        {
+          nextChapter && (
+            <a class="btn btn-primary" href={`/${lang}/books/${nextChapter.slug}`}>
+              {t.books.nextChapter}: {nextChapter.title} →
+            </a>
+          )
+        }
+      </div>
+    </nav>
+  </article>
+</BaseLayout>

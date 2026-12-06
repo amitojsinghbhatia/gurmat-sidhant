@@ -1,0 +1,128 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Ornament from '../../components/Ornament.astro';
+import TrackList from '../../components/TrackList.astro';
+import { getRecordings } from '../../lib/catalog';
+import { getChapters } from '../../lib/content';
+import { SUPPORTED_LANGS, UI_STRINGS, type Lang } from '../../lib/i18n';
+
+export function getStaticPaths() {
+  return SUPPORTED_LANGS.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const t = UI_STRINGS[lang];
+const contentLang: 'pa' | 'hi' = lang === 'hi' ? 'hi' : 'pa';
+const chapters = getChapters(contentLang).slice(0, 4);
+const recordings = getRecordings().slice(0, 3);
+---
+
+<BaseLayout lang={lang} title={t.siteTitle} activeNav="home">
+  <section class="ornament-frame" style="text-align: center; margin-bottom: 2.5rem;">
+    <p
+      style="margin: 0 0 0.5rem; font-family: var(--font-heading); color: var(--color-accent); font-weight: 600;"
+    >
+      {t.home.eyebrow}
+    </p>
+    <h1 style="margin: 0 0 0.75rem; font-size: clamp(1.85rem, 4vw, 2.75rem); color: var(--color-heading);">
+      {t.home.heading}
+    </h1>
+    <Ornament name="divider-floral" variant="divider" />
+    <p
+      style="max-width: 58ch; margin: 0 auto 1.5rem; color: var(--color-text-muted); font-size: 1.05rem;"
+    >
+      {t.home.subtitle}
+    </p>
+    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem;">
+      <a class="btn btn-primary" href={lang === 'en' ? '/en/books' : `/${lang}/books/intro`}>
+        {t.home.readCta}
+      </a>
+      <a class="btn" href={`/${lang}/kirtan`}>
+        {t.home.kirtanCta}
+      </a>
+    </div>
+  </section>
+
+  {
+    lang === 'en' && (
+      <section
+        class="card"
+        data-testid="en-content-notice"
+        style="margin-bottom: 2.5rem; border-left: 4px solid var(--color-accent);"
+      >
+        <h2 style="margin: 0 0 0.5rem; font-size: 1.15rem; color: var(--color-heading);">
+          {t.home.englishNoticeTitle}
+        </h2>
+        <p style="margin: 0 0 1rem; color: var(--color-text-muted);">
+          {t.home.englishNoticeBody}
+        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
+          <a class="btn btn-primary" href="/pa/books/intro">
+            {t.home.switchToPunjabi}
+          </a>
+          <a class="btn" href="/hi/books/intro">
+            {t.home.switchToHindi}
+          </a>
+        </div>
+      </section>
+    )
+  }
+
+  <section style="margin-bottom: 2.75rem;">
+    <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1rem;">
+      <h2 style="margin: 0; font-size: 1.4rem; color: var(--color-heading);">
+        {t.home.featuredChapters}
+      </h2>
+      <a href={`/${lang}/books`} style="font-size: 0.9rem; font-weight: 600;">
+        {t.books.backToBooks} →
+      </a>
+    </div>
+
+    <div class="card-grid">
+      {
+        chapters.map((ch) => (
+          <article class="card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 0.75rem;">
+            <div>
+              {ch.panna && <span class="badge">{ch.panna}</span>}
+              <h3 style="margin: 0.5rem 0 0.4rem; font-size: 1.15rem; color: var(--color-heading);">
+                <a
+                  href={`/${contentLang}/books/${ch.slug}`}
+                  style="color: inherit; text-decoration: none;"
+                >
+                  {ch.title}
+                </a>
+              </h3>
+              <p style="margin: 0; font-size: 0.92rem; color: var(--color-text-muted);">
+                {ch.excerpt}
+              </p>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.25rem;">
+              <a class="btn" href={`/${contentLang}/books/${ch.slug}`}>
+                {lang === 'en' ? 'Read (ਪੰਜਾਬੀ)' : t.books.readChapter}
+              </a>
+              {lang === 'en' && (
+                <a class="btn" href={`/hi/books/${ch.slug}`}>
+                  Read (हिन्दी)
+                </a>
+              )}
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <Ornament name="flourish-center" variant="flourish" />
+
+  <section>
+    <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1rem;">
+      <h2 style="margin: 0; font-size: 1.4rem; color: var(--color-heading);">
+        {t.home.featuredKirtan}
+      </h2>
+      <a href={`/${lang}/kirtan`} style="font-size: 0.9rem; font-weight: 600;">
+        {t.nav.kirtan} →
+      </a>
+    </div>
+    <TrackList lang={lang} tracks={recordings} />
+  </section>
+</BaseLayout>
