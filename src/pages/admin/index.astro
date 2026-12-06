@@ -1,0 +1,829 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  lang="en"
+  title="Admin Dashboard"
+  description="Restricted administrative overview for Gurmat Sidhant."
+  pagefindIndex={false}
+>
+  {/* Belt-and-suspenders noindex guard in case PUBLIC_NOINDEX=false on production */}
+  <script is:inline>
+    (function () {
+      try {
+        var existing = document.querySelector('meta[name="robots"]');
+        if (existing) {
+          existing.setAttribute('content', 'noindex, nofollow');
+        } else {
+          var meta = document.createElement('meta');
+          meta.setAttribute('name', 'robots');
+          meta.setAttribute('content', 'noindex, nofollow');
+          document.head.appendChild(meta);
+        }
+      } catch (e) {
+        // Ignore DOM errors
+      }
+    })();
+  </script>
+
+  <section class="admin-page admin-shell" data-testid="admin-page" data-pagefind-ignore>
+    <header class="admin-header">
+      <div>
+        <p class="admin-eyebrow">Gurmat Sidhant · Restricted</p>
+        <h1 class="admin-title">Admin Dashboard</h1>
+        <p class="admin-subtitle">
+          Aggregate media activity and privacy-preserving authentication audit logs.
+        </p>
+      </div>
+      <div class="admin-header-actions" id="admin-header-actions" hidden>
+        <button
+          type="button"
+          class="admin-btn admin-btn-secondary"
+          id="admin-refresh-btn"
+        >
+          Refresh
+        </button>
+        <button
+          type="button"
+          class="admin-btn admin-btn-secondary"
+          id="admin-signout-btn"
+          data-testid="admin-signout-btn"
+        >
+          Sign out
+        </button>
+      </div>
+    </header>
+
+    {/* State 1: Signed out / Auth Gate (visible by default so dashboard is never exposed) */}
+    <section
+      class="admin-auth-gate admin-card admin-gate"
+      id="admin-auth-gate"
+      data-testid="admin-auth-gate"
+      aria-labelledby="admin-gate-heading"
+    >
+      <h2 id="admin-gate-heading" class="admin-card-title">Admin Sign-In Required</h2>
+      <p class="admin-card-desc" id="admin-gate-message">
+        Sign in with an authorized administrator account to view aggregate media
+        statistics and recent sign-in audit logs.
+      </p>
+      <div class="admin-gate-actions">
+        <button
+          type="button"
+          class="admin-btn admin-btn-primary"
+          id="admin-google-btn"
+          data-testid="admin-google-btn"
+        >
+          Sign in with Google
+        </button>
+        <a href="/en/account" class="admin-btn admin-btn-secondary">
+          Sign in via Email Link (/en/account)
+        </a>
+      </div>
+      <p class="admin-status-note" id="admin-gate-error" role="alert" hidden></p>
+    </section>
+
+    {/* State 2: Signed in, but lacking admin custom claim */}
+    <section
+      class="admin-auth-gate admin-card admin-gate"
+      id="admin-access-denied"
+      data-testid="admin-access-denied"
+      aria-labelledby="admin-denied-heading"
+      hidden
+    >
+      <h2 id="admin-denied-heading" class="admin-card-title">
+        Admin Access Required
+      </h2>
+      <p class="admin-card-desc">
+        Your account is signed in, but it does not have administrator privileges
+        (<code>admin</code> custom claim). If you believe this is an error, contact
+        a project maintainer.
+      </p>
+      <div class="admin-gate-actions">
+        <button
+          type="button"
+          class="admin-btn admin-btn-secondary"
+          id="admin-denied-signout-btn"
+        >
+          Sign out
+        </button>
+        <a href="/en/" class="admin-btn admin-btn-secondary">Return Home</a>
+      </div>
+    </section>
+
+    {/* State 3: Authorized Admin Dashboard (strictly hidden until admin claim verified) */}
+    <section
+      class="admin-dashboard"
+      id="admin-dashboard"
+      data-testid="admin-dashboard"
+      aria-live="polite"
+      hidden
+    >
+      <div class="admin-meta-bar">
+        <span id="admin-loading-status" class="admin-muted">
+          Loading statistics…
+        </span>
+        <span id="admin-generated-at" class="admin-muted"></span>
+      </div>
+
+      <p
+        class="admin-status-note"
+        id="admin-dashboard-error"
+        role="alert"
+        hidden
+      ></p>
+
+      {/* Summary Cards */}
+      <div class="admin-grid admin-summary-grid" aria-label="Summary metrics">
+        <article class="admin-card admin-stat-card">
+          <span class="admin-card__label admin-stat-label">Total Plays</span>
+          <strong class="admin-card__value admin-stat-value" id="stat-total-plays">—</strong>
+        </article>
+        <article class="admin-card admin-stat-card">
+          <span class="admin-card__label admin-stat-label">Total Downloads</span>
+          <strong class="admin-card__value admin-stat-value" id="stat-total-downloads">—</strong>
+        </article>
+        <article class="admin-card admin-stat-card">
+          <span class="admin-card__label admin-stat-label">Recent Sign-Ins (24h)</span>
+          <strong class="admin-card__value admin-stat-value" id="stat-recent-signins">—</strong>
+        </article>
+        <article class="admin-card admin-stat-card">
+          <span class="admin-card__label admin-stat-label">Tracked Media Items</span>
+          <strong class="admin-card__value admin-stat-value" id="stat-tracked-items">—</strong>
+        </article>
+      </div>
+
+      {/* Top Played & Downloaded Media Table */}
+      <section class="admin-card" aria-labelledby="admin-stats-heading">
+        <div class="admin-section-head">
+          <h2 id="admin-stats-heading" class="admin-card-title">
+            Top Played &amp; Downloaded Media
+          </h2>
+          <span class="admin-muted">Aggregate anonymous counts only</span>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table" data-testid="admin-stats-table">
+            <thead>
+              <tr>
+                <th scope="col">Item ID</th>
+                <th scope="col">Type</th>
+                <th scope="col">Lang</th>
+                <th scope="col" class="num">Plays</th>
+                <th scope="col" class="num">Downloads</th>
+                <th scope="col">Last Activity</th>
+              </tr>
+            </thead>
+            <tbody id="admin-stats-tbody">
+              <tr>
+                <td colspan="6" class="admin-empty-cell">
+                  No media statistics loaded yet.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* Recent Sign-In Audit Log Table */}
+      <section class="admin-card" aria-labelledby="admin-audit-heading">
+        <div class="admin-section-head">
+          <h2 id="admin-audit-heading" class="admin-card-title">
+            Recent Sign-In Audit Log
+          </h2>
+          <span class="admin-muted">
+            Salted SHA-256 IP prefixes only · 180-day TTL · zero raw IPs/PII
+          </span>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table" data-testid="admin-audit-table">
+            <thead>
+              <tr>
+                <th scope="col">Timestamp</th>
+                <th scope="col">Event Type</th>
+                <th scope="col">Hashed IP Prefix</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody id="admin-audit-tbody">
+              <tr>
+                <td colspan="4" class="admin-empty-cell">
+                  No audit events loaded yet.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </section>
+
+  <script>
+    interface MediaStatRow {
+      itemId: string;
+      itemType: string;
+      plays: number;
+      downloads: number;
+      lastEventAt?: string | null;
+      lang?: string;
+    }
+
+    interface AuditLogRow {
+      id?: string;
+      eventType: string;
+      ipHashPrefix: string;
+      status: string;
+      createdAt?: string | null;
+      provider?: string;
+    }
+
+    interface AdminDashboardStats {
+      generatedAt?: string;
+      summary?: {
+        totalPlays?: number;
+        totalDownloads?: number;
+        trackedItems?: number;
+        recentSignIns24h?: number;
+        recentAuditEvents?: number;
+      };
+      topMedia?: MediaStatRow[];
+      recentAuditLogs?: AuditLogRow[];
+    }
+
+    interface AuthClientModule {
+      onAuthChange: (cb: (user: unknown | null) => void) => () => void;
+      isAdminUser: () => Promise<boolean>;
+      signInWithGoogle: () => Promise<unknown>;
+      signOutUser: () => Promise<void>;
+      getAdminDashboardStats: () => Promise<AdminDashboardStats>;
+    }
+
+    // Safe dynamic import via Vite glob so standalone builds pass before @auth merges
+    const authClientModules = import.meta.glob('../../lib/auth/authClient.ts');
+
+    async function loadAuthClient(): Promise<AuthClientModule | null> {
+      const loaders = Object.values(authClientModules);
+      if (loaders.length === 0) return null;
+      try {
+        const mod = (await loaders[0]()) as Partial<AuthClientModule>;
+        if (
+          typeof mod.onAuthChange === 'function' &&
+          typeof mod.isAdminUser === 'function' &&
+          typeof mod.getAdminDashboardStats === 'function'
+        ) {
+          return mod as AuthClientModule;
+        }
+      } catch {
+        // Fall through to unconfigured state
+      }
+      return null;
+    }
+
+    function formatNumber(value: unknown): string {
+      const num = typeof value === 'number' && Number.isFinite(value) ? value : 0;
+      return num.toLocaleString('en-US');
+    }
+
+    function formatTimestamp(iso?: string | null): string {
+      if (!iso) return '—';
+      try {
+        const date = new Date(iso);
+        if (Number.isNaN(date.getTime())) return String(iso);
+        return date.toLocaleString('en-US', {
+          year: 'numeric',
+          month: 'short',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false,
+        });
+      } catch {
+        return String(iso);
+      }
+    }
+
+    function renderMediaTable(tbody: HTMLElement, rows: MediaStatRow[]): void {
+      tbody.textContent = '';
+      if (rows.length === 0) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 6;
+        td.className = 'admin-empty-cell';
+        td.textContent = 'No media events recorded yet.';
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
+
+      for (const row of rows) {
+        const tr = document.createElement('tr');
+
+        const tdId = document.createElement('td');
+        const code = document.createElement('code');
+        code.textContent = row.itemId || '—';
+        tdId.appendChild(code);
+
+        const tdType = document.createElement('td');
+        tdType.textContent = row.itemType || '—';
+
+        const tdLang = document.createElement('td');
+        tdLang.textContent = row.lang || '—';
+
+        const tdPlays = document.createElement('td');
+        tdPlays.className = 'num';
+        tdPlays.textContent = formatNumber(row.plays);
+
+        const tdDownloads = document.createElement('td');
+        tdDownloads.className = 'num';
+        tdDownloads.textContent = formatNumber(row.downloads);
+
+        const tdLast = document.createElement('td');
+        tdLast.textContent = formatTimestamp(row.lastEventAt);
+
+        tr.append(tdId, tdType, tdLang, tdPlays, tdDownloads, tdLast);
+        tbody.appendChild(tr);
+      }
+    }
+
+    function renderAuditTable(tbody: HTMLElement, rows: AuditLogRow[]): void {
+      tbody.textContent = '';
+      if (rows.length === 0) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 4;
+        td.className = 'admin-empty-cell';
+        td.textContent = 'No recent audit log entries.';
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
+
+      for (const row of rows) {
+        const tr = document.createElement('tr');
+
+        const tdTime = document.createElement('td');
+        tdTime.textContent = formatTimestamp(row.createdAt);
+
+        const tdEvent = document.createElement('td');
+        const eventCode = document.createElement('code');
+        eventCode.textContent = row.eventType || '—';
+        tdEvent.appendChild(eventCode);
+
+        const tdIp = document.createElement('td');
+        const ipCode = document.createElement('code');
+        // Never render more than a short hashed prefix
+        const prefix =
+          typeof row.ipHashPrefix === 'string' && row.ipHashPrefix.length > 0
+            ? row.ipHashPrefix.slice(0, 16)
+            : '—';
+        ipCode.textContent = prefix;
+        tdIp.appendChild(ipCode);
+
+        const tdStatus = document.createElement('td');
+        const badge = document.createElement('span');
+        const statusText = (row.status || 'unknown').toLowerCase();
+        const statusModifier =
+          statusText === 'ok' || statusText === 'success'
+            ? 'ok'
+            : statusText === 'error' || statusText === 'denied' || statusText === 'failed'
+              ? 'error'
+              : 'warn';
+        badge.className = `admin-badge admin-badge-${statusModifier === 'ok' ? 'ok' : 'warn'} admin-status--${statusModifier}`;
+        badge.textContent = row.status || '—';
+        tdStatus.appendChild(badge);
+
+        tr.append(tdTime, tdEvent, tdIp, tdStatus);
+        tbody.appendChild(tr);
+      }
+    }
+
+    interface AdminWindow extends Window {
+      __gsAdminCleanup?: () => void;
+      __gsAdminPageLoadBound?: boolean;
+    }
+
+    async function initAdminPage(): Promise<void> {
+      const root = document.querySelector<HTMLElement>('[data-testid="admin-page"]');
+      if (!root) return;
+
+      const win = window as AdminWindow;
+      if (typeof win.__gsAdminCleanup === 'function') {
+        win.__gsAdminCleanup();
+        win.__gsAdminCleanup = undefined;
+      }
+
+      const gateEl = document.getElementById('admin-auth-gate');
+      const gateMessageEl = document.getElementById('admin-gate-message');
+      const gateErrorEl = document.getElementById('admin-gate-error');
+      const deniedEl = document.getElementById('admin-access-denied');
+      const dashboardEl = document.getElementById('admin-dashboard');
+      const headerActionsEl = document.getElementById('admin-header-actions');
+      const googleBtn = document.getElementById('admin-google-btn') as HTMLButtonElement | null;
+      const signOutBtn = document.getElementById('admin-signout-btn') as HTMLButtonElement | null;
+      const deniedSignOutBtn = document.getElementById('admin-denied-signout-btn') as HTMLButtonElement | null;
+      const refreshBtn = document.getElementById('admin-refresh-btn') as HTMLButtonElement | null;
+      const loadingStatusEl = document.getElementById('admin-loading-status');
+      const generatedAtEl = document.getElementById('admin-generated-at');
+      const dashboardErrorEl = document.getElementById('admin-dashboard-error');
+      const statsTbody = document.getElementById('admin-stats-tbody');
+      const auditTbody = document.getElementById('admin-audit-tbody');
+      const totalPlaysEl = document.getElementById('stat-total-plays');
+      const totalDownloadsEl = document.getElementById('stat-total-downloads');
+      const recentSignInsEl = document.getElementById('stat-recent-signins');
+      const trackedItemsEl = document.getElementById('stat-tracked-items');
+
+      const showView = (view: 'gate' | 'denied' | 'dashboard') => {
+        if (gateEl) gateEl.hidden = view !== 'gate';
+        if (deniedEl) deniedEl.hidden = view !== 'denied';
+        if (dashboardEl) dashboardEl.hidden = view !== 'dashboard';
+        if (headerActionsEl) headerActionsEl.hidden = view !== 'dashboard';
+      };
+
+      const setGateError = (message: string | null) => {
+        if (!gateErrorEl) return;
+        if (!message) {
+          gateErrorEl.textContent = '';
+          gateErrorEl.hidden = true;
+        } else {
+          gateErrorEl.textContent = message;
+          gateErrorEl.hidden = false;
+        }
+      };
+
+      showView('gate');
+
+      const auth = await loadAuthClient();
+      if (!auth) {
+        if (gateMessageEl) {
+          gateMessageEl.textContent =
+            'Authentication is not configured in this build environment. Admin access remains locked.';
+        }
+        if (googleBtn) {
+          googleBtn.disabled = true;
+        }
+        return;
+      }
+
+      const loadStats = async () => {
+        if (loadingStatusEl) loadingStatusEl.textContent = 'Refreshing statistics…';
+        if (dashboardErrorEl) {
+          dashboardErrorEl.textContent = '';
+          dashboardErrorEl.hidden = true;
+        }
+
+        try {
+          const stats = await auth.getAdminDashboardStats();
+          if (totalPlaysEl) {
+            totalPlaysEl.textContent = formatNumber(stats.summary?.totalPlays);
+          }
+          if (totalDownloadsEl) {
+            totalDownloadsEl.textContent = formatNumber(
+              stats.summary?.totalDownloads
+            );
+          }
+          if (recentSignInsEl) {
+            recentSignInsEl.textContent = formatNumber(
+              stats.summary?.recentSignIns24h ?? stats.summary?.recentAuditEvents
+            );
+          }
+          if (trackedItemsEl) {
+            trackedItemsEl.textContent = formatNumber(
+              stats.summary?.trackedItems ?? stats.topMedia?.length ?? 0
+            );
+          }
+          if (statsTbody) {
+            renderMediaTable(statsTbody, stats.topMedia ?? []);
+          }
+          if (auditTbody) {
+            renderAuditTable(auditTbody, stats.recentAuditLogs ?? []);
+          }
+          if (loadingStatusEl) loadingStatusEl.textContent = 'Live admin overview';
+          if (generatedAtEl) {
+            generatedAtEl.textContent = stats.generatedAt
+              ? `Updated ${formatTimestamp(stats.generatedAt)}`
+              : '';
+          }
+        } catch (err) {
+          if (loadingStatusEl) loadingStatusEl.textContent = 'Failed to load stats';
+          if (dashboardErrorEl) {
+            dashboardErrorEl.textContent =
+              err instanceof Error
+                ? err.message
+                : 'Unable to load admin statistics. Please try again.';
+            dashboardErrorEl.hidden = false;
+          }
+        }
+      };
+
+      const onGoogleClick = async () => {
+        setGateError(null);
+        if (googleBtn) googleBtn.disabled = true;
+        try {
+          await auth.signInWithGoogle();
+        } catch (err) {
+          setGateError(
+            err instanceof Error
+              ? err.message
+              : 'Sign-in failed. Please try again.'
+          );
+        } finally {
+          if (googleBtn) googleBtn.disabled = false;
+        }
+      };
+
+      const onSignOutClick = async () => {
+        try {
+          await auth.signOutUser();
+        } catch {
+          // Ignore sign-out errors
+        }
+      };
+
+      const onRefreshClick = () => {
+        void loadStats();
+      };
+
+      googleBtn?.addEventListener('click', onGoogleClick);
+      signOutBtn?.addEventListener('click', onSignOutClick);
+      deniedSignOutBtn?.addEventListener('click', onSignOutClick);
+      refreshBtn?.addEventListener('click', onRefreshClick);
+
+      const unsubscribe = auth.onAuthChange((user) => {
+        if (!user) {
+          showView('gate');
+          return;
+        }
+
+        void auth
+          .isAdminUser()
+          .then((isAdmin) => {
+            if (!isAdmin) {
+              showView('denied');
+              return;
+            }
+            showView('dashboard');
+            void loadStats();
+          })
+          .catch(() => {
+            showView('denied');
+          });
+      });
+
+      win.__gsAdminCleanup = () => {
+        unsubscribe();
+        googleBtn?.removeEventListener('click', onGoogleClick);
+        signOutBtn?.removeEventListener('click', onSignOutClick);
+        deniedSignOutBtn?.removeEventListener('click', onSignOutClick);
+        refreshBtn?.removeEventListener('click', onRefreshClick);
+      };
+    }
+
+    const adminWin = window as AdminWindow;
+    if (!adminWin.__gsAdminPageLoadBound) {
+      adminWin.__gsAdminPageLoadBound = true;
+      document.addEventListener('astro:page-load', () => {
+        void initAdminPage();
+      });
+    }
+
+    if (document.readyState !== 'loading') {
+      void initAdminPage();
+    }
+  </script>
+
+  <style>
+    .admin-shell {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6, 1.5rem);
+      padding-block: var(--space-4, 1rem);
+      font-family: var(--font-ui, system-ui, sans-serif);
+    }
+
+    .admin-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-4, 1rem);
+      padding-bottom: var(--space-4, 1rem);
+      border-bottom: 1px solid var(--color-border, #d8cfc0);
+    }
+
+    .admin-eyebrow {
+      margin: 0 0 var(--space-1, 0.25rem);
+      font-size: var(--text-xs, 0.75rem);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--color-accent, #8b5a2b);
+    }
+
+    .admin-title {
+      margin: 0;
+      font-family: var(--font-heading, Georgia, serif);
+      font-size: var(--text-2xl, 1.75rem);
+      color: var(--color-heading, inherit);
+    }
+
+    .admin-subtitle {
+      margin: var(--space-2, 0.5rem) 0 0;
+      font-size: var(--text-sm, 0.875rem);
+      color: var(--color-text-muted, #5c5346);
+    }
+
+    .admin-header-actions {
+      display: flex;
+      gap: var(--space-2, 0.5rem);
+      flex-wrap: wrap;
+    }
+
+    .admin-card {
+      background: var(--color-surface, #fffdf9);
+      border: 1px solid var(--color-border, #d8cfc0);
+      border-radius: var(--radius-lg, 0.875rem);
+      padding: var(--space-6, 1.5rem);
+    }
+
+    .admin-gate {
+      max-width: 38rem;
+    }
+
+    .admin-card-title {
+      margin: 0;
+      font-family: var(--font-heading, Georgia, serif);
+      font-size: var(--text-lg, 1.25rem);
+      color: var(--color-heading, inherit);
+    }
+
+    .admin-card-desc {
+      margin: var(--space-3, 0.75rem) 0 0;
+      font-size: var(--text-sm, 0.875rem);
+      line-height: 1.6;
+      color: var(--color-text-muted, #5c5346);
+    }
+
+    .admin-gate-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3, 0.75rem);
+      margin-top: var(--space-5, 1.25rem);
+    }
+
+    .admin-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-2, 0.5rem) var(--space-4, 1rem);
+      border-radius: var(--radius-md, 0.625rem);
+      font-size: var(--text-sm, 0.875rem);
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: opacity var(--duration-fast, 140ms) ease;
+    }
+
+    .admin-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .admin-btn-primary {
+      background: var(--color-accent, #8b5a2b);
+      color: var(--color-on-accent, #ffffff);
+    }
+
+    .admin-btn-secondary {
+      background: var(--color-surface-subtle, #f6f1e7);
+      color: var(--color-text, inherit);
+      border-color: var(--color-border, #d8cfc0);
+    }
+
+    .admin-dashboard {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6, 1.5rem);
+    }
+
+    .admin-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-2, 0.5rem);
+      font-size: var(--text-sm, 0.875rem);
+    }
+
+    .admin-muted {
+      font-size: var(--text-xs, 0.75rem);
+      color: var(--color-text-muted, #5c5346);
+    }
+
+    .admin-status-note {
+      margin: var(--space-3, 0.75rem) 0 0;
+      padding: var(--space-3, 0.75rem) var(--space-4, 1rem);
+      border-radius: var(--radius-md, 0.625rem);
+      background: var(--color-surface-subtle, #f6f1e7);
+      border: 1px solid var(--color-accent, #8b5a2b);
+      font-size: var(--text-sm, 0.875rem);
+    }
+
+    .admin-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+      gap: var(--space-4, 1rem);
+    }
+
+    .admin-stat-card {
+      background: var(--color-surface, #fffdf9);
+      border: 1px solid var(--color-border, #d8cfc0);
+      border-radius: var(--radius-lg, 0.875rem);
+      padding: var(--space-5, 1.25rem);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2, 0.5rem);
+    }
+
+    .admin-stat-label {
+      font-size: var(--text-xs, 0.75rem);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--color-text-muted, #5c5346);
+    }
+
+    .admin-stat-value {
+      font-family: var(--font-heading, Georgia, serif);
+      font-size: var(--text-2xl, 1.75rem);
+      color: var(--color-heading, inherit);
+    }
+
+    .admin-section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-2, 0.5rem);
+      margin-bottom: var(--space-4, 1rem);
+    }
+
+    .admin-table-wrap {
+      overflow-x: auto;
+    }
+
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--text-sm, 0.875rem);
+    }
+
+    .admin-table th,
+    .admin-table td {
+      text-align: left;
+      padding: var(--space-3, 0.75rem) var(--space-3, 0.75rem);
+      border-bottom: 1px solid var(--color-border, #d8cfc0);
+    }
+
+    .admin-table th {
+      font-size: var(--text-xs, 0.75rem);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--color-text-muted, #5c5346);
+    }
+
+    .admin-table th.num,
+    .admin-table td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .admin-table code {
+      font-family: var(--font-mono, monospace);
+      font-size: var(--text-xs, 0.75rem);
+    }
+
+    .admin-empty-cell {
+      text-align: center;
+      color: var(--color-text-muted, #5c5346);
+      padding-block: var(--space-6, 1.5rem);
+    }
+
+    .admin-badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--radius-full, 9999px);
+      font-size: var(--text-xs, 0.75rem);
+      font-weight: 600;
+    }
+
+    .admin-badge-ok {
+      background: var(--color-surface-subtle, #f6f1e7);
+      border: 1px solid var(--color-border, #d8cfc0);
+    }
+
+    .admin-badge-warn {
+      background: var(--color-surface-subtle, #f6f1e7);
+      border: 1px solid var(--color-accent, #8b5a2b);
+    }
+  </style>
+</BaseLayout>
