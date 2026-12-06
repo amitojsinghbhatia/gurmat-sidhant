@@ -1,0 +1,36 @@
+import { test, expect } from '@playwright/test';
+
+const REDIRECT_CASES: Array<{ from: string; expectedPath: RegExp }> = [
+  { from: '/home?p=gdms/ch01&l=pb', expectedPath: /\/pa\/books\/gdms\/ch01\/?$/ },
+  { from: '/home?p=gdms/ch03&l=hn', expectedPath: /\/hi\/books\/gdms\/ch03\/?$/ },
+  { from: '/home?p=intro/intro&l=pb', expectedPath: /\/pa\/books\/intro\/?$/ },
+  { from: '/home', expectedPath: /\/pa\/books\/intro\/?$/ },
+  { from: '/kirtan?l=pb', expectedPath: /\/pa\/kirtan\/?$/ },
+  { from: '/kirtan?l=hn', expectedPath: /\/hi\/kirtan\/?$/ },
+  { from: '/kirtan', expectedPath: /\/pa\/kirtan\/?$/ },
+  { from: '/books?l=pb', expectedPath: /\/pa\/books\/?$/ },
+  { from: '/books?l=hn', expectedPath: /\/hi\/books\/?$/ },
+  { from: '/books', expectedPath: /\/pa\/books\/?$/ },
+  { from: '/', expectedPath: /\/pa\/?$/ },
+];
+
+test.describe('Legacy v1 URL Redirect Shims', () => {
+  for (const { from, expectedPath } of REDIRECT_CASES) {
+    test(`redirects ${from} -> ${expectedPath}`, async ({ page }) => {
+      await page.goto(from);
+      await page.waitForURL(expectedPath, { timeout: 10_000 });
+      expect(new URL(page.url()).pathname).toMatch(expectedPath);
+    });
+  }
+
+  test('legacy shim includes <noscript> fallback link when JS is disabled', async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+
+    await page.goto('/home?p=gdms/ch01&l=pb');
+    const noscript = page.locator('noscript');
+    await expect(noscript).toHaveCount(1);
+
+    await context.close();
+  });
+});
