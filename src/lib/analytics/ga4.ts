@@ -9,7 +9,13 @@
  *   `astro:page-load` listener without double-counting.
  */
 
-import { getConsentState, onConsentChange, type ConsentState } from './consent';
+import {
+  getConsentState,
+  getGa4MeasurementId,
+  isGa4Configured,
+  onConsentChange,
+  type ConsentState,
+} from './consent';
 
 type GtagCommand = 'js' | 'config' | 'event' | 'consent' | 'set';
 type GtagFunction = (
@@ -33,11 +39,6 @@ const PAGEVIEW_DEDUPE_MS = 1000;
 
 function isBrowser(): boolean {
   return typeof window !== 'undefined' && typeof document !== 'undefined';
-}
-
-function getMeasurementId(): string {
-  const env = import.meta.env as Record<string, string | undefined>;
-  return (env.PUBLIC_GA4_MEASUREMENT_ID ?? '').trim();
 }
 
 function ensureGtagStub(): GtagFunction | null {
@@ -93,6 +94,7 @@ function clearGaCookies(): void {
 
 function injectGtagScript(measurementId: string): boolean {
   if (!isBrowser() || !measurementId) return false;
+  if (getConsentState() !== 'granted') return false;
   const win = window as Ga4Window;
 
   if (
@@ -143,9 +145,9 @@ function activateGa4(measurementId: string): void {
 
 function deactivateGa4(): void {
   if (!isBrowser()) return;
-  const gtag = ensureGtagStub();
-  if (gtag) {
-    gtag('consent', 'update', {
+  const win = window as Ga4Window;
+  if (typeof win.gtag === 'function') {
+    win.gtag('consent', 'update', {
       analytics_storage: 'denied',
       ad_storage: 'denied',
       ad_user_data: 'denied',
@@ -156,7 +158,7 @@ function deactivateGa4(): void {
 }
 
 function handleConsentUpdate(state: ConsentState): void {
-  const measurementId = getMeasurementId();
+  const measurementId = getGa4MeasurementId();
   if (state === 'granted' && measurementId) {
     activateGa4(measurementId);
   } else {
@@ -173,7 +175,7 @@ export function isGa4Loaded(): boolean {
   return (
     Boolean(win.__gsGa4ScriptLoaded) &&
     getConsentState() === 'granted' &&
-    Boolean(getMeasurementId())
+    isGa4Configured()
   );
 }
 
@@ -182,16 +184,20 @@ export function isGa4Loaded(): boolean {
  * handling, and attaches an idempotent `astro:page-load` listener for SPA/View
  * Transition pageview tracking.
  *
- * Safe to call on every `astro:page-load`; listeners are bound only once.
+ * Strictly a no-op when `PUBLIC_GA4_MEASUREMENT_ID` is unset. Never loads any
+ * third-party script or sets cookies until consent is explicitly `"granted"`.
  */
 export function initGa4(): void {
   if (!isBrowser()) return;
+  const measurementId = getGa4MeasurementId();
+  if (!measurementId) return;
+
   const win = window as Ga4Window;
 
   if (!win.__gsGa4Initialized) {
     win.__gsGa4Initialized = true;
 
-    // Always set Consent Mode v2 defaults to denied first (without loading gtag.js)
+    // Always set Consent Mode v2 defaults to denied first (pure in-memory, no network/script)
     applyDefaultConsentDenied();
 
     // React to future consent banner / privacy settings changes
@@ -201,9 +207,10 @@ export function initGa4(): void {
 
     // Track Astro <ClientRouter /> navigations cleanly without double-counting
     document.addEventListener('astro:page-load', () => {
-      if (getConsentState() === 'granted' && getMeasurementId()) {
+      const id = getGa4MeasurementId();
+      if (getConsentState() === 'granted' && id) {
         if (!win.__gsGa4ScriptLoaded) {
-          activateGa4(getMeasurementId());
+          activateGa4(id);
         } else {
           trackPageView();
         }
@@ -212,8 +219,7 @@ export function initGa4(): void {
   }
 
   // Only load gtag.js if consent is already explicitly granted
-  const measurementId = getMeasurementId();
-  if (getConsentState() === 'granted' && measurementId) {
+  if (getConsentState() === 'granted') {
     activateGa4(measurementId);
   }
 }

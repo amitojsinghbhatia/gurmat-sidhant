@@ -31,6 +31,23 @@ function isBrowser(): boolean {
   return typeof window !== 'undefined';
 }
 
+/**
+ * Returns the configured GA4 Measurement ID from `PUBLIC_GA4_MEASUREMENT_ID`,
+ * or an empty string when GA4 is not configured.
+ */
+export function getGa4MeasurementId(): string {
+  const env = import.meta.env as Record<string, string | undefined>;
+  return (env.PUBLIC_GA4_MEASUREMENT_ID ?? '').trim();
+}
+
+/**
+ * Returns true only when `PUBLIC_GA4_MEASUREMENT_ID` is configured.
+ * When false, no third-party analytics can load and no consent banner is needed.
+ */
+export function isGa4Configured(): boolean {
+  return getGa4MeasurementId().length > 0;
+}
+
 function parseStoredConsent(raw: string | null): ConsentRecord | null {
   if (!raw) return null;
 
@@ -180,8 +197,11 @@ export function onConsentChange(
 }
 
 /**
- * Returns true when the visitor has not yet made an analytics consent decision.
+ * Returns true only when GA4 is configured (`PUBLIC_GA4_MEASUREMENT_ID` set)
+ * AND the visitor has not yet made an analytics consent decision.
+ * Returns `false` when there is no third-party analytics to consent to.
  */
 export function shouldShowConsentBanner(): boolean {
+  if (!isGa4Configured()) return false;
   return getConsentState() === 'unset';
 }
