@@ -25,7 +25,10 @@ test.describe('SEO noindex & Basic Accessibility', () => {
 
       page.on('console', (msg) => {
         if (msg.type() === 'error') {
-          consoleErrors.push(msg.text());
+          const text = msg.text();
+          if (!text.includes('ERR_INTERNET_DISCONNECTED')) {
+            consoleErrors.push(text);
+          }
         }
       });
       page.on('pageerror', (err) => {
@@ -38,7 +41,13 @@ test.describe('SEO noindex & Basic Accessibility', () => {
         }
       });
       page.on('requestfailed', (req) => {
-        failedRequests.push(`${req.method()} ${req.url()}: ${req.failure()?.errorText}`);
+        const reqUrl = req.url();
+        const isOfflineGa4 =
+          reqUrl.includes('googletagmanager.com/gtag/js') &&
+          req.failure()?.errorText === 'net::ERR_INTERNET_DISCONNECTED';
+        if (!isOfflineGa4) {
+          failedRequests.push(`${req.method()} ${reqUrl}: ${req.failure()?.errorText}`);
+        }
       });
 
       const response = await page.goto(route);
