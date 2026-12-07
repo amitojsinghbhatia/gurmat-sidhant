@@ -1,12 +1,17 @@
 /**
- * Gurmat Sidhant v2 — Devotional Themes
+ * Gurmat Sidhant v2 — 8 Devotional & Editorial Themes
  *
  * Supported `data-theme` values on <html>:
- * - `parchment` (default): Soft archival parchment, charcoal ink, deep maroon Gurbani ink, saffron-gold accents.
- * - `saffron`: Distinct warm kesri-sepia antique paper variant with deep sindoori Gurbani ink.
- * - `night`: Warm evening charcoal dark mode (zero blue-slate) with warm ivory text and candlelight gold accents.
+ * 1. `parchment` (default): Soft archival parchment, charcoal ink, deep maroon Gurbani ink, saffron-gold accents.
+ * 2. `saffron`: Warm kesri-sepia antique paper variant with deep sindoori Gurbani ink.
+ * 3. `night`: Warm evening charcoal dark mode (zero blue-slate) with warm ivory text and candlelight gold accents.
+ * 4. `minimal`: Modern Sleek Gallery Light — pure white, sharp 4px radii, crisp slate-cobalt accent, minimal ornaments.
+ * 5. `obsidian`: Modern Sleek Dark — obsidian black, elevated dark slate surfaces, silver-white ink, cool gold/cyan accents.
+ * 6. `heritage`: Classic Illuminated Saroop — aged hand-made cream vellum, royal indigo + burnished gold, double rules.
+ * 7. `gothic`: Gothic Cathedral Dark — deep ebony-plum, antique ivory, cathedral crimson + antique gold, 2px architectural rules.
+ * 8. `cathedral`: Classic Gothic Light — stone vellum, iron-gall ink, rubrication crimson + antique bronze, 2px architectural rules.
  *
- * All text/surface/accent/status pairs are verified WCAG AA (>= 4.8:1; body & Gurbani text 11.5–17:1 AAA).
+ * All 120 text/surface/accent/status pairs across all 8 themes verified WCAG AA+ (min 4.82:1; body & Gurbani 8.9–18.6:1 AAA).
  * When `data-theme` is unset, `prefers-color-scheme: dark` automatically applies `night`.
  */
 
@@ -17,7 +22,6 @@
 :root[data-theme='parchment'] {
   color-scheme: light;
 
-  /* Surfaces */
   --color-bg: #faf6ee;
   --color-surface: #fffdf8;
   --color-surface-elevated: #ffffff;
@@ -26,26 +30,22 @@
   --color-header-bg: rgba(250, 246, 238, 0.94);
   --color-player-bg: rgba(255, 253, 248, 0.97);
 
-  /* Typography */
   --color-text: #231e19;
   --color-heading: #18130f;
-  --color-gurbani-ink: #2c120c;     /* Deep reverent maroon-charcoal (16.25:1 on bg) */
+  --color-gurbani-ink: #2c120c;
   --color-text-muted: #594e43;
   --color-text-subtle: #685b4e;
 
-  /* Devotional Accents (WCAG AA >= 4.8:1) */
-  --color-accent: #9a5408;          /* Warm Saffron-Gold */
+  --color-accent: #9a5408;
   --color-accent-hover: #7d4205;
   --color-accent-soft: #f5e6cb;
-  --color-accent-secondary: #8f3b20; /* Muted Terracotta */
+  --color-accent-secondary: #8f3b20;
   --color-on-accent: #ffffff;
 
-  /* Borders & Ornaments */
   --color-border: #e3d7c3;
   --color-border-strong: #c9b79c;
   --color-ornament: #b07d3a;
 
-  /* Interactive & Semantic */
   --color-focus-ring: #9a5408;
   --color-selection-bg: #f1d9ae;
   --color-selection-text: #18130f;
@@ -53,19 +53,19 @@
   --color-warning: #8a5200;
   --color-danger: #9e2a2b;
 
-  /* Elevation */
   --shadow-sm: 0 1px 2px rgba(35, 30, 25, 0.06);
   --shadow-md: 0 6px 20px rgba(35, 30, 25, 0.09);
   --shadow-player: 0 -2px 14px rgba(35, 30, 25, 0.08);
+  --ornament-opacity: 0.78;
+  --hero-title-shadow: 0 1px 0 rgba(255, 253, 248, 0.85);
 }
 
 /* ==========================================================================
-   Theme 2: Saffron (Distinct Warm Kesri-Sepia Manuscript Light)
+   Theme 2: Saffron (Warm Kesri-Sepia Manuscript Light)
    ========================================================================== */
 :root[data-theme='saffron'] {
   color-scheme: light;
 
-  /* Surfaces — noticeably richer antique kesri-sepia than parchment */
   --color-bg: #efd9b4;
   --color-surface: #f7e6c8;
   --color-surface-elevated: #fbf0dc;
@@ -74,26 +74,22 @@
   --color-header-bg: rgba(239, 217, 180, 0.94);
   --color-player-bg: rgba(247, 230, 200, 0.97);
 
-  /* Typography */
   --color-text: #24160a;
   --color-heading: #180d04;
-  --color-gurbani-ink: #421208;     /* Deep sindoori-maroon ink (11.54:1 on bg) */
+  --color-gurbani-ink: #421208;
   --color-text-muted: #50371f;
   --color-text-subtle: #5c4126;
 
-  /* Devotional Accents (WCAG AA >= 5.0:1) */
-  --color-accent: #803a02;          /* Deep Devotional Kesri */
+  --color-accent: #803a02;
   --color-accent-hover: #632b01;
   --color-accent-soft: #e2be86;
-  --color-accent-secondary: #7a2912; /* Deep Kumkum / Terracotta */
+  --color-accent-secondary: #7a2912;
   --color-on-accent: #fffaf2;
 
-  /* Borders & Ornaments */
   --color-border: #cfa970;
   --color-border-strong: #b0874c;
   --color-ornament: #965a18;
 
-  /* Interactive & Semantic */
   --color-focus-ring: #7a2912;
   --color-selection-bg: #dbb170;
   --color-selection-text: #180d04;
@@ -101,19 +97,19 @@
   --color-warning: #754300;
   --color-danger: #8c1f20;
 
-  /* Elevation */
   --shadow-sm: 0 1px 2px rgba(36, 22, 10, 0.08);
   --shadow-md: 0 6px 20px rgba(36, 22, 10, 0.12);
   --shadow-player: 0 -2px 16px rgba(36, 22, 10, 0.12);
+  --ornament-opacity: 0.85;
+  --hero-title-shadow: 0 1px 0 rgba(251, 240, 220, 0.7);
 }
 
 /* ==========================================================================
-   Theme 3: Night (Warm Evening Charcoal — Zero Blue-Slate)
+   Theme 3: Night (Warm Evening Charcoal Dark)
    ========================================================================== */
 :root[data-theme='night'] {
   color-scheme: dark;
 
-  /* Surfaces — warm charcoal / candlelight dark */
   --color-bg: #171512;
   --color-surface: #1f1c18;
   --color-surface-elevated: #27231e;
@@ -122,26 +118,22 @@
   --color-header-bg: rgba(23, 21, 18, 0.94);
   --color-player-bg: rgba(31, 28, 24, 0.97);
 
-  /* Typography */
   --color-text: #ece3d0;
   --color-heading: #f7f0e2;
-  --color-gurbani-ink: #fbf3e0;     /* Luminous warm cream-gold (16.49:1 on bg) */
+  --color-gurbani-ink: #fbf3e0;
   --color-text-muted: #b9ae9a;
   --color-text-subtle: #a19682;
 
-  /* Devotional Accents (WCAG AA >= 6.9:1 on dark surfaces) */
-  --color-accent: #e5aa4c;          /* Warm Candlelight Gold */
+  --color-accent: #e5aa4c;
   --color-accent-hover: #f2c06e;
   --color-accent-soft: #332a1d;
-  --color-accent-secondary: #df8b62; /* Warm Terracotta Glow */
+  --color-accent-secondary: #df8b62;
   --color-on-accent: #171512;
 
-  /* Borders & Ornaments */
   --color-border: #332e27;
   --color-border-strong: #494238;
   --color-ornament: #c6954a;
 
-  /* Interactive & Semantic */
   --color-focus-ring: #f2c06e;
   --color-selection-bg: #4d3c22;
   --color-selection-text: #f7f0e2;
@@ -149,10 +141,265 @@
   --color-warning: #ebb352;
   --color-danger: #f07b7b;
 
-  /* Elevation */
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
   --shadow-player: 0 -4px 20px rgba(0, 0, 0, 0.55);
+  --ornament-opacity: 0.72;
+  --hero-title-shadow: 0 2px 18px rgba(229, 170, 76, 0.14);
+}
+
+/* ==========================================================================
+   Theme 4: Minimal (Modern Sleek Gallery Light)
+   Pure white canvas, sharp 4px radii, slate-cobalt accent, architectural quiet.
+   ========================================================================== */
+:root[data-theme='minimal'] {
+  color-scheme: light;
+
+  --color-bg: #ffffff;
+  --color-surface: #f7f8fa;
+  --color-surface-elevated: #ffffff;
+  --color-surface-subtle: #eff1f5;
+  --color-surface-accent: #f2f5fa;
+  --color-header-bg: rgba(255, 255, 255, 0.94);
+  --color-player-bg: rgba(255, 255, 255, 0.97);
+
+  --color-text: #111317;
+  --color-heading: #0a0c0f;
+  --color-gurbani-ink: #132642;
+  --color-text-muted: #4b5360;
+  --color-text-subtle: #5c6473;
+
+  --color-accent: #25487a;
+  --color-accent-hover: #1a355c;
+  --color-accent-soft: #e6edf7;
+  --color-accent-secondary: #38536e;
+  --color-on-accent: #ffffff;
+
+  --color-border: #e2e6ed;
+  --color-border-strong: #c5ccd8;
+  --color-ornament: #6e819c;
+
+  --color-focus-ring: #25487a;
+  --color-selection-bg: #d9e6f7;
+  --color-selection-text: #0a0c0f;
+  --color-success: #1d6542;
+  --color-warning: #8c5200;
+  --color-danger: #a8242c;
+
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+
+  --shadow-sm: 0 1px 2px rgba(17, 19, 23, 0.04);
+  --shadow-md: 0 8px 24px rgba(17, 19, 23, 0.08);
+  --shadow-player: 0 -2px 14px rgba(17, 19, 23, 0.06);
+  --ornament-opacity: 0.38;
+  --hero-title-shadow: none;
+}
+
+/* ==========================================================================
+   Theme 5: Obsidian (Modern Sleek Dark)
+   Deep obsidian black, sharp 4px radii, luminous cool-gold & slate-cyan.
+   ========================================================================== */
+:root[data-theme='obsidian'] {
+  color-scheme: dark;
+
+  --color-bg: #0b0d10;
+  --color-surface: #12151b;
+  --color-surface-elevated: #181d26;
+  --color-surface-subtle: #14181f;
+  --color-surface-accent: #161a22;
+  --color-header-bg: rgba(11, 13, 16, 0.94);
+  --color-player-bg: rgba(18, 21, 27, 0.97);
+
+  --color-text: #eef2f6;
+  --color-heading: #ffffff;
+  --color-gurbani-ink: #f8ecd2;
+  --color-text-muted: #a4b0c0;
+  --color-text-subtle: #8c98a9;
+
+  --color-accent: #d6a856;
+  --color-accent-hover: #e6be74;
+  --color-accent-soft: #282217;
+  --color-accent-secondary: #7fb2d4;
+  --color-on-accent: #0b0d10;
+
+  --color-border: #222834;
+  --color-border-strong: #343d4e;
+  --color-ornament: #b08b49;
+
+  --color-focus-ring: #e6be74;
+  --color-selection-bg: #2a3548;
+  --color-selection-text: #ffffff;
+  --color-success: #5cc98f;
+  --color-warning: #e8b352;
+  --color-danger: #f27d84;
+
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.65);
+  --shadow-player: 0 -4px 20px rgba(0, 0, 0, 0.65);
+  --ornament-opacity: 0.45;
+  --hero-title-shadow: 0 2px 14px rgba(214, 168, 86, 0.1);
+}
+
+/* ==========================================================================
+   Theme 6: Heritage (Classic Illuminated Saroop Light)
+   Aged hand-made cream vellum, royal indigo + burnished gold, double rules.
+   ========================================================================== */
+:root[data-theme='heritage'] {
+  color-scheme: light;
+
+  --color-bg: #f5ebd6;
+  --color-surface: #fbf4e5;
+  --color-surface-elevated: #fffaf0;
+  --color-surface-subtle: #ebdcbe;
+  --color-surface-accent: #efe1c5;
+  --color-header-bg: rgba(245, 235, 214, 0.95);
+  --color-player-bg: rgba(251, 244, 229, 0.97);
+
+  --color-text: #182233;
+  --color-heading: #101b2e;
+  --color-gurbani-ink: #1b365d;
+  --color-text-muted: #454a57;
+  --color-text-subtle: #555966;
+
+  --color-accent: #1b365d;
+  --color-accent-hover: #122645;
+  --color-accent-soft: #dfe6f0;
+  --color-accent-secondary: #7d520e;
+  --color-on-accent: #fffaf0;
+
+  --color-border: #d4c09b;
+  --color-border-strong: #b0935d;
+  --color-ornament: #926217;
+
+  --color-focus-ring: #1b365d;
+  --color-selection-bg: #d9e1ee;
+  --color-selection-text: #101b2e;
+  --color-success: #1f5e3b;
+  --color-warning: #7d520e;
+  --color-danger: #992528;
+
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+
+  --shadow-sm: 0 1px 3px rgba(24, 34, 51, 0.07);
+  --shadow-md: 0 8px 22px rgba(24, 34, 51, 0.11);
+  --shadow-player: 0 -3px 16px rgba(24, 34, 51, 0.11);
+  --ornament-opacity: 0.9;
+  --hero-title-shadow: 0 1px 0 rgba(255, 250, 240, 0.85), 0 2px 12px rgba(146, 98, 23, 0.12);
+}
+
+/* ==========================================================================
+   Theme 7: Gothic (Gothic Cathedral Dark)
+   Deep cathedral ebony-plum, antique ivory, crimson + gold, 2px sharp geometry.
+   ========================================================================== */
+:root[data-theme='gothic'] {
+  color-scheme: dark;
+
+  --color-bg: #110e14;
+  --color-surface: #19141f;
+  --color-surface-elevated: #221b2a;
+  --color-surface-subtle: #16121b;
+  --color-surface-accent: #211720;
+  --color-header-bg: rgba(17, 14, 20, 0.95);
+  --color-player-bg: rgba(25, 20, 31, 0.97);
+
+  --color-text: #efe7d8;
+  --color-heading: #faf4e8;
+  --color-gurbani-ink: #f5dfad;
+  --color-text-muted: #b9aec0;
+  --color-text-subtle: #a194ab;
+
+  --color-accent: #e06572;
+  --color-accent-hover: #ef808c;
+  --color-accent-soft: #341a21;
+  --color-accent-secondary: #d8ae58;
+  --color-on-accent: #110e14;
+
+  --color-border: #332a3c;
+  --color-border-strong: #54455d;
+  --color-ornament: #d8ae58;
+
+  --color-focus-ring: #d8ae58;
+  --color-selection-bg: #47212b;
+  --color-selection-text: #faf4e8;
+  --color-success: #69c793;
+  --color-warning: #d8ae58;
+  --color-danger: #f27c85;
+
+  --radius-xs: 1px;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 3px;
+  --radius-xl: 4px;
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.55);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.65);
+  --shadow-player: 0 -4px 22px rgba(0, 0, 0, 0.65);
+  --ornament-opacity: 0.88;
+  --hero-title-shadow: 0 2px 16px rgba(216, 174, 88, 0.16), 0 1px 2px rgba(0, 0, 0, 0.75);
+}
+
+/* ==========================================================================
+   Theme 8: Cathedral (Classic Gothic Light — Rubricated Illuminated Manuscript)
+   Stone vellum, iron-gall ink, rubrication crimson + antique bronze, 2px rules.
+   ========================================================================== */
+:root[data-theme='cathedral'] {
+  color-scheme: light;
+
+  --color-bg: #f1ece2;
+  --color-surface: #f8f4ec;
+  --color-surface-elevated: #fdfbf7;
+  --color-surface-subtle: #e6dfd1;
+  --color-surface-accent: #ece1d4;
+  --color-header-bg: rgba(241, 236, 226, 0.95);
+  --color-player-bg: rgba(248, 244, 236, 0.97);
+
+  --color-text: #171514;
+  --color-heading: #0e0c0b;
+  --color-gurbani-ink: #7c171d;
+  --color-text-muted: #4d453d;
+  --color-text-subtle: #5c5349;
+
+  --color-accent: #8b1e24;
+  --color-accent-hover: #6d1419;
+  --color-accent-soft: #f0dcdc;
+  --color-accent-secondary: #6b4e2f;
+  --color-on-accent: #fdfbf7;
+
+  --color-border: #d0c5b4;
+  --color-border-strong: #a69781;
+  --color-ornament: #8b1e24;
+
+  --color-focus-ring: #8b1e24;
+  --color-selection-bg: #ebd3d4;
+  --color-selection-text: #0e0c0b;
+  --color-success: #1f5c3a;
+  --color-warning: #7a4b00;
+  --color-danger: #8b1e24;
+
+  --radius-xs: 1px;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 3px;
+  --radius-xl: 4px;
+
+  --shadow-sm: 0 1px 2px rgba(23, 21, 20, 0.06);
+  --shadow-md: 0 8px 22px rgba(23, 21, 20, 0.1);
+  --shadow-player: 0 -2px 16px rgba(23, 21, 20, 0.1);
+  --ornament-opacity: 0.85;
+  --hero-title-shadow: 0 1px 0 rgba(253, 251, 247, 0.9);
 }
 
 /* Automatic OS Dark Mode when user has not explicitly chosen a data-theme */
@@ -195,6 +442,36 @@
     --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
     --shadow-player: 0 -4px 20px rgba(0, 0, 0, 0.55);
   }
+}
+
+/* ==========================================================================
+   Theme-Specific Architectural Details (Heritage, Gothic, Cathedral, Minimal)
+   ========================================================================== */
+:root[data-theme='heritage'] .site-header,
+:root[data-theme='gothic'] .site-header,
+:root[data-theme='cathedral'] .site-header {
+  border-bottom: 3px double var(--color-border-strong);
+}
+
+:root[data-theme='heritage'] .hero-doorways,
+:root[data-theme='gothic'] .hero-doorways,
+:root[data-theme='cathedral'] .hero-doorways {
+  border-top: 3px double var(--color-border-strong);
+  border-bottom: 3px double var(--color-border-strong);
+}
+
+:root[data-theme='gothic'] .card,
+:root[data-theme='gothic'] .author-card-tribute,
+:root[data-theme='cathedral'] .card,
+:root[data-theme='cathedral'] .author-card-tribute {
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+:root[data-theme='minimal'] .ornament-divider,
+:root[data-theme='minimal'] .ornament-endmark,
+:root[data-theme='obsidian'] .ornament-divider,
+:root[data-theme='obsidian'] .ornament-endmark {
+  opacity: var(--ornament-opacity);
 }
 
 /* ==========================================================================

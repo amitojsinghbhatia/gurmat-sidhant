@@ -53,7 +53,9 @@
   --verify-prop-pane-bg: rgba(205, 224, 199, 0.24);
 }
 
-:root[data-theme='night'] {
+:root[data-theme='night'],
+:root[data-theme='obsidian'],
+:root[data-theme='gothic'] {
   --verify-del-bg: #42211e;
   --verify-del-fg: #ffd2cc;
   --verify-del-border: #6e3732;
