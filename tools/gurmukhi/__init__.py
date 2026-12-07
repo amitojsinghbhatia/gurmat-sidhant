@@ -20,6 +20,7 @@ from .html_pipeline import (
     format_pa_ang_citation,
     normalize_hindi_prose_dandas,
     preprocess_legacy_html,
+    split_gurbani_pangtis,
     split_hindi_gurbani_pangtis,
 )
 from .transliterate import (
@@ -50,6 +51,7 @@ __all__ = [
     "gurmukhi_to_devanagari",
     "normalize_hindi_prose_dandas",
     "preprocess_legacy_html",
+    "split_gurbani_pangtis",
     "split_hindi_gurbani_pangtis",
     "strip_category_author_suffix",
     "verify_gurmukhi_text",
