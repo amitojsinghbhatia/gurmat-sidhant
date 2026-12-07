@@ -64,14 +64,14 @@ test.describe('Persistent Mini-Player across Astro View Transitions', () => {
 
     await expect(miniPlayer).toBeVisible();
 
-    // Wait for audio to actually start playing and advance past 0
+    // Wait for audio to actually start playing and advance past 0 (comfortable timeout for HTTPS CloudFront MP3s)
     await expect
       .poll(
         async () => {
           const snap = await getAudioSnapshot(page);
           return !snap.paused && snap.currentTime > 0.05;
         },
-        { timeout: 10_000, message: 'Audio did not start playing and advance currentTime' },
+        { timeout: 20_000, message: 'Audio did not start playing and advance currentTime' },
       )
       .toBe(true);
 

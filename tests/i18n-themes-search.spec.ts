@@ -249,6 +249,41 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
       .toBe(0);
   });
 
+  test('YouTube links on track rows and click-to-load facade on track detail page work', async ({
+    page,
+  }) => {
+    await page.goto('/pa/kirtan/sifat-te-ardas-dr-kartar-singh-ji');
+
+    // Track with youtubeId shows track-youtube-link
+    const withYtRow = page
+      .getByTestId('track-row')
+      .filter({ hasText: /Ab Ki Baar Baksh Bande Ko/i })
+      .first();
+    await expect(withYtRow).toBeVisible();
+    const ytLink = withYtRow.getByTestId('track-youtube-link').first();
+    await expect(ytLink).toBeVisible();
+    expect(await ytLink.getAttribute('href')).toMatch(/^https:\/\/www\.youtube\.com\/watch\?v=/);
+
+    // Track without youtubeId does not show track-youtube-link
+    const withoutYtRow = page
+      .getByTestId('track-row')
+      .filter({ hasText: /Aakhan Wala Kya Vechara/i })
+      .first();
+    await expect(withoutYtRow).toBeVisible();
+    await expect(withoutYtRow.getByTestId('track-youtube-link')).toHaveCount(0);
+
+    // Track detail page click-to-load YouTube facade
+    await page.goto('/pa/kirtan/track/2c55c416-f89e-4f73-9d40-3d862ca76df1');
+    const facade = page.getByTestId('track-youtube-embed');
+    await expect(facade).toBeVisible();
+    await expect(facade.locator('iframe')).toHaveCount(0);
+
+    await facade.locator('button').first().click();
+    const iframe = facade.locator('iframe');
+    await expect(iframe).toBeVisible();
+    expect(await iframe.getAttribute('src')).toContain('youtube-nocookie.com/embed/');
+  });
+
   test('Mobile 390x844 chapter page keeps at least 70% of viewport readable', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/pa/books/gdms/ch01');
