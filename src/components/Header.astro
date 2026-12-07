@@ -29,6 +29,41 @@ const themes = [
   { id: 'parchment', label: t.settings.parchment },
   { id: 'saffron', label: t.settings.saffron },
   { id: 'night', label: t.settings.night },
+  { id: 'minimal', label: t.settings.minimal },
+  { id: 'obsidian', label: t.settings.obsidian },
+  { id: 'heritage', label: t.settings.heritage },
+  { id: 'gothic', label: t.settings.gothic },
+  { id: 'cathedral', label: t.settings.cathedral },
+] as const;
+
+const bodyFontOptions = [
+  { id: 'noto-serif', label: t.settings.bodyFonts.notoSerif },
+  { id: 'tiro', label: t.settings.bodyFonts.tiro },
+  { id: 'mukta', label: t.settings.bodyFonts.mukta },
+  { id: 'noto-sans', label: t.settings.bodyFonts.notoSans },
+  { id: 'anek', label: t.settings.bodyFonts.anek },
+] as const;
+
+const bodyStyleOptions = [
+  { id: 'comfortable', label: t.settings.bodyStyles.comfortable },
+  { id: 'editorial', label: t.settings.bodyStyles.editorial },
+  { id: 'compact', label: t.settings.bodyStyles.compact },
+  { id: 'classic', label: t.settings.bodyStyles.classic },
+] as const;
+
+const quoteFontOptions = [
+  { id: 'noto-serif', label: t.settings.quoteFonts.notoSerif },
+  { id: 'tiro', label: t.settings.quoteFonts.tiro },
+  { id: 'baloo', label: t.settings.quoteFonts.baloo },
+  { id: 'mukta', label: t.settings.quoteFonts.mukta },
+  { id: 'noto-sans', label: t.settings.quoteFonts.notoSans },
+] as const;
+
+const quoteStyleOptions = [
+  { id: 'unboxed', label: t.settings.quoteStyles.unboxed },
+  { id: 'ruled', label: t.settings.quoteStyles.ruled },
+  { id: 'sanctum', label: t.settings.quoteStyles.sanctum },
+  { id: 'grand', label: t.settings.quoteStyles.grand },
 ] as const;
 ---
 
@@ -140,34 +175,6 @@ const themes = [
 
           <div class="settings-popover__group">
             <span class="settings-popover__label">
-              <UiText label={t.settings.theme} />
-            </span>
-            <div
-              class="settings-popover__row switcher-group"
-              role="group"
-              data-testid="theme-switcher"
-              aria-label={t.settings.theme.en}
-              data-label-en={t.settings.theme.en}
-              data-label-native={t.settings.theme.native}
-            >
-              {
-                themes.map((theme) => (
-                  <button
-                    type="button"
-                    class="switcher-btn"
-                    data-theme-value={theme.id}
-                    data-testid={`theme-${theme.id}`}
-                    aria-pressed="false"
-                  >
-                    <UiText label={theme.label} />
-                  </button>
-                ))
-              }
-            </div>
-          </div>
-
-          <div class="settings-popover__group">
-            <span class="settings-popover__label">
               <UiText label={t.settings.textSize} />
             </span>
             <div class="settings-popover__row text-size-controls">
@@ -193,6 +200,154 @@ const themes = [
                 A+
               </button>
             </div>
+          </div>
+
+          <div class="settings-popover__group">
+            <span class="settings-popover__label">
+              <UiText label={t.settings.theme} />
+            </span>
+            <div
+              class="theme-grid"
+              role="group"
+              data-testid="theme-switcher"
+              aria-label={t.settings.theme.en}
+              data-label-en={t.settings.theme.en}
+              data-label-native={t.settings.theme.native}
+            >
+              {
+                themes.map((theme) => (
+                  <button
+                    type="button"
+                    class="theme-btn"
+                    data-theme-value={theme.id}
+                    data-testid={`theme-${theme.id}`}
+                    aria-pressed="false"
+                  >
+                    <span
+                      class={`theme-swatch theme-swatch--${theme.id}`}
+                      aria-hidden="true"
+                    />
+                    <span class="theme-btn__label">
+                      <UiText label={theme.label} />
+                    </span>
+                  </button>
+                ))
+              }
+            </div>
+          </div>
+
+          <div class="settings-popover__group">
+            <span class="settings-popover__label">
+              <UiText label={t.settings.readingText} />
+            </span>
+            <div class="settings-select-grid">
+              <div class="settings-field">
+                <label class="settings-field__label" for="gs-body-font-select">
+                  <UiText label={t.settings.fontLabel} />
+                </label>
+                <select
+                  id="gs-body-font-select"
+                  class="settings-select"
+                  data-testid="body-font-select"
+                >
+                  {
+                    bodyFontOptions.map((opt) => (
+                      <option
+                        value={opt.id}
+                        data-label-en={opt.label.en}
+                        data-label-native={opt.label.native}
+                      >
+                        {opt.label.en}
+                      </option>
+                    ))
+                  }
+                </select>
+              </div>
+              <div class="settings-field">
+                <label class="settings-field__label" for="gs-body-style-select">
+                  <UiText label={t.settings.styleLabel} />
+                </label>
+                <select
+                  id="gs-body-style-select"
+                  class="settings-select"
+                  data-testid="body-style-select"
+                >
+                  {
+                    bodyStyleOptions.map((opt) => (
+                      <option
+                        value={opt.id}
+                        data-label-en={opt.label.en}
+                        data-label-native={opt.label.native}
+                      >
+                        {opt.label.en}
+                      </option>
+                    ))
+                  }
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-popover__group">
+            <span class="settings-popover__label">
+              <UiText label={t.settings.gurbaniQuotes} />
+            </span>
+            <div class="settings-select-grid">
+              <div class="settings-field">
+                <label class="settings-field__label" for="gs-quote-font-select">
+                  <UiText label={t.settings.fontLabel} />
+                </label>
+                <select
+                  id="gs-quote-font-select"
+                  class="settings-select"
+                  data-testid="quote-font-select"
+                >
+                  {
+                    quoteFontOptions.map((opt) => (
+                      <option
+                        value={opt.id}
+                        data-label-en={opt.label.en}
+                        data-label-native={opt.label.native}
+                      >
+                        {opt.label.en}
+                      </option>
+                    ))
+                  }
+                </select>
+              </div>
+              <div class="settings-field">
+                <label class="settings-field__label" for="gs-quote-style-select">
+                  <UiText label={t.settings.styleLabel} />
+                </label>
+                <select
+                  id="gs-quote-style-select"
+                  class="settings-select"
+                  data-testid="quote-style-select"
+                >
+                  {
+                    quoteStyleOptions.map((opt) => (
+                      <option
+                        value={opt.id}
+                        data-label-en={opt.label.en}
+                        data-label-native={opt.label.native}
+                      >
+                        {opt.label.en}
+                      </option>
+                    ))
+                  }
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-footer">
+            <button
+              type="button"
+              class="settings-reset-btn"
+              data-testid="settings-reset-btn"
+            >
+              <UiText label={t.settings.resetDefaults} />
+            </button>
           </div>
         </div>
       </div>

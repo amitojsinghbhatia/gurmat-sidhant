@@ -15,6 +15,24 @@ import '@fontsource/source-serif-4/latin-400.css';
 import '@fontsource/source-serif-4/latin-600.css';
 import '@fontsource-variable/inter/wght.css';
 
+// Wave 6 Typography Studio self-hosted Gurmukhi, Devanagari & Display subsets
+import '@fontsource/tiro-gurmukhi/gurmukhi-400.css';
+import '@fontsource/mukta-mahee/gurmukhi-400.css';
+import '@fontsource/mukta-mahee/gurmukhi-600.css';
+import '@fontsource/baloo-paaji-2/gurmukhi-500.css';
+import '@fontsource/baloo-paaji-2/gurmukhi-600.css';
+import '@fontsource/baloo-paaji-2/gurmukhi-700.css';
+import '@fontsource/anek-gurmukhi/gurmukhi-400.css';
+import '@fontsource/anek-gurmukhi/gurmukhi-600.css';
+import '@fontsource/tiro-devanagari-hindi/devanagari-400.css';
+import '@fontsource/mukta/devanagari-400.css';
+import '@fontsource/mukta/devanagari-600.css';
+import '@fontsource/yatra-one/devanagari-400.css';
+import '@fontsource/cormorant-garamond/latin-400.css';
+import '@fontsource/cormorant-garamond/latin-600.css';
+import '@fontsource/cinzel/latin-500.css';
+import '@fontsource/cinzel/latin-600.css';
+
 import gurmukhiBodyWoff2 from '@fontsource/noto-serif-gurmukhi/files/noto-serif-gurmukhi-gurmukhi-400-normal.woff2?url';
 import devanagariBodyWoff2 from '@fontsource/noto-serif-devanagari/files/noto-serif-devanagari-devanagari-400-normal.woff2?url';
 
@@ -76,7 +94,17 @@ const preloadFontUrl = lang === 'hi' ? devanagariBodyWoff2 : gurmukhiBodyWoff2;
 ---
 
 <!doctype html>
-<html lang={langMeta.htmlLang} dir={langMeta.dir} data-ui="simple" data-theme="parchment" data-text-size="1">
+<html
+  lang={langMeta.htmlLang}
+  dir={langMeta.dir}
+  data-ui="simple"
+  data-theme="parchment"
+  data-text-size="1"
+  data-body-font="noto-serif"
+  data-body-style="comfortable"
+  data-quote-font="noto-serif"
+  data-quote-style="unboxed"
+>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -100,6 +128,8 @@ const preloadFontUrl = lang === 'hi' ? devanagariBodyWoff2 : gurmukhiBodyWoff2;
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:locale" content={langMeta.ogLocale} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
     <link rel="preload" as="font" type="font/woff2" href={preloadFontUrl} crossorigin />
     {
       jsonLd && (
@@ -118,7 +148,8 @@ const preloadFontUrl = lang === 'hi' ? devanagariBodyWoff2 : gurmukhiBodyWoff2;
         }
         try {
           var savedTheme = localStorage.getItem('gs_theme');
-          var validTheme = savedTheme === 'parchment' || savedTheme === 'saffron' || savedTheme === 'night';
+          var themes = ['parchment', 'saffron', 'night', 'minimal', 'obsidian', 'heritage', 'gothic', 'cathedral'];
+          var validTheme = savedTheme && themes.indexOf(savedTheme) !== -1;
           var theme = validTheme
             ? savedTheme
             : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
@@ -134,6 +165,34 @@ const preloadFontUrl = lang === 'hi' ? devanagariBodyWoff2 : gurmukhiBodyWoff2;
           root.setAttribute('data-text-size', String(n >= 0 && n <= 3 ? n : 1));
         } catch (e) {
           root.setAttribute('data-text-size', '1');
+        }
+        try {
+          var bf = localStorage.getItem('gs_body_font_v1');
+          var bodyFonts = ['noto-serif', 'tiro', 'mukta', 'noto-sans', 'anek'];
+          root.setAttribute('data-body-font', bf && bodyFonts.indexOf(bf) !== -1 ? bf : 'noto-serif');
+        } catch (e) {
+          root.setAttribute('data-body-font', 'noto-serif');
+        }
+        try {
+          var bs = localStorage.getItem('gs_body_style_v1');
+          var bodyStyles = ['comfortable', 'editorial', 'compact', 'classic'];
+          root.setAttribute('data-body-style', bs && bodyStyles.indexOf(bs) !== -1 ? bs : 'comfortable');
+        } catch (e) {
+          root.setAttribute('data-body-style', 'comfortable');
+        }
+        try {
+          var qf = localStorage.getItem('gs_quote_font_v1');
+          var quoteFonts = ['noto-serif', 'tiro', 'baloo', 'mukta', 'noto-sans'];
+          root.setAttribute('data-quote-font', qf && quoteFonts.indexOf(qf) !== -1 ? qf : 'noto-serif');
+        } catch (e) {
+          root.setAttribute('data-quote-font', 'noto-serif');
+        }
+        try {
+          var qs = localStorage.getItem('gs_quote_style_v1');
+          var quoteStyles = ['unboxed', 'ruled', 'sanctum', 'grand'];
+          root.setAttribute('data-quote-style', qs && quoteStyles.indexOf(qs) !== -1 ? qs : 'unboxed');
+        } catch (e) {
+          root.setAttribute('data-quote-style', 'unboxed');
         }
       })();
     </script>
