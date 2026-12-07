@@ -114,7 +114,7 @@ const audioJsonLd = {
       {durationLabel && <span class="track-detail__duration"> · {durationLabel}</span>}
     </p>
 
-    {track.description && <p class="track-detail__desc">{track.description}</p>}
+    {track.description && <p class="track-description">{track.description}</p>}
 
     <div class="track-detail__actions" data-pagefind-ignore>
       {
@@ -205,6 +205,64 @@ const audioJsonLd = {
     </div>
   </article>
 
+  {
+    track.youtubeId && (
+      <section
+        class="track-video"
+        data-testid="track-youtube-section"
+        aria-labelledby="track-video-heading"
+        data-pagefind-ignore
+      >
+        <div class="track-video__header">
+          <h2 id="track-video-heading" class="track-video__title">
+            <UiText label={t.kirtan.videoWithTranscription} />
+          </h2>
+          <a
+            class="btn btn-sm btn-ghost"
+            href={`https://www.youtube.com/watch?v=${track.youtubeId}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="track-youtube-link"
+          >
+            <UiText label={t.kirtan.watchOnYoutube} /> ↗
+          </a>
+        </div>
+
+        <div
+          class="yt-facade"
+          data-testid="track-youtube-embed"
+          data-youtube-id={track.youtubeId}
+          data-video-title={nativeTitle}
+        >
+          <img
+            class="yt-facade__img"
+            src={`https://i.ytimg.com/vi/${track.youtubeId}/hqdefault.jpg`}
+            alt={`${nativeTitle} — ${t.kirtan.videoWithTranscription.en}`}
+            width="480"
+            height="360"
+            loading="lazy"
+            decoding="async"
+          />
+          <button
+            type="button"
+            class="yt-facade__btn"
+            aria-label={`${t.kirtan.playVideo.en}: ${nativeTitle}`}
+            data-label-en={`${t.kirtan.playVideo.en}: ${nativeTitle}`}
+            data-label-native={`${t.kirtan.playVideo.native}: ${nativeTitle}`}
+          >
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.02-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z" />
+            </svg>
+          </button>
+        </div>
+
+        <p class="track-video__caption">
+          <UiText label={t.kirtan.videoCaption} />
+        </p>
+      </section>
+    )
+  }
+
   <nav class="chapter-nav" aria-label="Track navigation" data-pagefind-ignore>
     {
       prevTrack && (
@@ -234,3 +292,43 @@ const audioJsonLd = {
     }
   </nav>
 </BaseLayout>
+
+<script>
+  function initYoutubeFacades(): void {
+    document.querySelectorAll<HTMLElement>('[data-testid="track-youtube-embed"]').forEach((facade) => {
+      if (facade.dataset.gsYtBound === '1') return;
+      facade.dataset.gsYtBound = '1';
+
+      const activate = () => {
+        if (facade.dataset.ytLoaded === '1') return;
+        const id = (facade.dataset.youtubeId || '').trim();
+        if (!/^[A-Za-z0-9_-]{6,20}$/.test(id)) return;
+        facade.dataset.ytLoaded = '1';
+        facade.classList.add('is-loaded');
+
+        // Pause persistent Kirtan audio so audio doesn't overlap with video
+        window.__gsPlayer?.pause();
+
+        const iframe = document.createElement('iframe');
+        iframe.className = 'yt-facade__iframe';
+        iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0`;
+        iframe.title = facade.dataset.videoTitle || 'Gurmat Sidhant Kirtan Video';
+        iframe.allow =
+          'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+        iframe.allowFullscreen = true;
+        iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+
+        facade.innerHTML = '';
+        facade.appendChild(iframe);
+      };
+
+      facade.addEventListener('click', activate);
+    });
+  }
+
+  const win = window as Window & { __gsYtFacadeBound?: boolean };
+  if (!win.__gsYtFacadeBound) {
+    win.__gsYtFacadeBound = true;
+    document.addEventListener('astro:page-load', initYoutubeFacades);
+  }
+</script>
