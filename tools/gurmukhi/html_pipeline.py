@@ -32,16 +32,20 @@ _PA_INLINE_GURBANI_CITE_RE = re.compile(
     r"(\(\s*)ਪੰਨਾ(\s*[-\s]\s*\d+\s*\))|(ਮ:\s*\d+\s+)ਪੰਨਾ(\s+\d+\s*॥)"
 )
 
-# Trailing inline citation accidentally placed inside `<p class='hinquote'>` (e.g. `... ॥ पन्ना 628`)
-_HI_INLINE_QUOTE_CITE_RE = re.compile(r"(?:पन्ना|पृष्ठ)\s*(\d+)\s*$")
+# Trailing inline citation accidentally placed inside a quote paragraph (e.g. `... ॥ पन्ना 628`)
+_INLINE_QUOTE_CITE_RE = re.compile(r"(?:ਪੰਨਾ|ਅੰਗ|पन्ना|पृष्ठ|अंग)\s*(\d+)\s*$")
 
-# Pure dot-leader spacer lines in Hindi HTML (`..........` or `. . .`)
+# Pure dot-leader spacer lines in HTML (`..........` or `. . .`)
 _DOT_SPACER_RE = re.compile(r"^[\s.]{3,}$")
 
-# Pangti boundary inside a Devanagari Gurbani quote: splits after `॥` (keeping attached
-# verse numerals `॥१॥`, rahau markers `॥ रहाउ ॥` / `॥ रहाउ दूजा ॥`, and trailing `...` on the same pangti).
-_HI_PANGTI_END_RE = re.compile(
-    r"(॥(?:\s*[\d०-९]+\s*॥)?(?:\s*रहाउ(?:\s*दूजा)?\s*॥)?(?:\s*\.{2,})?)(?!\s*(?:[\d०-९]+\s*॥|रहाउ))\s+"
+# Pangti boundary inside a Gurmukhi or Devanagari Gurbani quote: splits after `॥` while keeping
+# attached verse numerals (`॥੧॥`, `॥1॥`, `॥੧॥੪॥`, `॥१॥`), rahau markers (`॥ ਰਹਾਉ ॥`,
+# `॥ ਰਹਾਉ ਦੂਜਾ ॥`, `॥ रहाउ ॥`, `॥ रहाउ दूजा ॥`), trailing ellipses, and closing quotes on their pangti.
+_RAHAU_ALT = r"(?:ਰਹਾਉ(?:\s*ਦੂਜਾ)?|रहाउ(?:\s*दूजा)?)"
+_VERSE_NUM = r"[\d੦-੯०-९]+"
+_PANGTI_END_RE = re.compile(
+    rf"(॥(?:\s*{_VERSE_NUM}\s*॥)*(?:\s*{_RAHAU_ALT}\s*॥)?(?:\s*{_VERSE_NUM}\s*॥)*(?:\s*\.{{2,}})?(?:\s*[”\"'])?)"
+    rf"(?!\s*(?:{_VERSE_NUM}\s*॥|{_RAHAU_ALT}\s*॥))\s+"
 )
 
 # Devanagari honorifics and transliterated Latin initials that keep `.`
@@ -107,9 +111,11 @@ def format_hi_ang_citation(cite_text: str) -> str:
     return re.sub(r"^(?:पन्ना|पृष्ठ)(?=\s|\d)|\b(?:पन्ना|पृष्ठ)(?=\s*\d)", "अंग", cite_text.strip())
 
 
-def split_hindi_gurbani_pangtis(raw_line: str) -> tuple[list[str], str | None]:
-    """Split a Hindi Gurbani quote block into individual pangtis and extract any inline citation.
+def split_gurbani_pangtis(raw_line: str, *, lang: str = "pa") -> tuple[list[str], str | None]:
+    """Split a Punjabi or Hindi Gurbani quote line into individual pangtis and extract any inline citation.
 
+    Preserves authentic Gurbani orthography (such as `ਗੁੋਬਿੰਦ`) while keeping `॥`, `॥੧॥`,
+    `॥1॥`, `॥੧॥੪॥`, and `॥ ਰਹਾਉ ॥` / `॥ रहाउ ॥` markers attached to their own pangti.
     Returns `(pangtis, inline_ang_citation)`.
     """
     s = re.sub(r"\s+", " ", raw_line).strip()
@@ -117,26 +123,34 @@ def split_hindi_gurbani_pangtis(raw_line: str) -> tuple[list[str], str | None]:
         return [], None
 
     inline_cite: str | None = None
-    m_cite = _HI_INLINE_QUOTE_CITE_RE.search(s)
+    m_cite = _INLINE_QUOTE_CITE_RE.search(s)
     if m_cite:
-        inline_cite = f"अंग {m_cite.group(1)}"
+        ang_word = "ਅੰਗ" if lang == "pa" else "अंग"
+        inline_cite = f"{ang_word} {m_cite.group(1)}"
         s = s[: m_cite.start()].strip()
 
     if not s or _DOT_SPACER_RE.match(s):
         return [], inline_cite
 
-    # Normalize tight spacing inside `॥रहाउ॥` / `॥१ ॥`
-    s = re.sub(r"॥\s*([\d०-९]+)\s*॥", r"॥\1॥", s)
-    s = re.sub(r"॥\s*(रहाउ(?:\s*दूजा)?)\s*॥", r"॥ \1 ॥", s)
+    # Normalize spacing around `॥`, verse numerals (`॥੧॥`, `॥੧॥੪॥`), and Rahau markers
+    s = re.sub(r"(?<![\s॥\d੦-੯०-९])॥", " ॥", s)
+    s = re.sub(rf"॥\s*({_VERSE_NUM})\s*(?=॥)", r"॥\1", s)
+    s = re.sub(rf"॥\s*({_RAHAU_ALT})\s*॥", r"॥ \1 ॥", s)
+    s = re.sub(r"॥(?=[\u0A05-\u0A39\u0A59-\u0A5E\u0A72-\u0A74\u0905-\u0939\u0958-\u0961])", "॥ ", s)
 
     # Insert newline after each complete pangti-ending `॥` marker
-    split_text = _HI_PANGTI_END_RE.sub(r"\1\n", s)
+    split_text = _PANGTI_END_RE.sub(r"\1\n", s)
     pangtis = [
         ln.strip()
         for ln in split_text.split("\n")
         if ln.strip() and not _DOT_SPACER_RE.match(ln.strip())
     ]
     return pangtis, inline_cite
+
+
+def split_hindi_gurbani_pangtis(raw_line: str) -> tuple[list[str], str | None]:
+    """Backwards-compatible wrapper for Hindi Devanagari Gurbani pangti splitting."""
+    return split_gurbani_pangtis(raw_line, lang="hi")
 
 
 def normalize_hindi_prose_dandas(text: str) -> str:
@@ -532,12 +546,16 @@ def convert_punjabi_html_chapter(
             idx += 1
         elif btype == "gurbani-quote":
             quote_lines: list[str] = []
+            panna_lines: list[str] = []
             while idx < len(semantic_items) and semantic_items[idx][0] == "gurbani-quote":
                 for qln in semantic_items[idx][1].split("\n"):
-                    if qln.strip() and not _DOT_SPACER_RE.match(qln.strip()):
-                        quote_lines.append(qln.strip())
+                    pangtis, inline_cite = split_gurbani_pangtis(qln, lang="pa")
+                    quote_lines.extend(pangtis)
+                    if inline_cite and inline_cite not in panna_lines:
+                        panna_lines.append(inline_cite)
+                        if first_panna is None:
+                            first_panna = inline_cite
                 idx += 1
-            panna_lines: list[str] = []
             while idx < len(semantic_items) and semantic_items[idx][0] == "panna":
                 ang_cite = format_pa_ang_citation(semantic_items[idx][1])
                 if ang_cite not in panna_lines:

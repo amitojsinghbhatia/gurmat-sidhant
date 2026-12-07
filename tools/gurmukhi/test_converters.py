@@ -26,6 +26,7 @@ from tools.gurmukhi import (
     gurmukhi_to_devanagari,
     normalize_hindi_prose_dandas,
     preprocess_legacy_html,
+    split_gurbani_pangtis,
     split_hindi_gurbani_pangtis,
     strip_category_author_suffix,
     verify_gurmukhi_text,
@@ -253,6 +254,54 @@ class TestMixedHtmlPipelineAndVerifier(unittest.TestCase):
         misord_issues = verify_gurmukhi_text("ਤੰੂ")
         self.assertTrue(any(i.kind == "misordered_combining_mark" for i in misord_issues))
 
+    def test_punjabi_and_hindi_pangti_splitter_multi_markers(self) -> None:
+        # User's exact 4-pangti Gurmukhi example (preserving `ਗੁੋਬਿੰਦ` orthography)
+        line1 = "ਭਜਹੁ ਗੁੋਬਿੰਦ ਭੂਲਿ ਮਤ ਜਾਹੁ ॥ ਮਾਨਸ ਜਨਮ ਕਾ ਏਹੀ ਲਾਹੁ ॥੧॥ ਰਹਾਉ ॥"
+        line2 = "ਜਬ ਲਗੁ ਜਰਾ ਰੋਗੁ ਨਹੀ ਆਇਆ ॥ ਜਬ ਲਗੁ ਕਾਲਿ ਗ੍ਰਸੀ ਨਹੀ ਕਾਇਆ ॥"
+        p1, c1 = split_gurbani_pangtis(line1, lang="pa")
+        p2, c2 = split_gurbani_pangtis(line2, lang="pa")
+        self.assertIsNone(c1)
+        self.assertIsNone(c2)
+        self.assertEqual(
+            p1 + p2,
+            [
+                "ਭਜਹੁ ਗੁੋਬਿੰਦ ਭੂਲਿ ਮਤ ਜਾਹੁ ॥",
+                "ਮਾਨਸ ਜਨਮ ਕਾ ਏਹੀ ਲਾਹੁ ॥੧॥ ਰਹਾਉ ॥",
+                "ਜਬ ਲਗੁ ਜਰਾ ਰੋਗੁ ਨਹੀ ਆਇਆ ॥",
+                "ਜਬ ਲਗੁ ਕਾਲਿ ਗ੍ਰਸੀ ਨਹੀ ਕਾਇਆ ॥",
+            ],
+        )
+
+        # Compound verse numbers (`॥੧॥੪॥`, `॥1॥`), glued text after `॥`, and single-pangti line
+        p_comp, _ = split_gurbani_pangtis(
+            "ਨਾਨਕ ਦਾਸੁ ਇਹੈ ਸੁਖੁ ਮਾਗੈ ॥੧॥੪॥ ਮਃ ੧ ॥ਸਉ ਓਲਾਮ੍ਹੇ ਦਿਨੈ ਕੇ ॥",
+            lang="pa",
+        )
+        self.assertEqual(
+            p_comp,
+            [
+                "ਨਾਨਕ ਦਾਸੁ ਇਹੈ ਸੁਖੁ ਮਾਗੈ ॥੧॥੪॥",
+                "ਮਃ ੧ ॥",
+                "ਸਉ ਓਲਾਮ੍ਹੇ ਦਿਨੈ ਕੇ ॥",
+            ],
+        )
+        p_single, _ = split_gurbani_pangtis("ਆਤਮਾ ਪਰਾਤਮਾ ਏਕੋ ਕਰੈ ॥", lang="pa")
+        self.assertEqual(p_single, ["ਆਤਮਾ ਪਰਾਤਮਾ ਏਕੋ ਕਰੈ ॥"])
+
+        # Devanagari equivalents
+        p_hi, c_hi = split_gurbani_pangtis(
+            "भजहु गुबिंद भूलि मत जाहु ॥ मानस जनम का एही लाहु ॥१॥ रहाउ ॥ पन्ना 1159",
+            lang="hi",
+        )
+        self.assertEqual(
+            p_hi,
+            [
+                "भजहु गुबिंद भूलि मत जाहु ॥",
+                "मानस जनम का एही लाहु ॥१॥ रहाउ ॥",
+            ],
+        )
+        self.assertEqual(c_hi, "अंग 1159")
+
     def test_hindi_pangti_splitter_dandas_and_ang_citations(self) -> None:
         pangtis, cite = split_hindi_gurbani_pangtis(
             "भई परापति मानुख देहुरीआ ॥ गोबिंद मिलण की इह तेरी बरीआ ॥१॥रहाउ॥ पन्ना 12"
@@ -313,13 +362,34 @@ class TestGeneratedContentAndCatalogIntegrity(unittest.TestCase):
             self.assertNotIn("\npanna:", hi_fm)
 
             # Citation lines must use ਅੰਗ / अंग (never ਪੰਨਾ / पन्ना / पृष्ठ)
+            # and every Gurbani quote line must contain at most one pangti!
+            trail_marker_re = re.compile(
+                r"॥(?:\s*[\d੦-੯०-९]+\s*॥)*(?:\s*(?:ਰਹਾਉ(?:\s*ਦੂਜਾ)?|रहाउ(?:\s*दूजा)?)\s*॥)?"
+                r"(?:\s*[\d੦-੯०-९]+\s*॥)*(?:\s*\.{2,})?(?:\s*[”\"'])?\s*$"
+            )
             for ln in pa_body.splitlines():
-                if ln.strip().startswith("> — *"):
-                    self.assertNotIn("ਪੰਨਾ", ln, f"Legacy ਪੰਨਾ citation in {pa_file}: {ln}")
+                s = ln.strip()
+                if s.startswith("> — *"):
+                    self.assertNotIn("ਪੰਨਾ", s, f"Legacy ਪੰਨਾ citation in {pa_file}: {s}")
+                elif s.startswith(">"):
+                    pangti = s.lstrip("> ").strip()
+                    self.assertNotIn(
+                        "॥",
+                        trail_marker_re.sub("", pangti),
+                        f"Multi-pangti line remaining in {pa_file}: {pangti}",
+                    )
             for ln in hi_body.splitlines():
-                if ln.strip().startswith("> — *"):
-                    self.assertNotIn("पन्ना", ln, f"Legacy पन्ना citation in {hi_file}: {ln}")
-                    self.assertNotIn("पृष्ठ", ln, f"Legacy पृष्ठ citation in {hi_file}: {ln}")
+                s = ln.strip()
+                if s.startswith("> — *"):
+                    self.assertNotIn("पन्ना", s, f"Legacy पन्ना citation in {hi_file}: {s}")
+                    self.assertNotIn("पृष्ठ", s, f"Legacy पृष्ठ citation in {hi_file}: {s}")
+                elif s.startswith(">"):
+                    pangti = s.lstrip("> ").strip()
+                    self.assertNotIn(
+                        "॥",
+                        trail_marker_re.sub("", pangti),
+                        f"Multi-pangti line remaining in {hi_file}: {pangti}",
+                    )
 
             issues = verify_gurmukhi_text(
                 pa_body,
