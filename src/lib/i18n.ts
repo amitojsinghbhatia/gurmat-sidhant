@@ -54,9 +54,45 @@ export interface UiChrome {
     parchment: DualLabel;
     saffron: DualLabel;
     night: DualLabel;
+    minimal: DualLabel;
+    obsidian: DualLabel;
+    heritage: DualLabel;
+    gothic: DualLabel;
+    cathedral: DualLabel;
     textSize: DualLabel;
     decreaseText: DualLabel;
     increaseText: DualLabel;
+    readingText: DualLabel;
+    gurbaniQuotes: DualLabel;
+    fontLabel: DualLabel;
+    styleLabel: DualLabel;
+    resetDefaults: DualLabel;
+    bodyFonts: {
+      notoSerif: DualLabel;
+      tiro: DualLabel;
+      mukta: DualLabel;
+      notoSans: DualLabel;
+      anek: DualLabel;
+    };
+    bodyStyles: {
+      comfortable: DualLabel;
+      editorial: DualLabel;
+      compact: DualLabel;
+      classic: DualLabel;
+    };
+    quoteFonts: {
+      notoSerif: DualLabel;
+      tiro: DualLabel;
+      baloo: DualLabel;
+      mukta: DualLabel;
+      notoSans: DualLabel;
+    };
+    quoteStyles: {
+      unboxed: DualLabel;
+      ruled: DualLabel;
+      sanctum: DualLabel;
+      grand: DualLabel;
+    };
   };
   home: {
     readCta: DualLabel;
@@ -220,9 +256,45 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       parchment: { en: 'Parchment', native: 'ਪਾਰਚਮੈਂਟ' },
       saffron: { en: 'Saffron', native: 'ਕੇਸਰੀ' },
       night: { en: 'Night', native: 'ਰਾਤ' },
+      minimal: { en: 'Modern Light', native: 'ਆਧੁਨਿਕ ਚਿੱਟਾ' },
+      obsidian: { en: 'Modern Dark', native: 'ਆਧੁਨਿਕ ਕਾਲਾ' },
+      heritage: { en: 'Heritage', native: 'ਵਿਰਾਸਤੀ' },
+      gothic: { en: 'Gothic Dark', native: 'ਗੋਥਿਕ ਰਾਤ' },
+      cathedral: { en: 'Rubricated', native: 'ਕਲਾਸਿਕ ਸਿਆਹੀ' },
       textSize: { en: 'Text size', native: 'ਅੱਖਰ ਆਕਾਰ' },
       decreaseText: { en: 'Decrease text size', native: 'ਅੱਖਰ ਛੋਟੇ ਕਰੋ' },
       increaseText: { en: 'Increase text size', native: 'ਅੱਖਰ ਵੱਡੇ ਕਰੋ' },
+      readingText: { en: 'Reading Text', native: 'ਪਾਠ ਲਿਖਾਈ' },
+      gurbaniQuotes: { en: 'Gurbani Quotes', native: 'ਗੁਰਬਾਣੀ ਪੰਕਤੀਆਂ' },
+      fontLabel: { en: 'Font', native: 'ਫ਼ੌਂਟ' },
+      styleLabel: { en: 'Style', native: 'ਸ਼ੈਲੀ' },
+      resetDefaults: { en: 'Reset Defaults', native: 'ਮੂਲ ਸੈਟਿੰਗਾਂ ਬਹਾਲ ਕਰੋ' },
+      bodyFonts: {
+        notoSerif: { en: 'Noto Serif (Default)', native: 'ਨੋਟੋ ਸੈਰਿਫ਼ (ਮੂਲ)' },
+        tiro: { en: 'Tiro Classical Serif', native: 'ਤੀਰੋ ਕਲਾਸਿਕ' },
+        mukta: { en: 'Mukta Clean Sans', native: 'ਮੁਕਤਾ ਸਪਸ਼ਟ' },
+        notoSans: { en: 'Noto Sans', native: 'ਨੋਟੋ ਸੈਂਸ' },
+        anek: { en: 'Anek Contemporary', native: 'ਅਨੇਕ ਆਧੁਨਿਕ' },
+      },
+      bodyStyles: {
+        comfortable: { en: 'Comfortable', native: 'ਆਰਾਮਦਾਇਕ' },
+        editorial: { en: 'Airy Editorial', native: 'ਖੁੱਲ੍ਹਾ ਪਾਠ' },
+        compact: { en: 'Compact', native: 'ਸੰਖੇਪ' },
+        classic: { en: 'Classic Book', native: 'ਪੁਸਤਕ ਸ਼ੈਲੀ' },
+      },
+      quoteFonts: {
+        notoSerif: { en: 'Noto Serif (Default)', native: 'ਨੋਟੋ ਸੈਰਿਫ਼ (ਮੂਲ)' },
+        tiro: { en: 'Tiro Classical Serif', native: 'ਤੀਰੋ ਕਲਾਸਿਕ' },
+        baloo: { en: 'Baloo Display', native: 'ਬਾਲੂ ਸਜਾਵਟੀ' },
+        mukta: { en: 'Mukta Clean', native: 'ਮੁਕਤਾ ਸਪਸ਼ਟ' },
+        notoSans: { en: 'Noto Sans', native: 'ਨੋਟੋ ਸੈਂਸ' },
+      },
+      quoteStyles: {
+        unboxed: { en: 'Unboxed Open', native: 'ਖੁੱਲ੍ਹਾ (ਮੂਲ)' },
+        ruled: { en: 'Gold Double-Ruled', native: 'ਸੁਨਹਿਰੀ ਰੇਖਾਵਾਂ' },
+        sanctum: { en: 'Tinted Sanctum', native: 'ਹਲਕੀ ਪੱਟੀ' },
+        grand: { en: 'Grand Display', native: 'ਵੱਡਾ ਸਜਾਵਟੀ' },
+      },
     },
     home: {
       readCta: { en: 'Start Reading', native: 'ਪਾਠ ਸ਼ੁਰੂ ਕਰੋ' },
@@ -421,9 +493,45 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       parchment: { en: 'Parchment', native: 'पार्चमेंट' },
       saffron: { en: 'Saffron', native: 'केसरी' },
       night: { en: 'Night', native: 'रात्रि' },
+      minimal: { en: 'Modern Light', native: 'आधुनिक श्वेत' },
+      obsidian: { en: 'Modern Dark', native: 'आधुनिक गहरा' },
+      heritage: { en: 'Heritage', native: 'विरासत' },
+      gothic: { en: 'Gothic Dark', native: 'गॉथिक रात्रि' },
+      cathedral: { en: 'Rubricated', native: 'क्लासिक स्याही' },
       textSize: { en: 'Text size', native: 'अक्षर आकार' },
       decreaseText: { en: 'Decrease text size', native: 'अक्षर छोटे करें' },
       increaseText: { en: 'Increase text size', native: 'अक्षर बड़े करें' },
+      readingText: { en: 'Reading Text', native: 'पाठ लिखावट' },
+      gurbaniQuotes: { en: 'Gurbani Quotes', native: 'गुरबाणी पंक्तियाँ' },
+      fontLabel: { en: 'Font', native: 'फ़ॉन्ट' },
+      styleLabel: { en: 'Style', native: 'शैली' },
+      resetDefaults: { en: 'Reset Defaults', native: 'मूल सेटिंग्स बहाल करें' },
+      bodyFonts: {
+        notoSerif: { en: 'Noto Serif (Default)', native: 'नोटो सेरिफ़ (मूल)' },
+        tiro: { en: 'Tiro Classical Serif', native: 'तिरो क्लासिक' },
+        mukta: { en: 'Mukta Clean Sans', native: 'मुक्ता स्पष्ट' },
+        notoSans: { en: 'Noto Sans', native: 'नोटो सैन्स' },
+        anek: { en: 'Anek Contemporary', native: 'अनेक आधुनिक' },
+      },
+      bodyStyles: {
+        comfortable: { en: 'Comfortable', native: 'आरामदायक' },
+        editorial: { en: 'Airy Editorial', native: 'खुला पाठ' },
+        compact: { en: 'Compact', native: 'संक्षिप्त' },
+        classic: { en: 'Classic Book', native: 'पुस्तक शैली' },
+      },
+      quoteFonts: {
+        notoSerif: { en: 'Noto Serif (Default)', native: 'नोटो सेरिफ़ (मूल)' },
+        tiro: { en: 'Tiro Classical Serif', native: 'तिरो क्लासिक' },
+        baloo: { en: 'Yatra / Baloo Display', native: 'यात्रा / बालू सजावटी' },
+        mukta: { en: 'Mukta Clean', native: 'मुक्ता स्पष्ट' },
+        notoSans: { en: 'Noto Sans', native: 'नोटो सैन्स' },
+      },
+      quoteStyles: {
+        unboxed: { en: 'Unboxed Open', native: 'खुला (मूल)' },
+        ruled: { en: 'Gold Double-Ruled', native: 'सुनहरी रेखाएँ' },
+        sanctum: { en: 'Tinted Sanctum', native: 'हल्की पट्टी' },
+        grand: { en: 'Grand Display', native: 'भव्य सजावटी' },
+      },
     },
     home: {
       readCta: { en: 'Start Reading', native: 'पाठ प्रारंभ करें' },
