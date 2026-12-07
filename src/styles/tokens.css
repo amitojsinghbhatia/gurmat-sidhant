@@ -2,11 +2,12 @@
  * Gurmat Sidhant v2 — Design System Tokens
  *
  * Self-hosted @fontsource font stacks (Latin placed after Indic subsets so
- * embedded English/Roman words never fall back to Times), size-adjust fallback
- * metrics to prevent layout shift, reading text-size scale, spacing, layout,
- * motion, and elevation variables.
+ * embedded English/Roman words never fall back to Times), independent Reading
+ * Text (`data-body-font`) vs Gurbani Quote (`data-quote-font`) font tokens,
+ * size-adjust fallback metrics, larger default reading prose scale, spacing,
+ * layout, motion, and elevation variables.
  *
- * Theme-specific colors are defined in themes.css.
+ * Theme-specific colors & architectural geometry are defined in themes.css.
  */
 
 /* ==========================================================================
@@ -50,9 +51,7 @@
 
 :root {
   /* ==========================================================================
-     Font Stacks (Self-hosted @fontsource + Indic-then-Latin pairing)
-     Latin families follow Indic ones so embedded Latin terms in pa/hi prose
-     render in Source Serif 4 / Inter Variable instead of system Times.
+     Base Self-Hosted @fontsource Stacks (Indic-then-Latin pairing)
      ========================================================================== */
   --font-gurmukhi: 'Noto Serif Gurmukhi', 'Source Serif 4', 'Gurmukhi Fallback',
     'Source Serif Fallback', 'Raavi', 'Gurmukhi MN', Georgia, serif;
@@ -69,12 +68,25 @@
     'Iowan Old Style', Georgia, serif;
   --font-latin-sans: 'Inter Variable', 'Inter', 'Inter Fallback',
     -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display-latin: 'Cinzel', 'Cormorant Garamond', 'Source Serif 4',
+    Georgia, serif;
   --font-mono: ui-monospace, 'SFMono-Regular', 'Cascadia Code', Menlo, Consolas,
     monospace;
 
+  /* Independent Reading Body Font Tokens (overridden by html[data-body-font]) */
+  --font-body-pa: var(--font-gurmukhi);
+  --font-body-hi: var(--font-devanagari);
+  --font-body-en: var(--font-latin-serif);
+
+  /* Independent Gurbani Quote Font Tokens (overridden by html[data-quote-font]) */
+  --font-quote-pa: var(--font-gurmukhi);
+  --font-quote-hi: var(--font-devanagari);
+  --font-quote-en: var(--font-latin-serif);
+
   /* Active semantic font aliases (overridden per-language & UI mode) */
-  --font-body: var(--font-latin-serif);
+  --font-body: var(--font-body-en);
   --font-heading: var(--font-latin-serif);
+  --font-quote: var(--font-quote-pa);
   --font-ui: var(--font-latin-sans);
 
   /* ==========================================================================
@@ -83,22 +95,27 @@
   --text-scale: 1;
 
   /* ==========================================================================
-     Fluid Type Scale
+     Fluid Type Scale & Larger Default Reading Prose
      ========================================================================== */
   --text-xs: 0.75rem;      /* 12px */
   --text-sm: 0.875rem;     /* 14px */
-  --text-base: 1.0625rem;  /* 17px — comfortable reading default */
+  --text-base: 1.0625rem;  /* 17px — general document baseline */
   --text-md: 1.125rem;     /* 18px */
   --text-lg: 1.25rem;      /* 20px */
   --text-xl: clamp(1.375rem, 1.2rem + 0.6vw, 1.625rem);
   --text-2xl: clamp(1.625rem, 1.35rem + 1vw, 2.125rem);
   --text-3xl: clamp(2rem, 1.55rem + 1.6vw, 2.85rem);
 
+  /* Default reading prose baseline (~20-21px desktop, breathes cleanly for Indic matras) */
+  --prose-size-base: clamp(1.2rem, 1.12rem + 0.35vw, 1.32rem);
+  --prose-leading: 1.95;
+  --prose-paragraph-gap: var(--space-5);
+
   /* Line Heights — generous for Indic matras, sihari/bihari, tippi/bindi */
   --leading-tight: 1.3;
   --leading-ui: 1.45;
-  --leading-latin: 1.68;
-  --leading-indic: 1.86;
+  --leading-latin: 1.72;
+  --leading-indic: 1.95;
   --leading-indic-heading: 1.46;
   --leading-gurbani: 2;
 
@@ -106,6 +123,12 @@
   --measure-reading: 65ch;
   --measure-reading-min: 60ch;
   --measure-reading-max: 68ch;
+  --prose-measure: clamp(var(--measure-reading-min), var(--measure-reading), var(--measure-reading-max));
+
+  /* Theme-adaptable decorative hooks */
+  --ornament-opacity: 0.78;
+  --hero-title-shadow: none;
+  --card-border-width: 1px;
 
   /* ==========================================================================
      Spacing Scale (4px base grid)
@@ -129,11 +152,11 @@
   --header-height: 3.75rem;  /* 60px crisp single row */
   --player-height: 4rem;     /* 64px single row desktop & mobile */
   --content-max-width: 70rem;
-  --reading-max-width: 46rem;
+  --reading-max-width: 48rem;
   --page-gutter: clamp(1rem, 3vw, 2rem);
 
   /* ==========================================================================
-     Radii
+     Radii (overridden per theme personality in themes.css)
      ========================================================================== */
   --radius-xs: 0.25rem;
   --radius-sm: 0.375rem;
@@ -166,7 +189,9 @@
   --focus-ring-offset: 2px;
 }
 
-/* Text-Size Scale Overrides (A- / A+ in Aa popover) */
+/* ==========================================================================
+   Text-Size Scale Overrides (A- / A+ in Aa Studio Popover)
+   ========================================================================== */
 html[data-text-size='0'] {
   --text-scale: 0.9;
 }
@@ -176,9 +201,95 @@ html[data-text-size='1'] {
 }
 
 html[data-text-size='2'] {
-  --text-scale: 1.15;
+  --text-scale: 1.14;
 }
 
 html[data-text-size='3'] {
-  --text-scale: 1.32;
+  --text-scale: 1.28;
+}
+
+/* ==========================================================================
+   Independent Reading Body Font Presets (html[data-body-font])
+   ========================================================================== */
+html[data-body-font='noto-serif'] {
+  --font-body-pa: 'Noto Serif Gurmukhi', 'Source Serif 4', 'Gurmukhi Fallback',
+    'Source Serif Fallback', 'Raavi', Georgia, serif;
+  --font-body-hi: 'Noto Serif Devanagari', 'Source Serif 4',
+    'Devanagari Fallback', 'Source Serif Fallback', 'Mangal', Georgia, serif;
+  --font-body-en: 'Source Serif 4', 'Source Serif Fallback', Georgia, serif;
+}
+
+html[data-body-font='tiro'] {
+  --font-body-pa: 'Tiro Gurmukhi', 'Cormorant Garamond', 'Source Serif 4',
+    'Gurmukhi Fallback', Georgia, serif;
+  --font-body-hi: 'Tiro Devanagari Hindi', 'Cormorant Garamond', 'Source Serif 4',
+    'Devanagari Fallback', Georgia, serif;
+  --font-body-en: 'Cormorant Garamond', 'Source Serif 4', Georgia, serif;
+}
+
+html[data-body-font='mukta'] {
+  --font-body-pa: 'Mukta Mahee', 'Inter Variable', 'Inter', 'Gurmukhi Fallback',
+    system-ui, sans-serif;
+  --font-body-hi: 'Mukta', 'Inter Variable', 'Inter', 'Devanagari Fallback',
+    system-ui, sans-serif;
+  --font-body-en: 'Inter Variable', 'Inter', 'Inter Fallback', system-ui, sans-serif;
+}
+
+html[data-body-font='noto-sans'] {
+  --font-body-pa: 'Noto Sans Gurmukhi', 'Inter Variable', 'Inter',
+    'Gurmukhi Fallback', system-ui, sans-serif;
+  --font-body-hi: 'Noto Sans Devanagari', 'Inter Variable', 'Inter',
+    'Devanagari Fallback', system-ui, sans-serif;
+  --font-body-en: 'Inter Variable', 'Inter', 'Inter Fallback', system-ui, sans-serif;
+}
+
+html[data-body-font='anek'] {
+  --font-body-pa: 'Anek Gurmukhi', 'Inter Variable', 'Inter',
+    'Gurmukhi Fallback', system-ui, sans-serif;
+  --font-body-hi: 'Noto Sans Devanagari', 'Inter Variable', 'Inter',
+    'Devanagari Fallback', system-ui, sans-serif;
+  --font-body-en: 'Inter Variable', 'Inter', 'Inter Fallback', system-ui, sans-serif;
+}
+
+/* ==========================================================================
+   Independent Gurbani Quote Font Presets (html[data-quote-font])
+   ========================================================================== */
+html[data-quote-font='noto-serif'] {
+  --font-quote-pa: 'Noto Serif Gurmukhi', 'Source Serif 4', 'Gurmukhi Fallback',
+    Georgia, serif;
+  --font-quote-hi: 'Noto Serif Devanagari', 'Source Serif 4',
+    'Devanagari Fallback', Georgia, serif;
+  --font-quote-en: 'Source Serif 4', 'Source Serif Fallback', Georgia, serif;
+}
+
+html[data-quote-font='tiro'] {
+  --font-quote-pa: 'Tiro Gurmukhi', 'Cormorant Garamond', 'Source Serif 4',
+    'Gurmukhi Fallback', Georgia, serif;
+  --font-quote-hi: 'Tiro Devanagari Hindi', 'Cormorant Garamond', 'Source Serif 4',
+    'Devanagari Fallback', Georgia, serif;
+  --font-quote-en: 'Cormorant Garamond', 'Source Serif 4', Georgia, serif;
+}
+
+html[data-quote-font='baloo'] {
+  --font-quote-pa: 'Baloo Paaji 2', 'Cinzel', 'Source Serif 4',
+    'Gurmukhi Fallback', serif;
+  --font-quote-hi: 'Yatra One', 'Tiro Devanagari Hindi', 'Source Serif 4',
+    'Devanagari Fallback', serif;
+  --font-quote-en: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
+}
+
+html[data-quote-font='mukta'] {
+  --font-quote-pa: 'Mukta Mahee', 'Source Serif 4', 'Gurmukhi Fallback',
+    system-ui, sans-serif;
+  --font-quote-hi: 'Mukta', 'Source Serif 4', 'Devanagari Fallback',
+    system-ui, sans-serif;
+  --font-quote-en: 'Inter Variable', 'Inter', system-ui, sans-serif;
+}
+
+html[data-quote-font='noto-sans'] {
+  --font-quote-pa: 'Noto Sans Gurmukhi', 'Inter Variable', 'Inter',
+    'Gurmukhi Fallback', system-ui, sans-serif;
+  --font-quote-hi: 'Noto Sans Devanagari', 'Inter Variable', 'Inter',
+    'Devanagari Fallback', system-ui, sans-serif;
+  --font-quote-en: 'Inter Variable', 'Inter', system-ui, sans-serif;
 }
