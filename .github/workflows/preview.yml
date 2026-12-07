@@ -22,7 +22,7 @@ permissions:
 # NEVER commit API keys or secrets to this repository.
 env:
   PUBLIC_NOINDEX: "true"
-  PUBLIC_MEDIA_BASE_URL: ${{ vars.PUBLIC_MEDIA_BASE_URL }}
+  PUBLIC_MEDIA_BASE_URL: ${{ vars.PUBLIC_MEDIA_BASE_URL || 'https://d1hz62o2wouaxg.cloudfront.net' }}
   PUBLIC_FIREBASE_API_KEY: ${{ vars.STAGING_PUBLIC_FIREBASE_API_KEY }}
   PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ vars.STAGING_PUBLIC_FIREBASE_AUTH_DOMAIN || 'gurmat-sidhant-dev.firebaseapp.com' }}
   PUBLIC_FIREBASE_PROJECT_ID: ${{ vars.STAGING_PUBLIC_FIREBASE_PROJECT_ID || 'gurmat-sidhant-dev' }}

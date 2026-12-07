@@ -1,5 +1,7 @@
 # AWS S3 + CloudFront (OAC) Media Delivery Runbook
 
+> **Live Status:** CloudFront OAC distribution is **live and verified** at `https://d1hz62o2wouaxg.cloudfront.net` (`HTTP/2 200`, `Accept-Ranges: bytes`, and CORS verified for `https://gurmat-sidhant-dev.web.app`). `.github/workflows/preview.yml` defaults `PUBLIC_MEDIA_BASE_URL` to this distribution for PR previews and staging deploys (overridable via GitHub Actions Repository Variable `PUBLIC_MEDIA_BASE_URL`).
+
 Gurmat Sidhant v2 keeps its existing audio (`.mp3`), book PDFs (`.pdf`), and author/cover images in the **existing private AWS S3 bucket (`ap-south-1`, under prefix `public/`)**, served globally via **Amazon CloudFront with Origin Access Control (OAC)**.
 
 Why this architecture:
