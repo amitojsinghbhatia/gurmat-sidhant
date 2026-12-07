@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import VerifyCard from './_VerifyCard.astro';
+import VerifyReviewBar from './_VerifyReviewBar.astro';
 import {
   BUCKET_META,
   BUCKET_ORDER,
@@ -40,7 +41,13 @@ const hiChapters = dataset.chapters.filter((c) => c.lang === 'hi');
 >
   {verifyCss && <style is:inline set:html={verifyCss} />}
 
-  <div class="verify-shell" data-testid="verify-page" lang="en">
+  <div
+    class="verify-shell"
+    data-testid="verify-page"
+    data-total-proposals={total}
+    data-verify-scope="all"
+    lang="en"
+  >
     <header class="verify-banner">
       <h1 class="verify-banner__title">Gurbani Verification Review (Staging Only)</h1>
       <p>
@@ -49,8 +56,9 @@ const hiChapters = dataset.chapters.filter((c) => c.lang === 'hi');
         changed yet.</strong>
       </p>
       <p class="verify-banner__meta">
-        Reviewers can share feedback offline by referencing any stable ID (for example,
-        <code>PA-001</code> or <code>HI-014</code>) or share an individual chapter page below.
+        Approve, reject, or customize any item below — your progress saves automatically in this
+        browser across all chapters. When finished, click <strong>Complete Review</strong> to
+        download your review JSON.
       </p>
     </header>
 
@@ -144,7 +152,7 @@ const hiChapters = dataset.chapters.filter((c) => c.lang === 'hi');
         All Proposed Changes Side-by-Side
       </h2>
 
-      <div class="verify-controls" data-verify-controls>
+      <div class="verify-controls">
         <div class="verify-controls__row">
           <div
             class="verify-pill-group"
@@ -228,8 +236,50 @@ const hiChapters = dataset.chapters.filter((c) => c.lang === 'hi');
               </button>
             ))}
           </div>
+
+          <div
+            class="verify-pill-group"
+            role="group"
+            aria-label="Filter by review status"
+            data-testid="verify-filter-status"
+          >
+            <button
+              type="button"
+              class="verify-pill is-active"
+              aria-pressed="true"
+              data-filter-status="all"
+            >
+              All
+            </button>
+            <button
+              type="button"
+              class="verify-pill"
+              aria-pressed="false"
+              data-filter-status="unreviewed"
+            >
+              Unreviewed
+            </button>
+            <button
+              type="button"
+              class="verify-pill"
+              aria-pressed="false"
+              data-filter-status="approved"
+            >
+              Approved
+            </button>
+            <button
+              type="button"
+              class="verify-pill"
+              aria-pressed="false"
+              data-filter-status="rejected"
+            >
+              Rejected
+            </button>
+          </div>
         </div>
       </div>
+
+      <VerifyReviewBar mode="bulk" totalProposals={total} />
 
       <div class="verify-list" data-testid="verify-list">
         {dataset.items.map((item) => <VerifyCard item={item} />)}
@@ -239,87 +289,17 @@ const hiChapters = dataset.chapters.filter((c) => c.lang === 'hi');
         No proposed changes match the current filters.
       </p>
     </section>
+
+    <VerifyReviewBar mode="dock" totalProposals={total} />
   </div>
 </BaseLayout>
 
 <script>
-  function initVerifyFilters(): void {
-    const controls = document.querySelector<HTMLElement>('[data-verify-controls]');
-    if (!controls || controls.dataset.gsVerifyBound === '1') return;
-    controls.dataset.gsVerifyBound = '1';
+  import { initVerifyReviewPage } from './_verifyReview';
 
-    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-testid="verify-card"]'));
-    const countEl = document.querySelector<HTMLElement>('[data-testid="verify-count"]');
-    const emptyEl = document.querySelector<HTMLElement>('[data-testid="verify-empty"]');
-    const langBtns = Array.from(controls.querySelectorAll<HTMLButtonElement>('[data-filter-lang]'));
-    const bucketBtns = Array.from(
-      controls.querySelectorAll<HTMLButtonElement>('[data-filter-bucket]'),
-    );
-    const chapterSelect = controls.querySelector<HTMLSelectElement>(
-      '[data-testid="verify-filter-chapter"]',
-    );
-    const searchInput = controls.querySelector<HTMLInputElement>('[data-testid="verify-search"]');
-
-    let activeLang = 'all';
-    let activeBucket = 'all';
-    let activeChapter = 'all';
-    let query = '';
-    const total = cards.length;
-
-    const apply = () => {
-      let visible = 0;
-      for (const card of cards) {
-        const matchLang = activeLang === 'all' || card.dataset.lang === activeLang;
-        const matchBucket = activeBucket === 'all' || card.dataset.bucket === activeBucket;
-        const matchChapter = activeChapter === 'all' || card.dataset.chapter === activeChapter;
-        const haystack = card.dataset.search || '';
-        const matchQuery = !query || haystack.includes(query);
-        const show = matchLang && matchBucket && matchChapter && matchQuery;
-        card.hidden = !show;
-        if (show) visible += 1;
-      }
-      if (countEl) countEl.textContent = `Showing ${visible} of ${total}`;
-      if (emptyEl) emptyEl.hidden = visible > 0;
-    };
-
-    for (const btn of langBtns) {
-      btn.addEventListener('click', () => {
-        activeLang = btn.dataset.filterLang || 'all';
-        for (const b of langBtns) {
-          const active = b === btn;
-          b.setAttribute('aria-pressed', String(active));
-          b.classList.toggle('is-active', active);
-        }
-        apply();
-      });
-    }
-
-    for (const btn of bucketBtns) {
-      btn.addEventListener('click', () => {
-        activeBucket = btn.dataset.filterBucket || 'all';
-        for (const b of bucketBtns) {
-          const active = b === btn;
-          b.setAttribute('aria-pressed', String(active));
-          b.classList.toggle('is-active', active);
-        }
-        apply();
-      });
-    }
-
-    chapterSelect?.addEventListener('change', () => {
-      activeChapter = chapterSelect.value || 'all';
-      apply();
-    });
-
-    searchInput?.addEventListener('input', () => {
-      query = searchInput.value.trim().toLowerCase();
-      apply();
-    });
-  }
-
-  const win = window as Window & { __gsVerifyIndexBound?: boolean };
-  if (!win.__gsVerifyIndexBound) {
-    win.__gsVerifyIndexBound = true;
-    document.addEventListener('astro:page-load', initVerifyFilters);
+  const win = window as Window & { __gsVerifyPageBound?: boolean };
+  if (!win.__gsVerifyPageBound) {
+    win.__gsVerifyPageBound = true;
+    document.addEventListener('astro:page-load', initVerifyReviewPage);
   }
 </script>

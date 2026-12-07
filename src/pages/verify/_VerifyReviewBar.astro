@@ -1,0 +1,194 @@
+---
+interface Props {
+  mode: 'bulk' | 'dock';
+  totalProposals: number;
+}
+
+const { mode, totalProposals } = Astro.props;
+---
+
+{
+  mode === 'bulk' ? (
+    <div class="verify-bulk-bar" data-testid="verify-bulk-bar" role="region" aria-label="Bulk review actions">
+      <div class="verify-bulk-bar__group">
+        <button
+          type="button"
+          class="verify-btn verify-btn-secondary"
+          data-testid="verify-approve-all"
+        >
+          ✓ Approve All Shown
+        </button>
+        <button
+          type="button"
+          class="verify-btn verify-btn-secondary"
+          data-testid="verify-clear-shown"
+        >
+          Clear Shown
+        </button>
+      </div>
+      <div class="verify-bulk-bar__group">
+        <button
+          type="button"
+          class="verify-btn verify-btn-danger"
+          data-testid="verify-reset-btn"
+        >
+          Reset Progress
+        </button>
+      </div>
+    </div>
+  ) : (
+    <>
+      <aside
+        class="verify-review-bar"
+        data-testid="verify-review-bar"
+        aria-label="Review progress and export"
+      >
+        <div class="verify-review-bar__inner">
+          <input
+            type="text"
+            class="verify-reviewer-input"
+            data-testid="verify-reviewer-name"
+            placeholder="Your name (optional)"
+            aria-label="Reviewer name (optional)"
+            autocomplete="name"
+          />
+
+          <div class="verify-progress-wrap">
+            <div class="verify-progress-bar" aria-hidden="true">
+              <div class="verify-progress-bar__fill" data-verify-progress-fill style="width: 0%" />
+            </div>
+            <span class="verify-progress-text" data-testid="verify-progress" aria-live="polite">
+              0 / {totalProposals} reviewed · 0 approved · 0 rejected
+            </span>
+          </div>
+
+          <button
+            type="button"
+            class="verify-btn verify-btn-primary"
+            data-testid="verify-complete-btn"
+          >
+            Complete Review
+          </button>
+        </div>
+      </aside>
+
+      <dialog
+        class="verify-dialog"
+        data-testid="verify-complete-dialog"
+        aria-labelledby="verify-complete-title"
+      >
+        <div class="verify-dialog__head">
+          <h2 id="verify-complete-title" class="verify-dialog__title">
+            Complete Review &amp; Export Decisions
+          </h2>
+          <button
+            type="button"
+            class="verify-btn verify-btn-secondary"
+            data-verify-complete-close
+            aria-label="Close review summary dialog"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div class="verify-dialog__body">
+          <p>
+            Your decisions are saved locally in this browser across all chapters. Download the
+            JSON file below and share it with the site maintainer to apply your approved edits.
+          </p>
+
+          <div class="verify-summary-grid">
+            <div class="verify-summary-stat">
+              <strong class="verify-stat__value" data-summary-stat="approved">0</strong>
+              <span class="verify-stat__label">Approved</span>
+            </div>
+            <div class="verify-summary-stat">
+              <strong class="verify-stat__value" data-summary-stat="customEdited">0</strong>
+              <span class="verify-stat__label">Custom Edited</span>
+            </div>
+            <div class="verify-summary-stat">
+              <strong class="verify-stat__value" data-summary-stat="rejected">0</strong>
+              <span class="verify-stat__label">Rejected</span>
+            </div>
+            <div class="verify-summary-stat">
+              <strong class="verify-stat__value" data-summary-stat="unreviewed">{totalProposals}</strong>
+              <span class="verify-stat__label">Unreviewed</span>
+            </div>
+          </div>
+
+          <div class="verify-dialog__actions">
+            <button
+              type="button"
+              class="verify-btn verify-btn-primary"
+              data-testid="verify-export-json"
+            >
+              Download JSON
+            </button>
+            <button
+              type="button"
+              class="verify-btn verify-btn-secondary"
+              data-testid="verify-copy-summary"
+            >
+              Copy Summary
+            </button>
+            <label class="verify-import-label">
+              Load Previous JSON
+              <input
+                type="file"
+                accept="application/json,.json"
+                data-testid="verify-import-json"
+                hidden
+              />
+            </label>
+            <button
+              type="button"
+              class="verify-btn verify-btn-secondary"
+              data-verify-complete-close
+            >
+              Close
+            </button>
+          </div>
+
+          <p class="verify-copy-feedback" data-verify-copy-feedback aria-live="polite" />
+          <p class="verify-copy-feedback" data-verify-import-feedback aria-live="polite" />
+        </div>
+      </dialog>
+
+      <dialog
+        class="verify-dialog"
+        data-testid="verify-reset-dialog"
+        aria-labelledby="verify-reset-title"
+      >
+        <div class="verify-dialog__head">
+          <h2 id="verify-reset-title" class="verify-dialog__title">
+            Reset All Review Progress?
+          </h2>
+        </div>
+
+        <div class="verify-dialog__body">
+          <p>
+            This will clear every approval, rejection, custom text edit, and note saved in this
+            browser across all chapters. Any JSON file you already downloaded will not be affected.
+          </p>
+
+          <div class="verify-dialog__actions">
+            <button
+              type="button"
+              class="verify-btn verify-btn-secondary"
+              data-testid="verify-reset-cancel"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              class="verify-btn verify-btn-danger"
+              data-testid="verify-reset-confirm"
+            >
+              Yes, Reset All Progress
+            </button>
+          </div>
+        </div>
+      </dialog>
+    </>
+  )
+}

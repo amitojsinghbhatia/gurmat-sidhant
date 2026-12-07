@@ -35,6 +35,7 @@ const langLabel = item.lang === 'hi' ? 'Hindi' : 'Punjabi';
   data-lang={item.lang}
   data-chapter={item.chapter}
   data-bucket={item.bucket}
+  data-proposed={item.proposedText}
   data-search={searchText}
 >
   <header class="verify-card__head">
@@ -45,6 +46,9 @@ const langLabel = item.lang === 'hi' ? 'Hindi' : 'Punjabi';
       <span class={`verify-badge verify-badge--${bucketMeta.cssMod}`}>
         {bucketMeta.label}
       </span>
+      <span class="verify-custom-badge" data-testid="verify-custom-badge" hidden>
+        Custom edit
+      </span>
       {angBadge && <span class="verify-ang">{angBadge}</span>}
       <span class="verify-card__loc">
         {langLabel} · {item.chapter.toUpperCase()}
@@ -52,14 +56,32 @@ const langLabel = item.lang === 'hi' ? 'Hindi' : 'Punjabi';
       </span>
     </div>
 
-    <a
-      class="verify-chapter-link"
-      href={item.chapterUrl}
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      View in Chapter ↗
-    </a>
+    <div class="verify-card__actions">
+      <button
+        type="button"
+        class="verify-action-btn verify-action-btn--approve"
+        data-testid="verify-approve-btn"
+        aria-pressed="false"
+      >
+        ✓ Approve
+      </button>
+      <button
+        type="button"
+        class="verify-action-btn verify-action-btn--reject"
+        data-testid="verify-reject-btn"
+        aria-pressed="false"
+      >
+        ✕ Reject
+      </button>
+      <a
+        class="verify-chapter-link"
+        href={item.chapterUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        View in Chapter ↗
+      </a>
+    </div>
   </header>
 
   <div class="verify-diff-grid">
@@ -86,21 +108,59 @@ const langLabel = item.lang === 'hi' ? 'Hindi' : 'Punjabi';
     </div>
   </div>
 
-  {(diff.changesSummary.length > 0 || item.note || quirkText) && (
-    <footer class="verify-card__foot">
-      {diff.changesSummary.length > 0 && (
-        <div class="verify-card__changes" lang={item.lang}>
-          {diff.changesSummary.map((pair) => (
-            <span class="verify-change-chip">{pair}</span>
-          ))}
+  <footer class="verify-card__foot">
+    {diff.changesSummary.length > 0 && (
+      <div class="verify-card__changes" lang={item.lang}>
+        {diff.changesSummary.map((pair) => (
+          <span class="verify-change-chip">{pair}</span>
+        ))}
+      </div>
+    )}
+    {item.note && <p class="verify-card__note">{item.note}</p>}
+    {quirkText && (
+      <p class="verify-card__quirk" role="note">
+        <strong>Review note:</strong> {quirkText}
+      </p>
+    )}
+
+    <details class="verify-edit-details" data-testid="verify-edit-details">
+      <summary>Edit proposed text / add note</summary>
+      <div class="verify-edit-box">
+        <div class="verify-edit-field">
+          <label class="verify-edit-label" for={`custom-${item.id}`}>
+            Custom replacement text (editing auto-approves this item)
+          </label>
+          <textarea
+            id={`custom-${item.id}`}
+            class="verify-textarea"
+            data-testid="verify-custom-textarea"
+            lang={item.lang}
+            rows={Math.min(6, Math.max(2, item.proposedText.split('\n').length))}
+          >{item.proposedText}</textarea>
         </div>
-      )}
-      {item.note && <p class="verify-card__note">{item.note}</p>}
-      {quirkText && (
-        <p class="verify-card__quirk" role="note">
-          <strong>Review note:</strong> {quirkText}
-        </p>
-      )}
-    </footer>
-  )}
+
+        <div class="verify-edit-field">
+          <label class="verify-edit-label" for={`note-${item.id}`}>
+            Reviewer note (optional)
+          </label>
+          <input
+            id={`note-${item.id}`}
+            type="text"
+            class="verify-note-input"
+            data-testid="verify-note-input"
+            placeholder="Add context, Ang reference, or reason for rejection…"
+          />
+        </div>
+
+        <div class="verify-edit-actions">
+          <button type="button" class="verify-btn verify-btn-secondary" data-verify-save-edit>
+            Save Edit
+          </button>
+          <button type="button" class="verify-btn verify-btn-secondary" data-verify-revert-edit>
+            Revert to Canonical
+          </button>
+        </div>
+      </div>
+    </details>
+  </footer>
 </article>

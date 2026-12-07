@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import VerifyCard from '../_VerifyCard.astro';
+import VerifyReviewBar from '../_VerifyReviewBar.astro';
 import {
   BUCKET_META,
   BUCKET_ORDER,
@@ -13,6 +14,7 @@ import {
 
 export function getStaticPaths() {
   const dataset = getVerifyDataset();
+  const totalProposals = dataset.items.length;
   const byLang: Record<VerifyLang, VerifyChapterSummary[]> = {
     pa: dataset.chapters.filter((c) => c.lang === 'pa'),
     hi: dataset.chapters.filter((c) => c.lang === 'hi'),
@@ -23,6 +25,7 @@ export function getStaticPaths() {
     props: {
       chapterInfo: VerifyChapterSummary;
       items: VerifyItem[];
+      totalProposals: number;
       prevChapter: VerifyChapterSummary | null;
       nextChapter: VerifyChapterSummary | null;
     };
@@ -39,6 +42,7 @@ export function getStaticPaths() {
         props: {
           chapterInfo,
           items,
+          totalProposals,
           prevChapter: idx > 0 ? list[idx - 1] : null,
           nextChapter: idx < list.length - 1 ? list[idx + 1] : null,
         },
@@ -49,7 +53,7 @@ export function getStaticPaths() {
   return paths;
 }
 
-const { chapterInfo, items, prevChapter, nextChapter } = Astro.props;
+const { chapterInfo, items, totalProposals, prevChapter, nextChapter } = Astro.props;
 const verifyCss = getVerifyCss();
 const langLabel = chapterInfo.lang === 'hi' ? 'Hindi (हिन्दी)' : 'Punjabi (ਪੰਜਾਬੀ)';
 const total = items.length;
@@ -69,8 +73,18 @@ for (const b of BUCKET_ORDER) {
 >
   {verifyCss && <style is:inline set:html={verifyCss} />}
 
-  <div class="verify-shell" data-testid="verify-page" lang="en">
-    <nav class="verify-controls__row" aria-label="Verification navigation" style="justify-content:space-between;margin-bottom:var(--space-3)">
+  <div
+    class="verify-shell"
+    data-testid="verify-page"
+    data-total-proposals={totalProposals}
+    data-verify-scope="chapter"
+    lang="en"
+  >
+    <nav
+      class="verify-controls__row"
+      aria-label="Verification navigation"
+      style="justify-content:space-between;margin-bottom:var(--space-3)"
+    >
       <a class="verify-back" href="/verify" style="margin-bottom:0">← All Chapters (/verify)</a>
       <a
         href={chapterInfo.chapterUrl}
@@ -92,12 +106,12 @@ for (const b of BUCKET_ORDER) {
         <strong>No chapter files have been modified yet.</strong>
       </p>
       <p class="verify-banner__meta">
-        Cite any card ID (e.g., <code>{items[0]?.id ?? 'PA-001'}</code>) when sharing offline
-        review decisions.
+        Approve, reject, or edit any item — decisions save automatically in this browser across
+        all chapters. Use <strong>Complete Review</strong> at the bottom to export your review JSON.
       </p>
     </header>
 
-    <div class="verify-controls" data-verify-chapter-controls>
+    <div class="verify-controls">
       <div class="verify-controls__row">
         <div
           class="verify-pill-group"
@@ -140,7 +154,51 @@ for (const b of BUCKET_ORDER) {
           Showing {total} of {total}
         </span>
       </div>
+
+      <div class="verify-controls__row">
+        <div
+          class="verify-pill-group"
+          role="group"
+          aria-label="Filter by review status"
+          data-testid="verify-filter-status"
+        >
+          <button
+            type="button"
+            class="verify-pill is-active"
+            aria-pressed="true"
+            data-filter-status="all"
+          >
+            All
+          </button>
+          <button
+            type="button"
+            class="verify-pill"
+            aria-pressed="false"
+            data-filter-status="unreviewed"
+          >
+            Unreviewed
+          </button>
+          <button
+            type="button"
+            class="verify-pill"
+            aria-pressed="false"
+            data-filter-status="approved"
+          >
+            Approved
+          </button>
+          <button
+            type="button"
+            class="verify-pill"
+            aria-pressed="false"
+            data-filter-status="rejected"
+          >
+            Rejected
+          </button>
+        </div>
+      </div>
     </div>
+
+    <VerifyReviewBar mode="bulk" totalProposals={totalProposals} />
 
     <div class="verify-list" data-testid="verify-list">
       {items.map((item) => <VerifyCard item={item} />)}
@@ -168,62 +226,17 @@ for (const b of BUCKET_ORDER) {
         <span />
       )}
     </nav>
+
+    <VerifyReviewBar mode="dock" totalProposals={totalProposals} />
   </div>
 </BaseLayout>
 
 <script>
-  function initChapterVerifyFilters(): void {
-    const controls = document.querySelector<HTMLElement>('[data-verify-chapter-controls]');
-    if (!controls || controls.dataset.gsVerifyBound === '1') return;
-    controls.dataset.gsVerifyBound = '1';
+  import { initVerifyReviewPage } from '../_verifyReview';
 
-    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-testid="verify-card"]'));
-    const countEl = document.querySelector<HTMLElement>('[data-testid="verify-count"]');
-    const emptyEl = document.querySelector<HTMLElement>('[data-testid="verify-empty"]');
-    const bucketBtns = Array.from(
-      controls.querySelectorAll<HTMLButtonElement>('[data-filter-bucket]'),
-    );
-    const searchInput = controls.querySelector<HTMLInputElement>('[data-testid="verify-search"]');
-
-    let activeBucket = 'all';
-    let query = '';
-    const total = cards.length;
-
-    const apply = () => {
-      let visible = 0;
-      for (const card of cards) {
-        const matchBucket = activeBucket === 'all' || card.dataset.bucket === activeBucket;
-        const haystack = card.dataset.search || '';
-        const matchQuery = !query || haystack.includes(query);
-        const show = matchBucket && matchQuery;
-        card.hidden = !show;
-        if (show) visible += 1;
-      }
-      if (countEl) countEl.textContent = `Showing ${visible} of ${total}`;
-      if (emptyEl) emptyEl.hidden = visible > 0;
-    };
-
-    for (const btn of bucketBtns) {
-      btn.addEventListener('click', () => {
-        activeBucket = btn.dataset.filterBucket || 'all';
-        for (const b of bucketBtns) {
-          const active = b === btn;
-          b.setAttribute('aria-pressed', String(active));
-          b.classList.toggle('is-active', active);
-        }
-        apply();
-      });
-    }
-
-    searchInput?.addEventListener('input', () => {
-      query = searchInput.value.trim().toLowerCase();
-      apply();
-    });
-  }
-
-  const win = window as Window & { __gsVerifyChapterBound?: boolean };
-  if (!win.__gsVerifyChapterBound) {
-    win.__gsVerifyChapterBound = true;
-    document.addEventListener('astro:page-load', initChapterVerifyFilters);
+  const win = window as Window & { __gsVerifyPageBound?: boolean };
+  if (!win.__gsVerifyPageBound) {
+    win.__gsVerifyPageBound = true;
+    document.addEventListener('astro:page-load', initVerifyReviewPage);
   }
 </script>
