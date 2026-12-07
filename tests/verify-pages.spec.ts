@@ -178,7 +178,7 @@ test.describe('Temporary /verify Gurbani Side-by-Side Review Pages', () => {
       .toBe(1);
 
     // Reset status filter to All, then Approve All Shown
-    await statusFilter.locator('button').filter({ hasText: /^All$/i }).first().click();
+    await statusFilter.locator('button').first().click();
     await page.getByTestId('verify-approve-all').click();
     for (let i = 0; i < cardCount; i++) {
       await expect(cards.nth(i)).toHaveAttribute('data-decision', 'approved');

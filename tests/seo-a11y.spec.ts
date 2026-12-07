@@ -85,6 +85,16 @@ test.describe('SEO noindex & Basic Accessibility', () => {
 
       // Zero Google Fonts CDN requests (self-hosted @fontsource only)
       expect(googleFontsRequests, `Unexpected Google Fonts requests: ${googleFontsRequests.join('; ')}`).toEqual([]);
+
+      // Verify Ik Onkar favicon links on /pa/
+      if (route === '/pa/') {
+        const iconHref = await page.locator('link[rel="icon"]').first().getAttribute('href');
+        expect(iconHref).toMatch(/favicon\.(svg|png)/);
+        const svgResp = await page.request.get('/favicon.svg');
+        expect(svgResp.status()).toBe(200);
+        const pngResp = await page.request.get('/favicon.png');
+        expect(pngResp.status()).toBe(200);
+      }
       // Zero console errors, zero uncaught page errors, and zero failed requests
       expect(consoleErrors, `Console errors on ${route}: ${consoleErrors.join('; ')}`).toEqual([]);
       expect(pageErrors, `Uncaught page errors on ${route}: ${pageErrors.join('; ')}`).toEqual([]);

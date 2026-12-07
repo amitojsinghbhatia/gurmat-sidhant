@@ -65,19 +65,29 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
     await expect(page.locator('html')).toHaveAttribute('data-ui', 'strict');
   });
 
-  test('theme switcher and text-size controls in Aa popover update <html> and persist', async ({
+  test('all 8 themes, text-size, and independent body/quote typography controls update <html> and persist', async ({
     page,
   }) => {
     await page.goto('/pa/');
 
     await openSettingsPopover(page);
-    for (const theme of ['saffron', 'night', 'parchment'] as const) {
+    const allThemes = [
+      'saffron',
+      'night',
+      'minimal',
+      'obsidian',
+      'heritage',
+      'gothic',
+      'cathedral',
+      'parchment',
+    ] as const;
+    for (const theme of allThemes) {
       await page.getByTestId(`theme-${theme}`).click();
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
     }
 
-    await page.getByTestId('theme-night').click();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'night');
+    await page.getByTestId('theme-gothic').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'gothic');
 
     // Text size controls
     const initialSize = (await page.locator('html').getAttribute('data-text-size')) ?? '1';
@@ -91,10 +101,54 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
     await page.getByTestId('text-size-inc').click();
     const targetSize = await page.locator('html').getAttribute('data-text-size');
 
-    // Reload and verify both theme and text-size persist
+    // Reload and verify theme and text-size persist
     await page.reload();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'night');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'gothic');
     await expect(page.locator('html')).toHaveAttribute('data-text-size', targetSize!);
+
+    // Independent Reading Text & Gurbani Quote typography controls on chapter page
+    await page.goto('/pa/books/gdms/ch01');
+    const defaultProseSize = await page
+      .locator('.prose p')
+      .first()
+      .evaluate((el) => parseFloat(window.getComputedStyle(el).fontSize));
+    expect(defaultProseSize).toBeGreaterThanOrEqual(18);
+
+    await openSettingsPopover(page);
+    await page.getByTestId('body-font-select').selectOption('tiro');
+    await page.getByTestId('body-style-select').selectOption('editorial');
+    await page.getByTestId('quote-font-select').selectOption('baloo');
+    await page.getByTestId('quote-style-select').selectOption('sanctum');
+
+    await expect(page.locator('html')).toHaveAttribute('data-body-font', 'tiro');
+    await expect(page.locator('html')).toHaveAttribute('data-body-style', 'editorial');
+    await expect(page.locator('html')).toHaveAttribute('data-quote-font', 'baloo');
+    await expect(page.locator('html')).toHaveAttribute('data-quote-style', 'sanctum');
+
+    const [bodyFontFamily, quoteFontFamily] = await page.evaluate(() => {
+      const proseP = document.querySelector('.prose p');
+      const quote = document.querySelector('.gurbani-quote, main blockquote');
+      return [
+        proseP ? window.getComputedStyle(proseP).fontFamily : '',
+        quote ? window.getComputedStyle(quote).fontFamily : '',
+      ];
+    });
+    expect(bodyFontFamily).not.toBe('');
+    expect(quoteFontFamily).not.toBe('');
+    expect(bodyFontFamily).not.toBe(quoteFontFamily);
+
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-body-font', 'tiro');
+    await expect(page.locator('html')).toHaveAttribute('data-body-style', 'editorial');
+    await expect(page.locator('html')).toHaveAttribute('data-quote-font', 'baloo');
+    await expect(page.locator('html')).toHaveAttribute('data-quote-style', 'sanctum');
+
+    // Reset Defaults
+    await openSettingsPopover(page);
+    await page.getByTestId('settings-reset-btn').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'parchment');
+    await expect(page.locator('html')).toHaveAttribute('data-body-font', 'noto-serif');
+    await expect(page.locator('html')).toHaveAttribute('data-quote-font', 'noto-serif');
   });
 
   test('Pagefind search returns results for Punjabi and Hindi queries', async ({ page }) => {
@@ -121,9 +175,20 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
     const headerText = (await page.getByTestId('site-header').textContent()) ?? '';
     expect(headerText).not.toContain('ੴ');
 
-    // Mangal is the first line in main
+    // Mangal is the first line in main and .hero-title is significantly larger than .hero-mangal
     const mainText = ((await page.locator('main').innerText()) ?? '').trim();
     expect(mainText.startsWith('ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ')).toBe(true);
+
+    const [mangalPx, titlePx] = await page.evaluate(() => {
+      const m = document.querySelector('.hero-mangal');
+      const t = document.querySelector('.hero-title');
+      return [
+        m ? parseFloat(window.getComputedStyle(m).fontSize) : 0,
+        t ? parseFloat(window.getComputedStyle(t).fontSize) : 0,
+      ];
+    });
+    expect(mangalPx).toBeGreaterThan(0);
+    expect(titlePx).toBeGreaterThan(mangalPx * 1.8);
 
     // 19-row chapter TOC without slug badges or ਪੰਨਾ page numbers
     const toc = page.getByTestId('chapter-toc');
