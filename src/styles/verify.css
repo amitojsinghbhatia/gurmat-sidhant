@@ -105,6 +105,7 @@
   max-width: 72rem;
   margin-inline: auto;
   padding-inline: var(--space-4);
+  padding-bottom: 5.5rem;
   font-family: var(--font-latin-sans);
 }
 
@@ -680,6 +681,541 @@ mark.diff-ins {
 }
 
 /* ==========================================================================
+   Option A: Per-Card Decision States, Actions, Inline Edit & Note Drawer
+   ========================================================================== */
+.verify-card {
+  border-left: 4px solid transparent;
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    opacity var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+}
+
+.verify-card[data-decision='approved'] {
+  border-left-color: var(--color-success);
+}
+
+.verify-card[data-decision='approved'] .verify-card__head {
+  background: var(--verify-prop-pane-bg);
+}
+
+.verify-card[data-decision='rejected'] {
+  border-left-color: var(--color-danger);
+}
+
+.verify-card[data-decision='rejected'] .verify-card__head {
+  background: var(--verify-orig-pane-bg);
+}
+
+.verify-card[data-decision='rejected'] .verify-diff-grid {
+  opacity: 0.72;
+}
+
+.verify-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  padding-top: var(--space-2);
+  margin-top: var(--space-1);
+  border-top: 1px solid var(--color-border);
+}
+
+.verify-card__action-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.verify-action-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.36rem 0.85rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface-elevated);
+  color: var(--color-text-muted);
+  font-family: var(--font-latin-sans);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.verify-action-btn--approve:hover {
+  border-color: var(--verify-ins-border);
+  color: var(--verify-ins-fg);
+  background: var(--verify-prop-pane-bg);
+}
+
+.verify-action-btn--approve[aria-pressed='true'] {
+  background: var(--verify-ins-bg);
+  border-color: var(--verify-ins-border);
+  color: var(--verify-ins-fg);
+  font-weight: 600;
+}
+
+.verify-action-btn--reject:hover {
+  border-color: var(--verify-del-border);
+  color: var(--verify-del-fg);
+  background: var(--verify-orig-pane-bg);
+}
+
+.verify-action-btn--reject[aria-pressed='true'] {
+  background: var(--verify-del-bg);
+  border-color: var(--verify-del-border);
+  color: var(--verify-del-fg);
+  font-weight: 600;
+}
+
+.verify-custom-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.55rem;
+  border-radius: var(--radius-full);
+  background: var(--verify-sggs-bg);
+  color: var(--verify-sggs-fg);
+  font-family: var(--font-latin-sans);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.verify-custom-badge[hidden] {
+  display: none !important;
+}
+
+.verify-custom-preview {
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px dashed var(--color-border-strong);
+}
+
+.verify-custom-preview[hidden] {
+  display: none !important;
+}
+
+/* Collapsible Inline Edit & Note Disclosure */
+.verify-edit-details {
+  margin-top: var(--space-1);
+}
+
+.verify-edit-details > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+  font-family: var(--font-latin-sans);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-accent);
+  list-style: none;
+  user-select: none;
+  padding: 0.2rem 0;
+}
+
+.verify-edit-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.verify-edit-details > summary::before {
+  content: '▸';
+  display: inline-block;
+  font-size: 0.75em;
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.verify-edit-details[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.verify-edit-details > summary:hover {
+  color: var(--color-accent-hover);
+  text-decoration: underline;
+}
+
+.verify-edit-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.verify-edit-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.verify-edit-label {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.verify-textarea {
+  width: 100%;
+  min-height: 4.5rem;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface-elevated);
+  color: var(--color-heading);
+  font-family: var(--font-gurmukhi);
+  font-size: calc(1.15rem * var(--text-scale, 1));
+  line-height: 1.9;
+  letter-spacing: 0;
+  resize: vertical;
+}
+
+.verify-textarea:lang(hi) {
+  font-family: var(--font-devanagari);
+}
+
+.verify-textarea:lang(en) {
+  font-family: var(--font-latin-serif);
+  line-height: 1.6;
+}
+
+.verify-note-input {
+  width: 100%;
+  padding: 0.45rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface-elevated);
+  color: var(--color-text);
+  font-family: var(--font-latin-sans);
+  font-size: var(--text-xs);
+}
+
+.verify-edit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* ==========================================================================
+   Option A: Shared Review Buttons & Bulk Action Bar
+   ========================================================================== */
+.verify-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.42rem 0.9rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface-elevated);
+  color: var(--color-heading);
+  font-family: var(--font-latin-sans);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.verify-btn:hover {
+  border-color: var(--color-accent);
+  background: var(--color-surface-subtle);
+}
+
+.verify-btn-primary {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.verify-btn-primary:hover {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+  color: var(--color-on-accent);
+}
+
+.verify-btn-secondary {
+  background: var(--color-surface);
+  border-color: var(--color-border-strong);
+  color: var(--color-heading);
+}
+
+.verify-btn-danger {
+  background: transparent;
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.verify-btn-danger:hover {
+  background: var(--color-danger);
+  border-color: var(--color-danger);
+  color: var(--color-on-accent);
+}
+
+.verify-bulk-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.verify-bulk-bar__group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* ==========================================================================
+   Option A: Sticky Bottom Review Progress Dock
+   ========================================================================== */
+.verify-review-bar {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: var(--z-player);
+  background: var(--color-player-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid var(--color-border-strong);
+  box-shadow: var(--shadow-player);
+  padding: 0.65rem var(--space-4);
+  padding-bottom: calc(0.65rem + env(safe-area-inset-bottom, 0px));
+  font-family: var(--font-latin-sans);
+}
+
+body:has(.mini-player:not(.is-hidden):not([hidden])) .verify-review-bar {
+  bottom: var(--player-height);
+}
+
+.verify-review-bar__inner {
+  max-width: 72rem;
+  margin-inline: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.verify-reviewer-input {
+  width: clamp(9.5rem, 16vw, 13.5rem);
+  padding: 0.38rem 0.7rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface-elevated);
+  color: var(--color-text);
+  font-family: var(--font-latin-sans);
+  font-size: var(--text-xs);
+}
+
+.verify-reviewer-input::placeholder {
+  color: var(--color-text-subtle);
+}
+
+.verify-progress-wrap {
+  flex: 1 1 14rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.verify-progress-bar {
+  width: 100%;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-border);
+  overflow: hidden;
+}
+
+.verify-progress-bar__fill {
+  height: 100%;
+  width: var(--verify-pct, 0%);
+  background: var(--color-accent);
+  border-radius: var(--radius-full);
+  transition: width var(--duration-normal) var(--ease-standard);
+}
+
+.verify-progress-text {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ==========================================================================
+   Option A: Accessible Native <dialog> Modals (Complete Review & Reset)
+   ========================================================================== */
+.verify-dialog {
+  width: min(34rem, calc(100vw - 2rem));
+  max-height: 90dvh;
+  overflow-y: auto;
+  padding: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-elevated);
+  color: var(--color-text);
+  box-shadow: var(--shadow-md);
+  font-family: var(--font-latin-sans);
+}
+
+.verify-dialog::backdrop {
+  background: rgba(23, 21, 18, 0.56);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+.verify-dialog__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface-subtle);
+}
+
+.verify-dialog__title {
+  margin: 0;
+  font-family: var(--font-latin-serif);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--color-heading);
+}
+
+.verify-dialog__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+
+.verify-dialog__body p {
+  margin: 0;
+}
+
+.verify-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.verify-summary-stat {
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.verify-summary-stat strong {
+  display: block;
+  font-family: var(--font-latin-serif);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  color: var(--color-heading);
+  font-variant-numeric: tabular-nums;
+}
+
+.verify-summary-stat span {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.verify-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface-subtle);
+}
+
+.verify-import-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-accent);
+  cursor: pointer;
+  margin-right: auto;
+}
+
+.verify-import-label:hover {
+  text-decoration: underline;
+}
+
+.verify-import-label input[type='file'] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+.verify-copy-feedback {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-success);
+}
+
+.verify-copy-feedback[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 48rem) {
+  .verify-shell {
+    padding-bottom: 8rem;
+  }
+
+  .verify-review-bar__inner {
+    gap: var(--space-2);
+  }
+
+  .verify-reviewer-input {
+    width: 100%;
+    order: 2;
+  }
+
+  .verify-progress-wrap {
+    flex: 1 1 10rem;
+  }
+}
+
+/* ==========================================================================
    Per-Chapter Prev / Next Pager
    ========================================================================== */
 .verify-pager {
@@ -720,6 +1256,11 @@ mark.diff-ins {
    ========================================================================== */
 @media print {
   .verify-controls,
+  .verify-bulk-bar,
+  .verify-review-bar,
+  .verify-card__actions,
+  .verify-edit-details,
+  .verify-dialog,
   .verify-pager,
   .verify-back {
     display: none !important;
