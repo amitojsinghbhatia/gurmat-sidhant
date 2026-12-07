@@ -123,6 +123,10 @@ export interface UiChrome {
     createPlaylistFirst: DualLabel;
     downloadAudio: DualLabel;
     openTrackPage: DualLabel;
+    watchOnYoutube: DualLabel;
+    videoWithTranscription: DualLabel;
+    playVideo: DualLabel;
+    videoCaption: DualLabel;
     backToKirtan: DualLabel;
     backToCategory: DualLabel;
     uncategorized: { pa: string; hi: string; roman: string };
@@ -294,6 +298,13 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       },
       downloadAudio: { en: 'Download MP3', native: 'ਡਾਊਨਲੋਡ' },
       openTrackPage: { en: 'Track details & share link', native: 'ਸ਼ਬਦ ਪੰਨਾ ਖੋਲ੍ਹੋ' },
+      watchOnYoutube: { en: 'Watch on YouTube', native: 'YouTube ਤੇ ਵੇਖੋ' },
+      videoWithTranscription: { en: 'Video with Transcription', native: 'ਵੀਡੀਓ (ਗੁਰਬਾਣੀ ਲਿਪੀ ਸਮੇਤ)' },
+      playVideo: { en: 'Play transcription video', native: 'ਵੀਡੀਓ ਚਲਾਓ' },
+      videoCaption: {
+        en: 'Recorded video with Gurbani transcription from the Gurmat Sidhant YouTube archive. Loads only when played.',
+        native: 'ਗੁਰਮਤਿ ਸਿਧਾਂਤ YouTube ਸੰਗ੍ਰਹਿ ਤੋਂ ਗੁਰਬਾਣੀ ਲਿਪੀ ਸਮੇਤ ਵੀਡੀਓ। ਸਿਰਫ਼ ਚਲਾਉਣ ਤੇ ਲੋਡ ਹੁੰਦੀ ਹੈ।',
+      },
       backToKirtan: { en: 'All Kirtan', native: 'ਸਾਰਾ ਕੀਰਤਨ' },
       backToCategory: { en: 'Back to collection', native: 'ਸੰਗ੍ਰਹਿ ਤੇ ਵਾਪਸ' },
       uncategorized: {
@@ -488,6 +499,13 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       },
       downloadAudio: { en: 'Download MP3', native: 'डाउनलोड' },
       openTrackPage: { en: 'Track details & share link', native: 'शबद पृष्ठ खोलें' },
+      watchOnYoutube: { en: 'Watch on YouTube', native: 'YouTube पर देखें' },
+      videoWithTranscription: { en: 'Video with Transcription', native: 'वीडियो (गुरबाणी लिपि सहित)' },
+      playVideo: { en: 'Play transcription video', native: 'वीडियो चलाएँ' },
+      videoCaption: {
+        en: 'Recorded video with Gurbani transcription from the Gurmat Sidhant YouTube archive. Loads only when played.',
+        native: 'गुरमत सिद्धांत YouTube संग्रह से गुरबाणी लिपि सहित वीडियो। केवल चलाने पर लोड होता है।',
+      },
       backToKirtan: { en: 'All Kirtan', native: 'संपूर्ण कीर्तन' },
       backToCategory: { en: 'Back to collection', native: 'संग्रह पर वापस' },
       uncategorized: {

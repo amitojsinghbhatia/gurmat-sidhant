@@ -50,6 +50,7 @@ export interface TrackItem {
   audioPath: string;
   audioUrl: string | null;
   artworkUrl: string | null;
+  youtubeId?: string;
   playable: boolean;
   isLiveMedia: boolean;
   isSampleAudio: boolean;
@@ -237,6 +238,9 @@ export function getRecordings(): TrackItem[] {
     const liveUrl = resolveManifestAsset(audioPath, syncedSet);
     const audioUrl = liveUrl ?? (sampleMode ? CI_SAMPLE_WAVS[idx % CI_SAMPLE_WAVS.length] : null);
 
+    const youtubeIdRaw = typeof r.youtubeId === 'string' ? r.youtubeId.trim() : '';
+    const youtubeId = youtubeIdRaw || undefined;
+
     parsed.push({
       id,
       code: r.code ? String(r.code) : undefined,
@@ -244,7 +248,7 @@ export function getRecordings(): TrackItem[] {
       titlePa,
       titleHi,
       titleRoman: roman,
-      description: r.description ? String(r.description) : undefined,
+      description: r.description ? String(r.description).trim() || undefined : undefined,
       authorId,
       artistPa: author?.namePa ?? 'ਗੁਰਮਤਿ ਸਿਧਾਂਤ',
       artistHi: author?.nameHi ?? 'गुरमत सिद्धांत',
@@ -258,6 +262,7 @@ export function getRecordings(): TrackItem[] {
       audioPath,
       audioUrl,
       artworkUrl: author?.imageUrl ?? null,
+      youtubeId,
       playable: Boolean(audioUrl),
       isLiveMedia: Boolean(liveUrl),
       isSampleAudio: !liveUrl && Boolean(audioUrl),

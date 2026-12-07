@@ -18,6 +18,7 @@ export const GET: APIRoute = () => {
     durationSec: t.durationSec ?? null,
     audioUrl: t.audioUrl,
     artworkUrl: t.artworkUrl,
+    youtubeId: t.youtubeId ?? null,
     playable: t.playable,
   }));
 

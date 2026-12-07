@@ -92,6 +92,25 @@ const t = UI_CHROME[lang];
             <span class="track-row__duration">{durationLabel}</span>
           )}
 
+          {track.youtubeId && (
+            <a
+              class="track-row__yt"
+              href={`https://www.youtube.com/watch?v=${track.youtubeId}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="track-youtube-link"
+              aria-label={`${t.kirtan.watchOnYoutube.en}: ${nativeTitle}`}
+              title={`${t.kirtan.watchOnYoutube.en}: ${nativeTitle}`}
+              data-label-en={`${t.kirtan.watchOnYoutube.en}: ${nativeTitle}`}
+              data-label-native={`${t.kirtan.watchOnYoutube.native}: ${nativeTitle}`}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2.5" y="5" width="19" height="14" rx="3.5" />
+                <polygon points="10 9.2 15.5 12 10 14.8" fill="currentColor" stroke="none" />
+              </svg>
+            </a>
+          )}
+
           <div class="track-row__menu-wrap">
             <button
               type="button"
@@ -189,6 +208,18 @@ const t = UI_CHROME[lang];
                   data-download-item-type="recording"
                 >
                   <UiText label={t.kirtan.downloadAudio} />
+                </a>
+              )}
+
+              {track.youtubeId && (
+                <a
+                  class="track-row__menu-item"
+                  role="menuitem"
+                  href={`https://www.youtube.com/watch?v=${track.youtubeId}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <UiText label={t.kirtan.watchOnYoutube} /> ↗
                 </a>
               )}
 

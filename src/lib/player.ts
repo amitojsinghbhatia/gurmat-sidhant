@@ -626,6 +626,14 @@ export class PersistentPlayerController {
     this.renderUi();
   }
 
+  public pause(): void {
+    const audio = this.getAudio();
+    if (audio && !audio.paused) {
+      audio.pause();
+      this.renderUi();
+    }
+  }
+
   public addToQueue(track: PlayerTrack): void {
     if (!track.audioUrl) return;
     // Deduplicate: never insert duplicate track IDs
