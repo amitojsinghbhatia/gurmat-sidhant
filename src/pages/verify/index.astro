@@ -1,0 +1,325 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import VerifyCard from './_VerifyCard.astro';
+import {
+  BUCKET_META,
+  BUCKET_ORDER,
+  getVerifyCss,
+  getVerifyDataset,
+} from './_verifyData';
+
+const dataset = getVerifyDataset();
+const verifyCss = getVerifyCss();
+
+const total = dataset.items.length;
+const paCount = dataset.summary.byLang.pa ?? dataset.items.filter((i) => i.lang === 'pa').length;
+const hiCount = dataset.summary.byLang.hi ?? dataset.items.filter((i) => i.lang === 'hi').length;
+
+const bucketCounts: Record<string, number> = {};
+for (const b of BUCKET_ORDER) {
+  bucketCounts[b] =
+    dataset.summary.byBucket[b] ?? dataset.items.filter((i) => i.bucket === b).length;
+}
+
+const uniqueChapters = Array.from(new Set(dataset.items.map((i) => i.chapter))).sort((a, b) => {
+  if (a === 'intro') return -1;
+  if (b === 'intro') return 1;
+  return a.localeCompare(b, 'en', { numeric: true });
+});
+
+const paChapters = dataset.chapters.filter((c) => c.lang === 'pa');
+const hiChapters = dataset.chapters.filter((c) => c.lang === 'hi');
+---
+
+<BaseLayout
+  lang="pa"
+  title="Gurbani Verification Review"
+  description="Temporary staging side-by-side verification of proposed Gurbani spelling, matra, Ang, and structural edits."
+  robots="noindex, nofollow"
+  pagefindIndex={false}
+>
+  {verifyCss && <style is:inline set:html={verifyCss} />}
+
+  <div class="verify-shell" data-testid="verify-page" lang="en">
+    <header class="verify-banner">
+      <h1 class="verify-banner__title">Gurbani Verification Review (Staging Only)</h1>
+      <p>
+        Side-by-side comparison of all proposed Gurbani spelling, matra, Ang citation, and
+        structural fixes against the current website text. <strong>No chapter files have been
+        changed yet.</strong>
+      </p>
+      <p class="verify-banner__meta">
+        Reviewers can share feedback offline by referencing any stable ID (for example,
+        <code>PA-001</code> or <code>HI-014</code>) or share an individual chapter page below.
+      </p>
+    </header>
+
+    <section class="verify-stats" aria-label="Audit summary">
+      <div class="verify-stat">
+        <span class="verify-stat__value">
+          {dataset.summary.totalPangtisAudited.toLocaleString('en-US')}
+        </span>
+        <span class="verify-stat__label">Pangtis Audited</span>
+      </div>
+      <div class="verify-stat">
+        <span class="verify-stat__value">
+          {dataset.summary.exactMatches.toLocaleString('en-US')}
+        </span>
+        <span class="verify-stat__label">Exact Matches</span>
+      </div>
+      <div class="verify-stat">
+        <span class="verify-stat__value">{total}</span>
+        <span class="verify-stat__label">Proposed Changes ({paCount} PA · {hiCount} HI)</span>
+      </div>
+      <div class="verify-stat">
+        <span class="verify-stat__value">
+          {bucketCounts['sggs-spelling'] + bucketCounts['dasam-spelling']}
+        </span>
+        <span class="verify-stat__label">
+          Spelling ({bucketCounts['sggs-spelling']} SGGS · {bucketCounts['dasam-spelling']} Dasam)
+        </span>
+      </div>
+      <div class="verify-stat">
+        <span class="verify-stat__value">
+          {bucketCounts['ang-citation']} / {bucketCounts['structural']}
+        </span>
+        <span class="verify-stat__label">Ang Citations / Structural</span>
+      </div>
+    </section>
+
+    {dataset.chapters.length > 0 && (
+      <section class="verify-section" aria-labelledby="verify-chapters-heading">
+        <h2 id="verify-chapters-heading" class="verify-section__title">
+          Chapter-by-Chapter Review Pages
+        </h2>
+        <div class="verify-chapter-grid">
+          {[
+            { label: 'Punjabi (ਪੰਜਾਬੀ)', langCode: 'pa', rows: paChapters },
+            { label: 'Hindi (हिन्दी)', langCode: 'hi', rows: hiChapters },
+          ].map(
+            (group) =>
+              group.rows.length > 0 && (
+                <div class="verify-chapter-table-wrap">
+                  <table class="verify-chapter-table">
+                    <caption>{group.label}</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Chapter</th>
+                        <th scope="col">SGGS</th>
+                        <th scope="col">Dasam</th>
+                        <th scope="col">Ang</th>
+                        <th scope="col">Struct</th>
+                        <th scope="col">Total</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {group.rows.map((ch) => (
+                        <tr>
+                          <td>
+                            <a href={ch.verifyUrl}>
+                              <strong>{ch.chapter.toUpperCase()}</strong>{' '}
+                              <span lang={ch.lang}>{ch.chapterTitle}</span>
+                            </a>
+                          </td>
+                          <td>{ch.sggsSpellingCount || '—'}</td>
+                          <td>{ch.dasamSpellingCount || '—'}</td>
+                          <td>{ch.angCitationCount || '—'}</td>
+                          <td>{ch.structuralCount || '—'}</td>
+                          <td>
+                            <strong>{ch.proposalCount}</strong>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ),
+          )}
+        </div>
+      </section>
+    )}
+
+    <section class="verify-section" aria-labelledby="verify-all-heading">
+      <h2 id="verify-all-heading" class="verify-section__title">
+        All Proposed Changes Side-by-Side
+      </h2>
+
+      <div class="verify-controls" data-verify-controls>
+        <div class="verify-controls__row">
+          <div
+            class="verify-pill-group"
+            role="group"
+            aria-label="Filter by language"
+            data-testid="verify-filter-lang"
+          >
+            <button
+              type="button"
+              class="verify-pill is-active"
+              aria-pressed="true"
+              data-filter-lang="all"
+            >
+              All ({total})
+            </button>
+            <button
+              type="button"
+              class="verify-pill"
+              aria-pressed="false"
+              data-filter-lang="pa"
+            >
+              Punjabi ({paCount})
+            </button>
+            <button
+              type="button"
+              class="verify-pill"
+              aria-pressed="false"
+              data-filter-lang="hi"
+            >
+              Hindi ({hiCount})
+            </button>
+          </div>
+
+          <select
+            class="verify-select"
+            data-testid="verify-filter-chapter"
+            aria-label="Filter by chapter"
+          >
+            <option value="all">All chapters</option>
+            {uniqueChapters.map((ch) => (
+              <option value={ch}>{ch.toUpperCase()}</option>
+            ))}
+          </select>
+
+          <input
+            type="search"
+            class="verify-search"
+            data-testid="verify-search"
+            placeholder="Search ID (PA-001), Ang (661), or word…"
+            aria-label="Search proposed changes"
+          />
+
+          <span class="verify-count" data-testid="verify-count" aria-live="polite">
+            Showing {total} of {total}
+          </span>
+        </div>
+
+        <div class="verify-controls__row">
+          <div
+            class="verify-pill-group"
+            role="group"
+            aria-label="Filter by category"
+            data-testid="verify-filter-bucket"
+          >
+            <button
+              type="button"
+              class="verify-pill is-active"
+              aria-pressed="true"
+              data-filter-bucket="all"
+            >
+              All Categories
+            </button>
+            {BUCKET_ORDER.map((bucket) => (
+              <button
+                type="button"
+                class="verify-pill"
+                aria-pressed="false"
+                data-filter-bucket={bucket}
+              >
+                {BUCKET_META[bucket].label} ({bucketCounts[bucket]})
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div class="verify-list" data-testid="verify-list">
+        {dataset.items.map((item) => <VerifyCard item={item} />)}
+      </div>
+
+      <p class="verify-empty" data-testid="verify-empty" hidden>
+        No proposed changes match the current filters.
+      </p>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  function initVerifyFilters(): void {
+    const controls = document.querySelector<HTMLElement>('[data-verify-controls]');
+    if (!controls || controls.dataset.gsVerifyBound === '1') return;
+    controls.dataset.gsVerifyBound = '1';
+
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-testid="verify-card"]'));
+    const countEl = document.querySelector<HTMLElement>('[data-testid="verify-count"]');
+    const emptyEl = document.querySelector<HTMLElement>('[data-testid="verify-empty"]');
+    const langBtns = Array.from(controls.querySelectorAll<HTMLButtonElement>('[data-filter-lang]'));
+    const bucketBtns = Array.from(
+      controls.querySelectorAll<HTMLButtonElement>('[data-filter-bucket]'),
+    );
+    const chapterSelect = controls.querySelector<HTMLSelectElement>(
+      '[data-testid="verify-filter-chapter"]',
+    );
+    const searchInput = controls.querySelector<HTMLInputElement>('[data-testid="verify-search"]');
+
+    let activeLang = 'all';
+    let activeBucket = 'all';
+    let activeChapter = 'all';
+    let query = '';
+    const total = cards.length;
+
+    const apply = () => {
+      let visible = 0;
+      for (const card of cards) {
+        const matchLang = activeLang === 'all' || card.dataset.lang === activeLang;
+        const matchBucket = activeBucket === 'all' || card.dataset.bucket === activeBucket;
+        const matchChapter = activeChapter === 'all' || card.dataset.chapter === activeChapter;
+        const haystack = card.dataset.search || '';
+        const matchQuery = !query || haystack.includes(query);
+        const show = matchLang && matchBucket && matchChapter && matchQuery;
+        card.hidden = !show;
+        if (show) visible += 1;
+      }
+      if (countEl) countEl.textContent = `Showing ${visible} of ${total}`;
+      if (emptyEl) emptyEl.hidden = visible > 0;
+    };
+
+    for (const btn of langBtns) {
+      btn.addEventListener('click', () => {
+        activeLang = btn.dataset.filterLang || 'all';
+        for (const b of langBtns) {
+          const active = b === btn;
+          b.setAttribute('aria-pressed', String(active));
+          b.classList.toggle('is-active', active);
+        }
+        apply();
+      });
+    }
+
+    for (const btn of bucketBtns) {
+      btn.addEventListener('click', () => {
+        activeBucket = btn.dataset.filterBucket || 'all';
+        for (const b of bucketBtns) {
+          const active = b === btn;
+          b.setAttribute('aria-pressed', String(active));
+          b.classList.toggle('is-active', active);
+        }
+        apply();
+      });
+    }
+
+    chapterSelect?.addEventListener('change', () => {
+      activeChapter = chapterSelect.value || 'all';
+      apply();
+    });
+
+    searchInput?.addEventListener('input', () => {
+      query = searchInput.value.trim().toLowerCase();
+      apply();
+    });
+  }
+
+  const win = window as Window & { __gsVerifyIndexBound?: boolean };
+  if (!win.__gsVerifyIndexBound) {
+    win.__gsVerifyIndexBound = true;
+    document.addEventListener('astro:page-load', initVerifyFilters);
+  }
+</script>

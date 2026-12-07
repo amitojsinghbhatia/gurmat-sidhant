@@ -1,0 +1,229 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import VerifyCard from '../_VerifyCard.astro';
+import {
+  BUCKET_META,
+  BUCKET_ORDER,
+  getVerifyCss,
+  getVerifyDataset,
+  type VerifyChapterSummary,
+  type VerifyItem,
+  type VerifyLang,
+} from '../_verifyData';
+
+export function getStaticPaths() {
+  const dataset = getVerifyDataset();
+  const byLang: Record<VerifyLang, VerifyChapterSummary[]> = {
+    pa: dataset.chapters.filter((c) => c.lang === 'pa'),
+    hi: dataset.chapters.filter((c) => c.lang === 'hi'),
+  };
+
+  const paths: Array<{
+    params: { lang: VerifyLang; chapter: string };
+    props: {
+      chapterInfo: VerifyChapterSummary;
+      items: VerifyItem[];
+      prevChapter: VerifyChapterSummary | null;
+      nextChapter: VerifyChapterSummary | null;
+    };
+  }> = [];
+
+  for (const lang of ['pa', 'hi'] as const) {
+    const list = byLang[lang];
+    list.forEach((chapterInfo, idx) => {
+      const items = dataset.items.filter(
+        (i) => i.lang === lang && i.chapter === chapterInfo.chapter,
+      );
+      paths.push({
+        params: { lang, chapter: chapterInfo.chapter },
+        props: {
+          chapterInfo,
+          items,
+          prevChapter: idx > 0 ? list[idx - 1] : null,
+          nextChapter: idx < list.length - 1 ? list[idx + 1] : null,
+        },
+      });
+    });
+  }
+
+  return paths;
+}
+
+const { chapterInfo, items, prevChapter, nextChapter } = Astro.props;
+const verifyCss = getVerifyCss();
+const langLabel = chapterInfo.lang === 'hi' ? 'Hindi (हिन्दी)' : 'Punjabi (ਪੰਜਾਬੀ)';
+const total = items.length;
+
+const bucketCounts: Record<string, number> = {};
+for (const b of BUCKET_ORDER) {
+  bucketCounts[b] = items.filter((i) => i.bucket === b).length;
+}
+---
+
+<BaseLayout
+  lang={chapterInfo.lang}
+  title={`Verify ${chapterInfo.lang.toUpperCase()} ${chapterInfo.chapter.toUpperCase()}`}
+  description={`Side-by-side Gurbani verification diffs for ${langLabel} ${chapterInfo.chapter.toUpperCase()} (${total} proposals).`}
+  robots="noindex, nofollow"
+  pagefindIndex={false}
+>
+  {verifyCss && <style is:inline set:html={verifyCss} />}
+
+  <div class="verify-shell" data-testid="verify-page" lang="en">
+    <nav class="verify-controls__row" aria-label="Verification navigation" style="justify-content:space-between;margin-bottom:var(--space-3)">
+      <a class="verify-back" href="/verify" style="margin-bottom:0">← All Chapters (/verify)</a>
+      <a
+        href={chapterInfo.chapterUrl}
+        class="verify-chapter-link"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Open Live Chapter ↗
+      </a>
+    </nav>
+
+    <header class="verify-banner">
+      <h1 class="verify-banner__title">
+        {langLabel} · {chapterInfo.chapter.toUpperCase()} —{' '}
+        <span lang={chapterInfo.lang}>{chapterInfo.chapterTitle}</span>
+      </h1>
+      <p>
+        Showing <strong>{total}</strong> proposed Gurbani text and citation edits for this chapter.
+        <strong>No chapter files have been modified yet.</strong>
+      </p>
+      <p class="verify-banner__meta">
+        Cite any card ID (e.g., <code>{items[0]?.id ?? 'PA-001'}</code>) when sharing offline
+        review decisions.
+      </p>
+    </header>
+
+    <div class="verify-controls" data-verify-chapter-controls>
+      <div class="verify-controls__row">
+        <div
+          class="verify-pill-group"
+          role="group"
+          aria-label="Filter by category"
+          data-testid="verify-filter-bucket"
+        >
+          <button
+            type="button"
+            class="verify-pill is-active"
+            aria-pressed="true"
+            data-filter-bucket="all"
+          >
+            All ({total})
+          </button>
+          {BUCKET_ORDER.map(
+            (bucket) =>
+              bucketCounts[bucket] > 0 && (
+                <button
+                  type="button"
+                  class="verify-pill"
+                  aria-pressed="false"
+                  data-filter-bucket={bucket}
+                >
+                  {BUCKET_META[bucket].label} ({bucketCounts[bucket]})
+                </button>
+              ),
+          )}
+        </div>
+
+        <input
+          type="search"
+          class="verify-search"
+          data-testid="verify-search"
+          placeholder="Search ID, Ang, or word in this chapter…"
+          aria-label="Search chapter proposals"
+        />
+
+        <span class="verify-count" data-testid="verify-count" aria-live="polite">
+          Showing {total} of {total}
+        </span>
+      </div>
+    </div>
+
+    <div class="verify-list" data-testid="verify-list">
+      {items.map((item) => <VerifyCard item={item} />)}
+    </div>
+
+    <p class="verify-empty" data-testid="verify-empty" hidden>
+      No proposed changes in this chapter match the current filter.
+    </p>
+
+    <nav class="verify-pager" aria-label="Chapter review pagination">
+      {prevChapter ? (
+        <a href={prevChapter.verifyUrl}>
+          ← {prevChapter.chapter.toUpperCase()}:{' '}
+          <span lang={prevChapter.lang}>{prevChapter.chapterTitle}</span> ({prevChapter.proposalCount})
+        </a>
+      ) : (
+        <span />
+      )}
+      {nextChapter ? (
+        <a href={nextChapter.verifyUrl}>
+          {nextChapter.chapter.toUpperCase()}:{' '}
+          <span lang={nextChapter.lang}>{nextChapter.chapterTitle}</span> ({nextChapter.proposalCount}) →
+        </a>
+      ) : (
+        <span />
+      )}
+    </nav>
+  </div>
+</BaseLayout>
+
+<script>
+  function initChapterVerifyFilters(): void {
+    const controls = document.querySelector<HTMLElement>('[data-verify-chapter-controls]');
+    if (!controls || controls.dataset.gsVerifyBound === '1') return;
+    controls.dataset.gsVerifyBound = '1';
+
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-testid="verify-card"]'));
+    const countEl = document.querySelector<HTMLElement>('[data-testid="verify-count"]');
+    const emptyEl = document.querySelector<HTMLElement>('[data-testid="verify-empty"]');
+    const bucketBtns = Array.from(
+      controls.querySelectorAll<HTMLButtonElement>('[data-filter-bucket]'),
+    );
+    const searchInput = controls.querySelector<HTMLInputElement>('[data-testid="verify-search"]');
+
+    let activeBucket = 'all';
+    let query = '';
+    const total = cards.length;
+
+    const apply = () => {
+      let visible = 0;
+      for (const card of cards) {
+        const matchBucket = activeBucket === 'all' || card.dataset.bucket === activeBucket;
+        const haystack = card.dataset.search || '';
+        const matchQuery = !query || haystack.includes(query);
+        const show = matchBucket && matchQuery;
+        card.hidden = !show;
+        if (show) visible += 1;
+      }
+      if (countEl) countEl.textContent = `Showing ${visible} of ${total}`;
+      if (emptyEl) emptyEl.hidden = visible > 0;
+    };
+
+    for (const btn of bucketBtns) {
+      btn.addEventListener('click', () => {
+        activeBucket = btn.dataset.filterBucket || 'all';
+        for (const b of bucketBtns) {
+          const active = b === btn;
+          b.setAttribute('aria-pressed', String(active));
+          b.classList.toggle('is-active', active);
+        }
+        apply();
+      });
+    }
+
+    searchInput?.addEventListener('input', () => {
+      query = searchInput.value.trim().toLowerCase();
+      apply();
+    });
+  }
+
+  const win = window as Window & { __gsVerifyChapterBound?: boolean };
+  if (!win.__gsVerifyChapterBound) {
+    win.__gsVerifyChapterBound = true;
+    document.addEventListener('astro:page-load', initChapterVerifyFilters);
+  }
+</script>
