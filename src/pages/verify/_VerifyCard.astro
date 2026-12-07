@@ -1,0 +1,106 @@
+---
+import {
+  BUCKET_META,
+  buildCardSearchText,
+  formatAngBadge,
+  formatQuirkNotes,
+  renderDiffSegments,
+  type VerifyItem,
+} from './_verifyData';
+
+interface Props {
+  item: VerifyItem;
+}
+
+const { item } = Astro.props;
+const bucketMeta = BUCKET_META[item.bucket];
+const angBadge = formatAngBadge(item);
+const diff = renderDiffSegments(item);
+const quirkText = formatQuirkNotes(item.dbQuirkNotes);
+const searchText = buildCardSearchText(item);
+const lineLabel =
+  item.endLineNo && item.endLineNo > item.lineNo
+    ? `L${item.lineNo}–${item.endLineNo}`
+    : item.lineNo > 0
+      ? `L${item.lineNo}`
+      : '';
+const langLabel = item.lang === 'hi' ? 'Hindi' : 'Punjabi';
+---
+
+<article
+  id={item.id}
+  class="verify-card"
+  data-testid="verify-card"
+  data-id={item.id}
+  data-lang={item.lang}
+  data-chapter={item.chapter}
+  data-bucket={item.bucket}
+  data-search={searchText}
+>
+  <header class="verify-card__head">
+    <div class="verify-card__meta">
+      <a class="verify-id" href={`#${item.id}`} title={`Link to ${item.id}`}>
+        {item.id}
+      </a>
+      <span class={`verify-badge verify-badge--${bucketMeta.cssMod}`}>
+        {bucketMeta.label}
+      </span>
+      {angBadge && <span class="verify-ang">{angBadge}</span>}
+      <span class="verify-card__loc">
+        {langLabel} · {item.chapter.toUpperCase()}
+        {lineLabel && ` · ${lineLabel}`}
+      </span>
+    </div>
+
+    <a
+      class="verify-chapter-link"
+      href={item.chapterUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      View in Chapter ↗
+    </a>
+  </header>
+
+  <div class="verify-diff-grid">
+    <div class="verify-pane verify-pane--original" data-testid="verify-original">
+      <div class="verify-pane__label">Original / Current Text</div>
+      <div class="verify-text" lang={item.lang}>
+        {
+          diff.originalParts.map((part) =>
+            part.highlight ? <mark class="diff-del">{part.text}</mark> : part.text,
+          )
+        }
+      </div>
+    </div>
+
+    <div class="verify-pane verify-pane--proposed" data-testid="verify-proposed">
+      <div class="verify-pane__label">Proposed Canonical Text</div>
+      <div class="verify-text" lang={item.lang}>
+        {
+          diff.proposedParts.map((part) =>
+            part.highlight ? <mark class="diff-ins">{part.text}</mark> : part.text,
+          )
+        }
+      </div>
+    </div>
+  </div>
+
+  {(diff.changesSummary.length > 0 || item.note || quirkText) && (
+    <footer class="verify-card__foot">
+      {diff.changesSummary.length > 0 && (
+        <div class="verify-card__changes" lang={item.lang}>
+          {diff.changesSummary.map((pair) => (
+            <span class="verify-change-chip">{pair}</span>
+          ))}
+        </div>
+      )}
+      {item.note && <p class="verify-card__note">{item.note}</p>}
+      {quirkText && (
+        <p class="verify-card__quirk" role="note">
+          <strong>Review note:</strong> {quirkText}
+        </p>
+      )}
+    </footer>
+  )}
+</article>
