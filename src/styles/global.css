@@ -1967,9 +1967,12 @@ html[data-ui='strict'] .book-featured__toc-heading {
   gap: var(--space-6);
 }
 
-.book-featured__cover {
-  flex: 0 0 auto;
+.book-featured__top .book-featured__cover,
+.book-cover.book-featured__cover {
+  flex: 0 0 9.5rem;
   width: 9.5rem;
+  max-width: 9.5rem;
+  max-height: none;
   aspect-ratio: 3 / 4;
   padding: var(--space-2);
   background: var(--color-surface-subtle);
@@ -2062,8 +2065,11 @@ img.book-featured__cover {
     gap: var(--space-4);
   }
 
-  .book-featured__cover {
+  .book-featured__top .book-featured__cover,
+  .book-cover.book-featured__cover {
+    flex: 0 0 auto;
     width: 8rem;
+    max-width: 8rem;
   }
 }
 
