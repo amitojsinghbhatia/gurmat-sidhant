@@ -1,4 +1,5 @@
 import { getFirebaseAuth, getFirebaseDb, hasAuthHint } from './firebase';
+export { waitForAuthReady } from './authClient';
 
 export const BOOKMARKS_STORAGE_KEY = 'gs_bookmarks_v1';
 export const HISTORY_STORAGE_KEY = 'gs_history_v1';
@@ -8,6 +9,9 @@ export const USER_DATA_CHANGE_EVENT = 'gs:userdata-change';
 const LOCAL_HISTORY_THROTTLE_MS = 3_000;
 const HISTORY_CLOUD_THROTTLE_MS = 20_000;
 const MAX_PLAYLIST_TRACKS = 200;
+const MAX_LOCAL_HISTORY_ITEMS = 500;
+const MAX_ANNOTATION_LENGTH = 2000;
+const MAX_LISTEN_COUNT = 100_000;
 
 export type BookmarkItemType = 'chapter' | 'recording' | 'book';
 export type HistoryItemType = 'recording' | 'chapter';
@@ -45,12 +49,37 @@ export interface HistoryItem {
   durationSec?: number;
   progressPct?: number;
   scrollY?: number;
+  listened?: boolean;
+  lastListenedAt?: number;
+  listenCount?: number;
+  annotation?: string;
   lang?: ContentLang;
   updatedAt: number;
 }
 
 export type HistoryInput = Omit<HistoryItem, 'updatedAt'>;
 export type ReadingProgressInput = Omit<HistoryItem, 'itemType' | 'updatedAt'>;
+
+export interface MarkRecordingListenedInput {
+  id: string;
+  title: string;
+  url?: string;
+  audioUrl?: string;
+  durationSec?: number;
+  lang?: ContentLang;
+  artist?: string;
+}
+
+export interface SaveRecordingAnnotationInput {
+  id: string;
+  title: string;
+  url?: string;
+  audioUrl?: string;
+  durationSec?: number;
+  lang?: ContentLang;
+  artist?: string;
+  annotation: string;
+}
 
 export interface PlaylistTrack {
   id: string;
@@ -115,11 +144,20 @@ function emitUserDataChange(section: 'bookmarks' | 'history' | 'playlists' | 'al
 /**
  * Returns the active signed-in UID ONLY when `gs_auth_hint` is present.
  * When absent, returns `null` immediately with zero Firebase SDK imports.
+ * When present, waits for `auth.authStateReady()` so early page loads never race Auth init.
  */
 async function getSignedInUid(): Promise<string | null> {
   if (!hasAuthHint()) return null;
   const auth = await getFirebaseAuth();
-  const user = auth?.currentUser;
+  if (!auth) return null;
+  if (typeof auth.authStateReady === 'function') {
+    try {
+      await auth.authStateReady();
+    } catch {
+      // Ignore authStateReady error and inspect currentUser
+    }
+  }
+  const user = auth.currentUser;
   if (!user || user.isAnonymous) return null;
   return user.uid;
 }
@@ -150,17 +188,59 @@ function clampOptionalNumber(
   return Math.max(min, Math.min(max, value));
 }
 
-function sanitizeHistoryForCloud(item: HistoryItem): Record<string, unknown> {
+function normalizeHistoryFromCloud(raw: Record<string, unknown>): HistoryItem {
+  const item: HistoryItem = {
+    id: String(raw.id ?? ''),
+    itemType: raw.itemType === 'chapter' ? 'chapter' : 'recording',
+    title: String(raw.title ?? ''),
+    updatedAt: typeof raw.updatedAt === 'number' ? raw.updatedAt : Date.now(),
+  };
+  if (typeof raw.artist === 'string' && raw.artist) item.artist = raw.artist;
+  if (typeof raw.audioUrl === 'string' && raw.audioUrl) item.audioUrl = raw.audioUrl;
+  if (typeof raw.url === 'string' && raw.url) item.url = raw.url;
+  if (typeof raw.positionSec === 'number') item.positionSec = raw.positionSec;
+  if (typeof raw.durationSec === 'number') item.durationSec = raw.durationSec;
+  if (typeof raw.progressPct === 'number') item.progressPct = raw.progressPct;
+  if (typeof raw.scrollY === 'number') item.scrollY = raw.scrollY;
+  if (typeof raw.listened === 'boolean') item.listened = raw.listened;
+  if (typeof raw.lastListenedAt === 'number') item.lastListenedAt = raw.lastListenedAt;
+  if (typeof raw.listenCount === 'number') item.listenCount = raw.listenCount;
+  if (typeof raw.annotation === 'string' && raw.annotation.length > 0) {
+    item.annotation = raw.annotation;
+  }
+  if (raw.lang === 'pa' || raw.lang === 'hi' || raw.lang === 'en') {
+    item.lang = raw.lang;
+  }
+  return item;
+}
+
+function sanitizeHistoryForCloud(
+  item: HistoryItem,
+  options?: { clearLastListenedAt?: boolean; clearAnnotation?: boolean }
+): Record<string, unknown> {
   const safeId = toSafeDocId(item.id);
   const clampedPos = clampOptionalNumber(item.positionSec, 0, 86400);
   const clampedDur = clampOptionalNumber(item.durationSec, 0, 86400);
   const clampedPct = clampOptionalNumber(item.progressPct, 0, 100);
   const clampedScrollY = clampOptionalNumber(item.scrollY, 0, 1_000_000);
+  const clampedListenCount = clampOptionalNumber(item.listenCount, 0, MAX_LISTEN_COUNT);
+  const cleanAnnotation =
+    typeof item.annotation === 'string' && item.annotation.trim().length > 0
+      ? item.annotation.trim().slice(0, MAX_ANNOTATION_LENGTH)
+      : undefined;
+  const lastListenedAt =
+    typeof item.lastListenedAt === 'number' && Number.isFinite(item.lastListenedAt)
+      ? item.lastListenedAt
+      : undefined;
 
-  const hasAnyProgress =
-    clampedPos !== undefined || clampedPct !== undefined || clampedScrollY !== undefined;
+  const hasAnySignal =
+    clampedPos !== undefined ||
+    clampedPct !== undefined ||
+    clampedScrollY !== undefined ||
+    typeof item.listened === 'boolean' ||
+    cleanAnnotation !== undefined;
 
-  return {
+  const payload: Record<string, unknown> = {
     id: safeId,
     itemType: item.itemType,
     title: item.title.slice(0, 300),
@@ -169,19 +249,33 @@ function sanitizeHistoryForCloud(item: HistoryItem): Record<string, unknown> {
     ...(item.url ? { url: item.url.slice(0, 500) } : {}),
     ...(clampedPos !== undefined
       ? { positionSec: clampedPos }
-      : !hasAnyProgress && item.itemType === 'recording'
+      : !hasAnySignal && item.itemType === 'recording'
         ? { positionSec: 0 }
         : {}),
     ...(clampedDur !== undefined ? { durationSec: clampedDur } : {}),
     ...(clampedPct !== undefined
       ? { progressPct: clampedPct }
-      : !hasAnyProgress && item.itemType === 'chapter'
+      : !hasAnySignal && item.itemType === 'chapter'
         ? { progressPct: 0 }
         : {}),
     ...(clampedScrollY !== undefined ? { scrollY: clampedScrollY } : {}),
+    ...(typeof item.listened === 'boolean' ? { listened: item.listened } : {}),
+    ...(options?.clearLastListenedAt
+      ? { lastListenedAt: null }
+      : lastListenedAt !== undefined
+        ? { lastListenedAt }
+        : {}),
+    ...(clampedListenCount !== undefined ? { listenCount: Math.floor(clampedListenCount) } : {}),
+    ...(options?.clearAnnotation
+      ? { annotation: null }
+      : cleanAnnotation !== undefined
+        ? { annotation: cleanAnnotation }
+        : {}),
     ...(item.lang ? { lang: item.lang } : {}),
     updatedAt: item.updatedAt,
   };
+
+  return payload;
 }
 
 function sanitizePlaylistForCloud(item: PlaylistItem): Record<string, unknown> {
@@ -196,6 +290,19 @@ function sanitizePlaylistForCloud(item: PlaylistItem): Record<string, unknown> {
     createdAt: item.createdAt,
     updatedAt: item.updatedAt,
   };
+}
+
+async function fetchCloudHistoryDoc(uid: string, safeId: string): Promise<HistoryItem | null> {
+  const db = await getFirebaseDb();
+  if (!db) return null;
+  try {
+    const { doc, getDoc } = await import('firebase/firestore');
+    const snap = await getDoc(doc(db, 'users', uid, 'history', safeId));
+    if (!snap.exists()) return null;
+    return normalizeHistoryFromCloud(snap.data() as Record<string, unknown>);
+  } catch {
+    return null;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -312,10 +419,10 @@ export async function toggleBookmark(input: BookmarkInput): Promise<ToggleBookma
 }
 
 // ---------------------------------------------------------------------------
-// Listening & Reading History / Resume (3s local throttle, 20s cloud throttle)
+// Listening & Reading History / Resume, Last Listened & Annotations
 // ---------------------------------------------------------------------------
 
-export async function getHistory(limitCount = 50): Promise<HistoryItem[]> {
+export async function getHistory(limitCount = 500): Promise<HistoryItem[]> {
   const uid = await getSignedInUid();
   if (uid) {
     const db = await getFirebaseDb();
@@ -329,7 +436,9 @@ export async function getHistory(limitCount = 50): Promise<HistoryItem[]> {
             limit(limitCount)
           )
         );
-        const items = snap.docs.map((d) => d.data() as HistoryItem);
+        const items = snap.docs.map((d) =>
+          normalizeHistoryFromCloud(d.data() as Record<string, unknown>)
+        );
         writeLocalArray(HISTORY_STORAGE_KEY, items);
         return items;
       } catch {
@@ -345,7 +454,7 @@ export async function getHistory(limitCount = 50): Promise<HistoryItem[]> {
 export async function getLatestHistoryByType(
   itemType: HistoryItemType
 ): Promise<HistoryItem | null> {
-  const history = await getHistory(50);
+  const history = await getHistory(500);
   return history.find((item) => item.itemType === itemType) ?? null;
 }
 
@@ -357,20 +466,9 @@ export async function getResumePosition(id: string): Promise<HistoryItem | null>
 
   const uid = await getSignedInUid();
   if (uid) {
-    const db = await getFirebaseDb();
-    if (db) {
-      try {
-        const { doc, getDoc } = await import('firebase/firestore');
-        const snap = await getDoc(doc(db, 'users', uid, 'history', safeId));
-        if (snap.exists()) {
-          const cloud = snap.data() as HistoryItem;
-          if (!local || (cloud.updatedAt || 0) >= (local.updatedAt || 0)) {
-            return cloud;
-          }
-        }
-      } catch {
-        // Fallback to local
-      }
+    const cloud = await fetchCloudHistoryDoc(uid, safeId);
+    if (cloud && (!local || (cloud.updatedAt || 0) >= (local.updatedAt || 0))) {
+      return cloud;
     }
   }
   return local ?? null;
@@ -380,6 +478,10 @@ export async function getResumePosition(id: string): Promise<HistoryItem | null>
  * Records playback or chapter reading resume position.
  * Throttles localStorage writes to 3s and Firestore writes to 20s per item
  * unless `options.immediate === true` (e.g., on pause, track switch, or pagehide).
+ *
+ * PRESERVATION INVARIANT: Always merges and preserves existing `listened`,
+ * `lastListenedAt`, `listenCount`, and `annotation` fields in both local cache
+ * and Firestore (`{ merge: true }`).
  */
 export async function recordPlaybackProgress(
   input: HistoryInput,
@@ -387,26 +489,50 @@ export async function recordPlaybackProgress(
 ): Promise<void> {
   const now = Date.now();
   const safeId = toSafeDocId(input.id);
+  const existing = readLocalArray<HistoryItem>(HISTORY_STORAGE_KEY);
+  const prev = existing.find((h) => toSafeDocId(h.id) === safeId);
+
   const clampedPos = clampOptionalNumber(input.positionSec, 0, 86400);
-  const clampedDur = clampOptionalNumber(input.durationSec, 0, 86400);
+  const clampedDur = clampOptionalNumber(input.durationSec ?? prev?.durationSec, 0, 86400);
   const clampedPct = clampOptionalNumber(input.progressPct, 0, 100);
   const clampedScrollY = clampOptionalNumber(input.scrollY, 0, 1_000_000);
 
+  const listened = input.listened !== undefined ? input.listened : prev?.listened;
+  const lastListenedAt =
+    input.lastListenedAt !== undefined ? input.lastListenedAt : prev?.lastListenedAt;
+  const listenCount = input.listenCount !== undefined ? input.listenCount : prev?.listenCount;
+  const annotation = input.annotation !== undefined ? input.annotation : prev?.annotation;
+  const artist = input.artist ?? prev?.artist;
+  const audioUrl = input.audioUrl ?? prev?.audioUrl;
+  const url = input.url ?? prev?.url;
+  const lang = input.lang ?? prev?.lang;
+
   const item: HistoryItem = {
-    ...input,
     id: safeId,
+    itemType: input.itemType,
+    title: input.title || prev?.title || safeId,
+    ...(artist ? { artist } : {}),
+    ...(audioUrl ? { audioUrl } : {}),
+    ...(url ? { url } : {}),
     ...(clampedPos !== undefined ? { positionSec: clampedPos } : {}),
     ...(clampedDur !== undefined ? { durationSec: clampedDur } : {}),
     ...(clampedPct !== undefined ? { progressPct: clampedPct } : {}),
     ...(clampedScrollY !== undefined ? { scrollY: clampedScrollY } : {}),
+    ...(typeof listened === 'boolean' ? { listened } : {}),
+    ...(typeof lastListenedAt === 'number' ? { lastListenedAt } : {}),
+    ...(typeof listenCount === 'number' ? { listenCount } : {}),
+    ...(typeof annotation === 'string' && annotation.trim().length > 0 ? { annotation } : {}),
+    ...(lang ? { lang } : {}),
     updatedAt: now,
   };
 
   const lastLocalWrite = lastLocalHistoryWriteMs.get(safeId) ?? 0;
   if (options?.immediate || now - lastLocalWrite >= LOCAL_HISTORY_THROTTLE_MS) {
     lastLocalHistoryWriteMs.set(safeId, now);
-    const existing = readLocalArray<HistoryItem>(HISTORY_STORAGE_KEY);
-    const next = [item, ...existing.filter((h) => toSafeDocId(h.id) !== safeId)].slice(0, 100);
+    const next = [item, ...existing.filter((h) => toSafeDocId(h.id) !== safeId)].slice(
+      0,
+      MAX_LOCAL_HISTORY_ITEMS
+    );
     writeLocalArray(HISTORY_STORAGE_KEY, next);
   }
 
@@ -427,11 +553,194 @@ export async function recordPlaybackProgress(
   lastCloudHistoryWriteMs.set(safeId, now);
   try {
     const { doc, setDoc } = await import('firebase/firestore');
-    await setDoc(doc(db, 'users', uid, 'history', safeId), sanitizeHistoryForCloud(item));
+    await setDoc(doc(db, 'users', uid, 'history', safeId), sanitizeHistoryForCloud(item), {
+      merge: true,
+    });
     if (options?.immediate) emitUserDataChange('history');
   } catch {
     // Keep local progress
   }
+}
+
+/**
+ * Marks a Kirtan recording as listened, updating `lastListenedAt` and incrementing `listenCount`
+ * while preserving existing `annotation` and `positionSec`.
+ */
+export async function markRecordingListened(
+  input: MarkRecordingListenedInput
+): Promise<HistoryItem> {
+  const now = Date.now();
+  const safeId = toSafeDocId(input.id);
+  const existing = readLocalArray<HistoryItem>(HISTORY_STORAGE_KEY);
+  let prev = existing.find((h) => toSafeDocId(h.id) === safeId);
+
+  const uid = await getSignedInUid();
+  if (uid && !prev) {
+    prev = (await fetchCloudHistoryDoc(uid, safeId)) ?? undefined;
+  }
+
+  const nextListenCount = Math.min(MAX_LISTEN_COUNT, (prev?.listenCount ?? 0) + 1);
+  const durationSec = clampOptionalNumber(input.durationSec ?? prev?.durationSec, 0, 86400);
+
+  const item: HistoryItem = {
+    ...(prev ? prev : {}),
+    id: safeId,
+    itemType: 'recording',
+    title: input.title || prev?.title || safeId,
+    ...(input.artist || prev?.artist ? { artist: input.artist ?? prev?.artist } : {}),
+    ...(input.audioUrl || prev?.audioUrl ? { audioUrl: input.audioUrl ?? prev?.audioUrl } : {}),
+    ...(input.url || prev?.url ? { url: input.url ?? prev?.url } : {}),
+    ...(typeof prev?.positionSec === 'number' ? { positionSec: prev.positionSec } : {}),
+    ...(durationSec !== undefined ? { durationSec } : {}),
+    ...(input.lang || prev?.lang ? { lang: input.lang ?? prev?.lang } : {}),
+    ...(prev?.annotation ? { annotation: prev.annotation } : {}),
+    listened: true,
+    lastListenedAt: now,
+    listenCount: nextListenCount,
+    updatedAt: now,
+  };
+
+  const next = [item, ...existing.filter((h) => toSafeDocId(h.id) !== safeId)].slice(
+    0,
+    MAX_LOCAL_HISTORY_ITEMS
+  );
+  writeLocalArray(HISTORY_STORAGE_KEY, next);
+
+  if (uid) {
+    const db = await getFirebaseDb();
+    if (db) {
+      try {
+        const { doc, setDoc } = await import('firebase/firestore');
+        await setDoc(doc(db, 'users', uid, 'history', safeId), sanitizeHistoryForCloud(item), {
+          merge: true,
+        });
+      } catch {
+        // Local copy preserved
+      }
+    }
+  }
+
+  emitUserDataChange('history');
+  return item;
+}
+
+/**
+ * Clears the `listened` flag and `lastListenedAt` timestamp on a recording while preserving
+ * `annotation`, `positionSec`, and any other metadata.
+ */
+export async function clearRecordingListened(id: string): Promise<HistoryItem | null> {
+  const now = Date.now();
+  const safeId = toSafeDocId(id);
+  const existing = readLocalArray<HistoryItem>(HISTORY_STORAGE_KEY);
+  let prev = existing.find((h) => toSafeDocId(h.id) === safeId);
+
+  const uid = await getSignedInUid();
+  if (uid && !prev) {
+    prev = (await fetchCloudHistoryDoc(uid, safeId)) ?? undefined;
+  }
+  if (!prev) {
+    return null;
+  }
+
+  const updated: HistoryItem = {
+    ...prev,
+    id: safeId,
+    itemType: prev.itemType || 'recording',
+    listened: false,
+    updatedAt: now,
+  };
+  delete updated.lastListenedAt;
+
+  const next = [updated, ...existing.filter((h) => toSafeDocId(h.id) !== safeId)].slice(
+    0,
+    MAX_LOCAL_HISTORY_ITEMS
+  );
+  writeLocalArray(HISTORY_STORAGE_KEY, next);
+
+  if (uid) {
+    const db = await getFirebaseDb();
+    if (db) {
+      try {
+        const { doc, setDoc } = await import('firebase/firestore');
+        await setDoc(
+          doc(db, 'users', uid, 'history', safeId),
+          sanitizeHistoryForCloud(updated, { clearLastListenedAt: true }),
+          { merge: true }
+        );
+      } catch {
+        // Local copy preserved
+      }
+    }
+  }
+
+  emitUserDataChange('history');
+  return updated;
+}
+
+/**
+ * Saves (or clears, if blank) a personal annotation (up to 2000 chars) on a recording
+ * while preserving `listened`, `lastListenedAt`, `listenCount`, and `positionSec`.
+ */
+export async function saveRecordingAnnotation(
+  input: SaveRecordingAnnotationInput
+): Promise<HistoryItem> {
+  const now = Date.now();
+  const safeId = toSafeDocId(input.id);
+  const existing = readLocalArray<HistoryItem>(HISTORY_STORAGE_KEY);
+  let prev = existing.find((h) => toSafeDocId(h.id) === safeId);
+
+  const uid = await getSignedInUid();
+  if (uid && !prev) {
+    prev = (await fetchCloudHistoryDoc(uid, safeId)) ?? undefined;
+  }
+
+  const cleanAnnotation = input.annotation.trim().slice(0, MAX_ANNOTATION_LENGTH);
+  const durationSec = clampOptionalNumber(input.durationSec ?? prev?.durationSec, 0, 86400);
+
+  const item: HistoryItem = {
+    ...(prev ? prev : {}),
+    id: safeId,
+    itemType: 'recording',
+    title: input.title || prev?.title || safeId,
+    ...(input.artist || prev?.artist ? { artist: input.artist ?? prev?.artist } : {}),
+    ...(input.audioUrl || prev?.audioUrl ? { audioUrl: input.audioUrl ?? prev?.audioUrl } : {}),
+    ...(input.url || prev?.url ? { url: input.url ?? prev?.url } : {}),
+    ...(typeof prev?.positionSec === 'number' ? { positionSec: prev.positionSec } : {}),
+    ...(durationSec !== undefined ? { durationSec } : {}),
+    ...(input.lang || prev?.lang ? { lang: input.lang ?? prev?.lang } : {}),
+    updatedAt: now,
+  };
+
+  if (cleanAnnotation.length > 0) {
+    item.annotation = cleanAnnotation;
+  } else {
+    delete item.annotation;
+  }
+
+  const next = [item, ...existing.filter((h) => toSafeDocId(h.id) !== safeId)].slice(
+    0,
+    MAX_LOCAL_HISTORY_ITEMS
+  );
+  writeLocalArray(HISTORY_STORAGE_KEY, next);
+
+  if (uid) {
+    const db = await getFirebaseDb();
+    if (db) {
+      try {
+        const { doc, setDoc } = await import('firebase/firestore');
+        await setDoc(
+          doc(db, 'users', uid, 'history', safeId),
+          sanitizeHistoryForCloud(item, { clearAnnotation: cleanAnnotation.length === 0 }),
+          { merge: true }
+        );
+      } catch {
+        // Local copy preserved
+      }
+    }
+  }
+
+  emitUserDataChange('history');
+  return item;
 }
 
 /**
@@ -634,7 +943,8 @@ export async function deletePlaylist(id: string): Promise<void> {
 
 /**
  * Merges anonymous localStorage bookmarks, listening/reading history, and playlists
- * into `users/{uid}/*` on sign-in using newest-timestamp wins and playlist track union.
+ * into `users/{uid}/*` on sign-in using newest-timestamp wins while preserving
+ * `listened`, `lastListenedAt`, `listenCount`, `annotation`, and playlist track union.
  */
 export async function mergeLocalDataToCloud(uid: string): Promise<{
   bookmarksMerged: number;
@@ -685,22 +995,45 @@ export async function mergeLocalDataToCloud(uid: string): Promise<{
     }
     writeLocalArray(BOOKMARKS_STORAGE_KEY, Array.from(cloudBookmarks.values()));
 
-    // 2. Merge listening & reading history
+    // 2. Merge listening & reading history (preserving listened + annotations)
     const cloudHistorySnap = await getDocs(collection(db, 'users', uid, 'history'));
     const cloudHistory = new Map<string, HistoryItem>();
     for (const d of cloudHistorySnap.docs) {
-      cloudHistory.set(d.id, d.data() as HistoryItem);
+      cloudHistory.set(d.id, normalizeHistoryFromCloud(d.data() as Record<string, unknown>));
     }
     for (const lh of localHistory) {
       const safeId = toSafeDocId(lh.id);
       const ch = cloudHistory.get(safeId);
       if (!ch || (lh.updatedAt || 0) > (ch.updatedAt || 0)) {
         const normalized: HistoryItem = {
+          ...(ch ? ch : {}),
           ...lh,
           id: safeId,
-          itemType: lh.itemType || 'recording',
+          itemType: lh.itemType || ch?.itemType || 'recording',
+          ...(lh.listened !== undefined
+            ? { listened: lh.listened }
+            : ch?.listened !== undefined
+              ? { listened: ch.listened }
+              : {}),
+          ...(lh.lastListenedAt !== undefined
+            ? { lastListenedAt: lh.lastListenedAt }
+            : ch?.lastListenedAt !== undefined
+              ? { lastListenedAt: ch.lastListenedAt }
+              : {}),
+          ...(lh.listenCount !== undefined || ch?.listenCount !== undefined
+            ? { listenCount: Math.max(lh.listenCount ?? 0, ch?.listenCount ?? 0) }
+            : {}),
+          ...(lh.annotation !== undefined
+            ? { annotation: lh.annotation }
+            : ch?.annotation !== undefined
+              ? { annotation: ch.annotation }
+              : {}),
         };
-        await setDoc(doc(db, 'users', uid, 'history', safeId), sanitizeHistoryForCloud(normalized));
+        await setDoc(
+          doc(db, 'users', uid, 'history', safeId),
+          sanitizeHistoryForCloud(normalized),
+          { merge: true }
+        );
         cloudHistory.set(safeId, normalized);
         historyMerged += 1;
       }

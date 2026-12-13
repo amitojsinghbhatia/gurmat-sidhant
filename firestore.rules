@@ -41,7 +41,7 @@ service cloud.firestore {
     function isValidTheme(data) {
       return !('theme' in data)
         || data.theme == null
-        || data.theme in ['parchment', 'saffron', 'night'];
+        || data.theme in ['parchment', 'saffron', 'night', 'minimal', 'obsidian', 'heritage', 'gothic', 'cathedral'];
     }
 
     function isValidTimeField(val) {
@@ -86,7 +86,9 @@ service cloud.firestore {
     function isValidHistory(data, docId) {
       return data.keys().hasOnly([
           'id', 'itemType', 'title', 'artist', 'audioUrl', 'url',
-          'positionSec', 'durationSec', 'progressPct', 'scrollY', 'lang', 'updatedAt'
+          'positionSec', 'durationSec', 'progressPct', 'scrollY',
+          'listened', 'lastListenedAt', 'listenCount', 'annotation',
+          'lang', 'updatedAt'
         ])
         && isValidString(data.id, 1, 160)
         && data.id == docId
@@ -99,11 +101,17 @@ service cloud.firestore {
           ('positionSec' in data && data.positionSec != null)
           || ('progressPct' in data && data.progressPct != null)
           || ('scrollY' in data && data.scrollY != null)
+          || ('listened' in data && data.listened != null)
+          || ('annotation' in data && data.annotation != null)
         )
         && (!('positionSec' in data) || data.positionSec == null || isValidNumberRange(data.positionSec, 0, 86400))
         && (!('durationSec' in data) || data.durationSec == null || isValidNumberRange(data.durationSec, 0, 86400))
         && (!('progressPct' in data) || data.progressPct == null || isValidNumberRange(data.progressPct, 0, 100))
         && (!('scrollY' in data) || data.scrollY == null || isValidNumberRange(data.scrollY, 0, 1000000))
+        && (!('listened' in data) || data.listened == null || data.listened is bool)
+        && isOptionalTimeField(data, 'lastListenedAt')
+        && (!('listenCount' in data) || data.listenCount == null || isValidNumberRange(data.listenCount, 0, 100000))
+        && isOptionalString(data, 'annotation', 2000)
         && isValidLang(data)
         && ('updatedAt' in data && isValidTimeField(data.updatedAt));
     }
