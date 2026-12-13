@@ -82,8 +82,6 @@ const CI_SAMPLE_WAVS = [
   '/sample-audio/track-03-rehras-sahib.wav',
 ];
 
-export const UNCATEGORIZED_SLUG = 'more-recordings';
-
 /**
  * Bundled authentic author portraits copied from v1 into `public/images/`
  * so author memorials and Kirtan headers always render locally and on staging
@@ -160,18 +158,15 @@ export function getCategories(): CategoryItem[] {
   const rows = Array.isArray(categoriesData) ? categoriesData : [];
   const allRecordings = Array.isArray(recordingsData) ? recordingsData : [];
   const countByCatId = new Map<string, number>();
-  let uncategorizedCount = 0;
 
   for (const r of allRecordings) {
     if (r.visibility && r.visibility !== 'public') continue;
     if (r.categoryId) {
       countByCatId.set(r.categoryId, (countByCatId.get(r.categoryId) ?? 0) + 1);
-    } else {
-      uncategorizedCount += 1;
     }
   }
 
-  const parsed: CategoryItem[] = rows
+  return rows
     .filter((c) => !c.visibility || c.visibility === 'public')
     .map((raw) => {
       const c = raw as Record<string, unknown>;
@@ -189,21 +184,6 @@ export function getCategories(): CategoryItem[] {
       };
     })
     .sort((a, b) => a.order - b.order);
-
-  if (uncategorizedCount > 0) {
-    parsed.push({
-      id: UNCATEGORIZED_SLUG,
-      slug: UNCATEGORIZED_SLUG,
-      authorId: null,
-      namePa: 'ਹੋਰ ਕੀਰਤਨ ਰਿਕਾਰਡਿੰਗਾਂ',
-      nameHi: 'अन्य कीर्तन रिकॉर्डिंग',
-      nameRoman: 'Additional Recordings',
-      order: 999,
-      recordingCount: uncategorizedCount,
-    });
-  }
-
-  return parsed;
 }
 
 export function getCategoryBySlug(slug: string): CategoryItem | undefined {
@@ -223,12 +203,14 @@ export function getRecordings(): TrackItem[] {
     const r = raw as Record<string, unknown>;
     if (r.visibility && r.visibility !== 'public') continue;
 
+    const categoryId = r.categoryId ? String(r.categoryId) : null;
+    const cat = categoryId ? categoriesById.get(categoryId) : undefined;
+    if (!cat) continue;
+
     const idx = parsed.length;
     const id = String(r.id ?? `rec-${idx + 1}`);
     const authorId = r.authorId ? String(r.authorId) : null;
     const author = authorId ? authorsById.get(authorId) : undefined;
-    const categoryId = r.categoryId ? String(r.categoryId) : null;
-    const cat = categoryId ? categoriesById.get(categoryId) : categoriesById.get(UNCATEGORIZED_SLUG);
 
     const rawTitle = String(r.title ?? r.titleRoman ?? 'Kirtan Recording').trim();
     const lectureMatch = rawTitle.match(/^(\d+[A-Za-z]*)\.\s+/);
@@ -258,10 +240,10 @@ export function getRecordings(): TrackItem[] {
       artistHi: author?.nameHi ?? 'गुरमत सिद्धांत',
       artistRoman: author?.nameRoman ?? 'Gurmat Sidhant',
       categoryId,
-      categorySlug: cat?.slug ?? UNCATEGORIZED_SLUG,
-      categoryPa: cat?.namePa ?? 'ਹੋਰ ਕੀਰਤਨ',
-      categoryHi: cat?.nameHi ?? 'अन्य कीर्तन',
-      categoryRoman: cat?.nameRoman ?? 'Additional Recordings',
+      categorySlug: cat.slug,
+      categoryPa: cat.namePa,
+      categoryHi: cat.nameHi,
+      categoryRoman: cat.nameRoman,
       durationSec: typeof r.durationSeconds === 'number' ? r.durationSeconds : undefined,
       audioPath,
       audioUrl,

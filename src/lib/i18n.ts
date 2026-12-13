@@ -167,7 +167,6 @@ export interface UiChrome {
     videoCaption: DualLabel;
     backToKirtan: DualLabel;
     backToCategory: DualLabel;
-    uncategorized: { pa: string; hi: string; roman: string };
   };
   bookmark: {
     save: DualLabel;
@@ -383,11 +382,6 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       },
       backToKirtan: { en: 'All Kirtan', native: 'ਸਾਰਾ ਕੀਰਤਨ' },
       backToCategory: { en: 'Back to collection', native: 'ਸੰਗ੍ਰਹਿ ਤੇ ਵਾਪਸ' },
-      uncategorized: {
-        pa: 'ਹੋਰ ਕੀਰਤਨ ਰਿਕਾਰਡਿੰਗਾਂ',
-        hi: 'अन्य कीर्तन रिकॉर्डिंग',
-        roman: 'Additional Recordings',
-      },
     },
     bookmark: {
       save: { en: 'Bookmark', native: 'ਬੁੱਕਮਾਰਕ' },
@@ -622,11 +616,6 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       },
       backToKirtan: { en: 'All Kirtan', native: 'संपूर्ण कीर्तन' },
       backToCategory: { en: 'Back to collection', native: 'संग्रह पर वापस' },
-      uncategorized: {
-        pa: 'ਹੋਰ ਕੀਰਤਨ ਰਿਕਾਰਡਿੰਗਾਂ',
-        hi: 'अन्य कीर्तन रिकॉर्डिंग',
-        roman: 'Additional Recordings',
-      },
     },
     bookmark: {
       save: { en: 'Bookmark', native: 'बुकमार्क' },

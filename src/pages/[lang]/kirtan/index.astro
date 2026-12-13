@@ -18,7 +18,6 @@ const grouped = authors.map((author) => ({
   author,
   categories: categories.filter((c) => c.authorId === author.id),
 }));
-const uncategorized = categories.filter((c) => c.authorId === null);
 ---
 
 <BaseLayout lang={lang} title={t.kirtan.title.native} activeNav="kirtan" pagefindIndex={false}>
@@ -214,36 +213,6 @@ const uncategorized = categories.filter((c) => c.authorId === null);
         </section>
       );
     })
-  }
-
-  {
-    uncategorized.length > 0 && (
-      <section class="kirtan-author">
-        <div class="kirtan-categories">
-          {uncategorized.map((cat) => {
-            const catNative = lang === 'hi' ? cat.nameHi : cat.namePa;
-            return (
-              <a
-                class="kirtan-category"
-                href={`/${lang}/kirtan/${cat.slug}`}
-                data-testid="kirtan-category"
-              >
-                <div class="kirtan-category__body">
-                  <span class="kirtan-category__title">{catNative}</span>
-                  {cat.nameRoman && cat.nameRoman !== catNative && (
-                    <span class="roman-sub" lang="en">{cat.nameRoman}</span>
-                  )}
-                </div>
-                <span class="kirtan-category__count">
-                  {cat.recordingCount}{' '}
-                  <UiText label={t.kirtan.recordingsCount} />
-                </span>
-              </a>
-            );
-          })}
-        </div>
-      </section>
-    )
   }
 
   <aside
