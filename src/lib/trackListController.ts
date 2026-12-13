@@ -1,0 +1,447 @@
+/**
+ * Wave 9 Kirtan TrackList Controller:
+ * - Expandable track rows (click summary or keyboard Enter/Space to toggle details drawer)
+ * - Direct file download via fetch() -> Blob -> object URL (<a download>) so cross-origin
+ *   CloudFront MP3s download directly instead of opening a browser audio tab
+ * - Signed-in hydration for `Last listened` & `My annotations` columns + drawer controls
+ *   with strict zero-Firebase anonymous browsing invariant (`isUserSignedIn()` checks
+ *   `hasAuthHint()` before any Firebase SDK import)
+ */
+
+import {
+  getRecordingUserStates,
+  isUserSignedIn,
+  markTrackListened,
+  saveTrackAnnotation,
+  unmarkTrackListened,
+  USER_DATA_CHANGE_EVENT,
+  type RecordingHistoryItem,
+} from './userActions';
+
+interface TrackListLabels {
+  todayEn: string;
+  todayNative: string;
+  oneDayEn: string;
+  oneDayNative: string;
+  daysAgoEn: string;
+  daysAgoNative: string;
+  addNoteEn: string;
+  addNoteNative: string;
+  editNoteEn: string;
+  editNoteNative: string;
+  listenedEn: string;
+  listenedNative: string;
+  notListenedEn: string;
+  notListenedNative: string;
+}
+
+function readWrapLabels(wrap: HTMLElement): TrackListLabels {
+  const ds = wrap.dataset;
+  return {
+    todayEn: ds.todayEn || 'Today',
+    todayNative: ds.todayNative || 'Today',
+    oneDayEn: ds.oneDayEn || '1 day ago',
+    oneDayNative: ds.oneDayNative || '1 day ago',
+    daysAgoEn: ds.daysAgoEn || '{n} days ago',
+    daysAgoNative: ds.daysAgoNative || '{n} days ago',
+    addNoteEn: ds.addNoteEn || 'Add Annotation',
+    addNoteNative: ds.addNoteNative || 'Add Annotation',
+    editNoteEn: ds.editNoteEn || 'Edit Annotation',
+    editNoteNative: ds.editNoteNative || 'Edit Annotation',
+    listenedEn: ds.listenedEn || 'Listened',
+    listenedNative: ds.listenedNative || 'Listened',
+    notListenedEn: ds.notListenedEn || 'Not listened yet',
+    notListenedNative: ds.notListenedNative || 'Not listened yet',
+  };
+}
+
+function setDualText(el: HTMLElement, enText: string, nativeText: string): void {
+  el.textContent = '';
+  const enSpan = document.createElement('span');
+  enSpan.setAttribute('data-ui-en', '');
+  enSpan.textContent = enText;
+  const nativeSpan = document.createElement('span');
+  nativeSpan.setAttribute('data-ui-native', '');
+  nativeSpan.textContent = nativeText;
+  el.appendChild(enSpan);
+  el.appendChild(nativeSpan);
+}
+
+function getCalendarDaysAgo(timestampMs: number): number {
+  const now = new Date();
+  const then = new Date(timestampMs);
+  const startNow = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const startThen = new Date(then.getFullYear(), then.getMonth(), then.getDate()).getTime();
+  return Math.max(0, Math.round((startNow - startThen) / 86_400_000));
+}
+
+function formatRelativeDayLabels(
+  timestampMs: number,
+  labels: TrackListLabels,
+): { en: string; native: string } {
+  const days = getCalendarDaysAgo(timestampMs);
+  if (days === 0) {
+    return { en: labels.todayEn, native: labels.todayNative };
+  }
+  if (days === 1) {
+    return { en: labels.oneDayEn, native: labels.oneDayNative };
+  }
+  return {
+    en: labels.daysAgoEn.replace('{n}', String(days)),
+    native: labels.daysAgoNative.replace('{n}', String(days)),
+  };
+}
+
+function readRowMeta(row: HTMLElement, wrap: HTMLElement) {
+  const trackId = row.dataset.trackCardId || '';
+  const title =
+    row.dataset.trackTitle ||
+    row.querySelector('.track-row__title')?.textContent?.trim() ||
+    'Kirtan Recording';
+  const url = row.dataset.trackUrl || undefined;
+  const audioUrl = row.dataset.trackAudioUrl || undefined;
+  const rawDur = row.dataset.trackDuration ? Number(row.dataset.trackDuration) : NaN;
+  const durationSec = Number.isFinite(rawDur) && rawDur > 0 ? rawDur : undefined;
+  const lang: 'pa' | 'hi' =
+    wrap.dataset.lang === 'hi' || document.documentElement.lang === 'hi' ? 'hi' : 'pa';
+  return { id: trackId, title, url, audioUrl, durationSec, lang };
+}
+
+function applyRowUserState(
+  row: HTMLElement,
+  state: RecordingHistoryItem | undefined,
+  labels: TrackListLabels,
+): void {
+  const lastListenedEl = row.querySelector<HTMLElement>('[data-testid="track-last-listened"]');
+  const annotationPreviewEl = row.querySelector<HTMLElement>(
+    '[data-testid="track-annotation-preview"]',
+  );
+  const statusEl = row.querySelector<HTMLElement>('[data-track-listened-status]');
+  const unmarkBtn = row.querySelector<HTMLButtonElement>(
+    '[data-testid="track-unmark-listened-btn"]',
+  );
+  const addNoteBtn = row.querySelector<HTMLButtonElement>(
+    '[data-testid="track-add-annotation-btn"]',
+  );
+  const fullNoteEl = row.querySelector<HTMLElement>('[data-testid="track-annotation-full"]');
+
+  const isListened = Boolean(state?.listened && typeof state.lastListenedAt === 'number');
+  if (lastListenedEl) {
+    lastListenedEl.classList.toggle('is-listened', isListened);
+    if (isListened && typeof state?.lastListenedAt === 'number') {
+      const rel = formatRelativeDayLabels(state.lastListenedAt, labels);
+      setDualText(lastListenedEl, `✓ ${rel.en}`, `✓ ${rel.native}`);
+      lastListenedEl.title = new Date(state.lastListenedAt).toLocaleString();
+    } else {
+      lastListenedEl.textContent = '—';
+      lastListenedEl.removeAttribute('title');
+    }
+  }
+
+  if (statusEl) {
+    if (isListened && typeof state?.lastListenedAt === 'number') {
+      const rel = formatRelativeDayLabels(state.lastListenedAt, labels);
+      setDualText(
+        statusEl,
+        `✓ ${labels.listenedEn} · ${rel.en}`,
+        `✓ ${labels.listenedNative} · ${rel.native}`,
+      );
+    } else {
+      setDualText(statusEl, labels.notListenedEn, labels.notListenedNative);
+    }
+  }
+
+  if (unmarkBtn) {
+    unmarkBtn.hidden = !isListened;
+  }
+
+  const note = (state?.annotation || '').trim();
+  row.dataset.savedAnnotation = note;
+
+  if (annotationPreviewEl) {
+    if (note) {
+      const singleLine = note.replace(/\s+/g, ' ').trim();
+      annotationPreviewEl.textContent =
+        singleLine.length > 120 ? `${singleLine.slice(0, 117)}…` : singleLine;
+      annotationPreviewEl.title = note;
+    } else {
+      annotationPreviewEl.textContent = '—';
+      annotationPreviewEl.removeAttribute('title');
+    }
+  }
+
+  if (fullNoteEl) {
+    fullNoteEl.textContent = note;
+    fullNoteEl.hidden = !note;
+  }
+
+  if (addNoteBtn) {
+    setDualText(
+      addNoteBtn,
+      note ? labels.editNoteEn : labels.addNoteEn,
+      note ? labels.editNoteNative : labels.addNoteNative,
+    );
+  }
+}
+
+function bindExpandableRows(wrap: HTMLElement): void {
+  const rows = wrap.querySelectorAll<HTMLElement>('[data-testid="track-row"]');
+  rows.forEach((row) => {
+    if (row.dataset.gsExpandBound === '1') return;
+    row.dataset.gsExpandBound = '1';
+
+    const summary = row.querySelector<HTMLElement>('.track-row__summary');
+    const details = row.querySelector<HTMLElement>('[data-testid="track-row-details"]');
+    if (!summary || !details) return;
+
+    const toggleRow = () => {
+      const willExpand = details.hidden;
+      details.hidden = !willExpand;
+      row.classList.toggle('is-expanded', willExpand);
+      summary.setAttribute('aria-expanded', String(willExpand));
+    };
+
+    // Prevent right-side action clicks from bubbling into summary row expansion
+    summary
+      .querySelectorAll<HTMLElement>('.track-row__actions a, .track-row__actions button')
+      .forEach((ctrl) => {
+        ctrl.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+        });
+      });
+
+    summary.addEventListener('click', (ev) => {
+      const target = ev.target as HTMLElement | null;
+      if (target?.closest('a, button, input, textarea, select')) return;
+      toggleRow();
+    });
+
+    summary.addEventListener('keydown', (ev) => {
+      const target = ev.target as HTMLElement | null;
+      if (target?.closest('a, button, input, textarea, select')) return;
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        toggleRow();
+      }
+    });
+  });
+}
+
+function bindDirectDownloadButtons(wrap: HTMLElement): void {
+  const downloadLinks = wrap.querySelectorAll<HTMLAnchorElement>(
+    '[data-testid="track-download-btn"], [data-testid="track-expanded-download-btn"]',
+  );
+
+  downloadLinks.forEach((link) => {
+    if (link.dataset.gsDirectDlBound === '1') return;
+    link.dataset.gsDirectDlBound = '1';
+
+    link.addEventListener('click', async (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+
+      // Emit gs:media-download if BaseLayout's initDownloadEventButtons hasn't bound this link
+      if (link.dataset.gsDownloadBound !== '1' && link.dataset.downloadItemId) {
+        window.dispatchEvent(
+          new CustomEvent('gs:media-download', {
+            detail: {
+              itemId: link.dataset.downloadItemId,
+              itemType: link.dataset.downloadItemType === 'recording' ? 'recording' : 'book',
+              lang: document.documentElement.lang === 'hi' ? 'hi' : 'pa',
+            },
+          }),
+        );
+      }
+
+      if (link.classList.contains('is-downloading')) return;
+      const url = link.getAttribute('href') || '';
+      if (!url) return;
+      const filename =
+        link.dataset.downloadFilename || link.getAttribute('download') || 'kirtan.mp3';
+
+      link.classList.add('is-downloading');
+      link.setAttribute('aria-busy', 'true');
+
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const tempAnchor = document.createElement('a');
+        tempAnchor.href = blobUrl;
+        tempAnchor.download = filename;
+        tempAnchor.style.display = 'none';
+        document.body.appendChild(tempAnchor);
+        tempAnchor.click();
+        tempAnchor.remove();
+        window.setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
+      } catch {
+        window.open(url, '_blank', 'noopener,noreferrer');
+      } finally {
+        link.classList.remove('is-downloading');
+        link.removeAttribute('aria-busy');
+      }
+    });
+  });
+}
+
+function bindSignedInRowControls(wrap: HTMLElement, labels: TrackListLabels): void {
+  const rows = wrap.querySelectorAll<HTMLElement>('[data-testid="track-row"]');
+  rows.forEach((row) => {
+    const panel = row.querySelector<HTMLElement>('[data-testid="track-user-panel"]');
+    if (!panel || panel.dataset.gsUserPanelBound === '1') return;
+    panel.dataset.gsUserPanelBound = '1';
+
+    const markBtn = panel.querySelector<HTMLButtonElement>(
+      '[data-testid="track-mark-listened-btn"]',
+    );
+    const unmarkBtn = panel.querySelector<HTMLButtonElement>(
+      '[data-testid="track-unmark-listened-btn"]',
+    );
+    const addNoteBtn = panel.querySelector<HTMLButtonElement>(
+      '[data-testid="track-add-annotation-btn"]',
+    );
+    const editor = panel.querySelector<HTMLElement>('[data-testid="track-annotation-editor"]');
+    const textarea = panel.querySelector<HTMLTextAreaElement>(
+      '[data-testid="track-annotation-input"]',
+    );
+    const saveBtn = panel.querySelector<HTMLButtonElement>(
+      '[data-testid="track-annotation-save"]',
+    );
+    const cancelBtn = panel.querySelector<HTMLButtonElement>(
+      '[data-testid="track-annotation-cancel"]',
+    );
+
+    markBtn?.addEventListener('click', async () => {
+      const meta = readRowMeta(row, wrap);
+      if (!meta.id) return;
+      markBtn.disabled = true;
+      try {
+        const updated = await markTrackListened(meta);
+        applyRowUserState(row, updated, labels);
+      } finally {
+        markBtn.disabled = false;
+      }
+    });
+
+    unmarkBtn?.addEventListener('click', async () => {
+      const meta = readRowMeta(row, wrap);
+      if (!meta.id) return;
+      unmarkBtn.disabled = true;
+      try {
+        const updated = await unmarkTrackListened(meta.id);
+        applyRowUserState(row, updated ?? undefined, labels);
+      } finally {
+        unmarkBtn.disabled = false;
+      }
+    });
+
+    addNoteBtn?.addEventListener('click', () => {
+      if (!editor || !textarea) return;
+      textarea.value = row.dataset.savedAnnotation || '';
+      const mode = document.documentElement.getAttribute('data-ui') === 'strict' ? 'strict' : 'simple';
+      const ph = mode === 'strict' ? textarea.dataset.placeholderNative : textarea.dataset.placeholderEn;
+      if (ph) textarea.placeholder = ph;
+      editor.hidden = false;
+      textarea.focus();
+    });
+
+    cancelBtn?.addEventListener('click', () => {
+      if (!editor) return;
+      editor.hidden = true;
+    });
+
+    saveBtn?.addEventListener('click', async () => {
+      if (!editor || !textarea) return;
+      const meta = readRowMeta(row, wrap);
+      if (!meta.id) return;
+      saveBtn.disabled = true;
+      try {
+        const updated = await saveTrackAnnotation({
+          ...meta,
+          annotation: textarea.value,
+        });
+        applyRowUserState(row, updated, labels);
+        editor.hidden = true;
+      } finally {
+        saveBtn.disabled = false;
+      }
+    });
+  });
+}
+
+const inflightHydrations = new WeakSet<HTMLElement>();
+
+async function hydrateSignedInState(wrap: HTMLElement): Promise<void> {
+  if (inflightHydrations.has(wrap)) return;
+  inflightHydrations.add(wrap);
+
+  try {
+    const header = wrap.querySelector<HTMLElement>('.track-list-header');
+    const userCols = wrap.querySelectorAll<HTMLElement>('.track-row__user-cols');
+    const userPanels = wrap.querySelectorAll<HTMLElement>('[data-testid="track-user-panel"]');
+
+    const signedIn = await isUserSignedIn();
+    if (!signedIn) {
+      wrap.classList.remove('is-signed-in');
+      if (header) {
+        header.hidden = true;
+        header.setAttribute('aria-hidden', 'true');
+      }
+      userCols.forEach((el) => {
+        el.hidden = true;
+      });
+      userPanels.forEach((el) => {
+        el.hidden = true;
+      });
+      return;
+    }
+
+    const labels = readWrapLabels(wrap);
+    wrap.classList.add('is-signed-in');
+    if (header) {
+      header.hidden = false;
+      header.removeAttribute('aria-hidden');
+    }
+    userCols.forEach((el) => {
+      el.hidden = false;
+    });
+    userPanels.forEach((el) => {
+      el.hidden = false;
+    });
+
+    bindSignedInRowControls(wrap, labels);
+
+    const states = await getRecordingUserStates();
+    const rows = wrap.querySelectorAll<HTMLElement>('[data-testid="track-row"]');
+    rows.forEach((row) => {
+      const id = row.dataset.trackCardId;
+      applyRowUserState(row, id ? states.get(id) : undefined, labels);
+    });
+  } finally {
+    inflightHydrations.delete(wrap);
+  }
+}
+
+export function initTrackListController(): void {
+  const wraps = document.querySelectorAll<HTMLElement>('[data-testid="track-list-wrap"]');
+  if (wraps.length === 0) return;
+
+  wraps.forEach((wrap) => {
+    bindExpandableRows(wrap);
+    bindDirectDownloadButtons(wrap);
+    void hydrateSignedInState(wrap);
+  });
+
+  const win = window as Window & { __gsTrackListSyncBound?: boolean };
+  if (!win.__gsTrackListSyncBound) {
+    win.__gsTrackListSyncBound = true;
+    window.addEventListener(USER_DATA_CHANGE_EVENT, (ev) => {
+      const detail = (ev as CustomEvent<{ section?: string }>).detail;
+      if (detail?.section && detail.section !== 'history' && detail.section !== 'all') return;
+      document.querySelectorAll<HTMLElement>('[data-testid="track-list-wrap"]').forEach((wrap) => {
+        void hydrateSignedInState(wrap);
+      });
+    });
+  }
+}

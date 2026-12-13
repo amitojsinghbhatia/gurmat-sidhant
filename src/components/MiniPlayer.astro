@@ -1,4 +1,5 @@
 ---
+import UiText from './UiText.astro';
 import { UI_CHROME, type ContentLang } from '../lib/i18n';
 
 interface Props {
@@ -22,6 +23,42 @@ const t = UI_CHROME[lang];
 >
   <div class="mini-player__top-progress" aria-hidden="true">
     <div class="mini-player__top-progress-bar"></div>
+  </div>
+
+  <div
+    class="mini-player__prompt"
+    data-testid="player-mark-listened-prompt"
+    role="status"
+    aria-live="polite"
+    hidden
+  >
+    <span class="mini-player__prompt-text" data-player-prompt-text></span>
+    <div class="mini-player__prompt-actions">
+      <button
+        type="button"
+        class="btn btn-primary btn-sm"
+        data-testid="player-prompt-confirm"
+      >
+        ✓ <UiText label={t.player.markListenedBtn} />
+      </button>
+      <button
+        type="button"
+        class="btn btn-ghost btn-sm"
+        data-testid="player-prompt-dismiss"
+      >
+        <UiText label={t.player.notNowBtn} />
+      </button>
+    </div>
+  </div>
+
+  <div
+    class="mini-player__toast"
+    data-testid="player-listened-toast"
+    role="status"
+    aria-live="polite"
+    hidden
+  >
+    ✓ <UiText label={t.player.markedListenedToast} />
   </div>
 
   <audio data-testid="player-audio" preload="none"></audio>
