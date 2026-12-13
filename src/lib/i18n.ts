@@ -113,7 +113,9 @@ export interface UiChrome {
       title: DualLabel;
       meta: DualLabel;
     };
-    authorsHeading: DualLabel;
+    authorsAria: DualLabel;
+    primaryAuthorRole: DualLabel;
+    secondaryAuthorRole: DualLabel;
     authorKirtanLink: DualLabel;
     authorBooksLink: DualLabel;
     introHeading: DualLabel;
@@ -315,7 +317,9 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
         title: { en: 'Published Books', native: 'ਪ੍ਰਕਾਸ਼ਿਤ ਪੁਸਤਕਾਂ' },
         meta: { en: 'PDFs & web edition', native: 'PDF ਅਤੇ ਵੈੱਬ ਐਡੀਸ਼ਨ' },
       },
-      authorsHeading: { en: 'In Remembrance', native: 'ਪ੍ਰੇਰਣਾ ਸਰੋਤ' },
+      authorsAria: { en: 'Authors', native: 'ਲੇਖਕ' },
+      primaryAuthorRole: { en: 'Primary Author', native: 'ਮੁੱਖ ਲੇਖਕ' },
+      secondaryAuthorRole: { en: 'Associate & Contributor', native: 'ਸਹਿਯੋਗੀ ਵਿਦਵਾਨ' },
       authorKirtanLink: { en: 'Kirtan & Vichar', native: 'ਕੀਰਤਨ ਅਤੇ ਵਿਚਾਰ' },
       authorBooksLink: { en: 'Published Books', native: 'ਪੁਸਤਕਾਂ' },
       introHeading: { en: 'Introduction', native: 'ਜਾਣ-ਪਛਾਣ' },
@@ -552,7 +556,9 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
         title: { en: 'Published Books', native: 'प्रकाशित पुस्तकें' },
         meta: { en: 'PDFs & web edition', native: 'PDF एवं वेब संस्करण' },
       },
-      authorsHeading: { en: 'In Remembrance', native: 'प्रेरणा स्रोत' },
+      authorsAria: { en: 'Authors', native: 'लेखक' },
+      primaryAuthorRole: { en: 'Primary Author', native: 'मुख्य लेखक' },
+      secondaryAuthorRole: { en: 'Associate & Contributor', native: 'सहयोगी विद्वान' },
       authorKirtanLink: { en: 'Kirtan & Vichar', native: 'कीर्तन एवं विचार' },
       authorBooksLink: { en: 'Published Books', native: 'पुस्तकें' },
       introHeading: { en: 'Introduction', native: 'परिचय' },

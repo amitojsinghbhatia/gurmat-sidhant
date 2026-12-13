@@ -1,6 +1,7 @@
 ---
 import UiText from './UiText.astro';
 import {
+  formatTrackDisplayTitle,
   getTrackLocalizedArtist,
   getTrackLocalizedTitle,
   type TrackItem,
@@ -20,9 +21,13 @@ const t = UI_CHROME[lang];
   {
     tracks.map((track) => {
       const nativeTitle = getTrackLocalizedTitle(track, lang);
+      const displayTitle = formatTrackDisplayTitle(nativeTitle, track.lectureNumber);
+      const displayTitlePa = formatTrackDisplayTitle(track.titlePa, track.lectureNumber);
+      const displayTitleHi = formatTrackDisplayTitle(track.titleHi, track.lectureNumber);
+      const displayTitleRoman = formatTrackDisplayTitle(track.titleRoman, track.lectureNumber);
       const nativeArtist = getTrackLocalizedArtist(track, lang);
       const durationLabel = formatDuration(track.durationSec);
-      const searchText = `${track.titlePa} ${track.titleHi} ${track.titleRoman} ${track.code || ''}`.toLowerCase();
+      const searchText = `${track.lectureNumber || ''} ${track.titlePa} ${track.titleHi} ${track.titleRoman} ${track.code || ''}`.toLowerCase();
       return (
         <li
           class="track-row"
@@ -36,10 +41,10 @@ const t = UI_CHROME[lang];
               class="track-row__play"
               data-testid="track-play-btn"
               data-track-id={track.id}
-              data-track-title={nativeTitle}
-              data-track-title-pa={track.titlePa}
-              data-track-title-hi={track.titleHi}
-              data-track-title-roman={track.titleRoman}
+              data-track-title={displayTitle}
+              data-track-title-pa={displayTitlePa}
+              data-track-title-hi={displayTitleHi}
+              data-track-title-roman={displayTitleRoman}
               data-track-artist={nativeArtist}
               data-track-artist-pa={track.artistPa}
               data-track-artist-hi={track.artistHi}
@@ -50,9 +55,9 @@ const t = UI_CHROME[lang];
               data-track-url={track.audioUrl}
               data-track-artwork={track.artworkUrl || ''}
               data-track-duration={track.durationSec ?? ''}
-              aria-label={`${t.kirtan.play.en}: ${nativeTitle}`}
-              data-label-en={`${t.kirtan.play.en}: ${nativeTitle}`}
-              data-label-native={`${t.kirtan.play.native}: ${nativeTitle}`}
+              aria-label={`${t.kirtan.play.en}: ${displayTitle}`}
+              data-label-en={`${t.kirtan.play.en}: ${displayTitle}`}
+              data-label-native={`${t.kirtan.play.native}: ${displayTitle}`}
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M8 5v14l11-7z" />
@@ -72,6 +77,12 @@ const t = UI_CHROME[lang];
                 <path d="M8 5v14l11-7z" />
               </svg>
             </button>
+          )}
+
+          {track.lectureNumber && (
+            <span class="track-row__num" data-testid="track-lecture-num" lang="en">
+              {track.lectureNumber}
+            </span>
           )}
 
           <div class="track-row__main">
@@ -132,10 +143,10 @@ const t = UI_CHROME[lang];
                   role="menuitem"
                   data-testid="track-queue-btn"
                   data-track-id={track.id}
-                  data-track-title={nativeTitle}
-                  data-track-title-pa={track.titlePa}
-                  data-track-title-hi={track.titleHi}
-                  data-track-title-roman={track.titleRoman}
+                  data-track-title={displayTitle}
+                  data-track-title-pa={displayTitlePa}
+                  data-track-title-hi={displayTitleHi}
+                  data-track-title-roman={displayTitleRoman}
                   data-track-artist={nativeArtist}
                   data-track-artist-pa={track.artistPa}
                   data-track-artist-hi={track.artistHi}
@@ -155,7 +166,7 @@ const t = UI_CHROME[lang];
                 data-testid="bookmark-btn"
                 data-bookmark-id={`recording:${track.id}`}
                 data-bookmark-type="recording"
-                data-bookmark-title={nativeTitle}
+                data-bookmark-title={displayTitle}
                 data-bookmark-subtitle={nativeArtist}
                 data-bookmark-url={`/${lang}/kirtan/track/${track.id}`}
                 data-save-en={t.bookmark.save.en}
@@ -175,10 +186,10 @@ const t = UI_CHROME[lang];
                   role="menuitem"
                   data-testid="track-playlist-btn"
                   data-track-id={track.id}
-                  data-track-title={nativeTitle}
-                  data-track-title-pa={track.titlePa}
-                  data-track-title-hi={track.titleHi}
-                  data-track-title-roman={track.titleRoman}
+                  data-track-title={displayTitle}
+                  data-track-title-pa={displayTitlePa}
+                  data-track-title-hi={displayTitleHi}
+                  data-track-title-roman={displayTitleRoman}
                   data-track-artist={nativeArtist}
                   data-track-artist-pa={track.artistPa}
                   data-track-artist-hi={track.artistHi}
