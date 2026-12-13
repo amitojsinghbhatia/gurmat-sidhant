@@ -61,9 +61,12 @@ export interface BookItem {
   id: string;
   slug: string;
   title: string;
+  authorId: string;
+  authorSlug: string;
   author: string;
   language?: string;
   languageLabel?: string;
+  pdfSizeBytes?: number;
   pdfUrl: string | null;
   coverUrl: string | null;
   hasWebEdition?: boolean;
@@ -334,9 +337,12 @@ export function getBooks(): BookItem[] {
         id: String(b.id ?? b.key),
         slug: String(b.slug ?? b.key ?? b.id),
         title: String(b.title ?? 'Gurmat Book'),
+        authorId,
+        authorSlug: author?.slug ?? '',
         author: author?.nameRoman ?? 'Gurmat Sidhant',
         language: b.language ? String(b.language) : undefined,
         languageLabel: b.languageLabel ? String(b.languageLabel) : undefined,
+        pdfSizeBytes: typeof b.pdfSizeBytes === 'number' ? b.pdfSizeBytes : undefined,
         pdfUrl: resolveManifestAsset(b.pdfPath ? String(b.pdfPath) : null, syncedSet),
         coverUrl: resolveManifestAsset(b.coverImagePath ? String(b.coverImagePath) : null, syncedSet),
         hasWebEdition: Boolean(b.hasWebEdition),

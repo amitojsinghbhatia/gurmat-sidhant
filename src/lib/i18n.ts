@@ -114,8 +114,6 @@ export interface UiChrome {
       meta: DualLabel;
     };
     authorsAria: DualLabel;
-    primaryAuthorRole: DualLabel;
-    secondaryAuthorRole: DualLabel;
     authorKirtanLink: DualLabel;
     authorBooksLink: DualLabel;
     introHeading: DualLabel;
@@ -133,6 +131,13 @@ export interface UiChrome {
     chaptersHeading: DualLabel;
     pdfHeading: DualLabel;
     openPdf: DualLabel;
+    downloadPdf: DualLabel;
+    readOnlineCta: DualLabel;
+    punjabiPdf: DualLabel;
+    hindiPdf: DualLabel;
+    onlineChaptersSubheading: DualLabel;
+    gdmsBookBlurb: DualLabel;
+    moreBooksByAuthor: DualLabel;
     chapterLabel: DualLabel;
     introLabel: DualLabel;
     minRead: DualLabel;
@@ -317,8 +322,6 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
         meta: { en: 'PDFs & web edition', native: 'PDF ਅਤੇ ਵੈੱਬ ਐਡੀਸ਼ਨ' },
       },
       authorsAria: { en: 'Authors', native: 'ਲੇਖਕ' },
-      primaryAuthorRole: { en: 'Primary Author', native: 'ਮੁੱਖ ਲੇਖਕ' },
-      secondaryAuthorRole: { en: 'Associate & Contributor', native: 'ਸਹਿਯੋਗੀ ਵਿਦਵਾਨ' },
       authorKirtanLink: { en: 'Kirtan & Vichar', native: 'ਕੀਰਤਨ ਅਤੇ ਵਿਚਾਰ' },
       authorBooksLink: { en: 'Published Books', native: 'ਪੁਸਤਕਾਂ' },
       introHeading: { en: 'Introduction', native: 'ਜਾਣ-ਪਛਾਣ' },
@@ -339,6 +342,16 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       chaptersHeading: { en: 'Chapters', native: 'ਅਧਿਆਇ ਸੂਚੀ' },
       pdfHeading: { en: 'Published Books (PDF)', native: 'ਪ੍ਰਕਾਸ਼ਿਤ ਪੁਸਤਕਾਂ (PDF)' },
       openPdf: { en: 'Open PDF', native: 'PDF ਖੋਲ੍ਹੋ' },
+      downloadPdf: { en: 'Download PDF', native: 'PDF ਡਾਊਨਲੋਡ' },
+      readOnlineCta: { en: 'Read Online — 19 Chapters', native: 'ਆਨਲਾਈਨ ਪੜ੍ਹੋ — 19 ਅਧਿਆਇ' },
+      punjabiPdf: { en: 'Punjabi PDF', native: 'ਪੰਜਾਬੀ PDF' },
+      hindiPdf: { en: 'Hindi PDF', native: 'ਹਿੰਦੀ PDF' },
+      onlineChaptersSubheading: { en: 'Read Chapters Online', native: 'ਅਧਿਆਇ ਆਨਲਾਈਨ ਪੜ੍ਹੋ' },
+      gdmsBookBlurb: {
+        en: 'Read all 19 chapters directly online in Unicode Punjabi or Hindi, or download the complete published PDF editions.',
+        native: 'ਸਾਰੇ 19 ਅਧਿਆਇ ਯੂਨੀਕੋਡ ਪੰਜਾਬੀ ਜਾਂ ਹਿੰਦੀ ਵਿੱਚ ਸਿੱਧੇ ਆਨਲਾਈਨ ਪੜ੍ਹੋ, ਜਾਂ ਪੂਰੀ ਪ੍ਰਕਾਸ਼ਿਤ PDF ਡਾਊਨਲੋਡ ਕਰੋ।',
+      },
+      moreBooksByAuthor: { en: 'More Books by Dr. Kartar Singh Ji', native: 'ਡਾ. ਕਰਤਾਰ ਸਿੰਘ ਜੀ ਦੀਆਂ ਹੋਰ ਪੁਸਤਕਾਂ' },
       chapterLabel: { en: 'Chapter', native: 'ਅਧਿਆਇ' },
       introLabel: { en: 'Introduction', native: 'ਭੂਮਿਕਾ' },
       minRead: { en: 'min read', native: 'ਮਿੰਟ ਪਾਠ' },
@@ -551,8 +564,6 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
         meta: { en: 'PDFs & web edition', native: 'PDF एवं वेब संस्करण' },
       },
       authorsAria: { en: 'Authors', native: 'लेखक' },
-      primaryAuthorRole: { en: 'Primary Author', native: 'मुख्य लेखक' },
-      secondaryAuthorRole: { en: 'Associate & Contributor', native: 'सहयोगी विद्वान' },
       authorKirtanLink: { en: 'Kirtan & Vichar', native: 'कीर्तन एवं विचार' },
       authorBooksLink: { en: 'Published Books', native: 'पुस्तकें' },
       introHeading: { en: 'Introduction', native: 'परिचय' },
@@ -573,6 +584,16 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       chaptersHeading: { en: 'Chapters', native: 'अध्याय सूची' },
       pdfHeading: { en: 'Published Books (PDF)', native: 'प्रकाशित पुस्तकें (PDF)' },
       openPdf: { en: 'Open PDF', native: 'PDF खोलें' },
+      downloadPdf: { en: 'Download PDF', native: 'PDF डाउनलोड' },
+      readOnlineCta: { en: 'Read Online — 19 Chapters', native: 'ऑनलाइन पढ़ें — 19 अध्याय' },
+      punjabiPdf: { en: 'Punjabi PDF', native: 'पंजाबी PDF' },
+      hindiPdf: { en: 'Hindi PDF', native: 'हिन्दी PDF' },
+      onlineChaptersSubheading: { en: 'Read Chapters Online', native: 'अध्याय ऑनलाइन पढ़ें' },
+      gdmsBookBlurb: {
+        en: 'Read all 19 chapters directly online in Unicode Punjabi or Hindi, or download the complete published PDF editions.',
+        native: 'सभी 19 अध्याय यूनिकोड पंजाबी या हिन्दी में सीधे ऑनलाइन पढ़ें, अथवा संपूर्ण प्रकाशित PDF डाउनलोड करें।',
+      },
+      moreBooksByAuthor: { en: 'More Books by Dr. Kartar Singh Ji', native: 'डॉ. करतार सिंह जी की अन्य पुस्तकें' },
       chapterLabel: { en: 'Chapter', native: 'अध्याय' },
       introLabel: { en: 'Introduction', native: 'भूमिका' },
       minRead: { en: 'min read', native: 'मिनट पाठ' },
