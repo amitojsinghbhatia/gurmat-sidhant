@@ -162,6 +162,51 @@ test(
           updatedAt: now,
         })
       );
+      // Wave 9: listened, lastListenedAt, listenCount, annotation on recording history
+      await assertSucceeds(
+        setDoc(doc(aliceDb, 'users/alice/history/track-listened'), {
+          id: 'track-listened',
+          itemType: 'recording',
+          title: 'Daya Karo Basaho Man Aaye',
+          url: '/pa/kirtan/track/track-listened',
+          positionSec: 320,
+          durationSec: 400,
+          listened: true,
+          lastListenedAt: now,
+          listenCount: 2,
+          annotation: 'Listen again at 05:20 — deeply moving explanation.',
+          lang: 'pa',
+          updatedAt: now,
+        })
+      );
+      // Clearing listened (listened: false, lastListenedAt: null) while keeping annotation
+      await assertSucceeds(
+        setDoc(doc(aliceDb, 'users/alice/history/track-listened'), {
+          id: 'track-listened',
+          itemType: 'recording',
+          title: 'Daya Karo Basaho Man Aaye',
+          listened: false,
+          lastListenedAt: null,
+          listenCount: 2,
+          annotation: 'Listen again at 05:20 — deeply moving explanation.',
+          updatedAt: now + 1000,
+        })
+      );
+      // All 8 supported themes accepted on user profile
+      for (const theme of [
+        'parchment',
+        'saffron',
+        'night',
+        'minimal',
+        'obsidian',
+        'heritage',
+        'gothic',
+        'cathedral',
+      ]) {
+        await assertSucceeds(
+          setDoc(doc(aliceDb, 'users/alice'), { theme, lang: 'pa', updatedAt: now })
+        );
+      }
       await assertSucceeds(
         setDoc(doc(aliceDb, 'users/alice/playlists/morning'), {
           id: 'morning',
@@ -179,6 +224,10 @@ test(
       // Unexpected extra field on profile
       await assertFails(
         setDoc(doc(aliceDb, 'users/alice'), { theme: 'parchment', admin: true, updatedAt: now })
+      );
+      // Unknown theme rejected
+      await assertFails(
+        setDoc(doc(aliceDb, 'users/alice'), { theme: 'neon-invalid', updatedAt: now })
       );
       // Mismatched bookmark id vs docId
       await assertFails(
@@ -220,7 +269,7 @@ test(
           updatedAt: now,
         })
       );
-      // Missing all progress indicators (positionSec / progressPct / scrollY)
+      // Missing all progress indicators (positionSec / progressPct / scrollY / listened / annotation)
       await assertFails(
         setDoc(doc(aliceDb, 'users/alice/history/gdms__ch04'), {
           id: 'gdms__ch04',
@@ -229,11 +278,63 @@ test(
           updatedAt: now,
         })
       );
+      // Wave 9: annotation > 2000 chars rejected
+      await assertFails(
+        setDoc(doc(aliceDb, 'users/alice/history/track-long-note'), {
+          id: 'track-long-note',
+          itemType: 'recording',
+          title: 'Shabad',
+          annotation: 'a'.repeat(2001),
+          updatedAt: now,
+        })
+      );
+      // Wave 9: listenCount < 0 rejected
+      await assertFails(
+        setDoc(doc(aliceDb, 'users/alice/history/track-neg-count'), {
+          id: 'track-neg-count',
+          itemType: 'recording',
+          title: 'Shabad',
+          listened: true,
+          listenCount: -1,
+          updatedAt: now,
+        })
+      );
+      // Wave 9: listenCount > 100000 rejected
+      await assertFails(
+        setDoc(doc(aliceDb, 'users/alice/history/track-huge-count'), {
+          id: 'track-huge-count',
+          itemType: 'recording',
+          title: 'Shabad',
+          listened: true,
+          listenCount: 100001,
+          updatedAt: now,
+        })
+      );
+      // Wave 9: non-bool listened rejected
+      await assertFails(
+        setDoc(doc(aliceDb, 'users/alice/history/track-bad-bool'), {
+          id: 'track-bad-bool',
+          itemType: 'recording',
+          title: 'Shabad',
+          listened: 'yes',
+          updatedAt: now,
+        })
+      );
     });
 
     await t.test('cross-uid access is denied', async () => {
       await assertFails(getDoc(doc(bobDb, 'users/alice')));
       await assertFails(getDoc(doc(bobDb, 'users/alice/bookmarks/ch01')));
+      await assertFails(getDoc(doc(bobDb, 'users/alice/history/track-listened')));
+      await assertFails(
+        setDoc(doc(bobDb, 'users/alice/history/track-listened'), {
+          id: 'track-listened',
+          itemType: 'recording',
+          title: 'Tamper',
+          annotation: 'Unauthorized edit',
+          updatedAt: Date.now(),
+        })
+      );
       await assertFails(
         setDoc(doc(bobDb, 'users/alice/bookmarks/evil'), {
           id: 'evil',

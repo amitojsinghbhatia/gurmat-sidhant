@@ -85,6 +85,20 @@ const mergedSessionUids = new Set<string>();
 const authListeners = new Set<(user: AuthUser | null) => void>();
 let firebaseListenerStarted = false;
 let firebaseAuthResolved = false;
+const authReadyWaiters = new Set<(user: AuthUser | null) => void>();
+
+function resolveAuthReadyWaiters(user: AuthUser | null): void {
+  if (authReadyWaiters.size === 0) return;
+  const waiters = Array.from(authReadyWaiters);
+  authReadyWaiters.clear();
+  for (const resolve of waiters) {
+    try {
+      resolve(user);
+    } catch {
+      // Ignore waiter errors
+    }
+  }
+}
 
 function notifyAuthListeners(user: AuthUser | null): void {
   cachedUser = user;
@@ -94,6 +108,9 @@ function notifyAuthListeners(user: AuthUser | null): void {
     } catch {
       // Isolate subscriber errors
     }
+  }
+  if (firebaseAuthResolved) {
+    resolveAuthReadyWaiters(user);
   }
 }
 
@@ -312,6 +329,7 @@ export async function completeEmailLinkSignIn(
     await ensureSessionMerged(user.uid);
     void logAuthEventBestEffort('sign_in_success', 'emailLink');
   }
+  firebaseAuthResolved = true;
   notifyAuthListeners(user);
   return user;
 }
@@ -340,6 +358,7 @@ export async function signInWithGoogle(): Promise<AuthUser | null> {
     await ensureSessionMerged(user.uid);
     void logAuthEventBestEffort('sign_in_success', 'google.com');
   }
+  firebaseAuthResolved = true;
   notifyAuthListeners(user);
   return user;
 }
@@ -367,6 +386,24 @@ export async function signOutUser(): Promise<void> {
 
 export function getCurrentUser(): AuthUser | null {
   return cachedUser;
+}
+
+/**
+ * Resolves to the active signed-in AuthUser once the first `onAuthStateChanged` tick completes
+ * when `gs_auth_hint` is present.
+ * Returns `null` immediately with ZERO Firebase imports when `!hasAuthHint()`.
+ */
+export async function waitForAuthReady(): Promise<AuthUser | null> {
+  if (typeof window === 'undefined' || !hasAuthHint() || !isFirebaseConfigured()) {
+    return null;
+  }
+  if (firebaseAuthResolved) {
+    return cachedUser;
+  }
+  return new Promise<AuthUser | null>((resolve) => {
+    authReadyWaiters.add(resolve);
+    attachFirebaseAuthListener();
+  });
 }
 
 /**
