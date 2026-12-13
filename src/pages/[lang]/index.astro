@@ -341,18 +341,13 @@ const AUTHOR_TRIBUTE_BIOS: Record<string, Record<ContentLang, DualLabel>> = {
     <div class="authors-tribute" data-testid="home-authors">
       {
         authors.map((author) => {
-          const isPrimary = author.slug === 'dr-kartar-singh-ji';
           const authorNative = lang === 'hi' ? author.nameHi : author.namePa;
           const bioLabel = AUTHOR_TRIBUTE_BIOS[author.slug]?.[lang];
           const datesText = author.brief ? author.brief.replace(/(\d{4})-(\d{4})/, '$1–$2') : '';
-          const roleLabel = isPrimary ? t.home.primaryAuthorRole : t.home.secondaryAuthorRole;
           return (
             <article
-              class:list={[
-                'author-card-tribute',
-                isPrimary ? 'author-card-tribute--primary' : 'author-card-tribute--secondary',
-              ]}
-              data-testid={isPrimary ? 'author-card-primary' : 'author-card-secondary'}
+              class="author-card-tribute"
+              data-testid="author-card"
               data-author-slug={author.slug}
             >
               {author.imageUrl && (
@@ -369,9 +364,6 @@ const AUTHOR_TRIBUTE_BIOS: Record<string, Record<ContentLang, DualLabel>> = {
                 </div>
               )}
               <div class="author-tribute__body">
-                <p class="author-tribute__role">
-                  <UiText label={roleLabel} />
-                </p>
                 <h2 class="author-tribute__name">
                   {authorNative}
                   {author.nameRoman && author.nameRoman !== authorNative && (
@@ -388,7 +380,7 @@ const AUTHOR_TRIBUTE_BIOS: Record<string, Record<ContentLang, DualLabel>> = {
                   <a href={`/${lang}/kirtan#${author.slug}`}>
                     <UiText label={t.home.authorKirtanLink} /> →
                   </a>
-                  <a href={`/${lang}/books`}>
+                  <a href={`/${lang}/books#${author.slug}`}>
                     <UiText label={t.home.authorBooksLink} /> →
                   </a>
                 </div>
@@ -405,7 +397,7 @@ const AUTHOR_TRIBUTE_BIOS: Record<string, Record<ContentLang, DualLabel>> = {
       <h2 id="home-toc-heading">
         <UiText label={t.home.tocHeading} />
       </h2>
-      <a class="section-link" href={`/${lang}/books`}>
+      <a class="section-link" href={`/${lang}/books#dr-kartar-singh-ji`}>
         <UiText label={t.home.allBooks} /> →
       </a>
     </div>

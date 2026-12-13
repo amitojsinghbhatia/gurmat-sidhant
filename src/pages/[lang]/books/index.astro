@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import UiText from '../../../components/UiText.astro';
-import { getBooks } from '../../../lib/catalog';
+import { getAuthors, getBooks } from '../../../lib/catalog';
 import { getChapters } from '../../../lib/content';
 import {
   SUPPORTED_LANGS,
@@ -14,10 +14,44 @@ export function getStaticPaths() {
   return SUPPORTED_LANGS.map((lang) => ({ params: { lang } }));
 }
 
+function formatPdfSize(bytes?: number): string {
+  if (!bytes || !Number.isFinite(bytes) || bytes <= 0) return '';
+  if (bytes >= 1_000_000) {
+    return `${(bytes / 1_000_000).toFixed(1)} MB`;
+  }
+  return `${Math.round(bytes / 1_000)} KB`;
+}
+
 const lang = Astro.params.lang as ContentLang;
 const t = UI_CHROME[lang];
 const chapters = await getChapters(lang);
-const books = getBooks();
+const authors = getAuthors();
+const allBooks = getBooks();
+
+const groupedAuthors = authors.map((author) => {
+  const authorBooks = allBooks.filter((b) => b.authorId === author.id);
+  const gdmsPa = authorBooks.find((b) => b.slug === 'gurmat-de-moolik-sidhant') ?? null;
+  const gdmsHi = authorBooks.find((b) => b.slug === 'gurmat-de-moolik-sidhant-hindi') ?? null;
+  const hasFeaturedGdms = Boolean(gdmsPa || gdmsHi);
+  const otherBooks = hasFeaturedGdms
+    ? authorBooks.filter(
+        (b) => b.slug !== 'gurmat-de-moolik-sidhant' && b.slug !== 'gurmat-de-moolik-sidhant-hindi',
+      )
+    : authorBooks;
+  const featuredCoverBook = lang === 'hi' ? (gdmsHi ?? gdmsPa) : (gdmsPa ?? gdmsHi);
+
+  return {
+    author,
+    hasFeaturedGdms,
+    gdmsPa,
+    gdmsHi,
+    featuredCoverBook,
+    otherBooks,
+  };
+});
+
+const gdmsTitleNative = lang === 'hi' ? 'गुरमत के मौलिक सिद्धांत' : 'ਗੁਰਮਤਿ ਦੇ ਮੂਲਿਕ ਸਿਧਾਂਤ';
+const gdmsTitleRoman = 'Gurmat De Moolik Sidhant';
 ---
 
 <BaseLayout lang={lang} title={t.books.title.native} activeNav="books" pagefindIndex={false}>
@@ -26,85 +60,200 @@ const books = getBooks();
     <p class="page-subtitle"><UiText label={t.books.subtitle} /></p>
   </header>
 
-  <section class="home-section" aria-labelledby="books-chapters-heading">
-    <h2 id="books-chapters-heading">
-      <UiText label={t.books.chaptersHeading} />
-    </h2>
+  {
+    groupedAuthors.map(({ author, hasFeaturedGdms, gdmsPa, gdmsHi, featuredCoverBook, otherBooks }) => {
+      const authorNative = lang === 'hi' ? author.nameHi : author.namePa;
+      const datesText = author.brief ? author.brief.replace(/(\d{4})-(\d{4})/, '$1–$2') : '';
+      const paSize = formatPdfSize(gdmsPa?.pdfSizeBytes);
+      const hiSize = formatPdfSize(gdmsHi?.pdfSizeBytes);
 
-    <ol class="toc" data-testid="chapter-toc">
-      {
-        chapters.map((ch) => {
-          const numeral =
-            ch.chapterNumber !== null ? toIndicNumerals(ch.chapterNumber, lang) : '—';
-          return (
-            <li class="toc__item">
-              <a class="toc__link" href={`/${lang}/books/${ch.slug}`}>
-                <span class="toc__num" aria-hidden="true">{numeral}</span>
-                <span class="toc__title">{ch.title}</span>
-                <span class="toc__meta">
-                  ~{ch.readingMinutes}{' '}
-                  <UiText label={t.books.minRead} />
-                </span>
-              </a>
-            </li>
-          );
-        })
-      }
-    </ol>
-  </section>
-
-  <section class="home-section" aria-labelledby="books-pdf-heading">
-    <h2 id="books-pdf-heading">
-      <UiText label={t.books.pdfHeading} />
-    </h2>
-    <div class="card-grid">
-      {
-        books.map((book) => (
-          <article class="card book-card">
-            {book.coverUrl && (
-              <div class="book-cover">
-                <img
-                  class="book-cover__img"
-                  src={book.coverUrl}
-                  alt={book.title}
-                  width="240"
-                  height="320"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
+      return (
+        <section
+          id={author.slug}
+          class="books-author"
+          data-testid="books-author"
+          data-author-slug={author.slug}
+          aria-labelledby={`books-author-${author.slug}`}
+        >
+          <div class="kirtan-author__header">
+            {author.imageUrl && (
+              <img
+                class="kirtan-author__avatar"
+                src={author.imageUrl}
+                alt={authorNative}
+                width="64"
+                height="64"
+                loading="lazy"
+                decoding="async"
+              />
             )}
-            <h3 class="book-card__title">{book.title}</h3>
-            <p class="book-card__meta">
-              {book.author}
-              {book.languageLabel && ` · ${book.languageLabel}`}
-            </p>
-            <div class="book-card__actions">
-              {book.pdfUrl ? (
-                <a
-                  class="btn btn-sm"
-                  href={book.pdfUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-download-item-id={book.id}
-                  data-download-item-type="book"
-                >
-                  <UiText label={t.books.openPdf} />
-                </a>
-              ) : (
-                <span class="badge">
-                  <UiText label={t.books.pdfComingSoon} />
-                </span>
-              )}
-              {book.hasWebEdition && (
-                <a class="btn btn-sm btn-ghost" href={`/${lang}/books/intro`}>
-                  <UiText label={t.home.readCta} /> →
-                </a>
-              )}
+            <div class="kirtan-author__info">
+              <h2 id={`books-author-${author.slug}`} class="kirtan-author__name">
+                {authorNative}
+                {author.nameRoman && author.nameRoman !== authorNative && (
+                  <span class="roman-sub" lang="en">{author.nameRoman}</span>
+                )}
+              </h2>
+              {datesText && <p class="kirtan-author__bio" lang="en">{datesText}</p>}
             </div>
-          </article>
-        ))
-      }
-    </div>
-  </section>
+          </div>
+
+          {hasFeaturedGdms && (
+            <article class="book-featured" data-testid="books-featured-gdms">
+              <div class="book-featured__top">
+                {featuredCoverBook?.coverUrl && (
+                  <div class="book-cover book-featured__cover">
+                    <img
+                      class="book-cover__img"
+                      src={featuredCoverBook.coverUrl}
+                      alt={gdmsTitleNative}
+                      width="240"
+                      height="320"
+                      loading="eager"
+                      decoding="async"
+                    />
+                  </div>
+                )}
+
+                <div class="book-featured__body">
+                  <h3 class="book-featured__title">
+                    {gdmsTitleNative}
+                    <span class="roman-sub" lang="en">{gdmsTitleRoman}</span>
+                  </h3>
+                  <p class="book-featured__blurb">
+                    <UiText label={t.books.gdmsBookBlurb} />
+                  </p>
+
+                  <div class="book-featured__actions">
+                    <a
+                      class="btn btn-primary"
+                      href={`/${lang}/books/intro`}
+                      data-testid="gdms-read-online-btn"
+                    >
+                      <UiText label={t.books.readOnlineCta} /> →
+                    </a>
+
+                    <div class="book-featured__pdfs">
+                      {gdmsPa?.pdfUrl && (
+                        <a
+                          class="btn btn-sm"
+                          href={gdmsPa.pdfUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          data-download-item-id={gdmsPa.id}
+                          data-download-item-type="book"
+                          data-testid="gdms-pdf-pa"
+                        >
+                          ↓ <UiText label={t.books.punjabiPdf} />
+                          {paSize && ` · ${paSize}`}
+                        </a>
+                      )}
+                      {gdmsHi?.pdfUrl && (
+                        <a
+                          class="btn btn-sm"
+                          href={gdmsHi.pdfUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          data-download-item-id={gdmsHi.id}
+                          data-download-item-type="book"
+                          data-testid="gdms-pdf-hi"
+                        >
+                          ↓ <UiText label={t.books.hindiPdf} />
+                          {hiSize && ` · ${hiSize}`}
+                        </a>
+                      )}
+                      {!gdmsPa?.pdfUrl && !gdmsHi?.pdfUrl && (
+                        <span class="badge">
+                          <UiText label={t.books.pdfComingSoon} />
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="book-featured__toc">
+                <h4 class="book-featured__toc-heading">
+                  <UiText label={t.books.onlineChaptersSubheading} />
+                </h4>
+                <ol class="toc toc--compact" data-testid="chapter-toc">
+                  {chapters.map((ch) => {
+                    const numeral =
+                      ch.chapterNumber !== null ? toIndicNumerals(ch.chapterNumber, lang) : '—';
+                    return (
+                      <li class="toc__item">
+                        <a class="toc__link" href={`/${lang}/books/${ch.slug}`}>
+                          <span class="toc__num" aria-hidden="true">{numeral}</span>
+                          <span class="toc__title">{ch.title}</span>
+                          <span class="toc__meta">
+                            ~{ch.readingMinutes}{' '}
+                            <UiText label={t.books.minRead} />
+                          </span>
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+            </article>
+          )}
+
+          {hasFeaturedGdms && otherBooks.length > 0 && (
+            <h3 class="books-subhead">
+              <UiText label={t.books.moreBooksByAuthor} />
+            </h3>
+          )}
+
+          {otherBooks.length > 0 && (
+            <div class="card-grid books-grid">
+              {otherBooks.map((book) => {
+                const sizeLabel = formatPdfSize(book.pdfSizeBytes);
+                return (
+                  <article class="card book-card" data-testid="book-card" data-book-slug={book.slug}>
+                    {book.coverUrl && (
+                      <div class="book-cover">
+                        <img
+                          class="book-cover__img"
+                          src={book.coverUrl}
+                          alt={book.title}
+                          width="240"
+                          height="320"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </div>
+                    )}
+                    <h3 class="book-card__title">{book.title}</h3>
+                    <p class="book-card__meta">
+                      {book.languageLabel}
+                      {book.languageLabel && sizeLabel && ' · '}
+                      {sizeLabel}
+                    </p>
+                    <div class="book-card__actions">
+                      {book.pdfUrl ? (
+                        <a
+                          class="btn btn-sm"
+                          href={book.pdfUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          data-download-item-id={book.id}
+                          data-download-item-type="book"
+                        >
+                          ↓ <UiText label={t.books.openPdf} />
+                        </a>
+                      ) : (
+                        <span class="badge">
+                          <UiText label={t.books.pdfComingSoon} />
+                        </span>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      );
+    })
+  }
 </BaseLayout>
