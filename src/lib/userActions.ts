@@ -19,6 +19,26 @@ import type {
 
 export type { AuthUser, BookmarkItem, HistoryItem, PlaylistItem, PlaylistTrackRef };
 
+export type RecordingHistoryItem = HistoryItem & {
+  listened?: boolean;
+  lastListenedAt?: number;
+  listenCount?: number;
+  annotation?: string;
+};
+
+export interface MarkListenedInput {
+  id: string;
+  title: string;
+  url?: string;
+  audioUrl?: string;
+  durationSec?: number;
+  lang?: 'pa' | 'hi';
+}
+
+export interface SaveAnnotationInput extends MarkListenedInput {
+  annotation: string;
+}
+
 export const AUTH_HINT_KEY = 'gs_auth_hint';
 export const BOOKMARKS_STORAGE_KEY = 'gs_bookmarks_v1';
 export const HISTORY_STORAGE_KEY = 'gs_history_v1';
@@ -31,6 +51,11 @@ function toSafeDocId(raw: string): string {
     .replace(/\//g, '__')
     .replace(/[^a-zA-Z0-9._:-]/g, '_')
     .slice(0, 160);
+}
+
+function toRecordingHistoryId(raw: string): string {
+  const trimmed = raw.trim();
+  return toSafeDocId(trimmed.startsWith('recording:') ? trimmed : `recording:${trimmed}`);
 }
 
 export function hasAuthHint(): boolean {
@@ -87,6 +112,50 @@ function emitLocalChange(section: 'bookmarks' | 'history' | 'playlists' | 'all')
 
 async function loadAuthSdk() {
   return import('./auth');
+}
+
+type AuthWave9Module = Awaited<ReturnType<typeof loadAuthSdk>> & {
+  waitForAuthReady?: () => Promise<AuthUser | null>;
+  markRecordingListened?: (input: MarkListenedInput) => Promise<RecordingHistoryItem>;
+  clearRecordingListened?: (id: string) => Promise<RecordingHistoryItem | null>;
+  saveRecordingAnnotation?: (input: SaveAnnotationInput) => Promise<RecordingHistoryItem>;
+};
+
+/**
+ * Checks whether the current visitor is signed in.
+ * Strict zero-Firebase invariant: returns `false` synchronously/immediately with
+ * ZERO Firebase SDK imports whenever `gs_auth_hint` is absent.
+ */
+export async function isUserSignedIn(): Promise<boolean> {
+  if (!hasAuthHint()) return false;
+  const auth = (await loadAuthSdk()) as AuthWave9Module;
+  if (!auth.isFirebaseConfigured()) {
+    return true;
+  }
+  if (typeof auth.waitForAuthReady === 'function') {
+    const user = await auth.waitForAuthReady();
+    return Boolean(user);
+  }
+  const current = auth.getCurrentUser();
+  if (current) return true;
+  return new Promise<boolean>((resolve) => {
+    let settled = false;
+    const timer = window.setTimeout(() => {
+      if (!settled) {
+        settled = true;
+        unsub();
+        resolve(false);
+      }
+    }, 4000);
+    const unsub = auth.onAuthChange((user) => {
+      if (!settled) {
+        settled = true;
+        window.clearTimeout(timer);
+        unsub();
+        resolve(Boolean(user));
+      }
+    });
+  });
 }
 
 // -----------------------------
@@ -214,11 +283,170 @@ export async function saveHistoryProgress(
   }
 
   const now = Date.now();
-  const item: HistoryItem = { ...clean, updatedAt: now };
-  const existing = readLocalArray<HistoryItem>(HISTORY_STORAGE_KEY);
-  const next = [item, ...existing.filter((h) => toSafeDocId(h.id) !== safeId)].slice(0, 100);
+  const existing = readLocalArray<RecordingHistoryItem>(HISTORY_STORAGE_KEY);
+  const prev = existing.find((h) => toSafeDocId(h.id) === safeId);
+  const item: RecordingHistoryItem = {
+    ...clean,
+    ...(prev?.listened !== undefined ? { listened: prev.listened } : {}),
+    ...(typeof prev?.lastListenedAt === 'number' ? { lastListenedAt: prev.lastListenedAt } : {}),
+    ...(typeof prev?.listenCount === 'number' ? { listenCount: prev.listenCount } : {}),
+    ...(prev?.annotation ? { annotation: prev.annotation } : {}),
+    updatedAt: now,
+  };
+  const next = [item, ...existing.filter((h) => toSafeDocId(h.id) !== safeId)].slice(0, 500);
   writeLocalArray(HISTORY_STORAGE_KEY, next);
   if (options?.immediate) emitLocalChange('history');
+}
+
+/**
+ * Fetches all recording listening/annotation states in one query, keyed by clean track ID
+ * (without the `recording:` prefix).
+ */
+export async function getRecordingUserStates(): Promise<Map<string, RecordingHistoryItem>> {
+  const history = (await listHistory(500)) as RecordingHistoryItem[];
+  const map = new Map<string, RecordingHistoryItem>();
+  for (const item of history) {
+    if (!item || !item.id) continue;
+    if (item.itemType !== 'recording' && !item.id.startsWith('recording:')) continue;
+    const cleanId = item.id.replace(/^recording:/, '');
+    const existing = map.get(cleanId);
+    if (!existing || (item.updatedAt || 0) >= (existing.updatedAt || 0)) {
+      map.set(cleanId, item);
+    }
+  }
+  return map;
+}
+
+export async function markTrackListened(input: MarkListenedInput): Promise<RecordingHistoryItem> {
+  const histId = toRecordingHistoryId(input.id);
+  const cleanTrackId = toSafeDocId(input.id.replace(/^recording:/, ''));
+
+  if (hasAuthHint()) {
+    const auth = (await loadAuthSdk()) as AuthWave9Module;
+    if (typeof auth.markRecordingListened === 'function') {
+      return auth.markRecordingListened({ ...input, id: histId });
+    }
+  }
+
+  const now = Date.now();
+  const existing = readLocalArray<RecordingHistoryItem>(HISTORY_STORAGE_KEY);
+  const prev = existing.find(
+    (h) => toSafeDocId(h.id) === histId || toSafeDocId(h.id) === cleanTrackId,
+  );
+  const item: RecordingHistoryItem = {
+    ...(prev ?? {}),
+    id: histId,
+    itemType: 'recording',
+    title: input.title || prev?.title || 'Kirtan Recording',
+    positionSec: prev?.positionSec ?? 0,
+    ...(typeof input.durationSec === 'number' && Number.isFinite(input.durationSec)
+      ? { durationSec: Math.max(0, Math.min(86400, Math.floor(input.durationSec))) }
+      : typeof prev?.durationSec === 'number'
+        ? { durationSec: prev.durationSec }
+        : {}),
+    ...(input.url ? { url: input.url } : prev?.url ? { url: prev.url } : {}),
+    ...(input.audioUrl ? { audioUrl: input.audioUrl } : prev?.audioUrl ? { audioUrl: prev.audioUrl } : {}),
+    ...(input.lang ? { lang: input.lang } : prev?.lang ? { lang: prev.lang } : {}),
+    ...(prev?.annotation ? { annotation: prev.annotation } : {}),
+    listened: true,
+    lastListenedAt: now,
+    listenCount: (prev?.listenCount ?? 0) + 1,
+    updatedAt: now,
+  };
+  const next = [
+    item,
+    ...existing.filter((h) => toSafeDocId(h.id) !== histId && toSafeDocId(h.id) !== cleanTrackId),
+  ].slice(0, 500);
+  writeLocalArray(HISTORY_STORAGE_KEY, next);
+  emitLocalChange('history');
+  return item;
+}
+
+export async function unmarkTrackListened(trackId: string): Promise<RecordingHistoryItem | null> {
+  const histId = toRecordingHistoryId(trackId);
+  const cleanTrackId = toSafeDocId(trackId.replace(/^recording:/, ''));
+
+  if (hasAuthHint()) {
+    const auth = (await loadAuthSdk()) as AuthWave9Module;
+    if (typeof auth.clearRecordingListened === 'function') {
+      return auth.clearRecordingListened(histId);
+    }
+  }
+
+  const existing = readLocalArray<RecordingHistoryItem>(HISTORY_STORAGE_KEY);
+  const prev = existing.find(
+    (h) => toSafeDocId(h.id) === histId || toSafeDocId(h.id) === cleanTrackId,
+  );
+  if (!prev) return null;
+
+  const updated: RecordingHistoryItem = {
+    ...prev,
+    id: histId,
+    listened: false,
+    updatedAt: Date.now(),
+  };
+  delete updated.lastListenedAt;
+
+  const next = [
+    updated,
+    ...existing.filter((h) => toSafeDocId(h.id) !== histId && toSafeDocId(h.id) !== cleanTrackId),
+  ].slice(0, 500);
+  writeLocalArray(HISTORY_STORAGE_KEY, next);
+  emitLocalChange('history');
+  return updated;
+}
+
+export async function saveTrackAnnotation(
+  input: SaveAnnotationInput,
+): Promise<RecordingHistoryItem> {
+  const histId = toRecordingHistoryId(input.id);
+  const cleanTrackId = toSafeDocId(input.id.replace(/^recording:/, ''));
+  const trimmedNote = input.annotation.trim().slice(0, 2000);
+
+  if (hasAuthHint()) {
+    const auth = (await loadAuthSdk()) as AuthWave9Module;
+    if (typeof auth.saveRecordingAnnotation === 'function') {
+      return auth.saveRecordingAnnotation({ ...input, id: histId, annotation: trimmedNote });
+    }
+  }
+
+  const now = Date.now();
+  const existing = readLocalArray<RecordingHistoryItem>(HISTORY_STORAGE_KEY);
+  const prev = existing.find(
+    (h) => toSafeDocId(h.id) === histId || toSafeDocId(h.id) === cleanTrackId,
+  );
+  const item: RecordingHistoryItem = {
+    ...(prev ?? {}),
+    id: histId,
+    itemType: 'recording',
+    title: input.title || prev?.title || 'Kirtan Recording',
+    positionSec: prev?.positionSec ?? 0,
+    ...(typeof input.durationSec === 'number' && Number.isFinite(input.durationSec)
+      ? { durationSec: Math.max(0, Math.min(86400, Math.floor(input.durationSec))) }
+      : typeof prev?.durationSec === 'number'
+        ? { durationSec: prev.durationSec }
+        : {}),
+    ...(input.url ? { url: input.url } : prev?.url ? { url: prev.url } : {}),
+    ...(input.audioUrl ? { audioUrl: input.audioUrl } : prev?.audioUrl ? { audioUrl: prev.audioUrl } : {}),
+    ...(input.lang ? { lang: input.lang } : prev?.lang ? { lang: prev.lang } : {}),
+    ...(prev?.listened !== undefined ? { listened: prev.listened } : {}),
+    ...(typeof prev?.lastListenedAt === 'number' ? { lastListenedAt: prev.lastListenedAt } : {}),
+    ...(typeof prev?.listenCount === 'number' ? { listenCount: prev.listenCount } : {}),
+    updatedAt: now,
+  };
+  if (trimmedNote) {
+    item.annotation = trimmedNote;
+  } else {
+    delete item.annotation;
+  }
+
+  const next = [
+    item,
+    ...existing.filter((h) => toSafeDocId(h.id) !== histId && toSafeDocId(h.id) !== cleanTrackId),
+  ].slice(0, 500);
+  writeLocalArray(HISTORY_STORAGE_KEY, next);
+  emitLocalChange('history');
+  return item;
 }
 
 // -----------------------------

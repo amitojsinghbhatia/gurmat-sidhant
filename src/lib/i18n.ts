@@ -157,6 +157,7 @@ export interface UiChrome {
     noMatches: DualLabel;
     playAll: DualLabel;
     play: DualLabel;
+    playNow: DualLabel;
     audioComingSoon: DualLabel;
     moreActions: DualLabel;
     addToQueue: DualLabel;
@@ -165,13 +166,34 @@ export interface UiChrome {
     addedToPlaylist: DualLabel;
     createPlaylistFirst: DualLabel;
     downloadAudio: DualLabel;
+    downloadShort: DualLabel;
+    downloading: DualLabel;
     openTrackPage: DualLabel;
+    openTrackPageShort: DualLabel;
     watchOnYoutube: DualLabel;
     videoWithTranscription: DualLabel;
     playVideo: DualLabel;
     videoCaption: DualLabel;
     backToKirtan: DualLabel;
     backToCategory: DualLabel;
+    colTitle: DualLabel;
+    colLastListened: DualLabel;
+    colAnnotations: DualLabel;
+    colRuntime: DualLabel;
+    expandTrack: DualLabel;
+    collapseTrack: DualLabel;
+    markListened: DualLabel;
+    markedListened: DualLabel;
+    notListenedYet: DualLabel;
+    unmarkListened: DualLabel;
+    addAnnotation: DualLabel;
+    editAnnotation: DualLabel;
+    saveNote: DualLabel;
+    cancel: DualLabel;
+    annotationPlaceholder: DualLabel;
+    today: DualLabel;
+    oneDayAgo: DualLabel;
+    daysAgo: DualLabel;
   };
   bookmark: {
     save: DualLabel;
@@ -227,6 +249,9 @@ export interface UiChrome {
     closeQueue: DualLabel;
     queueEmpty: DualLabel;
     removeFromQueue: DualLabel;
+    markedListenedToast: DualLabel;
+    markListenedBtn: DualLabel;
+    notNowBtn: DualLabel;
   };
   footer: {
     note: DualLabel;
@@ -374,6 +399,7 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       noMatches: { en: 'No matching recordings found.', native: 'ਕੋਈ ਮਿਲਦਾ ਸ਼ਬਦ ਨਹੀਂ ਮਿਲਿਆ।' },
       playAll: { en: 'Play all', native: 'ਸਾਰੇ ਚਲਾਓ' },
       play: { en: 'Play', native: 'ਚਲਾਓ' },
+      playNow: { en: 'Play Now', native: 'ਹੁਣੇ ਚਲਾਓ' },
       audioComingSoon: { en: 'Audio coming soon', native: 'ਆਡੀਓ ਜਲਦੀ ਉਪਲਬਧ' },
       moreActions: { en: 'More actions', native: 'ਹੋਰ ਵਿਕਲਪ' },
       addToQueue: { en: 'Add to queue', native: 'ਕਤਾਰ ਵਿੱਚ ਜੋੜੋ' },
@@ -385,7 +411,10 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
         native: 'ਪਹਿਲਾਂ ਖਾਤਾ ਪੰਨੇ ਤੇ ਪਲੇਲਿਸਟ ਬਣਾਓ।',
       },
       downloadAudio: { en: 'Download MP3', native: 'ਡਾਊਨਲੋਡ' },
+      downloadShort: { en: 'Download', native: 'ਡਾਊਨਲੋਡ' },
+      downloading: { en: 'Downloading…', native: 'ਡਾਊਨਲੋਡ ਹੋ ਰਿਹਾ ਹੈ…' },
       openTrackPage: { en: 'Track details & share link', native: 'ਸ਼ਬਦ ਪੰਨਾ ਖੋਲ੍ਹੋ' },
+      openTrackPageShort: { en: 'Open Track Page', native: 'ਸ਼ਬਦ ਪੰਨਾ ਖੋਲ੍ਹੋ' },
       watchOnYoutube: { en: 'Watch on YouTube', native: 'YouTube ਤੇ ਵੇਖੋ' },
       videoWithTranscription: { en: 'Video with Transcription', native: 'ਵੀਡੀਓ (ਗੁਰਬਾਣੀ ਲਿਪੀ ਸਮੇਤ)' },
       playVideo: { en: 'Play transcription video', native: 'ਵੀਡੀਓ ਚਲਾਓ' },
@@ -395,6 +424,27 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       },
       backToKirtan: { en: 'All Kirtan', native: 'ਸਾਰਾ ਕੀਰਤਨ' },
       backToCategory: { en: 'Back to collection', native: 'ਸੰਗ੍ਰਹਿ ਤੇ ਵਾਪਸ' },
+      colTitle: { en: 'Title', native: 'ਸ਼ਬਦ / ਵਿਸ਼ਾ' },
+      colLastListened: { en: 'Last listened', native: 'ਆਖ਼ਰੀ ਵਾਰ ਸੁਣਿਆ' },
+      colAnnotations: { en: 'My annotations', native: 'ਮੇਰੇ ਨੋਟ' },
+      colRuntime: { en: 'Runtime', native: 'ਸਮਾਂ' },
+      expandTrack: { en: 'Expand track details', native: 'ਸ਼ਬਦ ਵੇਰਵਾ ਖੋਲ੍ਹੋ' },
+      collapseTrack: { en: 'Collapse track details', native: 'ਸ਼ਬਦ ਵੇਰਵਾ ਬੰਦ ਕਰੋ' },
+      markListened: { en: 'Mark Listened', native: 'ਸੁਣਿਆ ਵਜੋਂ ਦਰਜ ਕਰੋ' },
+      markedListened: { en: 'Listened', native: 'ਸੁਣਿਆ ਗਿਆ' },
+      notListenedYet: { en: 'Not listened yet', native: 'ਅਜੇ ਨਹੀਂ ਸੁਣਿਆ' },
+      unmarkListened: { en: 'Unmark', native: 'ਹਟਾਓ' },
+      addAnnotation: { en: 'Add Annotation', native: 'ਨੋਟ ਜੋੜੋ' },
+      editAnnotation: { en: 'Edit Annotation', native: 'ਨੋਟ ਸੋਧੋ' },
+      saveNote: { en: 'Save Note', native: 'ਨੋਟ ਸੇਵ ਕਰੋ' },
+      cancel: { en: 'Cancel', native: 'ਰੱਦ ਕਰੋ' },
+      annotationPlaceholder: {
+        en: 'Write a personal reflection or note…',
+        native: 'ਆਪਣਾ ਨਿੱਜੀ ਵਿਚਾਰ ਜਾਂ ਨੋਟ ਲਿਖੋ…',
+      },
+      today: { en: 'Today', native: 'ਅੱਜ' },
+      oneDayAgo: { en: '1 day ago', native: '1 ਦਿਨ ਪਹਿਲਾਂ' },
+      daysAgo: { en: '{n} days ago', native: '{n} ਦਿਨ ਪਹਿਲਾਂ' },
     },
     bookmark: {
       save: { en: 'Bookmark', native: 'ਬੁੱਕਮਾਰਕ' },
@@ -468,6 +518,9 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       closeQueue: { en: 'Close queue', native: 'ਕਤਾਰ ਬੰਦ ਕਰੋ' },
       queueEmpty: { en: 'Queue is empty', native: 'ਕਤਾਰ ਖਾਲੀ ਹੈ' },
       removeFromQueue: { en: 'Remove from queue', native: 'ਕਤਾਰ ਵਿੱਚੋਂ ਹਟਾਓ' },
+      markedListenedToast: { en: 'Marked as listened', native: 'ਸੁਣਿਆ ਵਜੋਂ ਦਰਜ ਕੀਤਾ ਗਿਆ' },
+      markListenedBtn: { en: 'Mark Listened', native: 'ਸੁਣਿਆ ਦਰਜ ਕਰੋ' },
+      notNowBtn: { en: 'Not now', native: 'ਹੁਣੇ ਨਹੀਂ' },
     },
     footer: {
       note: {
@@ -616,6 +669,7 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       noMatches: { en: 'No matching recordings found.', native: 'कोई मिलता शबद नहीं मिला।' },
       playAll: { en: 'Play all', native: 'सभी चलाएँ' },
       play: { en: 'Play', native: 'चलाएँ' },
+      playNow: { en: 'Play Now', native: 'अभी चलाएँ' },
       audioComingSoon: { en: 'Audio coming soon', native: 'ऑडियो शीघ्र उपलब्ध' },
       moreActions: { en: 'More actions', native: 'अन्य विकल्प' },
       addToQueue: { en: 'Add to queue', native: 'क़तार में जोड़ें' },
@@ -627,7 +681,10 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
         native: 'पहले खाता पृष्ठ पर एक प्लेलिस्ट बनाएँ।',
       },
       downloadAudio: { en: 'Download MP3', native: 'डाउनलोड' },
+      downloadShort: { en: 'Download', native: 'डाउनलोड' },
+      downloading: { en: 'Downloading…', native: 'डाउनलोड हो रहा है…' },
       openTrackPage: { en: 'Track details & share link', native: 'शबद पृष्ठ खोलें' },
+      openTrackPageShort: { en: 'Open Track Page', native: 'शबद पृष्ठ खोलें' },
       watchOnYoutube: { en: 'Watch on YouTube', native: 'YouTube पर देखें' },
       videoWithTranscription: { en: 'Video with Transcription', native: 'वीडियो (गुरबाणी लिपि सहित)' },
       playVideo: { en: 'Play transcription video', native: 'वीडियो चलाएँ' },
@@ -637,6 +694,27 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       },
       backToKirtan: { en: 'All Kirtan', native: 'संपूर्ण कीर्तन' },
       backToCategory: { en: 'Back to collection', native: 'संग्रह पर वापस' },
+      colTitle: { en: 'Title', native: 'शबद / विषय' },
+      colLastListened: { en: 'Last listened', native: 'अंतिम बार सुना' },
+      colAnnotations: { en: 'My annotations', native: 'मेरे नोट्स' },
+      colRuntime: { en: 'Runtime', native: 'अवधि' },
+      expandTrack: { en: 'Expand track details', native: 'शबद विवरण खोलें' },
+      collapseTrack: { en: 'Collapse track details', native: 'शबद विवरण बंद करें' },
+      markListened: { en: 'Mark Listened', native: 'सुना हुआ चिह्नित करें' },
+      markedListened: { en: 'Listened', native: 'सुना गया' },
+      notListenedYet: { en: 'Not listened yet', native: 'अभी नहीं सुना' },
+      unmarkListened: { en: 'Unmark', native: 'हटाएँ' },
+      addAnnotation: { en: 'Add Annotation', native: 'नोट जोड़ें' },
+      editAnnotation: { en: 'Edit Annotation', native: 'नोट संपादित करें' },
+      saveNote: { en: 'Save Note', native: 'नोट सहेजें' },
+      cancel: { en: 'Cancel', native: 'रद्द करें' },
+      annotationPlaceholder: {
+        en: 'Write a personal reflection or note…',
+        native: 'अपना व्यक्तिगत विचार या नोट लिखें…',
+      },
+      today: { en: 'Today', native: 'आज' },
+      oneDayAgo: { en: '1 day ago', native: '1 दिन पहले' },
+      daysAgo: { en: '{n} days ago', native: '{n} दिन पहले' },
     },
     bookmark: {
       save: { en: 'Bookmark', native: 'बुकमार्क' },
@@ -710,6 +788,9 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       closeQueue: { en: 'Close queue', native: 'क़तार बंद करें' },
       queueEmpty: { en: 'Queue is empty', native: 'क़तार खाली है' },
       removeFromQueue: { en: 'Remove from queue', native: 'क़तार से हटाएँ' },
+      markedListenedToast: { en: 'Marked as listened', native: 'सुना हुआ चिह्नित किया गया' },
+      markListenedBtn: { en: 'Mark Listened', native: 'सुना चिह्नित करें' },
+      notNowBtn: { en: 'Not now', native: 'अभी नहीं' },
     },
     footer: {
       note: {

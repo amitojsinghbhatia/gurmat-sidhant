@@ -16,7 +16,9 @@
 
 import {
   addTrackToUserPlaylist,
+  isUserSignedIn,
   listPlaylists,
+  markTrackListened,
   saveHistoryProgress,
 } from './userActions';
 
@@ -121,6 +123,16 @@ export class PersistentPlayerController {
   private lastReportedPlayId: string | null = null;
   private keyboardBound = false;
 
+  // Wave 9: Anti-skip unique played-seconds tracker
+  private playedSeconds = new Set<number>();
+  private coverageTrackId: string | null = null;
+  private lastObservedTime: number | null = null;
+  private lastObservedWallMs: number | null = null;
+  private mediaSeeking = false;
+  private coverageFinished = false;
+  private pendingPromptTrack: { track: PlayerTrack; durationSec?: number } | null = null;
+  private toastTimerId: number | null = null;
+
   constructor() {
     const saved = this.loadStateV2();
     if (saved && PLAYBACK_RATES.includes(saved.playbackRate as (typeof PLAYBACK_RATES)[number])) {
@@ -179,6 +191,155 @@ export class PersistentPlayerController {
     return this.queue[this.currentIndex] ?? null;
   }
 
+  private resetCoverage(trackId: string | null, startSec = 0): void {
+    this.playedSeconds.clear();
+    this.coverageTrackId = trackId;
+    this.lastObservedTime = Number.isFinite(startSec) ? Math.max(0, startSec) : 0;
+    this.lastObservedWallMs = performance.now();
+    this.mediaSeeking = false;
+    this.coverageFinished = false;
+  }
+
+  private recordContinuousCoverage(audio: HTMLAudioElement, allowEnded = false): void {
+    const track = this.getCurrentTrack();
+    if (!track) return;
+    if (this.coverageTrackId !== track.id) {
+      this.resetCoverage(track.id, audio.currentTime || 0);
+      return;
+    }
+
+    const now = performance.now();
+    const current = Number.isFinite(audio.currentTime) ? Math.max(0, audio.currentTime) : 0;
+
+    if ((!allowEnded && audio.paused) || this.isSeeking || this.mediaSeeking) {
+      this.lastObservedTime = current;
+      this.lastObservedWallMs = now;
+      return;
+    }
+
+    if (this.lastObservedTime === null || this.lastObservedWallMs === null) {
+      this.lastObservedTime = current;
+      this.lastObservedWallMs = now;
+      return;
+    }
+
+    const deltaMedia = current - this.lastObservedTime;
+    const deltaWall = Math.max(0, (now - this.lastObservedWallMs) / 1000);
+    const maxContinuousDelta = Math.max(2.5, deltaWall * this.playbackRate + 1.5);
+
+    if (deltaMedia > 0 && deltaMedia <= maxContinuousDelta) {
+      const startBucket = Math.max(0, Math.floor(this.lastObservedTime));
+      const endBucket = Math.max(startBucket, Math.floor(current));
+      for (let sec = startBucket; sec <= endBucket; sec += 1) {
+        this.playedSeconds.add(sec);
+      }
+    }
+
+    this.lastObservedTime = current;
+    this.lastObservedWallMs = now;
+  }
+
+  /**
+   * Returns the unique fraction [0, 1] of the current track actually played continuously
+   * (excluding skipped/seeked ranges).
+   */
+  public getPlayedRatio(): number {
+    const audio = this.getAudio();
+    const track = this.getCurrentTrack();
+    const duration =
+      audio && Number.isFinite(audio.duration) && audio.duration > 0
+        ? audio.duration
+        : track?.durationSec && track.durationSec > 0
+          ? track.durationSec
+          : 0;
+    if (duration <= 0) return 0;
+
+    const totalBuckets = Math.max(1, Math.floor(duration));
+    let covered = 0;
+    for (const sec of this.playedSeconds) {
+      if (sec >= 0 && sec < totalBuckets) {
+        covered += 1;
+      }
+    }
+    return Math.min(1, covered / totalBuckets);
+  }
+
+  private hideListenedPrompt(): void {
+    this.pendingPromptTrack = null;
+    const promptEl = this.getEl<HTMLElement>('[data-testid="player-mark-listened-prompt"]');
+    if (promptEl) promptEl.hidden = true;
+  }
+
+  private showListenedToast(): void {
+    const toastEl = this.getEl<HTMLElement>('[data-testid="player-listened-toast"]');
+    if (!toastEl) return;
+    if (this.toastTimerId !== null) {
+      window.clearTimeout(this.toastTimerId);
+      this.toastTimerId = null;
+    }
+    toastEl.hidden = false;
+    this.toastTimerId = window.setTimeout(() => {
+      toastEl.hidden = true;
+      this.toastTimerId = null;
+    }, 4000);
+  }
+
+  private showFinishPrompt(track: PlayerTrack, ratio: number, durationSec?: number): void {
+    const promptEl = this.getEl<HTMLElement>('[data-testid="player-mark-listened-prompt"]');
+    const textEl = promptEl?.querySelector<HTMLElement>('[data-player-prompt-text]');
+    if (!promptEl || !textEl) return;
+
+    this.pendingPromptTrack = { track, durationSec };
+    const pct = Math.max(0, Math.min(100, Math.round(ratio * 100)));
+    const lang = getPageLang();
+    const title = getLocalizedTrackTitle(track);
+
+    const enText = `Finished "${title}" (${pct}% played). Mark as listened?`;
+    const nativeText =
+      lang === 'hi'
+        ? `"${title}" पूर्ण हुआ (${pct}% सुना)। सुना हुआ चिह्नित करें?`
+        : `"${title}" ਪੂਰਾ ਹੋਇਆ (${pct}% ਸੁਣਿਆ)। ਸੁਣਿਆ ਵਜੋਂ ਦਰਜ ਕਰੀਏ?`;
+
+    textEl.textContent = '';
+    const enSpan = document.createElement('span');
+    enSpan.setAttribute('data-ui-en', '');
+    enSpan.textContent = enText;
+    const nativeSpan = document.createElement('span');
+    nativeSpan.setAttribute('data-ui-native', '');
+    nativeSpan.textContent = nativeText;
+    textEl.appendChild(enSpan);
+    textEl.appendChild(nativeSpan);
+
+    promptEl.hidden = false;
+  }
+
+  private async handleTrackFinished(
+    track: PlayerTrack,
+    ratio: number,
+    durationSec?: number,
+  ): Promise<void> {
+    const signedIn = await isUserSignedIn();
+    if (!signedIn) return;
+
+    const lang = getPageLang();
+    const title = getLocalizedTrackTitle(track);
+
+    if (ratio >= 0.8) {
+      this.hideListenedPrompt();
+      await markTrackListened({
+        id: track.id,
+        title,
+        url: `/${lang}/kirtan/track/${track.id}`,
+        audioUrl: track.audioUrl,
+        durationSec,
+        lang,
+      });
+      this.showListenedToast();
+    } else {
+      this.showFinishPrompt(track, ratio, durationSec);
+    }
+  }
+
   private showPlayer(): void {
     this.visible = true;
     const aside = this.getEl<HTMLElement>('[data-testid="mini-player"]');
@@ -214,6 +375,36 @@ export class PersistentPlayerController {
     const seekInput = this.getEl<HTMLInputElement>('[data-testid="player-seek"]');
     const speedBtn = this.getEl<HTMLButtonElement>('[data-testid="player-speed-btn"]');
     const queueToggle = this.getEl<HTMLButtonElement>('[data-testid="player-queue-toggle"]');
+    const promptConfirm = this.getEl<HTMLButtonElement>('[data-testid="player-prompt-confirm"]');
+    const promptDismiss = this.getEl<HTMLButtonElement>('[data-testid="player-prompt-dismiss"]');
+
+    promptConfirm?.addEventListener('click', async () => {
+      const pending = this.pendingPromptTrack;
+      if (!pending) {
+        this.hideListenedPrompt();
+        return;
+      }
+      promptConfirm.disabled = true;
+      try {
+        const lang = getPageLang();
+        await markTrackListened({
+          id: pending.track.id,
+          title: getLocalizedTrackTitle(pending.track),
+          url: `/${lang}/kirtan/track/${pending.track.id}`,
+          audioUrl: pending.track.audioUrl,
+          durationSec: pending.durationSec,
+          lang,
+        });
+        this.hideListenedPrompt();
+        this.showListenedToast();
+      } finally {
+        promptConfirm.disabled = false;
+      }
+    });
+
+    promptDismiss?.addEventListener('click', () => {
+      this.hideListenedPrompt();
+    });
 
     playBtn?.addEventListener('click', () => {
       void this.togglePlay();
@@ -247,6 +438,8 @@ export class PersistentPlayerController {
       const val = Number(seekInput.value);
       if (Number.isFinite(val)) {
         audio.currentTime = val;
+        this.lastObservedTime = val;
+        this.lastObservedWallMs = performance.now();
         this.saveStateV2(true);
       }
       this.isSeeking = false;
@@ -261,27 +454,49 @@ export class PersistentPlayerController {
       }
     });
 
+    audio.addEventListener('seeking', () => {
+      this.mediaSeeking = true;
+      this.lastObservedTime = audio.currentTime || 0;
+      this.lastObservedWallMs = performance.now();
+    });
+
+    audio.addEventListener('seeked', () => {
+      this.mediaSeeking = false;
+      this.lastObservedTime = audio.currentTime || 0;
+      this.lastObservedWallMs = performance.now();
+    });
+
     audio.addEventListener('play', () => {
       audio.playbackRate = this.playbackRate;
       this.updateMediaSessionState('playing');
       const track = this.getCurrentTrack();
-      if (track && this.lastReportedPlayId !== track.id) {
-        this.lastReportedPlayId = track.id;
-        window.dispatchEvent(
-          new CustomEvent('gs:media-play', {
-            detail: {
-              itemId: track.id,
-              itemType: 'recording',
-              lang: getPageLang(),
-            },
-          }),
-        );
+      if (track) {
+        if (this.coverageTrackId !== track.id || this.coverageFinished) {
+          this.resetCoverage(track.id, audio.currentTime || 0);
+        } else {
+          this.lastObservedTime = audio.currentTime || 0;
+          this.lastObservedWallMs = performance.now();
+        }
+        if (this.lastReportedPlayId !== track.id) {
+          this.lastReportedPlayId = track.id;
+          window.dispatchEvent(
+            new CustomEvent('gs:media-play', {
+              detail: {
+                itemId: track.id,
+                itemType: 'recording',
+                lang: getPageLang(),
+              },
+            }),
+          );
+        }
       }
       this.renderUi();
     });
 
     audio.addEventListener('pause', () => {
       this.updateMediaSessionState('paused');
+      this.lastObservedTime = audio.currentTime || 0;
+      this.lastObservedWallMs = performance.now();
       this.saveStateV2(true);
       this.persistHistory(true);
       this.renderUi();
@@ -292,6 +507,7 @@ export class PersistentPlayerController {
     });
 
     audio.addEventListener('timeupdate', () => {
+      this.recordContinuousCoverage(audio, false);
       this.renderProgress();
       this.saveStateV2(false);
       if (!audio.paused && audio.currentTime > 1) {
@@ -301,7 +517,19 @@ export class PersistentPlayerController {
 
     // Stop cleanly at end of queue (no infinite looping)
     audio.addEventListener('ended', () => {
+      this.recordContinuousCoverage(audio, true);
+      const finishedTrack = this.getCurrentTrack();
+      const finishedDuration = Number.isFinite(audio.duration)
+        ? Math.floor(audio.duration)
+        : finishedTrack?.durationSec ?? undefined;
+      const ratio = this.getPlayedRatio();
+      this.coverageFinished = true;
+
       this.persistHistory(true);
+      if (finishedTrack) {
+        void this.handleTrackFinished(finishedTrack, ratio, finishedDuration);
+      }
+
       if (this.currentIndex < this.queue.length - 1) {
         void this.next(true);
       } else {
@@ -319,7 +547,7 @@ export class PersistentPlayerController {
         return;
       }
 
-      if (!this.visible) return;
+      if (!this.visible || ev.defaultPrevented) return;
       const target = ev.target as HTMLElement | null;
       const tag = target?.tagName?.toLowerCase();
       if (
@@ -328,7 +556,8 @@ export class PersistentPlayerController {
         tag === 'select' ||
         tag === 'button' ||
         tag === 'a' ||
-        target?.isContentEditable
+        target?.isContentEditable ||
+        Boolean(target?.closest('.track-row__summary'))
       ) {
         return;
       }
@@ -378,15 +607,19 @@ export class PersistentPlayerController {
   }
 
   private bindPageTrackControls(): void {
-    // Individual track Play buttons
-    document.querySelectorAll<HTMLButtonElement>('[data-testid="track-play-btn"]').forEach((btn) => {
-      if (btn.dataset.gsBound === '1') return;
-      btn.dataset.gsBound = '1';
-      btn.addEventListener('click', () => {
-        const track = this.readTrackFromDataset(btn.dataset);
-        if (track) void this.playTrack(track);
+    // Individual track Play buttons (row quick play + expanded drawer Play Now)
+    document
+      .querySelectorAll<HTMLButtonElement>(
+        '[data-testid="track-play-btn"], [data-testid="track-expanded-play-btn"]',
+      )
+      .forEach((btn) => {
+        if (btn.dataset.gsBound === '1') return;
+        btn.dataset.gsBound = '1';
+        btn.addEventListener('click', () => {
+          const track = this.readTrackFromDataset(btn.dataset);
+          if (track) void this.playTrack(track);
+        });
       });
-    });
 
     // Individual track Add to Queue buttons
     document.querySelectorAll<HTMLButtonElement>('[data-testid="track-queue-btn"]').forEach((btn) => {
@@ -420,29 +653,7 @@ export class PersistentPlayerController {
       });
     });
 
-    // Track ⋯ action menus
-    document.querySelectorAll<HTMLButtonElement>('[data-testid="track-menu-btn"]').forEach((btn) => {
-      if (btn.dataset.gsBound === '1') return;
-      btn.dataset.gsBound = '1';
-      btn.addEventListener('click', (ev) => {
-        ev.stopPropagation();
-        const wrap = btn.closest('.track-row__menu-wrap');
-        const menu = wrap?.querySelector<HTMLElement>('.track-row__menu');
-        if (!menu) return;
-        const willOpen = menu.hidden;
-        // Close all other open track menus first
-        document.querySelectorAll<HTMLElement>('.track-row__menu').forEach((m) => {
-          m.hidden = true;
-        });
-        document.querySelectorAll<HTMLButtonElement>('[data-testid="track-menu-btn"]').forEach((b) => {
-          b.setAttribute('aria-expanded', 'false');
-        });
-        menu.hidden = !willOpen;
-        btn.setAttribute('aria-expanded', String(willOpen));
-      });
-    });
-
-    // "Add to playlist" action inside track ⋯ menu
+    // "Add to playlist" action inside track expandable drawer
     document.querySelectorAll<HTMLButtonElement>('[data-testid="track-playlist-btn"]').forEach((btn) => {
       if (btn.dataset.gsBound === '1') return;
       btn.dataset.gsBound = '1';
@@ -451,7 +662,9 @@ export class PersistentPlayerController {
         if (!track) return;
         const playlists = await listPlaylists();
         if (playlists.length === 0) {
-          const status = btn.closest('.track-row__menu')?.querySelector<HTMLElement>('[data-playlist-feedback]');
+          const status = btn
+            .closest('.track-row__details')
+            ?.querySelector<HTMLElement>('[data-playlist-feedback]');
           if (status) {
             status.hidden = false;
           } else {
@@ -459,7 +672,7 @@ export class PersistentPlayerController {
           }
           return;
         }
-        // Add to most recently updated playlist (or picker if multiple)
+        // Add to most recently updated playlist
         const targetPl = playlists[0];
         await addTrackToUserPlaylist(targetPl.id, {
           id: track.id,
@@ -469,24 +682,14 @@ export class PersistentPlayerController {
         const origEn = btn.querySelector('[data-ui-en]');
         const origNative = btn.querySelector('[data-ui-native]');
         if (origEn) origEn.textContent = `Added to "${targetPl.name}"`;
-        if (origNative) origNative.textContent = `"${targetPl.name}" ਵਿੱਚ ਸ਼ਾਮਲ`;
+        if (origNative) {
+          origNative.textContent =
+            getPageLang() === 'hi'
+              ? `"${targetPl.name}" में शामिल`
+              : `"${targetPl.name}" ਵਿੱਚ ਸ਼ਾਮਲ`;
+        }
       });
     });
-
-    // Close track menus on outside click
-    if (!(window as Window & { __gsTrackMenuDocBound?: boolean }).__gsTrackMenuDocBound) {
-      (window as Window & { __gsTrackMenuDocBound?: boolean }).__gsTrackMenuDocBound = true;
-      document.addEventListener('click', (ev) => {
-        const target = ev.target as HTMLElement | null;
-        if (target?.closest('.track-row__menu-wrap')) return;
-        document.querySelectorAll<HTMLElement>('.track-row__menu').forEach((m) => {
-          m.hidden = true;
-        });
-        document.querySelectorAll<HTMLButtonElement>('[data-testid="track-menu-btn"]').forEach((b) => {
-          b.setAttribute('aria-expanded', 'false');
-        });
-      });
-    }
   }
 
   private persistHistory(immediate: boolean): void {
@@ -562,8 +765,11 @@ export class PersistentPlayerController {
 
     if (audio.getAttribute('src') !== track.audioUrl) {
       this.lastReportedPlayId = null;
+      this.resetCoverage(track.id, startSec);
       audio.src = track.audioUrl;
       audio.currentTime = 0;
+    } else if (this.coverageTrackId !== track.id || this.coverageFinished) {
+      this.resetCoverage(track.id, startSec);
     }
 
     if (startSec > 0) {
@@ -667,6 +873,7 @@ export class PersistentPlayerController {
     const track = this.getCurrentTrack();
     if (!track) return;
     this.lastReportedPlayId = null;
+    this.resetCoverage(track.id, 0);
     audio.src = track.audioUrl;
     audio.currentTime = 0;
     this.updateMediaSessionMetadata(track);
@@ -701,6 +908,7 @@ export class PersistentPlayerController {
     const track = this.getCurrentTrack();
     if (!track) return;
     this.lastReportedPlayId = null;
+    this.resetCoverage(track.id, 0);
     audio.src = track.audioUrl;
     audio.currentTime = 0;
     this.updateMediaSessionMetadata(track);
