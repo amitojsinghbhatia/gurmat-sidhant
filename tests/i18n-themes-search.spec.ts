@@ -365,15 +365,22 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
     expect(await iframe.getAttribute('src')).toContain('youtube-nocookie.com/embed/');
   });
 
-  test('Wave 7: Home section order, stacked author billing, and removed In Remembrance heading', async ({
+  test('Wave 8: Home section order, equal stacked author cards, and author-anchored Books links', async ({
     page,
   }) => {
     for (const langPath of ['/pa/', '/hi/']) {
+      const langPrefix = langPath.startsWith('/hi') ? '/hi' : '/pa';
       await page.goto(langPath);
       const mainText = (await page.locator('main').textContent()) ?? '';
       expect(mainText).not.toContain('In Remembrance');
       expect(mainText).not.toContain('ਪ੍ਰੇਰਣਾ ਸਰੋਤ');
       expect(mainText).not.toContain('प्रेरणा स्रोत');
+      expect(mainText).not.toContain('Primary Author');
+      expect(mainText).not.toContain('Associate');
+      expect(mainText).not.toContain('ਮੁੱਖ ਲੇਖਕ');
+      expect(mainText).not.toContain('ਸਹਿਯੋਗੀ');
+      expect(mainText).not.toContain('मुख्य लेखक');
+      expect(mainText).not.toContain('सहयोगी');
 
       const introBox = await page.getByTestId('home-intro').boundingBox();
       const authorsBox = await page.getByTestId('home-authors').boundingBox();
@@ -384,28 +391,71 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
       expect(tocBox).not.toBeNull();
       expect(introBox!.y).toBeLessThan(authorsBox!.y);
       expect(authorsBox!.y).toBeLessThan(tocBox!.y);
+
+      const authorCards = page.getByTestId('author-card');
+      await expect(authorCards).toHaveCount(2);
+      await expect(authorCards.nth(0)).toHaveAttribute('data-author-slug', 'dr-kartar-singh-ji');
+      await expect(authorCards.nth(1)).toHaveAttribute('data-author-slug', 's-baljeet-singh-ji');
+
+      await expect(
+        authorCards.nth(0).locator(`a[href="${langPrefix}/books#dr-kartar-singh-ji"]`),
+      ).toBeVisible();
+      await expect(
+        authorCards.nth(1).locator(`a[href="${langPrefix}/books#s-baljeet-singh-ji"]`),
+      ).toBeVisible();
     }
 
     await page.goto('/pa/');
-    const primaryCard = page.getByTestId('author-card-primary');
-    const secondaryCard = page.getByTestId('author-card-secondary');
-    await expect(primaryCard).toBeVisible();
-    await expect(secondaryCard).toBeVisible();
+    const card1 = page.getByTestId('author-card').nth(0);
+    const card2 = page.getByTestId('author-card').nth(1);
+    const card1Box = await card1.boundingBox();
+    const card2Box = await card2.boundingBox();
+    expect(card1Box).not.toBeNull();
+    expect(card2Box).not.toBeNull();
+    expect(card1Box!.y + card1Box!.height).toBeLessThanOrEqual(card2Box!.y + 4);
 
-    const primaryBox = await primaryCard.boundingBox();
-    const secondaryBox = await secondaryCard.boundingBox();
-    expect(primaryBox).not.toBeNull();
-    expect(secondaryBox).not.toBeNull();
-    expect(primaryBox!.y + primaryBox!.height).toBeLessThanOrEqual(secondaryBox!.y + 4);
+    const img1Box = await card1.locator('img').boundingBox();
+    const img2Box = await card2.locator('img').boundingBox();
+    expect(img1Box).not.toBeNull();
+    expect(img2Box).not.toBeNull();
+    expect(Math.abs(img1Box!.width - img2Box!.width)).toBeLessThanOrEqual(2);
+    expect(Math.abs(img1Box!.height - img2Box!.height)).toBeLessThanOrEqual(2);
+  });
 
-    const primaryImgBox = await primaryCard.locator('img').boundingBox();
-    const secondaryImgBox = await secondaryCard.locator('img').boundingBox();
-    expect(primaryImgBox).not.toBeNull();
-    expect(secondaryImgBox).not.toBeNull();
-    expect(primaryImgBox!.width).toBeGreaterThan(secondaryImgBox!.width);
-    expect(primaryImgBox!.width * primaryImgBox!.height).toBeGreaterThan(
-      secondaryImgBox!.width * secondaryImgBox!.height,
-    );
+  test('Wave 8: Author-grouped Books page with flagship GDMS showcase and per-author PDFs', async ({
+    page,
+  }) => {
+    for (const lang of ['pa', 'hi'] as const) {
+      await page.goto(`/${lang}/books`);
+
+      const authorSections = page.getByTestId('books-author');
+      await expect(authorSections).toHaveCount(2);
+      await expect(authorSections.nth(0)).toHaveAttribute('data-author-slug', 'dr-kartar-singh-ji');
+      await expect(authorSections.nth(1)).toHaveAttribute('data-author-slug', 's-baljeet-singh-ji');
+
+      const dksSection = authorSections.nth(0);
+      const featured = dksSection.getByTestId('books-featured-gdms');
+      await expect(featured).toBeVisible();
+
+      const readOnlineBtn = featured.getByTestId('gdms-read-online-btn');
+      await expect(readOnlineBtn).toBeVisible();
+      expect(await readOnlineBtn.getAttribute('href')).toBe(`/${lang}/books/intro`);
+
+      await expect(featured.getByTestId('gdms-pdf-pa')).toBeVisible();
+      await expect(featured.getByTestId('gdms-pdf-hi')).toBeVisible();
+
+      const compactToc = featured.getByTestId('chapter-toc');
+      await expect(compactToc).toBeVisible();
+      expect(await compactToc.locator('a').count()).toBe(19);
+
+      // Remaining 2 PDF book cards by Dr. Kartar Singh Ji
+      await expect(dksSection.locator('.book-card')).toHaveCount(2);
+
+      // All 5 S. Baljeet Singh Ji PDF book cards (no GDMS chapters inside)
+      const bsjSection = authorSections.nth(1);
+      await expect(bsjSection.locator('.book-card')).toHaveCount(5);
+      await expect(bsjSection.getByTestId('chapter-toc')).toHaveCount(0);
+    }
   });
 
   test('Wave 7: Numbered Gurmat Vichar lectures sort, filter, and render on detail pages', async ({
