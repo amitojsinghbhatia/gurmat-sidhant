@@ -349,6 +349,123 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
     expect(await iframe.getAttribute('src')).toContain('youtube-nocookie.com/embed/');
   });
 
+  test('Wave 7: Home section order, stacked author billing, and removed In Remembrance heading', async ({
+    page,
+  }) => {
+    for (const langPath of ['/pa/', '/hi/']) {
+      await page.goto(langPath);
+      const mainText = (await page.locator('main').textContent()) ?? '';
+      expect(mainText).not.toContain('In Remembrance');
+      expect(mainText).not.toContain('ਪ੍ਰੇਰਣਾ ਸਰੋਤ');
+      expect(mainText).not.toContain('प्रेरणा स्रोत');
+
+      const introBox = await page.getByTestId('home-intro').boundingBox();
+      const authorsBox = await page.getByTestId('home-authors').boundingBox();
+      const tocBox = await page.getByTestId('chapter-toc').boundingBox();
+
+      expect(introBox).not.toBeNull();
+      expect(authorsBox).not.toBeNull();
+      expect(tocBox).not.toBeNull();
+      expect(introBox!.y).toBeLessThan(authorsBox!.y);
+      expect(authorsBox!.y).toBeLessThan(tocBox!.y);
+    }
+
+    await page.goto('/pa/');
+    const primaryCard = page.getByTestId('author-card-primary');
+    const secondaryCard = page.getByTestId('author-card-secondary');
+    await expect(primaryCard).toBeVisible();
+    await expect(secondaryCard).toBeVisible();
+
+    const primaryBox = await primaryCard.boundingBox();
+    const secondaryBox = await secondaryCard.boundingBox();
+    expect(primaryBox).not.toBeNull();
+    expect(secondaryBox).not.toBeNull();
+    expect(primaryBox!.y + primaryBox!.height).toBeLessThanOrEqual(secondaryBox!.y + 4);
+
+    const primaryImgBox = await primaryCard.locator('img').boundingBox();
+    const secondaryImgBox = await secondaryCard.locator('img').boundingBox();
+    expect(primaryImgBox).not.toBeNull();
+    expect(secondaryImgBox).not.toBeNull();
+    expect(primaryImgBox!.width).toBeGreaterThan(secondaryImgBox!.width);
+    expect(primaryImgBox!.width * primaryImgBox!.height).toBeGreaterThan(
+      secondaryImgBox!.width * secondaryImgBox!.height,
+    );
+  });
+
+  test('Wave 7: Numbered Gurmat Vichar lectures sort, filter, and render on detail pages', async ({
+    page,
+  }) => {
+    // Dr. Kartar Singh Ji: 38 numbered lectures in exact book order
+    await page.goto('/pa/kirtan/gurmat-vichar-dr-kartar-singh-ji');
+    await page.waitForLoadState('networkidle');
+    const nums = await page.getByTestId('track-lecture-num').allTextContents();
+    const trimmedNums = nums.map((n) => n.trim());
+    expect(trimmedNums.length).toBe(38);
+
+    const expectedSubsequence = [
+      '01',
+      '02A',
+      '02B',
+      '02C',
+      '05C',
+      '05Ci',
+      '05Cii',
+      '07Ai',
+      '07Aii',
+      '07Aiii',
+      '07Bi',
+      '07Bv',
+      '09A',
+      '09B',
+      '10',
+      '10A',
+      '14A',
+      '14B',
+      '17',
+      '21',
+    ];
+    let lastIdx = -1;
+    for (const code of expectedSubsequence) {
+      const idx = trimmedNums.indexOf(code, lastIdx + 1);
+      expect(idx, `Expected lecture ${code} in order after index ${lastIdx}`).toBeGreaterThan(
+        lastIdx,
+      );
+      lastIdx = idx;
+    }
+
+    // Filter by 07Aiii and open detail page
+    const filter = page.getByTestId('kirtan-filter');
+    await filter.fill('07Aiii');
+    const rows = page.getByTestId('track-row');
+    await expect
+      .poll(async () =>
+        rows.evaluateAll((els) =>
+          els.filter(
+            (el) => window.getComputedStyle(el).display !== 'none' && !el.hasAttribute('hidden'),
+          ).length,
+        ),
+      )
+      .toBe(1);
+
+    const visibleRow = rows.filter({ hasText: '07Aiii' }).first();
+    await visibleRow.locator('a[href*="/pa/kirtan/track/"]').first().click();
+    await page.waitForURL(/\/pa\/kirtan\/track\//);
+    await expect(page.locator('h1').getByTestId('track-lecture-num')).toContainText('07Aiii');
+
+    // S. Baljeet Singh Ji: 17 numbered lectures 01..17
+    await page.goto('/pa/kirtan/gurmat-vichar-s-baljeet-singh-ji');
+    const bsjNums = (await page.getByTestId('track-lecture-num').allTextContents()).map((n) =>
+      n.trim(),
+    );
+    expect(bsjNums).toEqual(
+      Array.from({ length: 17 }, (_, i) => String(i + 1).padStart(2, '0')),
+    );
+
+    // Non-lecture category has 0 lecture-number badges
+    await page.goto('/pa/kirtan/sifat-te-ardas-dr-kartar-singh-ji');
+    await expect(page.getByTestId('track-lecture-num')).toHaveCount(0);
+  });
+
   test('Mobile 390x844 chapter page keeps at least 70% of viewport readable', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/pa/books/gdms/ch01');
