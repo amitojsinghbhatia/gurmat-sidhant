@@ -275,7 +275,18 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
       const audioNote = page.getByTestId('kirtan-audio-note');
       await expect(audioNote).toBeVisible();
       await expect(audioNote.locator('a[href*="youtube"]')).toBeVisible();
+
+      // Exactly 7 curated categories, zero Additional Recordings / more-recordings
+      await expect(page.getByTestId('kirtan-category')).toHaveCount(7);
+      const kirtanText = (await page.locator('main').textContent()) ?? '';
+      expect(kirtanText).not.toContain('Additional Recordings');
+      expect(kirtanText).not.toContain('ਹੋਰ ਕੀਰਤਨ ਰਿਕਾਰਡਿੰਗਾਂ');
+      expect(kirtanText).not.toContain('अन्य कीर्तन रिकॉर्डिंग');
+      await expect(page.locator('a[href*="more-recordings"]')).toHaveCount(0);
     }
+
+    const moreResp = await page.request.get('/pa/kirtan/more-recordings');
+    expect(moreResp.status()).toBe(404);
 
     await page.goto('/pa/kirtan');
     await expect(page.getByTestId('kirtan-author').first()).toBeVisible();
@@ -336,6 +347,11 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
       .first();
     await expect(withoutYtRow).toBeVisible();
     await expect(withoutYtRow.getByTestId('track-youtube-link')).toHaveCount(0);
+
+    // SA17-1314 Roman typo fixed: "Daya Karo Basaho Man Aaye" present, "Daya Karol" absent
+    const sifatText = (await page.locator('main').textContent()) ?? '';
+    expect(sifatText).toContain('Daya Karo Basaho Man Aaye');
+    expect(sifatText).not.toContain('Daya Karol');
 
     // Track detail page click-to-load YouTube facade
     await page.goto('/pa/kirtan/track/2c55c416-f89e-4f73-9d40-3d862ca76df1');
