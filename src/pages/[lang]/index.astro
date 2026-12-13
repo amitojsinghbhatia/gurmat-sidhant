@@ -110,63 +110,6 @@ const AUTHOR_TRIBUTE_BIOS: Record<string, Record<ContentLang, DualLabel>> = {
   >
   </section>
 
-  <section class="home-section" aria-labelledby="home-authors-heading">
-    <div class="section-header">
-      <h2 id="home-authors-heading">
-        <UiText label={t.home.authorsHeading} />
-      </h2>
-    </div>
-
-    <div class="authors-tribute" data-testid="home-authors">
-      {
-        authors.map((author) => {
-          const authorNative = lang === 'hi' ? author.nameHi : author.namePa;
-          const bioLabel = AUTHOR_TRIBUTE_BIOS[author.slug]?.[lang];
-          const datesText = author.brief ? author.brief.replace(/(\d{4})-(\d{4})/, '$1–$2') : '';
-          return (
-            <article class="author-card-tribute">
-              {author.imageUrl && (
-                <div class="author-portrait-wrap">
-                  <img
-                    class="author-portrait"
-                    src={author.imageUrl}
-                    alt={authorNative}
-                    width="240"
-                    height="300"
-                    loading="eager"
-                    decoding="async"
-                  />
-                </div>
-              )}
-              <div class="author-tribute__body">
-                <h3 class="author-tribute__name">
-                  {authorNative}
-                  {author.nameRoman && author.nameRoman !== authorNative && (
-                    <span class="roman-sub" lang="en">{author.nameRoman}</span>
-                  )}
-                </h3>
-                {datesText && <p class="author-tribute__dates" lang="en">{datesText}</p>}
-                {bioLabel && (
-                  <p class="author-tribute__bio">
-                    <UiText label={bioLabel} />
-                  </p>
-                )}
-                <div class="author-tribute__links">
-                  <a href={`/${lang}/kirtan#${author.slug}`}>
-                    <UiText label={t.home.authorKirtanLink} /> →
-                  </a>
-                  <a href={`/${lang}/books`}>
-                    <UiText label={t.home.authorBooksLink} /> →
-                  </a>
-                </div>
-              </div>
-            </article>
-          );
-        })
-      }
-    </div>
-  </section>
-
   <section
     class="home-section home-intro"
     data-testid="home-intro"
@@ -386,6 +329,74 @@ const AUTHOR_TRIBUTE_BIOS: Record<string, Record<ContentLang, DualLabel>> = {
       <p class="intro-closing" lang="en">
         Waheguru Ji Ka Khalsa, Waheguru Ji Ki Fateh.
       </p>
+    </div>
+  </section>
+
+  <section
+    class="home-section home-authors-section"
+    aria-label={t.home.authorsAria.en}
+    data-label-en={t.home.authorsAria.en}
+    data-label-native={t.home.authorsAria.native}
+  >
+    <div class="authors-tribute" data-testid="home-authors">
+      {
+        authors.map((author) => {
+          const isPrimary = author.slug === 'dr-kartar-singh-ji';
+          const authorNative = lang === 'hi' ? author.nameHi : author.namePa;
+          const bioLabel = AUTHOR_TRIBUTE_BIOS[author.slug]?.[lang];
+          const datesText = author.brief ? author.brief.replace(/(\d{4})-(\d{4})/, '$1–$2') : '';
+          const roleLabel = isPrimary ? t.home.primaryAuthorRole : t.home.secondaryAuthorRole;
+          return (
+            <article
+              class:list={[
+                'author-card-tribute',
+                isPrimary ? 'author-card-tribute--primary' : 'author-card-tribute--secondary',
+              ]}
+              data-testid={isPrimary ? 'author-card-primary' : 'author-card-secondary'}
+              data-author-slug={author.slug}
+            >
+              {author.imageUrl && (
+                <div class="author-portrait-wrap">
+                  <img
+                    class="author-portrait"
+                    src={author.imageUrl}
+                    alt={authorNative}
+                    width="240"
+                    height="300"
+                    loading="eager"
+                    decoding="async"
+                  />
+                </div>
+              )}
+              <div class="author-tribute__body">
+                <p class="author-tribute__role">
+                  <UiText label={roleLabel} />
+                </p>
+                <h2 class="author-tribute__name">
+                  {authorNative}
+                  {author.nameRoman && author.nameRoman !== authorNative && (
+                    <span class="roman-sub" lang="en">{author.nameRoman}</span>
+                  )}
+                </h2>
+                {datesText && <p class="author-tribute__dates" lang="en">{datesText}</p>}
+                {bioLabel && (
+                  <p class="author-tribute__bio">
+                    <UiText label={bioLabel} />
+                  </p>
+                )}
+                <div class="author-tribute__links">
+                  <a href={`/${lang}/kirtan#${author.slug}`}>
+                    <UiText label={t.home.authorKirtanLink} /> →
+                  </a>
+                  <a href={`/${lang}/books`}>
+                    <UiText label={t.home.authorBooksLink} /> →
+                  </a>
+                </div>
+              </div>
+            </article>
+          );
+        })
+      }
     </div>
   </section>
 

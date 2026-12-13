@@ -2,7 +2,10 @@
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import UiText from '../../../../components/UiText.astro';
 import {
+  compareTracks,
+  formatTrackDisplayTitle,
   getRecordings,
+  getTrackDisplayTitle,
   getTrackLocalizedArtist,
   getTrackLocalizedTitle,
   type TrackItem,
@@ -22,6 +25,9 @@ export function getStaticPaths() {
     const list = byCategory.get(track.categorySlug) ?? [];
     list.push(track);
     byCategory.set(track.categorySlug, list);
+  }
+  for (const list of byCategory.values()) {
+    list.sort(compareTracks);
   }
 
   const paths: Array<{
@@ -56,6 +62,10 @@ const { track, prevTrack, nextTrack } = Astro.props;
 const t = UI_CHROME[lang];
 
 const nativeTitle = getTrackLocalizedTitle(track, lang);
+const displayTitle = formatTrackDisplayTitle(nativeTitle, track.lectureNumber);
+const displayTitlePa = formatTrackDisplayTitle(track.titlePa, track.lectureNumber);
+const displayTitleHi = formatTrackDisplayTitle(track.titleHi, track.lectureNumber);
+const displayTitleRoman = formatTrackDisplayTitle(track.titleRoman, track.lectureNumber);
 const nativeArtist = getTrackLocalizedArtist(track, lang);
 const nativeCategory = lang === 'hi' ? track.categoryHi : track.categoryPa;
 const durationLabel = formatDuration(track.durationSec);
@@ -64,8 +74,8 @@ const siteUrl = getSiteUrl();
 const audioJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'AudioObject',
-  name: nativeTitle,
-  alternateName: track.titleRoman,
+  name: displayTitle,
+  alternateName: displayTitleRoman,
   inLanguage: lang,
   byArtist: {
     '@type': 'Person',
@@ -79,8 +89,8 @@ const audioJsonLd = {
 
 <BaseLayout
   lang={lang}
-  title={nativeTitle}
-  description={`${nativeTitle} — ${track.artistRoman} (${track.categoryRoman})`}
+  title={displayTitle}
+  description={`${displayTitle} — ${track.artistRoman} (${track.categoryRoman})`}
   activeNav="kirtan"
   pagefindIndex={true}
   pagefindType="kirtan"
@@ -101,9 +111,16 @@ const audioJsonLd = {
       )}
     </p>
 
-    <h1 class="track-detail__title">{nativeTitle}</h1>
+    <h1 class="track-detail__title">
+      {track.lectureNumber && (
+        <span class="track-detail__num" data-testid="track-lecture-num" lang="en">
+          {track.lectureNumber}.
+        </span>
+      )}
+      {nativeTitle}
+    </h1>
     {track.titleRoman && track.titleRoman !== nativeTitle && (
-      <p class="roman-sub track-detail__roman" lang="en">{track.titleRoman}</p>
+      <p class="roman-sub track-detail__roman" lang="en">{displayTitleRoman}</p>
     )}
 
     <p class="track-detail__artist">
@@ -125,10 +142,10 @@ const audioJsonLd = {
               class="btn btn-primary"
               data-testid="track-play-btn"
               data-track-id={track.id}
-              data-track-title={nativeTitle}
-              data-track-title-pa={track.titlePa}
-              data-track-title-hi={track.titleHi}
-              data-track-title-roman={track.titleRoman}
+              data-track-title={displayTitle}
+              data-track-title-pa={displayTitlePa}
+              data-track-title-hi={displayTitleHi}
+              data-track-title-roman={displayTitleRoman}
               data-track-artist={nativeArtist}
               data-track-artist-pa={track.artistPa}
               data-track-artist-hi={track.artistHi}
@@ -147,10 +164,10 @@ const audioJsonLd = {
               class="btn"
               data-testid="track-queue-btn"
               data-track-id={track.id}
-              data-track-title={nativeTitle}
-              data-track-title-pa={track.titlePa}
-              data-track-title-hi={track.titleHi}
-              data-track-title-roman={track.titleRoman}
+              data-track-title={displayTitle}
+              data-track-title-pa={displayTitlePa}
+              data-track-title-hi={displayTitleHi}
+              data-track-title-roman={displayTitleRoman}
               data-track-artist={nativeArtist}
               data-track-artist-pa={track.artistPa}
               data-track-artist-hi={track.artistHi}
@@ -175,7 +192,7 @@ const audioJsonLd = {
         data-testid="bookmark-btn"
         data-bookmark-id={`recording:${track.id}`}
         data-bookmark-type="recording"
-        data-bookmark-title={nativeTitle}
+        data-bookmark-title={displayTitle}
         data-bookmark-subtitle={nativeArtist}
         data-bookmark-url={`/${lang}/kirtan/track/${track.id}`}
         data-save-en={t.bookmark.save.en}
@@ -273,7 +290,7 @@ const audioJsonLd = {
           <span class="chapter-nav__dir">
             ← <UiText label={t.books.prevChapter} />
           </span>
-          <span class="chapter-nav__title">{getTrackLocalizedTitle(prevTrack, lang)}</span>
+          <span class="chapter-nav__title">{getTrackDisplayTitle(prevTrack, lang)}</span>
         </a>
       )
     }
@@ -286,7 +303,7 @@ const audioJsonLd = {
           <span class="chapter-nav__dir">
             <UiText label={t.books.nextChapter} /> →
           </span>
-          <span class="chapter-nav__title">{getTrackLocalizedTitle(nextTrack, lang)}</span>
+          <span class="chapter-nav__title">{getTrackDisplayTitle(nextTrack, lang)}</span>
         </a>
       )
     }

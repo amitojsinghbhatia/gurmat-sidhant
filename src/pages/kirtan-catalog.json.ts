@@ -1,14 +1,15 @@
 import type { APIRoute } from 'astro';
-import { getRecordings } from '../lib/catalog';
+import { formatTrackDisplayTitle, getRecordings } from '../lib/catalog';
 
 export const prerender = true;
 
 export const GET: APIRoute = () => {
   const tracks = getRecordings().map((t) => ({
     id: t.id,
-    titlePa: t.titlePa,
-    titleHi: t.titleHi,
-    titleRoman: t.titleRoman,
+    lectureNumber: t.lectureNumber ?? null,
+    titlePa: formatTrackDisplayTitle(t.titlePa, t.lectureNumber),
+    titleHi: formatTrackDisplayTitle(t.titleHi, t.lectureNumber),
+    titleRoman: formatTrackDisplayTitle(t.titleRoman, t.lectureNumber),
     artistPa: t.artistPa,
     artistHi: t.artistHi,
     artistRoman: t.artistRoman,

@@ -32,6 +32,7 @@ export interface CategoryItem {
 export interface TrackItem {
   id: string;
   code?: string;
+  lectureNumber?: string;
   sortKey: string;
   titlePa: string;
   titleHi: string;
@@ -230,6 +231,8 @@ export function getRecordings(): TrackItem[] {
     const cat = categoryId ? categoriesById.get(categoryId) : categoriesById.get(UNCATEGORIZED_SLUG);
 
     const rawTitle = String(r.title ?? r.titleRoman ?? 'Kirtan Recording').trim();
+    const lectureMatch = rawTitle.match(/^(\d+[A-Za-z]*)\.\s+/);
+    const lectureNumber = lectureMatch ? lectureMatch[1] : undefined;
     const roman = stripTrackCodePrefix(String(r.titleRoman ?? rawTitle));
     const titlePa = String(r.gurmukhiTitle ?? '').trim() || roman;
     const titleHi = String(r.titleHi ?? '').trim() || titlePa;
@@ -244,6 +247,7 @@ export function getRecordings(): TrackItem[] {
     parsed.push({
       id,
       code: r.code ? String(r.code) : undefined,
+      lectureNumber,
       sortKey: rawTitle,
       titlePa,
       titleHi,
@@ -274,10 +278,58 @@ export function getRecordings(): TrackItem[] {
 
 const NATURAL_COLLATOR = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
 
+const ROMAN_SUBNUM: Record<string, number> = {
+  i: 1,
+  ii: 2,
+  iii: 3,
+  iv: 4,
+  v: 5,
+  vi: 6,
+  vii: 7,
+  viii: 8,
+  ix: 9,
+  x: 10,
+};
+
+interface ParsedLectureNumber {
+  chapter: number;
+  letter: string;
+  roman: number;
+  suffix: string;
+}
+
+function parseLectureNumber(code?: string): ParsedLectureNumber | null {
+  if (!code) return null;
+  const m = code.match(/^(\d+)([A-Z])?([ivx]+)?(.*)$/);
+  if (!m) return null;
+  return {
+    chapter: parseInt(m[1], 10),
+    letter: m[2] ?? '',
+    roman: m[3] ? (ROMAN_SUBNUM[m[3]] ?? 999) : 0,
+    suffix: m[4] ?? '',
+  };
+}
+
+export function compareTracks(a: TrackItem, b: TrackItem): number {
+  const pa = parseLectureNumber(a.lectureNumber);
+  const pb = parseLectureNumber(b.lectureNumber);
+  if (pa && pb) {
+    if (pa.chapter !== pb.chapter) return pa.chapter - pb.chapter;
+    if (pa.letter !== pb.letter) {
+      if (!pa.letter) return -1;
+      if (!pb.letter) return 1;
+      return pa.letter.localeCompare(pb.letter, 'en');
+    }
+    if (pa.roman !== pb.roman) return pa.roman - pb.roman;
+    if (pa.suffix !== pb.suffix) return NATURAL_COLLATOR.compare(pa.suffix, pb.suffix);
+  }
+  return NATURAL_COLLATOR.compare(a.sortKey, b.sortKey);
+}
+
 export function getRecordingsByCategory(categorySlug: string): TrackItem[] {
   return getRecordings()
     .filter((t) => t.categorySlug === categorySlug)
-    .sort((a, b) => NATURAL_COLLATOR.compare(a.sortKey, b.sortKey));
+    .sort(compareTracks);
 }
 
 export function getRecordingById(id: string): TrackItem | undefined {
@@ -313,6 +365,14 @@ export function getBooks(): BookItem[] {
 
 export function getTrackLocalizedTitle(track: TrackItem, lang: ContentLang): string {
   return lang === 'hi' ? track.titleHi : track.titlePa;
+}
+
+export function formatTrackDisplayTitle(title: string, lectureNumber?: string): string {
+  return lectureNumber ? `${lectureNumber}. ${title}` : title;
+}
+
+export function getTrackDisplayTitle(track: TrackItem, lang: ContentLang): string {
+  return formatTrackDisplayTitle(getTrackLocalizedTitle(track, lang), track.lectureNumber);
 }
 
 export function getTrackLocalizedArtist(track: TrackItem, lang: ContentLang): string {
