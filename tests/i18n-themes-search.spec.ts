@@ -372,15 +372,16 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
       const langPrefix = langPath.startsWith('/hi') ? '/hi' : '/pa';
       await page.goto(langPath);
       const mainText = (await page.locator('main').textContent()) ?? '';
+      await expect(page.locator('.author-tribute__role')).toHaveCount(0);
       expect(mainText).not.toContain('In Remembrance');
       expect(mainText).not.toContain('ਪ੍ਰੇਰਣਾ ਸਰੋਤ');
       expect(mainText).not.toContain('प्रेरणा स्रोत');
       expect(mainText).not.toContain('Primary Author');
-      expect(mainText).not.toContain('Associate');
+      expect(mainText).not.toContain('Associate & Contributor');
       expect(mainText).not.toContain('ਮੁੱਖ ਲੇਖਕ');
-      expect(mainText).not.toContain('ਸਹਿਯੋਗੀ');
+      expect(mainText).not.toContain('ਸਹਿਯੋਗੀ ਅਤੇ ਯੋਗਦਾਨੀ');
       expect(mainText).not.toContain('मुख्य लेखक');
-      expect(mainText).not.toContain('सहयोगी');
+      expect(mainText).not.toContain('सहयोगी एवं योगदानकर्ता');
 
       const introBox = await page.getByTestId('home-intro').boundingBox();
       const authorsBox = await page.getByTestId('home-authors').boundingBox();
@@ -514,7 +515,9 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
       .toBe(1);
 
     const visibleRow = rows.filter({ hasText: '07Aiii' }).first();
-    await visibleRow.locator('a[href*="/pa/kirtan/track/"]').first().click();
+    await visibleRow.locator('.track-row__summary').first().click();
+    await expect(visibleRow.getByTestId('track-row-details')).toBeVisible();
+    await visibleRow.getByTestId('track-open-page-link').click();
     await page.waitForURL(/\/pa\/kirtan\/track\//);
     await expect(page.locator('h1').getByTestId('track-lecture-num')).toContainText('07Aiii');
 
@@ -530,6 +533,95 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
     // Non-lecture category has 0 lecture-number badges
     await page.goto('/pa/kirtan/sifat-te-ardas-dr-kartar-singh-ji');
     await expect(page.getByTestId('track-lecture-num')).toHaveCount(0);
+  });
+
+  test('Wave 9: Kirtan row alignment, red YouTube logo, expandable drawer, and zero-Firebase anonymous checks', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/pa/kirtan/sifat-te-ardas-dr-kartar-singh-ji');
+    await page.waitForLoadState('networkidle');
+
+    const withYtRow = page
+      .getByTestId('track-row')
+      .filter({ hasText: /Ab Ki Baar Baksh Bande Ko/i })
+      .first();
+    const withoutYtRow = page
+      .getByTestId('track-row')
+      .filter({ hasText: /Aakhan Wala Kya Vechara/i })
+      .first();
+
+    await expect(withYtRow).toBeVisible();
+    await expect(withoutYtRow).toBeVisible();
+
+    const ytBtn = withYtRow.getByTestId('track-youtube-link').first();
+    const dlBtn = withYtRow.getByTestId('track-download-btn').first();
+    const playBtn = withYtRow.getByTestId('track-play-btn').first();
+    const durEl = withYtRow.getByTestId('track-duration').first();
+
+    const ytBox = await ytBtn.boundingBox();
+    const dlBox = await dlBtn.boundingBox();
+    const playBox = await playBtn.boundingBox();
+    const durBox = await durEl.boundingBox();
+
+    expect(ytBox).not.toBeNull();
+    expect(dlBox).not.toBeNull();
+    expect(playBox).not.toBeNull();
+    expect(durBox).not.toBeNull();
+    expect(ytBox!.x).toBeLessThan(dlBox!.x);
+    expect(dlBox!.x).toBeLessThan(playBox!.x);
+    expect(playBox!.x).toBeLessThan(durBox!.x);
+
+    // Red YouTube logo (#FF0000)
+    const ytHtml = await ytBtn.innerHTML();
+    expect(ytHtml.toUpperCase()).toContain('#FF0000');
+
+    // Cross-row alignment (row with YouTube vs row without YouTube)
+    const dlBox2 = await withoutYtRow.getByTestId('track-download-btn').first().boundingBox();
+    const playBox2 = await withoutYtRow.getByTestId('track-play-btn').first().boundingBox();
+    const durBox2 = await withoutYtRow.getByTestId('track-duration').first().boundingBox();
+    expect(dlBox2).not.toBeNull();
+    expect(playBox2).not.toBeNull();
+    expect(durBox2).not.toBeNull();
+
+    expect(Math.abs(durBox!.x + durBox!.width - (durBox2!.x + durBox2!.width))).toBeLessThanOrEqual(2);
+    expect(Math.abs(playBox!.x - playBox2!.x)).toBeLessThanOrEqual(2);
+    expect(Math.abs(dlBox!.x - dlBox2!.x)).toBeLessThanOrEqual(2);
+
+    // Expandable drawer toggle
+    const details = withYtRow.getByTestId('track-row-details');
+    await expect(details).toBeHidden();
+    await withYtRow.locator('.track-row__summary').first().click();
+    await expect(details).toBeVisible();
+    await expect(withYtRow.getByTestId('track-expanded-play-btn')).toContainText(/Play Now/i);
+    await expect(withYtRow.getByTestId('track-expanded-download-btn')).toBeVisible();
+    await expect(withYtRow.getByTestId('track-queue-btn')).toBeVisible();
+    await expect(withYtRow.getByTestId('bookmark-btn')).toBeVisible();
+    await expect(withYtRow.getByTestId('track-open-page-link')).toBeVisible();
+
+    // Collapse drawer
+    await withYtRow.locator('.track-row__summary').first().click();
+    await expect(details).toBeHidden();
+
+    // Clicking Play starts playback without expanding drawer
+    await playBtn.click();
+    await expect(details).toBeHidden();
+    await expect(page.getByTestId('mini-player')).toBeVisible();
+
+    // Anonymous visitor on Gurmat Vichar: signed-in columns hidden + zero Firebase SDK scripts
+    const firebaseReqs: string[] = [];
+    page.on('request', (req) => {
+      const url = req.url();
+      if (/firebase|identitytoolkit|securetoken|firestore|auth\.[a-z0-9_-]+\.js/i.test(url)) {
+        firebaseReqs.push(url);
+      }
+    });
+    await page.goto('/pa/kirtan/gurmat-vichar-dr-kartar-singh-ji');
+    await page.waitForLoadState('networkidle');
+    await expect(page.getByTestId('track-last-listened').first()).toBeHidden();
+    await expect(page.getByTestId('track-annotation-preview').first()).toBeHidden();
+    await expect(page.getByTestId('track-user-panel').first()).toBeHidden();
+    expect(firebaseReqs).toEqual([]);
   });
 
   test('Mobile 390x844 chapter page keeps at least 70% of viewport readable', async ({ page }) => {
