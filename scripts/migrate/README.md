@@ -42,7 +42,7 @@ python3 scripts/migrate/export_catalog.py \
 Outputs generated in `src/data/`:
 - `authors.json` — Authors with relative `imagePath`
 - `categories.json` — Kirtan categories ordered by `order`
-- `recordings.json` — All 371 kirtan/lecture recordings with relative `audioPath`, S3 byte size, duration, optional `youtubeId`, and `visibility: "public"`
+- `recordings.json` — All 343 curated kirtan/lecture recordings across the 7 collections with relative `audioPath`, S3 byte size, duration, optional `youtubeId`, and `visibility: "public"` (28 orphaned `categoryId: null` DynamoDB rows — 22 duplicates + 6 superseded unsplit cassette masters — were audited and pruned to match v1 parity)
 - `books.json` — All 9 downloadable PDF books with relative `pdfPath` and `coverImagePath`
 - `chapters.json` — All 19 static web chapters (`intro` + `gdms/ch01`..`ch18`) with Punjabi/Hindi/English titles
 - `legacy-redirects.json` — Complete v1 -> v2 URL mapping table for `/home`, `/kirtan`, `/books`, `/admin`

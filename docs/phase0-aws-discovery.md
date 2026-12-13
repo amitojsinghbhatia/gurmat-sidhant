@@ -125,8 +125,8 @@ All tables are in `ap-south-1` (Amplify GraphQL / DataStore schema, both `prod` 
 
 **Notable Finding:**
 - **0 soft-deleted records** (`_deleted: true`) in prod tables.
-- **28 Kirtan items** have `kirtanKirtanCategoryId = null` (uncategorized in v1's nested category view, though valid audio exists in S3). All 371 recordings are exported in `src/data/recordings.json` with `categoryId: null` for those 28 so no recordings are lost.
-- **172/371** recordings also include a `youtube_link` video ID (`youtubeId` in v2 JSON).
+- **28 uncategorized Kirtan rows** (`kirtanKirtanCategoryId = null` in DynamoDB): audited and confirmed to consist of **22 exact duplicates** of categorized tracks plus **6 superseded unsplit cassette masters**. These 28 orphaned rows were pruned from `src/data/recordings.json`, leaving **343 curated recordings** across the 7 collections (matching v1 parity; `src/data/media-manifest.json` retains all 391 S3 asset paths).
+- **172/371** legacy DynamoDB recordings also include a `youtube_link` video ID (`youtubeId` in v2 JSON).
 
 ---
 
