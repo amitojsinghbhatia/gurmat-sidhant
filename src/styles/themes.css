@@ -460,25 +460,21 @@
   border-bottom: 3px double var(--color-border-strong);
 }
 
-:root[data-theme='heritage'] .author-card-tribute--primary {
-  border-left: 4px double var(--color-accent);
+:root[data-theme='heritage'] .book-featured {
+  border: 3px double var(--color-border-strong);
 }
 
 :root[data-theme='gothic'] .card,
 :root[data-theme='gothic'] .author-card-tribute,
+:root[data-theme='gothic'] .book-featured,
 :root[data-theme='cathedral'] .card,
-:root[data-theme='cathedral'] .author-card-tribute {
+:root[data-theme='cathedral'] .author-card-tribute,
+:root[data-theme='cathedral'] .book-featured {
   box-shadow: inset 0 0 0 1px var(--color-border);
 }
 
-:root[data-theme='gothic'] .author-card-tribute--primary,
-:root[data-theme='cathedral'] .author-card-tribute--primary {
-  border-left: 3px solid var(--color-accent);
-}
-
-:root[data-theme='minimal'] .author-card-tribute--primary,
-:root[data-theme='obsidian'] .author-card-tribute--primary {
-  border-left: 3px solid var(--color-accent);
+:root[data-theme='minimal'] .book-featured,
+:root[data-theme='obsidian'] .book-featured {
   box-shadow: none;
 }
 
