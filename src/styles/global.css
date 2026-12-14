@@ -1702,8 +1702,20 @@ body:has(.mini-player:not(.is-hidden):not([hidden])) .site-main:not(:has(+ .site
 }
 
 /* ==========================================================================
-   Gurmukhi Virtual Keyboard (Compact 5-Wide 35-Key Painti Akhari Keypad)
+   Kirtan Browse Body & Gurmukhi Virtual Keyboard (Compact 5-Wide Keypad)
    ========================================================================== */
+.kirtan-browse-body {
+  display: block;
+}
+
+.kirtan-browse-results {
+  min-width: 0;
+}
+
+.kirtan-browse-results .kirtan-filter-empty {
+  margin-top: 0;
+}
+
 .gurmukhi-kb {
   width: 100%;
   max-width: 26rem;
@@ -1768,68 +1780,6 @@ body:has(.mini-player:not(.is-hidden):not([hidden])) .site-main:not(:has(+ .site
   background: var(--color-accent);
   border-color: var(--color-accent);
   color: var(--color-on-accent);
-}
-
-.gurmukhi-kb__mode-bar {
-  display: flex;
-  flex-direction: column;
-}
-
-.gurmukhi-kb__modes {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.2rem;
-  padding: 0.2rem;
-  border-radius: var(--radius-md);
-  background: var(--color-surface-subtle);
-  border: 1px solid var(--color-border);
-  margin-bottom: var(--space-2);
-}
-
-.gurmukhi-kb__mode-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  padding: 0.3rem 0.45rem;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--color-text-muted);
-  font-family: var(--font-ui);
-  font-size: 0.72rem;
-  font-weight: 600;
-  line-height: 1.25;
-  cursor: pointer;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  user-select: none;
-  touch-action: manipulation;
-  transition:
-    background-color var(--duration-fast) var(--ease-standard),
-    color var(--duration-fast) var(--ease-standard),
-    box-shadow var(--duration-fast) var(--ease-standard);
-}
-
-.gurmukhi-kb__mode-btn:hover {
-  background: var(--color-surface);
-  color: var(--color-heading);
-}
-
-.gurmukhi-kb__mode-btn[aria-pressed='true'] {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  box-shadow: var(--shadow-sm);
-}
-
-.gurmukhi-kb__mode-btn[aria-pressed='true']:hover {
-  background: var(--color-accent-hover);
-  color: var(--color-on-accent);
-}
-
-.gurmukhi-kb__mode-btn:focus-visible {
-  border-radius: var(--radius-sm);
 }
 
 .gurmukhi-kb__tip {
@@ -1930,7 +1880,7 @@ body:has(.mini-player:not(.is-hidden):not([hidden])) .site-main:not(:has(+ .site
   gap: 0.25rem;
   min-width: 0;
   min-height: 2.05rem;
-  padding: 0.25rem 0.55rem;
+  padding: 0.25rem 0.45rem;
   font-family: var(--font-ui);
   font-size: var(--text-xs);
   font-weight: 500;
@@ -1961,15 +1911,58 @@ body:has(.mini-player:not(.is-hidden):not([hidden])) .site-main:not(:has(+ .site
 }
 
 .gurmukhi-kb__action-btn--space {
-  flex: 2 1 0;
+  flex: 1.8 1 0;
 }
 
 .gurmukhi-kb__action-btn--backspace {
-  flex: 1.4 1 0;
+  flex: 1.6 1 0;
 }
 
 .gurmukhi-kb__action-btn--clear {
   flex: 1 1 0;
+}
+
+@media (min-width: 56rem) {
+  .kirtan-browse-body.is-kb-open,
+  .kirtan-browse-body:has(> .gurmukhi-kb:not([hidden])) {
+    display: grid;
+    grid-template-columns: 20.5rem minmax(0, 1fr);
+    gap: var(--space-5);
+    align-items: start;
+  }
+
+  .kirtan-browse-body.is-kb-open > .gurmukhi-kb,
+  .kirtan-browse-body:has(> .gurmukhi-kb:not([hidden])) > .gurmukhi-kb {
+    margin-top: 0;
+    margin-bottom: 0;
+    max-width: none;
+    position: sticky;
+    top: calc(var(--header-height, 3.75rem) + var(--space-4));
+  }
+
+  .kirtan-browse-body.is-kb-open .track-list-wrap.is-signed-in .track-list-header,
+  .kirtan-browse-body:has(> .gurmukhi-kb:not([hidden])) .track-list-wrap.is-signed-in .track-list-header {
+    display: none !important;
+  }
+
+  .kirtan-browse-body.is-kb-open .track-list-wrap.is-signed-in .track-list,
+  .kirtan-browse-body:has(> .gurmukhi-kb:not([hidden])) .track-list-wrap.is-signed-in .track-list {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .kirtan-browse-body.is-kb-open .track-list-wrap.is-signed-in .track-row__summary,
+  .kirtan-browse-body:has(> .gurmukhi-kb:not([hidden])) .track-list-wrap.is-signed-in .track-row__summary {
+    flex-wrap: wrap;
+    row-gap: var(--space-2);
+  }
+
+  .kirtan-browse-body.is-kb-open .track-list-wrap.is-signed-in .track-row__user-cols,
+  .kirtan-browse-body:has(> .gurmukhi-kb:not([hidden])) .track-list-wrap.is-signed-in .track-row__user-cols {
+    order: 3;
+    flex: 1 0 100%;
+    padding-left: 1.5rem;
+    gap: var(--space-4);
+  }
 }
 
 @media (max-width: 36rem) {
