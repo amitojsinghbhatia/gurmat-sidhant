@@ -484,19 +484,3 @@
 :root[data-theme='obsidian'] .ornament-endmark {
   opacity: var(--ornament-opacity);
 }
-
-/* ==========================================================================
-   Pagefind UI Theme Variable Bridge
-   ========================================================================== */
-:root {
-  --pagefind-ui-scale: 0.95;
-  --pagefind-ui-primary: var(--color-accent);
-  --pagefind-ui-text: var(--color-text);
-  --pagefind-ui-background: var(--color-surface);
-  --pagefind-ui-border: var(--color-border);
-  --pagefind-ui-tag: var(--color-surface-subtle);
-  --pagefind-ui-border-width: 1px;
-  --pagefind-ui-border-radius: var(--radius-md);
-  --pagefind-ui-image-border-radius: var(--radius-sm);
-  --pagefind-ui-font: var(--font-ui);
-}
