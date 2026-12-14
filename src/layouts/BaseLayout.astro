@@ -13,6 +13,7 @@ import '@fontsource/noto-sans-devanagari/devanagari-400.css';
 import '@fontsource/noto-sans-devanagari/devanagari-500.css';
 import '@fontsource/source-serif-4/latin-400.css';
 import '@fontsource/source-serif-4/latin-600.css';
+import '@fontsource-variable/google-sans-flex/wght.css';
 import '@fontsource-variable/inter/wght.css';
 
 // Wave 6 Typography Studio self-hosted Gurmukhi, Devanagari & Display subsets
@@ -33,6 +34,7 @@ import '@fontsource/cormorant-garamond/latin-600.css';
 import '@fontsource/cinzel/latin-500.css';
 import '@fontsource/cinzel/latin-600.css';
 
+import latinSansWoff2 from '@fontsource-variable/google-sans-flex/files/google-sans-flex-latin-wght-normal.woff2?url';
 import gurmukhiBodyWoff2 from '@fontsource/noto-serif-gurmukhi/files/noto-serif-gurmukhi-gurmukhi-400-normal.woff2?url';
 import devanagariBodyWoff2 from '@fontsource/noto-serif-devanagari/files/noto-serif-devanagari-devanagari-400-normal.woff2?url';
 
@@ -131,6 +133,7 @@ const preloadFontUrl = lang === 'hi' ? devanagariBodyWoff2 : gurmukhiBodyWoff2;
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/favicon.png" />
     <link rel="preload" as="font" type="font/woff2" href={preloadFontUrl} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={latinSansWoff2} crossorigin />
     {
       jsonLd && (
         <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
