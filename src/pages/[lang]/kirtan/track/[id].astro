@@ -136,49 +136,28 @@ const audioJsonLd = {
     <div class="track-detail__actions" data-pagefind-ignore>
       {
         track.playable && track.audioUrl ? (
-          <>
-            <button
-              type="button"
-              class="btn btn-primary"
-              data-testid="track-play-btn"
-              data-track-id={track.id}
-              data-track-title={displayTitle}
-              data-track-title-pa={displayTitlePa}
-              data-track-title-hi={displayTitleHi}
-              data-track-title-roman={displayTitleRoman}
-              data-track-artist={nativeArtist}
-              data-track-artist-pa={track.artistPa}
-              data-track-artist-hi={track.artistHi}
-              data-track-artist-roman={track.artistRoman}
-              data-track-category-pa={track.categoryPa}
-              data-track-category-hi={track.categoryHi}
-              data-track-category-roman={track.categoryRoman}
-              data-track-url={track.audioUrl}
-              data-track-artwork={track.artworkUrl || ''}
-              data-track-duration={track.durationSec ?? ''}
-            >
-              ▶ <UiText label={t.kirtan.play} />
-            </button>
-            <button
-              type="button"
-              class="btn"
-              data-testid="track-queue-btn"
-              data-track-id={track.id}
-              data-track-title={displayTitle}
-              data-track-title-pa={displayTitlePa}
-              data-track-title-hi={displayTitleHi}
-              data-track-title-roman={displayTitleRoman}
-              data-track-artist={nativeArtist}
-              data-track-artist-pa={track.artistPa}
-              data-track-artist-hi={track.artistHi}
-              data-track-artist-roman={track.artistRoman}
-              data-track-url={track.audioUrl}
-              data-track-artwork={track.artworkUrl || ''}
-              data-track-duration={track.durationSec ?? ''}
-            >
-              + <UiText label={t.kirtan.addToQueue} />
-            </button>
-          </>
+          <button
+            type="button"
+            class="btn btn-primary"
+            data-testid="track-play-btn"
+            data-track-id={track.id}
+            data-track-title={displayTitle}
+            data-track-title-pa={displayTitlePa}
+            data-track-title-hi={displayTitleHi}
+            data-track-title-roman={displayTitleRoman}
+            data-track-artist={nativeArtist}
+            data-track-artist-pa={track.artistPa}
+            data-track-artist-hi={track.artistHi}
+            data-track-artist-roman={track.artistRoman}
+            data-track-category-pa={track.categoryPa}
+            data-track-category-hi={track.categoryHi}
+            data-track-category-roman={track.categoryRoman}
+            data-track-url={track.audioUrl}
+            data-track-artwork={track.artworkUrl || ''}
+            data-track-duration={track.durationSec ?? ''}
+          >
+            ▶ <UiText label={t.kirtan.play} />
+          </button>
         ) : (
           <span class="badge" data-testid="track-coming-soon">
             <UiText label={t.kirtan.audioComingSoon} />

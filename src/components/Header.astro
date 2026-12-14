@@ -11,7 +11,7 @@ import {
 interface Props {
   lang: ContentLang;
   currentPath: string;
-  activeNav?: 'home' | 'books' | 'kirtan' | 'search' | 'account' | 'admin';
+  activeNav?: 'home' | 'books' | 'kirtan' | 'account' | 'admin';
 }
 
 const { lang, currentPath, activeNav } = Astro.props;
@@ -21,7 +21,6 @@ const navItems = [
   { key: 'home' as const, href: `/${lang}/`, label: t.nav.home, testId: 'nav-home' },
   { key: 'books' as const, href: `/${lang}/books`, label: t.nav.books, testId: 'nav-books' },
   { key: 'kirtan' as const, href: `/${lang}/kirtan`, label: t.nav.kirtan, testId: 'nav-kirtan' },
-  { key: 'search' as const, href: `/${lang}/search`, label: t.nav.search, testId: 'nav-search' },
   { key: 'account' as const, href: `/${lang}/account`, label: t.nav.account, testId: 'nav-account' },
 ];
 

@@ -269,26 +269,6 @@ function getDownloadFilename(track: TrackItem, fallbackTitle: string): string {
                       ▶ <UiText label={t.kirtan.playNow} />
                     </button>
 
-                    <button
-                      type="button"
-                      class="btn"
-                      data-testid="track-queue-btn"
-                      data-track-id={track.id}
-                      data-track-title={displayTitle}
-                      data-track-title-pa={displayTitlePa}
-                      data-track-title-hi={displayTitleHi}
-                      data-track-title-roman={displayTitleRoman}
-                      data-track-artist={nativeArtist}
-                      data-track-artist-pa={track.artistPa}
-                      data-track-artist-hi={track.artistHi}
-                      data-track-artist-roman={track.artistRoman}
-                      data-track-url={track.audioUrl}
-                      data-track-artwork={track.artworkUrl || ''}
-                      data-track-duration={track.durationSec ?? ''}
-                    >
-                      + <UiText label={t.kirtan.addToQueue} />
-                    </button>
-
                     <a
                       class="btn"
                       data-testid="track-expanded-download-btn"
@@ -341,36 +321,6 @@ function getDownloadFilename(track: TrackItem, fallbackTitle: string): string {
                   <span data-bookmark-star aria-hidden="true">☆</span>{' '}
                   <UiText label={t.bookmark.save} />
                 </button>
-
-                {track.playable && track.audioUrl && (
-                  <>
-                    <button
-                      type="button"
-                      class="btn"
-                      data-testid="track-playlist-btn"
-                      data-track-id={track.id}
-                      data-track-title={displayTitle}
-                      data-track-title-pa={displayTitlePa}
-                      data-track-title-hi={displayTitleHi}
-                      data-track-title-roman={displayTitleRoman}
-                      data-track-artist={nativeArtist}
-                      data-track-artist-pa={track.artistPa}
-                      data-track-artist-hi={track.artistHi}
-                      data-track-artist-roman={track.artistRoman}
-                      data-track-url={track.audioUrl}
-                    >
-                      + <UiText label={t.kirtan.addToPlaylist} />
-                    </button>
-                    <a
-                      class="btn btn-ghost"
-                      href={`/${lang}/account`}
-                      data-playlist-feedback
-                      hidden
-                    >
-                      <UiText label={t.kirtan.createPlaylistFirst} />
-                    </a>
-                  </>
-                )}
 
                 <a
                   class="btn btn-ghost"

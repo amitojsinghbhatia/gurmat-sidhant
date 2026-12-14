@@ -418,12 +418,112 @@ async function hydrateSignedInState(wrap: HTMLElement): Promise<void> {
       const id = row.dataset.trackCardId;
       applyRowUserState(row, id ? states.get(id) : undefined, labels);
     });
+
+    // Re-apply active filter if user has typed a query so newly hydrated annotations match live
+    const filterInput = document.querySelector<HTMLInputElement>('[data-testid="kirtan-filter"]');
+    if (filterInput && filterInput.value.trim().length > 0) {
+      applyKirtanFilter();
+    }
   } finally {
     inflightHydrations.delete(wrap);
   }
 }
 
+export function applyKirtanFilter(): void {
+  const input = document.querySelector<HTMLInputElement>('[data-testid="kirtan-filter"]');
+  if (!input) return;
+
+  const clearBtn = document.querySelector<HTMLButtonElement>('[data-testid="kirtan-filter-clear"]');
+  const countEl = document.querySelector<HTMLElement>('[data-testid="kirtan-filter-count"]');
+  const emptyEl = document.querySelector<HTMLElement>('[data-testid="kirtan-filter-empty"]');
+  const rows = Array.from(document.querySelectorAll<HTMLElement>('[data-testid="track-row"]'));
+
+  const rawValue = input.value;
+  const q = rawValue.trim().toLowerCase();
+  const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+
+  let visible = 0;
+  for (const row of rows) {
+    const baseText = row.dataset.searchText || row.textContent?.toLowerCase() || '';
+    const noteText = (row.dataset.savedAnnotation || '').toLowerCase();
+    const haystack = noteText ? `${baseText} ${noteText}` : baseText;
+    const match = tokens.length === 0 || tokens.every((tok) => haystack.includes(tok));
+
+    row.hidden = !match;
+    if (!match && row.classList.contains('is-expanded')) {
+      row.classList.remove('is-expanded');
+      row.querySelector<HTMLElement>('.track-row__summary')?.setAttribute('aria-expanded', 'false');
+      const details = row.querySelector<HTMLElement>('[data-testid="track-row-details"]');
+      if (details) details.hidden = true;
+    }
+    if (match) visible += 1;
+  }
+
+  if (clearBtn) {
+    clearBtn.hidden = rawValue.length === 0;
+  }
+
+  if (countEl) {
+    const total = Number(countEl.dataset.total) || rows.length;
+    const recEn = countEl.dataset.recordingsEn || 'recordings';
+    const recNative = countEl.dataset.recordingsNative || recEn;
+    const showingEn = countEl.dataset.showingEn || 'Showing {visible} of {total}';
+    const showingNative = countEl.dataset.showingNative || showingEn;
+
+    if (tokens.length === 0) {
+      setDualText(countEl, `${total} ${recEn}`, `${total} ${recNative}`);
+    } else {
+      setDualText(
+        countEl,
+        showingEn.replace('{visible}', String(visible)).replace('{total}', String(total)),
+        showingNative.replace('{visible}', String(visible)).replace('{total}', String(total)),
+      );
+    }
+  }
+
+  if (emptyEl) {
+    emptyEl.hidden = visible > 0;
+  }
+}
+
+export function initKirtanFilter(): void {
+  const input = document.querySelector<HTMLInputElement>('[data-testid="kirtan-filter"]');
+  if (!input) return;
+
+  if (input.dataset.gsFilterBound !== '1') {
+    input.dataset.gsFilterBound = '1';
+
+    const clearBtn = document.querySelector<HTMLButtonElement>('[data-testid="kirtan-filter-clear"]');
+    const emptyClearBtn = document.querySelector<HTMLButtonElement>(
+      '[data-testid="kirtan-filter-empty-clear"]',
+    );
+
+    const clearAndFocus = () => {
+      input.value = '';
+      applyKirtanFilter();
+      input.focus();
+    };
+
+    input.addEventListener('input', applyKirtanFilter);
+    input.addEventListener('search', applyKirtanFilter);
+    input.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && input.value.length > 0) {
+        ev.preventDefault();
+        clearAndFocus();
+      }
+    });
+
+    clearBtn?.addEventListener('click', clearAndFocus);
+    emptyClearBtn?.addEventListener('click', clearAndFocus);
+  }
+
+  // Always sync once on page load (handles restored input values after Back navigation)
+  applyKirtanFilter();
+}
+
 export function initTrackListController(): void {
+  initKirtanFilter();
+
   const wraps = document.querySelectorAll<HTMLElement>('[data-testid="track-list-wrap"]');
   if (wraps.length === 0) return;
 
