@@ -90,47 +90,9 @@ const PAINTI_KEYS: KbKey[] = [
     </button>
   </div>
 
-  <div class="gurmukhi-kb__mode-bar">
-    <div
-      class="gurmukhi-kb__modes"
-      data-testid="gurmukhi-mode-group"
-      role="group"
-      aria-label={t.kirtan.kbModeGroup.en}
-      data-label-en={t.kirtan.kbModeGroup.en}
-      data-label-native={t.kirtan.kbModeGroup.native}
-    >
-      <button
-        type="button"
-        class="gurmukhi-kb__mode-btn"
-        data-kb-mode="both"
-        data-testid="gurmukhi-mode-both"
-        aria-pressed="true"
-      >
-        <UiText label={t.kirtan.kbModeBoth} />
-      </button>
-      <button
-        type="button"
-        class="gurmukhi-kb__mode-btn"
-        data-kb-mode="first"
-        data-testid="gurmukhi-mode-first"
-        aria-pressed="false"
-      >
-        <UiText label={t.kirtan.kbModeFirst} />
-      </button>
-      <button
-        type="button"
-        class="gurmukhi-kb__mode-btn"
-        data-kb-mode="consonant"
-        data-testid="gurmukhi-mode-consonant"
-        aria-pressed="false"
-      >
-        <UiText label={t.kirtan.kbModeConsonant} />
-      </button>
-    </div>
-    <p class="gurmukhi-kb__tip">
-      <UiText label={t.kirtan.kbTip} />
-    </p>
-  </div>
+  <p class="gurmukhi-kb__tip">
+    <UiText label={t.kirtan.kbTip} />
+  </p>
 
   <div class="gurmukhi-kb__grid" data-testid="gurmukhi-kb-grid">
     {

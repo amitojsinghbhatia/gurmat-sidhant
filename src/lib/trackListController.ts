@@ -14,7 +14,6 @@ import {
   hasGurmukhi,
   matchesGurmukhiQuery,
   type GurmukhiSearchIndex,
-  type GurmukhiSearchMode,
 } from './gurmukhiSearch';
 import {
   getRecordingUserStates,
@@ -26,7 +25,6 @@ import {
   type RecordingHistoryItem,
 } from './userActions';
 
-let gurmukhiSearchMode: GurmukhiSearchMode = 'both';
 const rowGurmukhiCache = new WeakMap<HTMLElement, { key: string; index: GurmukhiSearchIndex }>();
 
 function getRowGurmukhiIndex(row: HTMLElement): GurmukhiSearchIndex {
@@ -495,7 +493,7 @@ export function applyKirtanFilter(): void {
       match = literalTokens.every((tok) => haystack.includes(tok));
     }
     if (match && useFuzzyGurmukhi) {
-      match = matchesGurmukhiQuery(getRowGurmukhiIndex(row), gurmukhiQuery, gurmukhiSearchMode);
+      match = matchesGurmukhiQuery(getRowGurmukhiIndex(row), gurmukhiQuery, 'both');
     }
 
     row.hidden = !match;
@@ -565,10 +563,12 @@ export function initKirtanFilter(): void {
           const kbToggle = document.querySelector<HTMLButtonElement>(
             '[data-testid="gurmukhi-kb-toggle"]',
           );
+          const browseBody = document.querySelector<HTMLElement>('[data-testid="kirtan-browse-body"]');
           if (kbPanel && !kbPanel.hidden) {
             ev.preventDefault();
             kbPanel.hidden = true;
             kbToggle?.setAttribute('aria-expanded', 'false');
+            browseBody?.classList.remove('is-kb-open');
           }
         }
       }
@@ -637,28 +637,18 @@ export function initGurmukhiKeyboard(): void {
   const panel = document.querySelector<HTMLElement>('[data-testid="gurmukhi-kb-panel"]');
   const toggleBtn = document.querySelector<HTMLButtonElement>('[data-testid="gurmukhi-kb-toggle"]');
   const input = document.querySelector<HTMLInputElement>('[data-testid="kirtan-filter"]');
+  const browseBody = document.querySelector<HTMLElement>('[data-testid="kirtan-browse-body"]');
   if (!panel || !toggleBtn || !input) return;
+
+  browseBody?.classList.toggle('is-kb-open', !panel.hidden);
+
   if (panel.dataset.gsKbBound === '1') return;
   panel.dataset.gsKbBound = '1';
-
-  const modeButtons = Array.from(panel.querySelectorAll<HTMLButtonElement>('[data-kb-mode]'));
-  const initialActive = modeButtons.find((b) => b.getAttribute('aria-pressed') === 'true')?.dataset
-    .kbMode;
-  gurmukhiSearchMode =
-    initialActive === 'first' || initialActive === 'consonant' ? initialActive : 'both';
-
-  const setMode = (nextMode: GurmukhiSearchMode) => {
-    gurmukhiSearchMode = nextMode;
-    for (const mBtn of modeButtons) {
-      mBtn.setAttribute('aria-pressed', String(mBtn.dataset.kbMode === nextMode));
-    }
-    input.focus();
-    applyKirtanFilter();
-  };
 
   const setOpen = (open: boolean, focusTarget: 'input' | 'toggle' | 'none' = 'none') => {
     panel.hidden = !open;
     toggleBtn.setAttribute('aria-expanded', String(open));
+    browseBody?.classList.toggle('is-kb-open', open);
     if (focusTarget === 'input') {
       input.focus();
     } else if (focusTarget === 'toggle') {
@@ -683,12 +673,6 @@ export function initGurmukhiKeyboard(): void {
     const target = ev.target as HTMLElement | null;
     const btn = target?.closest<HTMLButtonElement>('button');
     if (!btn) return;
-
-    const mode = btn.dataset.kbMode;
-    if (mode === 'both' || mode === 'first' || mode === 'consonant') {
-      setMode(mode);
-      return;
-    }
 
     const char = btn.dataset.kbChar;
     if (typeof char === 'string' && char.length > 0) {

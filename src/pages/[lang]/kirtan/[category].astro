@@ -166,21 +166,25 @@ const authorNative = author ? (lang === 'hi' ? author.nameHi : author.namePa) : 
     </p>
   </div>
 
-  <GurmukhiKeyboard lang={lang} />
+  <div class="kirtan-browse-body" data-testid="kirtan-browse-body">
+    <GurmukhiKeyboard lang={lang} />
 
-  <TrackList lang={lang} tracks={tracks} />
+    <div class="kirtan-browse-results">
+      <TrackList lang={lang} tracks={tracks} />
 
-  <div class="kirtan-filter-empty" data-testid="kirtan-filter-empty" hidden>
-    <p class="account-empty">
-      <UiText label={t.kirtan.noMatches} />
-    </p>
-    <button
-      type="button"
-      class="btn btn-sm"
-      data-testid="kirtan-filter-empty-clear"
-    >
-      <UiText label={t.kirtan.clearFilter} />
-    </button>
+      <div class="kirtan-filter-empty" data-testid="kirtan-filter-empty" hidden>
+        <p class="account-empty">
+          <UiText label={t.kirtan.noMatches} />
+        </p>
+        <button
+          type="button"
+          class="btn btn-sm"
+          data-testid="kirtan-filter-empty-clear"
+        >
+          <UiText label={t.kirtan.clearFilter} />
+        </button>
+      </div>
+    </div>
   </div>
 </BaseLayout>
 
