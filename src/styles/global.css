@@ -3442,7 +3442,7 @@ img.book-cover {
 
 .mini-player__inner {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) auto minmax(0, 1.35fr) auto;
+  grid-template-columns: minmax(0, 1.15fr) auto minmax(0, 1.5fr);
   align-items: center;
   gap: var(--space-3) var(--space-4);
   min-height: var(--player-height);
@@ -3531,11 +3531,6 @@ img.book-cover {
   white-space: nowrap;
 }
 
-.mini-player__speed {
-  min-width: 2.5rem;
-  font-variant-numeric: tabular-nums;
-}
-
 .mini-player__progress-wrap {
   display: flex;
   align-items: center;
@@ -3615,9 +3610,7 @@ img.book-cover {
     gap: var(--space-1);
   }
 
-  .mini-player__progress-wrap,
-  .mini-player__speed,
-  .mini-player__extras {
+  .mini-player__progress-wrap {
     display: none;
   }
 }
