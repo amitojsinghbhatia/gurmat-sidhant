@@ -188,6 +188,15 @@ export interface UiChrome {
     today: DualLabel;
     oneDayAgo: DualLabel;
     daysAgo: DualLabel;
+    gurmukhiKeyboard: DualLabel;
+    kbPainti: DualLabel;
+    kbMatras: DualLabel;
+    kbVowels: DualLabel;
+    kbModifiers: DualLabel;
+    kbSpace: DualLabel;
+    kbBackspace: DualLabel;
+    kbClear: DualLabel;
+    kbClose: DualLabel;
   };
   bookmark: {
     save: DualLabel;
@@ -417,6 +426,15 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       today: { en: 'Today', native: 'ਅੱਜ' },
       oneDayAgo: { en: '1 day ago', native: '1 ਦਿਨ ਪਹਿਲਾਂ' },
       daysAgo: { en: '{n} days ago', native: '{n} ਦਿਨ ਪਹਿਲਾਂ' },
+      gurmukhiKeyboard: { en: 'Gurmukhi Keyboard', native: 'ਗੁਰਮੁਖੀ ਕੀਬੋਰਡ' },
+      kbPainti: { en: 'Painti Akhari · ਪੈਂਤੀ ਅੱਖਰੀ', native: 'ਪੈਂਤੀ ਅੱਖਰੀ' },
+      kbMatras: { en: 'Lagaan Matras · ਲਗਾਂ ਮਾਤਰਾਵਾਂ', native: 'ਲਗਾਂ ਮਾਤਰਾਵਾਂ' },
+      kbVowels: { en: 'Vowels · ਸ੍ਵਰ', native: 'ਸ੍ਵਰ' },
+      kbModifiers: { en: 'Modifiers · ਚਿੰਨ੍ਹ · ਪੈਰ ਵਿੱਚ', native: 'ਚਿੰਨ੍ਹ · ਪੈਰ ਵਿੱਚ' },
+      kbSpace: { en: 'Space', native: 'ਸਪੇਸ' },
+      kbBackspace: { en: 'Backspace', native: 'ਮਿਟਾਓ' },
+      kbClear: { en: 'Clear', native: 'ਸਾਫ਼ ਕਰੋ' },
+      kbClose: { en: 'Close keyboard', native: 'ਕੀਬੋਰਡ ਬੰਦ ਕਰੋ' },
     },
     bookmark: {
       save: { en: 'Bookmark', native: 'ਬੁੱਕਮਾਰਕ' },
@@ -659,6 +677,15 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       today: { en: 'Today', native: 'आज' },
       oneDayAgo: { en: '1 day ago', native: '1 दिन पहले' },
       daysAgo: { en: '{n} days ago', native: '{n} दिन पहले' },
+      gurmukhiKeyboard: { en: 'Gurmukhi Keyboard', native: 'गुरमुखी कीबोर्ड' },
+      kbPainti: { en: 'Painti Akhari · ਪੈਂਤੀ ਅੱਖਰੀ', native: 'पैंती अखरी · ਪੈਂਤੀ ਅੱਖਰੀ' },
+      kbMatras: { en: 'Lagaan Matras · ਲਗਾਂ ਮਾਤਰਾਵਾਂ', native: 'लगाँ मात्राएँ · ਲਗਾਂ ਮਾਤਰਾਵਾਂ' },
+      kbVowels: { en: 'Vowels · ਸ੍ਵਰ', native: 'स्वर · ਸ੍ਵਰ' },
+      kbModifiers: { en: 'Modifiers · ਚਿੰਨ੍ਹ · ਪੈਰ ਵਿੱਚ', native: 'चिह्न · ਪੈਰ ਵਿੱਚ' },
+      kbSpace: { en: 'Space', native: 'स्पेस' },
+      kbBackspace: { en: 'Backspace', native: 'मिटाएँ' },
+      kbClear: { en: 'Clear', native: 'साफ़ करें' },
+      kbClose: { en: 'Close keyboard', native: 'कीबोर्ड बंद करें' },
     },
     bookmark: {
       save: { en: 'Bookmark', native: 'बुकमार्क' },

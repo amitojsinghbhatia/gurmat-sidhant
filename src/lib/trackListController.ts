@@ -439,13 +439,13 @@ export function applyKirtanFilter(): void {
   const rows = Array.from(document.querySelectorAll<HTMLElement>('[data-testid="track-row"]'));
 
   const rawValue = input.value;
-  const q = rawValue.trim().toLowerCase();
+  const q = rawValue.trim().normalize('NFC').toLowerCase();
   const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
 
   let visible = 0;
   for (const row of rows) {
-    const baseText = row.dataset.searchText || row.textContent?.toLowerCase() || '';
-    const noteText = (row.dataset.savedAnnotation || '').toLowerCase();
+    const baseText = (row.dataset.searchText || row.textContent || '').normalize('NFC').toLowerCase();
+    const noteText = (row.dataset.savedAnnotation || '').normalize('NFC').toLowerCase();
     const haystack = noteText ? `${baseText} ${noteText}` : baseText;
     const match = tokens.length === 0 || tokens.every((tok) => haystack.includes(tok));
 
@@ -507,9 +507,21 @@ export function initKirtanFilter(): void {
     input.addEventListener('input', applyKirtanFilter);
     input.addEventListener('search', applyKirtanFilter);
     input.addEventListener('keydown', (ev) => {
-      if (ev.key === 'Escape' && input.value.length > 0) {
-        ev.preventDefault();
-        clearAndFocus();
+      if (ev.key === 'Escape') {
+        if (input.value.length > 0) {
+          ev.preventDefault();
+          clearAndFocus();
+        } else {
+          const kbPanel = document.querySelector<HTMLElement>('[data-testid="gurmukhi-kb-panel"]');
+          const kbToggle = document.querySelector<HTMLButtonElement>(
+            '[data-testid="gurmukhi-kb-toggle"]',
+          );
+          if (kbPanel && !kbPanel.hidden) {
+            ev.preventDefault();
+            kbPanel.hidden = true;
+            kbToggle?.setAttribute('aria-expanded', 'false');
+          }
+        }
       }
     });
 
@@ -521,8 +533,124 @@ export function initKirtanFilter(): void {
   applyKirtanFilter();
 }
 
+function insertTextAtCursor(input: HTMLInputElement, text: string): void {
+  const val = input.value;
+  const start = input.selectionStart ?? val.length;
+  const end = input.selectionEnd ?? val.length;
+  input.value = val.slice(0, start) + text + val.slice(end);
+  const nextPos = start + text.length;
+  input.focus();
+  try {
+    input.setSelectionRange(nextPos, nextPos);
+  } catch {
+    // Ignore selection API limitations
+  }
+  applyKirtanFilter();
+}
+
+function backspaceAtCursor(input: HTMLInputElement): void {
+  const val = input.value;
+  const start = input.selectionStart ?? val.length;
+  const end = input.selectionEnd ?? val.length;
+
+  if (start !== end) {
+    input.value = val.slice(0, start) + val.slice(end);
+    input.focus();
+    try {
+      input.setSelectionRange(start, start);
+    } catch {
+      // Ignore
+    }
+    applyKirtanFilter();
+    return;
+  }
+
+  if (start <= 0) {
+    input.focus();
+    return;
+  }
+
+  const prevCode = val.charCodeAt(start - 1);
+  const isLowSurrogate = prevCode >= 0xdc00 && prevCode <= 0xdfff && start >= 2;
+  const deleteLen = isLowSurrogate ? 2 : 1;
+  const nextPos = start - deleteLen;
+  input.value = val.slice(0, nextPos) + val.slice(start);
+  input.focus();
+  try {
+    input.setSelectionRange(nextPos, nextPos);
+  } catch {
+    // Ignore
+  }
+  applyKirtanFilter();
+}
+
+export function initGurmukhiKeyboard(): void {
+  const panel = document.querySelector<HTMLElement>('[data-testid="gurmukhi-kb-panel"]');
+  const toggleBtn = document.querySelector<HTMLButtonElement>('[data-testid="gurmukhi-kb-toggle"]');
+  const input = document.querySelector<HTMLInputElement>('[data-testid="kirtan-filter"]');
+  if (!panel || !toggleBtn || !input) return;
+  if (panel.dataset.gsKbBound === '1') return;
+  panel.dataset.gsKbBound = '1';
+
+  const setOpen = (open: boolean, focusTarget: 'input' | 'toggle' | 'none' = 'none') => {
+    panel.hidden = !open;
+    toggleBtn.setAttribute('aria-expanded', String(open));
+    if (focusTarget === 'input') {
+      input.focus();
+    } else if (focusTarget === 'toggle') {
+      toggleBtn.focus();
+    }
+  };
+
+  toggleBtn.addEventListener('click', () => {
+    const willOpen = panel.hidden;
+    setOpen(willOpen, willOpen ? 'input' : 'none');
+  });
+
+  // Keep focus & caret intact in the filter input when clicking keyboard buttons
+  panel.addEventListener('mousedown', (ev) => {
+    const target = ev.target as HTMLElement | null;
+    if (target?.closest('button')) {
+      ev.preventDefault();
+    }
+  });
+
+  panel.addEventListener('click', (ev) => {
+    const target = ev.target as HTMLElement | null;
+    const btn = target?.closest<HTMLButtonElement>('button');
+    if (!btn) return;
+
+    const char = btn.dataset.kbChar;
+    if (typeof char === 'string' && char.length > 0) {
+      insertTextAtCursor(input, char);
+      return;
+    }
+
+    const action = btn.dataset.kbAction;
+    if (action === 'space') {
+      insertTextAtCursor(input, ' ');
+    } else if (action === 'backspace') {
+      backspaceAtCursor(input);
+    } else if (action === 'clear') {
+      input.value = '';
+      applyKirtanFilter();
+      input.focus();
+    } else if (action === 'close') {
+      setOpen(false, 'toggle');
+    }
+  });
+
+  panel.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape') {
+      ev.preventDefault();
+      setOpen(false, 'toggle');
+    }
+  });
+}
+
 export function initTrackListController(): void {
   initKirtanFilter();
+  initGurmukhiKeyboard();
 
   const wraps = document.querySelectorAll<HTMLElement>('[data-testid="track-list-wrap"]');
   if (wraps.length === 0) return;
