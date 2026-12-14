@@ -189,10 +189,6 @@ export interface UiChrome {
     oneDayAgo: DualLabel;
     daysAgo: DualLabel;
     gurmukhiKeyboard: DualLabel;
-    kbModeGroup: DualLabel;
-    kbModeBoth: DualLabel;
-    kbModeFirst: DualLabel;
-    kbModeConsonant: DualLabel;
     kbTip: DualLabel;
     kbSpace: DualLabel;
     kbBackspace: DualLabel;
@@ -428,10 +424,6 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       oneDayAgo: { en: '1 day ago', native: '1 ਦਿਨ ਪਹਿਲਾਂ' },
       daysAgo: { en: '{n} days ago', native: '{n} ਦਿਨ ਪਹਿਲਾਂ' },
       gurmukhiKeyboard: { en: 'Gurmukhi Keyboard', native: 'ਗੁਰਮੁਖੀ ਕੀਬੋਰਡ' },
-      kbModeGroup: { en: 'Gurmukhi search mode', native: 'ਗੁਰਮੁਖੀ ਖੋਜ ਵਿਧੀ' },
-      kbModeBoth: { en: 'Both', native: 'ਦੋਵੇਂ' },
-      kbModeFirst: { en: 'First Letters', native: 'ਪਹਿਲੇ ਅੱਖਰ' },
-      kbModeConsonant: { en: 'Consonants', native: 'ਬਿਨਾਂ ਲਗਾਂ' },
       kbTip: {
         en: 'First letters (ਅਮਲਬ) or consonants (ਅਤਰਮਲ) — no matras needed',
         native: 'ਪਹਿਲੇ ਅੱਖਰ (ਅਮਲਬ) ਜਾਂ ਬਿਨਾਂ ਲਗਾਂ (ਅਤਰਮਲ) ਲਿਖੋ',
@@ -683,10 +675,6 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       oneDayAgo: { en: '1 day ago', native: '1 दिन पहले' },
       daysAgo: { en: '{n} days ago', native: '{n} दिन पहले' },
       gurmukhiKeyboard: { en: 'Gurmukhi Keyboard', native: 'गुरमुखी कीबोर्ड' },
-      kbModeGroup: { en: 'Gurmukhi search mode', native: 'गुरमुखी खोज विधि' },
-      kbModeBoth: { en: 'Both', native: 'दोनों' },
-      kbModeFirst: { en: 'First Letters', native: 'पहले अक्षर' },
-      kbModeConsonant: { en: 'Consonants', native: 'बिना मात्रा' },
       kbTip: {
         en: 'First letters (ਅਮਲਬ) or consonants (ਅਤਰਮਲ) — no matras needed',
         native: 'पहले अक्षर (ਅਮਲਬ) या बिना मात्रा (ਅਤਰਮਲ) लिखें',
