@@ -686,91 +686,133 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
     expect(firebaseReqs).toEqual([]);
   });
 
-  test('Wave 11: Kirtan filter Gurmukhi virtual keyboard types NFC Gurmukhi, filters rows visually, and supports backspace/clear/close', async ({
+  test('Wave 12: 5-wide 35-key Painti Akhari keypad supports First-Letter, Consonant-Only, and Pair-Bindi fuzzy search', async ({
     page,
   }) => {
-    await page.goto('/pa/kirtan/gurmat-vichar-dr-kartar-singh-ji');
+    await page.goto('/pa/kirtan/satgur-bachan-kamavane-dr-kartar-singh-ji');
     await page.waitForLoadState('networkidle');
 
     const toggle = page.getByTestId('gurmukhi-kb-toggle');
     const panel = page.getByTestId('gurmukhi-kb-panel');
+    const grid = page.getByTestId('gurmukhi-kb-grid');
     const filter = page.getByTestId('kirtan-filter');
     const rows = page.getByTestId('track-row');
     const totalRows = await rows.count();
-    expect(totalRows).toBe(38);
+    expect(totalRows).toBeGreaterThan(10);
+
+    const visibleRowCount = () =>
+      rows.evaluateAll(
+        (els) => els.filter((el) => window.getComputedStyle(el).display !== 'none').length,
+      );
 
     await expect(toggle).toBeVisible();
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await expect(panel).toBeHidden();
 
-    // Open virtual keyboard
+    // Open 5-wide 35-key Painti Akhari keypad
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
     await expect(panel).toBeVisible();
+    await expect(grid.locator('button')).toHaveCount(35);
+    await expect(page.locator('[data-testid^="gurmukhi-key-matra-"]')).toHaveCount(0);
+    await expect(page.locator('[data-testid^="gurmukhi-key-vowel-"]')).toHaveCount(0);
+    await expect(page.locator('[data-testid^="gurmukhi-key-mod-"]')).toHaveCount(0);
+    await expect(page.getByTestId('gurmukhi-key-shasha')).toHaveCount(0);
 
-    // Type ਸ਼ਬਦ (shasha + babba + dadda-dental)
-    await page.getByTestId('gurmukhi-key-shasha').click();
+    const colCount = await grid.evaluate(
+      (el) => window.getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length,
+    );
+    expect(colCount).toBe(5);
+    await expect(page.getByTestId('gurmukhi-mode-both')).toHaveAttribute('aria-pressed', 'true');
+
+    // 1. First-Letter match: ਅਮਲਬ -> ਅੰਤਰਿ ਮੈਲੁ ਲੋਭ ਬਹੁ ਝੂਠੇ
+    await page.getByTestId('gurmukhi-key-aira').click();
+    await page.getByTestId('gurmukhi-key-mamma').click();
+    await page.getByTestId('gurmukhi-key-lalla').click();
     await page.getByTestId('gurmukhi-key-babba').click();
-    await page.getByTestId('gurmukhi-key-dadda-dental').click();
-
-    await expect(filter).toHaveValue('ਸ਼ਬਦ'.normalize('NFC'));
+    await expect(filter).toHaveValue('ਅਮਲਬ');
     await expect(filter).toBeFocused();
 
-    // Matches precomposed U+0A36 ਸ਼ਬਦ row and hides non-matching rows with display: none
-    const matchingRow = rows.filter({ hasText: /ਗੁਰੂ ਸ਼ਬਦ ਹੈ ਦੇਹ ਨਹੀਂ/ }).first();
-    await expect(matchingRow).toBeVisible();
-    const visibleAfterShabad = await rows.evaluateAll(
-      (els) => els.filter((el) => window.getComputedStyle(el).display !== 'none').length,
+    const targetRow = rows.filter({ hasText: /ਅੰਤਰਿ ਮੈਲੁ ਲੋਭ ਬਹੁ ਝੂਠੇ/ }).first();
+    await expect(targetRow).toBeVisible();
+    expect(await visibleRowCount()).toBeLessThan(totalRows);
+
+    // Mode toggle verification on ਅਮਲਬ
+    await page.getByTestId('gurmukhi-mode-consonant').click();
+    await expect(page.getByTestId('gurmukhi-mode-consonant')).toHaveAttribute(
+      'aria-pressed',
+      'true',
     );
-    expect(visibleAfterShabad).toBeGreaterThan(0);
-    expect(visibleAfterShabad).toBeLessThan(totalRows);
+    await expect.poll(visibleRowCount).toBe(0);
 
-    // Backspace once -> ਸ਼ਬ
+    await page.getByTestId('gurmukhi-mode-first').click();
+    await expect(targetRow).toBeVisible();
+    await page.getByTestId('gurmukhi-mode-both').click();
+
+    // 2. Consonant-Only continuous match: ਅਤਰਮਲ -> ਅੰਤਰਿ ਮੈਲੁ ਲੋਭ ਬਹੁ ਝੂਠੇ
+    await page.getByTestId('gurmukhi-kb-clear').click();
+    await page.getByTestId('gurmukhi-key-aira').click();
+    await page.getByTestId('gurmukhi-key-tatta').click();
+    await page.getByTestId('gurmukhi-key-rara').click();
+    await page.getByTestId('gurmukhi-key-mamma').click();
+    await page.getByTestId('gurmukhi-key-lalla').click();
+    await expect(filter).toHaveValue('ਅਤਰਮਲ');
+    await expect(targetRow).toBeVisible();
+
+    await page.getByTestId('gurmukhi-mode-first').click();
+    await expect.poll(visibleRowCount).toBe(0);
+    await page.getByTestId('gurmukhi-mode-consonant').click();
+    await expect(targetRow).toBeVisible();
+    await page.getByTestId('gurmukhi-mode-both').click();
+
+    // 3. Consonant-Only spaced match: ਅਤਰ ਮਲ + Backspace + Clear + Close
+    await page.getByTestId('gurmukhi-kb-clear').click();
+    await page.getByTestId('gurmukhi-key-aira').click();
+    await page.getByTestId('gurmukhi-key-tatta').click();
+    await page.getByTestId('gurmukhi-key-rara').click();
+    await page.getByTestId('gurmukhi-kb-space').click();
+    await page.getByTestId('gurmukhi-key-mamma').click();
+    await page.getByTestId('gurmukhi-key-lalla').click();
+    await expect(filter).toHaveValue('ਅਤਰ ਮਲ');
+    await expect(targetRow).toBeVisible();
+
     await page.getByTestId('gurmukhi-kb-backspace').click();
-    await expect(filter).toHaveValue('ਸ਼ਬ'.normalize('NFC'));
+    await expect(filter).toHaveValue('ਅਤਰ ਮ');
+    await expect(filter).toBeFocused();
 
-    // Clear -> '' and restores all rows
     await page.getByTestId('gurmukhi-kb-clear').click();
     await expect(filter).toHaveValue('');
-    await expect
-      .poll(async () =>
-        rows.evaluateAll(
-          (els) => els.filter((el) => window.getComputedStyle(el).display !== 'none').length,
-        ),
-      )
-      .toBe(totalRows);
+    await expect.poll(visibleRowCount).toBe(totalRows);
 
-    // Consonant + matra sequence: ਗੁਰੂ (gagga + u + rara + oo) without dotted circle ◌
-    const guruKeys = [
-      'gurmukhi-key-gagga',
-      'gurmukhi-key-matra-u',
-      'gurmukhi-key-rara',
-      'gurmukhi-key-matra-oo',
-    ] as const;
-    for (const keyId of guruKeys) {
-      const keyBtn = page.getByTestId(keyId);
-      const kbChar = (await keyBtn.getAttribute('data-kb-char')) ?? '';
-      expect(kbChar).not.toContain('\u25CC');
-      await keyBtn.click();
-    }
-
-    await expect(filter).toHaveValue('ਗੁਰੂ'.normalize('NFC'));
-    const visibleAfterGuru = await rows.evaluateAll(
-      (els) => els.filter((el) => window.getComputedStyle(el).display !== 'none').length,
-    );
-    expect(visibleAfterGuru).toBeGreaterThan(0);
-    expect(visibleAfterGuru).toBeLessThan(totalRows);
-
-    // Close panel
     await page.getByTestId('gurmukhi-kb-close').click();
     await expect(panel).toBeHidden();
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 
-    // Also works on /hi/kirtan/sifat-te-ardas-dr-kartar-singh-ji
+    // 4. Pair-Bindi folding on Gurmat Vichar: ਸਬਦ & ਗਸਹਦਨ -> ਗੁਰੂ ਸ਼ਬਦ ਹੈ ਦੇਹ ਨਹੀਂ
+    await page.goto('/pa/kirtan/gurmat-vichar-dr-kartar-singh-ji');
+    await page.waitForLoadState('networkidle');
+    await page.getByTestId('gurmukhi-kb-toggle').click();
+    await page.getByTestId('gurmukhi-key-sassa').click();
+    await page.getByTestId('gurmukhi-key-babba').click();
+    await page.getByTestId('gurmukhi-key-dadda-dental').click();
+    await expect(filter).toHaveValue('ਸਬਦ');
+    await expect(rows.filter({ hasText: /ਗੁਰੂ ਸ਼ਬਦ ਹੈ ਦੇਹ ਨਹੀਂ/ }).first()).toBeVisible();
+
+    await page.getByTestId('gurmukhi-kb-clear').click();
+    await page.getByTestId('gurmukhi-key-gagga').click();
+    await page.getByTestId('gurmukhi-key-sassa').click();
+    await page.getByTestId('gurmukhi-key-haha').click();
+    await page.getByTestId('gurmukhi-key-dadda-dental').click();
+    await page.getByTestId('gurmukhi-key-nanna').click();
+    await expect(filter).toHaveValue('ਗਸਹਦਨ');
+    await expect(rows.filter({ hasText: /ਗੁਰੂ ਸ਼ਬਦ ਹੈ ਦੇਹ ਨਹੀਂ/ }).first()).toBeVisible();
+
+    // 5. /hi/ support
     await page.goto('/hi/kirtan/sifat-te-ardas-dr-kartar-singh-ji');
     await page.waitForLoadState('networkidle');
     await page.getByTestId('gurmukhi-kb-toggle').click();
     await expect(page.getByTestId('gurmukhi-kb-panel')).toBeVisible();
+    await expect(page.getByTestId('gurmukhi-kb-grid').locator('button')).toHaveCount(35);
   });
 
   test('Mobile 390x844 chapter page keeps at least 70% of viewport readable', async ({ page }) => {
