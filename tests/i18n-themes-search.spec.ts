@@ -686,6 +686,93 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
     expect(firebaseReqs).toEqual([]);
   });
 
+  test('Wave 11: Kirtan filter Gurmukhi virtual keyboard types NFC Gurmukhi, filters rows visually, and supports backspace/clear/close', async ({
+    page,
+  }) => {
+    await page.goto('/pa/kirtan/gurmat-vichar-dr-kartar-singh-ji');
+    await page.waitForLoadState('networkidle');
+
+    const toggle = page.getByTestId('gurmukhi-kb-toggle');
+    const panel = page.getByTestId('gurmukhi-kb-panel');
+    const filter = page.getByTestId('kirtan-filter');
+    const rows = page.getByTestId('track-row');
+    const totalRows = await rows.count();
+    expect(totalRows).toBe(38);
+
+    await expect(toggle).toBeVisible();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(panel).toBeHidden();
+
+    // Open virtual keyboard
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(panel).toBeVisible();
+
+    // Type ਸ਼ਬਦ (shasha + babba + dadda-dental)
+    await page.getByTestId('gurmukhi-key-shasha').click();
+    await page.getByTestId('gurmukhi-key-babba').click();
+    await page.getByTestId('gurmukhi-key-dadda-dental').click();
+
+    await expect(filter).toHaveValue('ਸ਼ਬਦ'.normalize('NFC'));
+    await expect(filter).toBeFocused();
+
+    // Matches precomposed U+0A36 ਸ਼ਬਦ row and hides non-matching rows with display: none
+    const matchingRow = rows.filter({ hasText: /ਗੁਰੂ ਸ਼ਬਦ ਹੈ ਦੇਹ ਨਹੀਂ/ }).first();
+    await expect(matchingRow).toBeVisible();
+    const visibleAfterShabad = await rows.evaluateAll(
+      (els) => els.filter((el) => window.getComputedStyle(el).display !== 'none').length,
+    );
+    expect(visibleAfterShabad).toBeGreaterThan(0);
+    expect(visibleAfterShabad).toBeLessThan(totalRows);
+
+    // Backspace once -> ਸ਼ਬ
+    await page.getByTestId('gurmukhi-kb-backspace').click();
+    await expect(filter).toHaveValue('ਸ਼ਬ'.normalize('NFC'));
+
+    // Clear -> '' and restores all rows
+    await page.getByTestId('gurmukhi-kb-clear').click();
+    await expect(filter).toHaveValue('');
+    await expect
+      .poll(async () =>
+        rows.evaluateAll(
+          (els) => els.filter((el) => window.getComputedStyle(el).display !== 'none').length,
+        ),
+      )
+      .toBe(totalRows);
+
+    // Consonant + matra sequence: ਗੁਰੂ (gagga + u + rara + oo) without dotted circle ◌
+    const guruKeys = [
+      'gurmukhi-key-gagga',
+      'gurmukhi-key-matra-u',
+      'gurmukhi-key-rara',
+      'gurmukhi-key-matra-oo',
+    ] as const;
+    for (const keyId of guruKeys) {
+      const keyBtn = page.getByTestId(keyId);
+      const kbChar = (await keyBtn.getAttribute('data-kb-char')) ?? '';
+      expect(kbChar).not.toContain('\u25CC');
+      await keyBtn.click();
+    }
+
+    await expect(filter).toHaveValue('ਗੁਰੂ'.normalize('NFC'));
+    const visibleAfterGuru = await rows.evaluateAll(
+      (els) => els.filter((el) => window.getComputedStyle(el).display !== 'none').length,
+    );
+    expect(visibleAfterGuru).toBeGreaterThan(0);
+    expect(visibleAfterGuru).toBeLessThan(totalRows);
+
+    // Close panel
+    await page.getByTestId('gurmukhi-kb-close').click();
+    await expect(panel).toBeHidden();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+    // Also works on /hi/kirtan/sifat-te-ardas-dr-kartar-singh-ji
+    await page.goto('/hi/kirtan/sifat-te-ardas-dr-kartar-singh-ji');
+    await page.waitForLoadState('networkidle');
+    await page.getByTestId('gurmukhi-kb-toggle').click();
+    await expect(page.getByTestId('gurmukhi-kb-panel')).toBeVisible();
+  });
+
   test('Mobile 390x844 chapter page keeps at least 70% of viewport readable', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/pa/books/gdms/ch01');
