@@ -63,6 +63,7 @@ test.describe('Persistent Mini-Player across Astro View Transitions', () => {
     await expect(page.getByTestId('player-skip-fwd-btn')).toBeVisible();
     await expect(page.getByTestId('player-queue-toggle')).toHaveCount(0);
     await expect(page.getByTestId('player-queue-count')).toHaveCount(0);
+    await expect(page.getByTestId('player-speed-btn')).toHaveCount(0);
 
     // Wait for audio to actually start playing and advance past 0 (comfortable timeout for HTTPS CloudFront MP3s)
     await expect
@@ -78,6 +79,17 @@ test.describe('Persistent Mini-Player across Astro View Transitions', () => {
     const initial = await getAudioSnapshot(page);
     expect(initial.paused).toBe(false);
     expect(initial.src).not.toBe('');
+
+    // Wave 13: strict 1x playbackRate + ratechange guard
+    const rateAfterAttempt = await page.evaluate(async () => {
+      const audio = document.querySelector('[data-testid="player-audio"]') as HTMLAudioElement | null;
+      if (!audio) throw new Error('player-audio missing');
+      if (audio.playbackRate !== 1) throw new Error(`Expected initial playbackRate 1, got ${audio.playbackRate}`);
+      audio.playbackRate = 1.5;
+      await new Promise((r) => setTimeout(r, 50));
+      return audio.playbackRate;
+    });
+    expect(rateAfterAttempt).toBe(1);
 
     // Candidate routes covering Punjabi and Hindi pages (no /en/, /privacy, or /search routes)
     const candidateRoutes = [
@@ -149,6 +161,7 @@ test.describe('Persistent Mini-Player across Astro View Transitions', () => {
     await expect(page.getByTestId('player-skip-fwd-btn')).toBeVisible();
     await expect(page.getByTestId('player-queue-toggle')).toHaveCount(0);
     await expect(page.getByTestId('player-queue-count')).toHaveCount(0);
+    await expect(page.getByTestId('player-speed-btn')).toHaveCount(0);
       const snap = await getAudioSnapshot(page);
 
       expect(snap.paused, `Audio paused after navigating to ${route}`).toBe(false);
