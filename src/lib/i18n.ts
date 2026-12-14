@@ -625,8 +625,8 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       audioNoteHeading: { en: 'A Note About the Audio', native: 'ऑडियो के बारे में एक नोट' },
       recordingsCount: { en: 'recordings', native: 'रिकॉर्डिंग' },
       filterPlaceholder: {
-        en: 'Filter by title, Devanagari, or lecture #…',
-        native: 'शबद, देवनागरी या क्रमांक खोजें…',
+        en: 'Filter by title, Hindi, or lecture #…',
+        native: 'शीर्षक, हिन्दी या व्याख्यान # से खोजें…',
       },
       clearFilter: { en: 'Clear filter', native: 'खोज साफ़ करें' },
       showingOf: {
@@ -672,10 +672,10 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       today: { en: 'Today', native: 'आज' },
       oneDayAgo: { en: '1 day ago', native: '1 दिन पहले' },
       daysAgo: { en: '{n} days ago', native: '{n} दिन पहले' },
-      gurmukhiKeyboard: { en: 'Gurmukhi Keyboard', native: 'गुरमुखी कीबोर्ड' },
+      gurmukhiKeyboard: { en: 'Hindi Keyboard', native: 'हिन्दी कीबोर्ड' },
       kbTip: {
-        en: 'First letters (ਅਮਲਬ) or consonants (ਅਤਰਮਲ) — no matras needed',
-        native: 'पहले अक्षर (ਅਮਲਬ) या बिना मात्रा (ਅਤਰਮਲ) लिखें',
+        en: 'First letters (अमलब) or consonants (अतरमल) — no matras needed',
+        native: 'पहले अक्षर (अमलब) या बिना मात्रा (अतरमल)',
       },
       kbSpace: { en: 'Space', native: 'स्पेस' },
       kbBackspace: { en: 'Backspace', native: 'मिटाएँ' },
