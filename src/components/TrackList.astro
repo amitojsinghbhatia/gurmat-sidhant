@@ -82,7 +82,9 @@ function getDownloadFilename(track: TrackItem, fallbackTitle: string): string {
         const nativeArtist = getTrackLocalizedArtist(track, lang);
         const durationLabel = formatDuration(track.durationSec);
         const searchText =
-          `${track.lectureNumber || ''} ${track.titlePa} ${track.titleHi} ${track.titleRoman} ${track.code || ''}`.toLowerCase();
+          `${track.lectureNumber || ''} ${track.titlePa} ${track.titleHi} ${track.titleRoman} ${track.code || ''}`
+            .normalize('NFC')
+            .toLowerCase();
         const detailsId = `track-details-${track.id}`;
         const canDownload = Boolean(track.playable && track.audioUrl);
         const downloadFileName = canDownload ? getDownloadFilename(track, displayTitleRoman) : '';
