@@ -61,12 +61,66 @@ const PAINTI_KEYS: KbKey[] = [
   { id: 'vava', char: '\u0A35', display: 'ਵ', hint: 'v', aria: 'Vava (ਵ)' },
   { id: 'rara-retroflex', char: '\u0A5C', display: 'ੜ', hint: 'ṛ', aria: 'Rara (ੜ)' },
 ];
+
+const HINDI_KEYS: KbKey[] = [
+  // Row 1 (5 base vowels)
+  { id: 'a', char: '\u0905', display: 'अ', hint: 'a', aria: 'A (अ)' },
+  { id: 'i', char: '\u0907', display: 'इ', hint: 'i', aria: 'I (इ)' },
+  { id: 'u', char: '\u0909', display: 'उ', hint: 'u', aria: 'U (उ)' },
+  { id: 'e', char: '\u090F', display: 'ए', hint: 'e', aria: 'E (ए)' },
+  { id: 'o', char: '\u0913', display: 'ओ', hint: 'o', aria: 'O (ओ)' },
+  // Row 2
+  { id: 'ka', char: '\u0915', display: 'क', hint: 'k', aria: 'Ka (क)' },
+  { id: 'kha', char: '\u0916', display: 'ख', hint: 'kh', aria: 'Kha (ख)' },
+  { id: 'ga', char: '\u0917', display: 'ग', hint: 'g', aria: 'Ga (ग)' },
+  { id: 'gha', char: '\u0918', display: 'घ', hint: 'gh', aria: 'Gha (घ)' },
+  { id: 'nga', char: '\u0919', display: 'ङ', hint: 'ng', aria: 'Nga (ङ)' },
+  // Row 3
+  { id: 'cha', char: '\u091A', display: 'च', hint: 'ch', aria: 'Cha (च)' },
+  { id: 'chha', char: '\u091B', display: 'छ', hint: 'chh', aria: 'Chha (छ)' },
+  { id: 'ja', char: '\u091C', display: 'ज', hint: 'j', aria: 'Ja (ज)' },
+  { id: 'jha', char: '\u091D', display: 'झ', hint: 'jh', aria: 'Jha (झ)' },
+  { id: 'nya', char: '\u091E', display: 'ञ', hint: 'ny', aria: 'Nya (ञ)' },
+  // Row 4
+  { id: 'tta', char: '\u091F', display: 'ट', hint: 'ṭ', aria: 'Tta (ट)' },
+  { id: 'ttha', char: '\u0920', display: 'ठ', hint: 'ṭh', aria: 'Ttha (ठ)' },
+  { id: 'dda', char: '\u0921', display: 'ड', hint: 'ḍ', aria: 'Dda (ड)' },
+  { id: 'ddha', char: '\u0922', display: 'ढ', hint: 'ḍh', aria: 'Ddha (ढ)' },
+  { id: 'nna', char: '\u0923', display: 'ण', hint: 'ṇ', aria: 'Nna (ण)' },
+  // Row 5
+  { id: 'ta', char: '\u0924', display: 'त', hint: 't', aria: 'Ta (त)' },
+  { id: 'tha', char: '\u0925', display: 'थ', hint: 'th', aria: 'Tha (थ)' },
+  { id: 'da', char: '\u0926', display: 'द', hint: 'd', aria: 'Da (द)' },
+  { id: 'dha', char: '\u0927', display: 'ध', hint: 'dh', aria: 'Dha (ध)' },
+  { id: 'na', char: '\u0928', display: 'न', hint: 'n', aria: 'Na (न)' },
+  // Row 6
+  { id: 'pa', char: '\u092A', display: 'प', hint: 'p', aria: 'Pa (प)' },
+  { id: 'pha', char: '\u092B', display: 'फ', hint: 'ph', aria: 'Pha (फ)' },
+  { id: 'ba', char: '\u092C', display: 'ब', hint: 'b', aria: 'Ba (ब)' },
+  { id: 'bha', char: '\u092D', display: 'भ', hint: 'bh', aria: 'Bha (भ)' },
+  { id: 'ma', char: '\u092E', display: 'म', hint: 'm', aria: 'Ma (म)' },
+  // Row 7
+  { id: 'ya', char: '\u092F', display: 'य', hint: 'y', aria: 'Ya (य)' },
+  { id: 'ra', char: '\u0930', display: 'र', hint: 'r', aria: 'Ra (र)' },
+  { id: 'la', char: '\u0932', display: 'ल', hint: 'l', aria: 'La (ल)' },
+  { id: 'va', char: '\u0935', display: 'व', hint: 'v', aria: 'Va (व)' },
+  { id: 'sha', char: '\u0936', display: 'श', hint: 'sh', aria: 'Sha (श)' },
+  // Row 8 (3 trailing consonants)
+  { id: 'ssa', char: '\u0937', display: 'ष', hint: 'ṣh', aria: 'Ssa (ष)' },
+  { id: 'sa', char: '\u0938', display: 'स', hint: 's', aria: 'Sa (स)' },
+  { id: 'ha', char: '\u0939', display: 'ह', hint: 'h', aria: 'Ha (ह)' },
+];
+
+const isHindi = lang === 'hi';
+const activeKeys = isHindi ? HINDI_KEYS : PAINTI_KEYS;
+const keyTestIdPrefix = isHindi ? 'hindi-key-' : 'gurmukhi-key-';
 ---
 
 <section
   id="gurmukhi-keyboard-panel"
   class="gurmukhi-kb"
   data-testid="gurmukhi-kb-panel"
+  data-kb-script={lang}
   aria-label={t.kirtan.gurmukhiKeyboard.en}
   data-label-en={t.kirtan.gurmukhiKeyboard.en}
   data-label-native={t.kirtan.gurmukhiKeyboard.native}
@@ -96,15 +150,15 @@ const PAINTI_KEYS: KbKey[] = [
 
   <div class="gurmukhi-kb__grid" data-testid="gurmukhi-kb-grid">
     {
-      PAINTI_KEYS.map((key) => (
+      activeKeys.map((key) => (
         <button
           type="button"
           class="gurmukhi-kb__key"
           data-kb-char={key.char}
-          data-testid={`gurmukhi-key-${key.id}`}
+          data-testid={`${keyTestIdPrefix}${key.id}`}
           aria-label={key.aria}
         >
-          <span class="gurmukhi-kb__char" lang="pa">{key.display}</span>
+          <span class="gurmukhi-kb__char" lang={lang}>{key.display}</span>
           <span class="gurmukhi-kb__hint" lang="en">{key.hint}</span>
         </button>
       ))

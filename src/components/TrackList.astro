@@ -88,6 +88,7 @@ function getDownloadFilename(track: TrackItem, fallbackTitle: string): string {
         const detailsId = `track-details-${track.id}`;
         const canDownload = Boolean(track.playable && track.audioUrl);
         const downloadFileName = canDownload ? getDownloadFilename(track, displayTitleRoman) : '';
+        const hasDistinctRoman = Boolean(track.titleRoman && track.titleRoman !== nativeTitle);
 
         return (
           <li
@@ -96,6 +97,7 @@ function getDownloadFilename(track: TrackItem, fallbackTitle: string): string {
             data-track-card-id={track.id}
             data-track-title={displayTitle}
             data-gurmukhi-title={track.titlePa}
+            data-hindi-title={track.titleHi}
             data-track-url={`/${lang}/kirtan/track/${track.id}`}
             data-track-audio-url={track.audioUrl || ''}
             data-track-duration={track.durationSec ?? ''}
@@ -116,10 +118,10 @@ function getDownloadFilename(track: TrackItem, fallbackTitle: string): string {
                 </span>
               )}
 
-              <div class="track-row__main">
+              <div class:list={['track-row__main', { 'track-row__main--bilingual': hasDistinctRoman }]}>
                 <span class="track-row__title">{nativeTitle}</span>
-                {track.titleRoman && track.titleRoman !== nativeTitle && (
-                  <span class="roman-sub" lang="en">{track.titleRoman}</span>
+                {hasDistinctRoman && (
+                  <span class="roman-sub track-row__roman" lang="en">{track.titleRoman}</span>
                 )}
                 {!track.playable && (
                   <span class="track-row__status" data-testid="track-coming-soon">

@@ -9,9 +9,13 @@
  */
 
 import {
+  extractDevanagariIndex,
   extractGurmukhiIndex,
+  hasDevanagari,
+  hasFoldableDevanagari,
   hasFoldableGurmukhi,
   hasGurmukhi,
+  matchesDevanagariQuery,
   matchesGurmukhiQuery,
   type GurmukhiSearchIndex,
 } from './gurmukhiSearch';
@@ -26,6 +30,7 @@ import {
 } from './userActions';
 
 const rowGurmukhiCache = new WeakMap<HTMLElement, { key: string; index: GurmukhiSearchIndex }>();
+const rowDevanagariCache = new WeakMap<HTMLElement, { key: string; index: GurmukhiSearchIndex }>();
 
 function getRowGurmukhiIndex(row: HTMLElement): GurmukhiSearchIndex {
   const titlePa = row.dataset.gurmukhiTitle || '';
@@ -37,6 +42,19 @@ function getRowGurmukhiIndex(row: HTMLElement): GurmukhiSearchIndex {
   }
   const index = extractGurmukhiIndex(combined);
   rowGurmukhiCache.set(row, { key: combined, index });
+  return index;
+}
+
+function getRowDevanagariIndex(row: HTMLElement): GurmukhiSearchIndex {
+  const titleHi = row.dataset.hindiTitle || '';
+  const note = row.dataset.savedAnnotation || '';
+  const combined = note && hasDevanagari(note) ? `${titleHi} ${note}` : titleHi;
+  const cached = rowDevanagariCache.get(row);
+  if (cached && cached.key === combined) {
+    return cached.index;
+  }
+  const index = extractDevanagariIndex(combined);
+  rowDevanagariCache.set(row, { key: combined, index });
   return index;
 }
 
@@ -464,22 +482,29 @@ export function applyKirtanFilter(): void {
   const q = rawValue.trim().normalize('NFC').toLowerCase();
   const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
   const gurmukhiTokens: string[] = [];
+  const devanagariTokens: string[] = [];
   const otherTokens: string[] = [];
 
   for (const tok of tokens) {
-    if (hasGurmukhi(tok)) {
-      gurmukhiTokens.push(tok);
-    } else {
-      otherTokens.push(tok);
-    }
+    const isPa = hasGurmukhi(tok);
+    const isHi = hasDevanagari(tok);
+    if (isPa) gurmukhiTokens.push(tok);
+    if (isHi) devanagariTokens.push(tok);
+    if (!isPa && !isHi) otherTokens.push(tok);
   }
 
   const gurmukhiQuery = gurmukhiTokens.join(' ');
+  const devanagariQuery = devanagariTokens.join(' ');
   const useFuzzyGurmukhi = gurmukhiQuery.length > 0 && hasFoldableGurmukhi(gurmukhiQuery);
-  const literalTokens =
-    !useFuzzyGurmukhi && gurmukhiTokens.length > 0
-      ? [...otherTokens, ...gurmukhiTokens]
-      : otherTokens;
+  const useFuzzyDevanagari = devanagariQuery.length > 0 && hasFoldableDevanagari(devanagariQuery);
+
+  const literalTokens = [...otherTokens];
+  if (!useFuzzyGurmukhi && gurmukhiTokens.length > 0) {
+    literalTokens.push(...gurmukhiTokens);
+  }
+  if (!useFuzzyDevanagari && devanagariTokens.length > 0) {
+    literalTokens.push(...devanagariTokens);
+  }
 
   let visible = 0;
   for (const row of rows) {
@@ -494,6 +519,9 @@ export function applyKirtanFilter(): void {
     }
     if (match && useFuzzyGurmukhi) {
       match = matchesGurmukhiQuery(getRowGurmukhiIndex(row), gurmukhiQuery, 'both');
+    }
+    if (match && useFuzzyDevanagari) {
+      match = matchesDevanagariQuery(getRowDevanagariIndex(row), devanagariQuery);
     }
 
     row.hidden = !match;

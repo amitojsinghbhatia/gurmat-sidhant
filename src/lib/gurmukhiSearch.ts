@@ -127,3 +127,112 @@ export function matchesGurmukhiQuery(
   if (mode === 'consonant') return consOk;
   return firstOk || consOk;
 }
+
+// ---------------------------------------------------------------------------
+// Symmetric 2-Mode Fuzzy Hindi (Devanagari) Search
+// ---------------------------------------------------------------------------
+
+const DEVANAGARI_RANGE_RE = /[\u0900-\u097F]/;
+const DEVANAGARI_RUNS_RE = /[\u0900-\u097F]+/g;
+const DEVANAGARI_NUKTA_RE = /\u093C/g;
+const DEVANAGARI_SUBJOINED_RE = /\u094D[\u0915-\u0939]/g;
+
+/**
+ * The 38 Devanagari Hindi base letters (5 base vowels + 33 consonants).
+ */
+const DEVANAGARI_BASE_CHARS = 'अइउएओकखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसह';
+const DEVANAGARI_BASE_SET = new Set(Array.from(DEVANAGARI_BASE_CHARS));
+
+const DEVANAGARI_VOWEL_FOLD: Record<string, string> = {
+  '\u0906': '\u0905', // आ -> अ
+  '\u0908': '\u0907', // ई -> इ
+  '\u090A': '\u0909', // ऊ -> उ
+  '\u0910': '\u090F', // ऐ -> ए
+  '\u0914': '\u0913', // औ -> ओ
+};
+
+/**
+ * Returns true if `text` contains any character in the Devanagari Unicode block (`U+0900–U+097F`).
+ */
+export function hasDevanagari(text: string): boolean {
+  return DEVANAGARI_RANGE_RE.test(text);
+}
+
+/**
+ * Folds a Devanagari (Hindi) word down to pure 38 base letters:
+ * 1. NFD decomposition + strip nukta (`U+093C`, so `ड़→ड`, `ढ़→ढ`, `ज़→ज`, `फ़→फ`, `ख़→ख`, `ग़→ग`, `क़→क`)
+ * 2. Optional stripping of subjoined conjuncts (`्` + consonant, e.g. `प्रभ→पभ`, `क्रिपा→कप`)
+ * 3. Independent vowel folding (`आ→अ`, `ई→इ`, `ऊ→उ`, `ऐ→ए`, `औ→ओ`)
+ * 4. Keeps ONLY the 38 Devanagari base letters (stripping all matras, anusvara, chandrabindu, visarga, halant, digits, punctuation)
+ */
+export function foldDevanagariWord(word: string, dropSubjoined = false): string {
+  let normalized = word.normalize('NFD').replace(DEVANAGARI_NUKTA_RE, '');
+  if (dropSubjoined) {
+    normalized = normalized.replace(DEVANAGARI_SUBJOINED_RE, '');
+  }
+
+  let result = '';
+  for (const ch of normalized) {
+    const folded = DEVANAGARI_VOWEL_FOLD[ch] ?? ch;
+    if (DEVANAGARI_BASE_SET.has(folded)) {
+      result += folded;
+    }
+  }
+  return result;
+}
+
+/**
+ * Extracts folded Devanagari search representations for a Hindi title/annotation string.
+ */
+export function extractDevanagariIndex(text: string): GurmukhiSearchIndex {
+  const runs = text.normalize('NFC').match(DEVANAGARI_RUNS_RE) ?? [];
+  const fullWords: string[] = [];
+  const baseWords: string[] = [];
+
+  for (const run of runs) {
+    const full = foldDevanagariWord(run, false);
+    if (full.length > 0) fullWords.push(full);
+    const base = foldDevanagariWord(run, true);
+    if (base.length > 0) baseWords.push(base);
+  }
+
+  return {
+    firstLetters: fullWords.map((w) => w[0]).join(''),
+    consonantsSpaced: fullWords.join(' '),
+    consonantsJoined: fullWords.join(''),
+    baseSpaced: baseWords.join(' '),
+    baseJoined: baseWords.join(''),
+  };
+}
+
+/**
+ * Returns true if `query` folds to at least one Devanagari base letter.
+ */
+export function hasFoldableDevanagari(query: string): boolean {
+  const runs = query.normalize('NFC').match(DEVANAGARI_RUNS_RE) ?? [];
+  for (const run of runs) {
+    if (foldDevanagariWord(run, false).length > 0) return true;
+  }
+  return false;
+}
+
+/**
+ * Matches a Devanagari query against a precomputed index in always-on Both mode
+ * (First-Letter OR Consonant-Only spaced/joined/base).
+ */
+export function matchesDevanagariQuery(index: GurmukhiSearchIndex, query: string): boolean {
+  const runs = query.normalize('NFC').match(DEVANAGARI_RUNS_RE) ?? [];
+  const qWords = runs.map((w) => foldDevanagariWord(w, false)).filter((w) => w.length > 0);
+  const qJoined = qWords.join('');
+  if (!qJoined) return false;
+
+  const firstOk = index.firstLetters.includes(qJoined);
+  const consOk =
+    qWords.every(
+      (tok) => index.consonantsSpaced.includes(tok) || index.baseSpaced.includes(tok),
+    ) ||
+    index.consonantsJoined.includes(qJoined) ||
+    index.baseJoined.includes(qJoined);
+
+  return firstOk || consOk;
+}
