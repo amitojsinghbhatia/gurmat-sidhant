@@ -9,6 +9,14 @@
  */
 
 import {
+  extractGurmukhiIndex,
+  hasFoldableGurmukhi,
+  hasGurmukhi,
+  matchesGurmukhiQuery,
+  type GurmukhiSearchIndex,
+  type GurmukhiSearchMode,
+} from './gurmukhiSearch';
+import {
   getRecordingUserStates,
   isUserSignedIn,
   markTrackListened,
@@ -17,6 +25,22 @@ import {
   USER_DATA_CHANGE_EVENT,
   type RecordingHistoryItem,
 } from './userActions';
+
+let gurmukhiSearchMode: GurmukhiSearchMode = 'both';
+const rowGurmukhiCache = new WeakMap<HTMLElement, { key: string; index: GurmukhiSearchIndex }>();
+
+function getRowGurmukhiIndex(row: HTMLElement): GurmukhiSearchIndex {
+  const titlePa = row.dataset.gurmukhiTitle || '';
+  const note = row.dataset.savedAnnotation || '';
+  const combined = note && hasGurmukhi(note) ? `${titlePa} ${note}` : titlePa;
+  const cached = rowGurmukhiCache.get(row);
+  if (cached && cached.key === combined) {
+    return cached.index;
+  }
+  const index = extractGurmukhiIndex(combined);
+  rowGurmukhiCache.set(row, { key: combined, index });
+  return index;
+}
 
 interface TrackListLabels {
   todayEn: string;
@@ -441,13 +465,38 @@ export function applyKirtanFilter(): void {
   const rawValue = input.value;
   const q = rawValue.trim().normalize('NFC').toLowerCase();
   const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+  const gurmukhiTokens: string[] = [];
+  const otherTokens: string[] = [];
+
+  for (const tok of tokens) {
+    if (hasGurmukhi(tok)) {
+      gurmukhiTokens.push(tok);
+    } else {
+      otherTokens.push(tok);
+    }
+  }
+
+  const gurmukhiQuery = gurmukhiTokens.join(' ');
+  const useFuzzyGurmukhi = gurmukhiQuery.length > 0 && hasFoldableGurmukhi(gurmukhiQuery);
+  const literalTokens =
+    !useFuzzyGurmukhi && gurmukhiTokens.length > 0
+      ? [...otherTokens, ...gurmukhiTokens]
+      : otherTokens;
 
   let visible = 0;
   for (const row of rows) {
-    const baseText = (row.dataset.searchText || row.textContent || '').normalize('NFC').toLowerCase();
-    const noteText = (row.dataset.savedAnnotation || '').normalize('NFC').toLowerCase();
-    const haystack = noteText ? `${baseText} ${noteText}` : baseText;
-    const match = tokens.length === 0 || tokens.every((tok) => haystack.includes(tok));
+    let match = true;
+    if (literalTokens.length > 0) {
+      const baseText = (row.dataset.searchText || row.textContent || '')
+        .normalize('NFC')
+        .toLowerCase();
+      const noteText = (row.dataset.savedAnnotation || '').normalize('NFC').toLowerCase();
+      const haystack = noteText ? `${baseText} ${noteText}` : baseText;
+      match = literalTokens.every((tok) => haystack.includes(tok));
+    }
+    if (match && useFuzzyGurmukhi) {
+      match = matchesGurmukhiQuery(getRowGurmukhiIndex(row), gurmukhiQuery, gurmukhiSearchMode);
+    }
 
     row.hidden = !match;
     if (!match && row.classList.contains('is-expanded')) {
@@ -592,6 +641,21 @@ export function initGurmukhiKeyboard(): void {
   if (panel.dataset.gsKbBound === '1') return;
   panel.dataset.gsKbBound = '1';
 
+  const modeButtons = Array.from(panel.querySelectorAll<HTMLButtonElement>('[data-kb-mode]'));
+  const initialActive = modeButtons.find((b) => b.getAttribute('aria-pressed') === 'true')?.dataset
+    .kbMode;
+  gurmukhiSearchMode =
+    initialActive === 'first' || initialActive === 'consonant' ? initialActive : 'both';
+
+  const setMode = (nextMode: GurmukhiSearchMode) => {
+    gurmukhiSearchMode = nextMode;
+    for (const mBtn of modeButtons) {
+      mBtn.setAttribute('aria-pressed', String(mBtn.dataset.kbMode === nextMode));
+    }
+    input.focus();
+    applyKirtanFilter();
+  };
+
   const setOpen = (open: boolean, focusTarget: 'input' | 'toggle' | 'none' = 'none') => {
     panel.hidden = !open;
     toggleBtn.setAttribute('aria-expanded', String(open));
@@ -619,6 +683,12 @@ export function initGurmukhiKeyboard(): void {
     const target = ev.target as HTMLElement | null;
     const btn = target?.closest<HTMLButtonElement>('button');
     if (!btn) return;
+
+    const mode = btn.dataset.kbMode;
+    if (mode === 'both' || mode === 'first' || mode === 'consonant') {
+      setMode(mode);
+      return;
+    }
 
     const char = btn.dataset.kbChar;
     if (typeof char === 'string' && char.length > 0) {

@@ -1,0 +1,129 @@
+/**
+ * Pure, zero-dependency fuzzy Gurmukhi search engine supporting 2 modes:
+ * - First-Letter mode (`'first'`): matches first letter of consecutive words (e.g. `ਅਮਲਬ` -> `ਅੰਤਰਿ ਮੈਲੁ ਲੋਭ ਬਹੁ ਝੂਠੇ`)
+ * - Consonant-Only mode (`'consonant'`): ignores all Lagaan Matras, Tippi, Bindi, Addak, Nukta, and optionally subjoined pair-vich letters (e.g. `ਅਤਰਮਲ`, `ਅਤਰ ਮਲ`, `ਤਮ ਕਰਹ`, `ਪਭ` / `ਪਰਭ`)
+ * - Both (`'both'`, default): matches if either mode succeeds.
+ */
+
+export type GurmukhiSearchMode = 'both' | 'first' | 'consonant';
+
+export interface GurmukhiSearchIndex {
+  firstLetters: string;
+  consonantsSpaced: string;
+  consonantsJoined: string;
+  baseSpaced: string;
+  baseJoined: string;
+}
+
+const GURMUKHI_RANGE_RE = /[\u0A00-\u0A7F]/;
+const GURMUKHI_RUNS_RE = /[\u0A00-\u0A7F]+/g;
+const SUBJOINED_PAIR_VICH_RE = /\u0A4D[\u0A15-\u0A39\u0A59-\u0A5E]/g;
+
+/**
+ * The 35 Painti Akhari base letters in traditional order.
+ */
+const PAINTI_AKHARI_CHARS = 'ੳਅੲਸਹਕਖਗਘਙਚਛਜਝਞਟਠਡਢਣਤਥਦਧਨਪਫਬਭਮਯਰਲਵੜ';
+const PAINTI_AKHARI_SET = new Set(Array.from(PAINTI_AKHARI_CHARS));
+
+const VOWEL_BEARER_FOLD: Record<string, string> = {
+  '\u0A06': '\u0A05', // ਆ -> ਅ
+  '\u0A10': '\u0A05', // ਐ -> ਅ
+  '\u0A14': '\u0A05', // ਔ -> ਅ
+  '\u0A07': '\u0A72', // ਇ -> ੲ
+  '\u0A08': '\u0A72', // ਈ -> ੲ
+  '\u0A0F': '\u0A72', // ਏ -> ੲ
+  '\u0A09': '\u0A73', // ਉ -> ੳ
+  '\u0A0A': '\u0A73', // ਊ -> ੳ
+  '\u0A13': '\u0A73', // ਓ -> ੳ
+};
+
+/**
+ * Returns true if `text` contains any character in the Gurmukhi Unicode block (`U+0A00–U+0A7F`).
+ */
+export function hasGurmukhi(text: string): boolean {
+  return GURMUKHI_RANGE_RE.test(text);
+}
+
+/**
+ * Folds a Gurmukhi word down to pure Painti Akhari base letters:
+ * 1. NFC normalization (canonically decomposes Composition Exclusions `ਸ਼ ਖ਼ ਗ਼ ਜ਼ ਫ਼ ਲ਼`)
+ * 2. Optional stripping of subjoined pair-vich sequences (`੍` + consonant)
+ * 3. Independent vowel folding (`ਆ/ਐ/ਔ -> ਅ`, `ਇ/ਈ/ਏ -> ੲ`, `ਉ/ਊ/ਓ -> ੳ`)
+ * 4. Keeps ONLY the 35 Painti Akhari letters (stripping all matras, tippi, bindi, addak, nukta, halant, digits, punctuation)
+ */
+export function foldGurmukhiWord(word: string, dropSubjoined = false): string {
+  let normalized = word.normalize('NFC');
+  if (dropSubjoined) {
+    normalized = normalized.replace(SUBJOINED_PAIR_VICH_RE, '');
+  }
+
+  let result = '';
+  for (const ch of normalized) {
+    const folded = VOWEL_BEARER_FOLD[ch] ?? ch;
+    if (PAINTI_AKHARI_SET.has(folded)) {
+      result += folded;
+    }
+  }
+  return result;
+}
+
+/**
+ * Extracts folded Gurmukhi search representations for a title/annotation string.
+ */
+export function extractGurmukhiIndex(text: string): GurmukhiSearchIndex {
+  const runs = text.normalize('NFC').match(GURMUKHI_RUNS_RE) ?? [];
+  const fullWords: string[] = [];
+  const baseWords: string[] = [];
+
+  for (const run of runs) {
+    const full = foldGurmukhiWord(run, false);
+    if (full.length > 0) fullWords.push(full);
+    const base = foldGurmukhiWord(run, true);
+    if (base.length > 0) baseWords.push(base);
+  }
+
+  return {
+    firstLetters: fullWords.map((w) => w[0]).join(''),
+    consonantsSpaced: fullWords.join(' '),
+    consonantsJoined: fullWords.join(''),
+    baseSpaced: baseWords.join(' '),
+    baseJoined: baseWords.join(''),
+  };
+}
+
+/**
+ * Returns true if `query` folds to at least one Painti Akhari base letter.
+ */
+export function hasFoldableGurmukhi(query: string): boolean {
+  const runs = query.normalize('NFC').match(GURMUKHI_RUNS_RE) ?? [];
+  for (const run of runs) {
+    if (foldGurmukhiWord(run, false).length > 0) return true;
+  }
+  return false;
+}
+
+/**
+ * Matches a Gurmukhi query against a precomputed `GurmukhiSearchIndex` in the requested mode.
+ */
+export function matchesGurmukhiQuery(
+  index: GurmukhiSearchIndex,
+  query: string,
+  mode: GurmukhiSearchMode = 'both',
+): boolean {
+  const runs = query.normalize('NFC').match(GURMUKHI_RUNS_RE) ?? [];
+  const qWords = runs.map((w) => foldGurmukhiWord(w, false)).filter((w) => w.length > 0);
+  const qJoined = qWords.join('');
+  if (!qJoined) return false;
+
+  const firstOk = index.firstLetters.includes(qJoined);
+  const consOk =
+    qWords.every(
+      (tok) => index.consonantsSpaced.includes(tok) || index.baseSpaced.includes(tok),
+    ) ||
+    index.consonantsJoined.includes(qJoined) ||
+    index.baseJoined.includes(qJoined);
+
+  if (mode === 'first') return firstOk;
+  if (mode === 'consonant') return consOk;
+  return firstOk || consOk;
+}

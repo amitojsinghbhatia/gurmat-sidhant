@@ -95,6 +95,7 @@ function getDownloadFilename(track: TrackItem, fallbackTitle: string): string {
             data-testid="track-row"
             data-track-card-id={track.id}
             data-track-title={displayTitle}
+            data-gurmukhi-title={track.titlePa}
             data-track-url={`/${lang}/kirtan/track/${track.id}`}
             data-track-audio-url={track.audioUrl || ''}
             data-track-duration={track.durationSec ?? ''}
