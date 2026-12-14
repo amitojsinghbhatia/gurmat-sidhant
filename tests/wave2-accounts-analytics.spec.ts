@@ -49,6 +49,9 @@ test.describe('Wave 4: Default-On Analytics, Removed Privacy/Consent, Accounts &
     await expect(page.getByTestId('account-email-input')).toBeVisible();
     await expect(page.getByTestId('account-email-submit')).toBeVisible();
     await expect(page.getByTestId('account-google-btn')).toBeVisible();
+    await expect(page.getByTestId('account-bookmarks')).toBeVisible();
+    await expect(page.getByTestId('account-history')).toBeVisible();
+    await expect(page.getByTestId('account-playlists')).toHaveCount(0);
 
     await page.goto('/pa/books/gdms/ch01');
     const bookmarkBtn = page.getByTestId('bookmark-btn');

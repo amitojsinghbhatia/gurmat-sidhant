@@ -30,12 +30,12 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
     await page.goto('/pa/');
     await expect(page.locator('html')).toHaveAttribute('data-ui', 'simple');
 
-    // Simplified mode: English nav chrome on /pa/
+    // Simplified mode: English nav chrome on /pa/ (Search retired)
     const navTextSimple = (await page.getByTestId('site-header').textContent()) ?? '';
     expect(navTextSimple).toContain('Home');
     expect(navTextSimple).toContain('Books');
     expect(navTextSimple).toContain('Kirtan');
-    expect(navTextSimple).toContain('Search');
+    await expect(page.getByTestId('nav-search')).toHaveCount(0);
 
     // On kirtan, .roman-sub is visible in Simplified mode
     await page.goto('/pa/kirtan');
@@ -151,18 +151,14 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
     await expect(page.locator('html')).toHaveAttribute('data-quote-font', 'noto-serif');
   });
 
-  test('Pagefind search returns results for Punjabi and Hindi queries', async ({ page }) => {
-    await page.goto('/pa/search');
-    const paSearch = page.getByTestId('pagefind-search');
-    await expect(paSearch).toBeVisible();
-    await paSearch.locator('input.pagefind-ui__search-input, input[type="search"]').first().fill('ਗੁਰਮਤਿ');
-    await expect(paSearch.locator('.pagefind-ui__result').first()).toBeVisible({ timeout: 10_000 });
+  test('retired /search routes return 404 and nav-search is absent', async ({ page }) => {
+    await page.goto('/pa/');
+    await expect(page.getByTestId('nav-search')).toHaveCount(0);
 
-    await page.goto('/hi/search');
-    const hiSearch = page.getByTestId('pagefind-search');
-    await expect(hiSearch).toBeVisible();
-    await hiSearch.locator('input.pagefind-ui__search-input, input[type="search"]').first().fill('नाम');
-    await expect(hiSearch.locator('.pagefind-ui__result').first()).toBeVisible({ timeout: 10_000 });
+    for (const retiredPath of ['/pa/search', '/hi/search']) {
+      const resp = await page.request.get(retiredPath);
+      expect(resp.status(), `Expected 404 for ${retiredPath}`).toBe(404);
+    }
   });
 
   test('Home Mangal/TOC/no-IkOnkar header and Chapter Gurbani quote styling match spec', async ({
@@ -305,24 +301,85 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
 
     await page.waitForURL(/\/pa\/kirtan\/[^/]+/);
     await page.waitForLoadState('networkidle');
+
+    // Navigate directly to merged Sifat Te Ardas (138) to verify upgraded Kirtan filter toolbar
+    await page.goto('/pa/kirtan/sifat-te-ardas-dr-kartar-singh-ji');
+    await page.waitForLoadState('networkidle');
+
+    const toolbar = page.getByTestId('kirtan-toolbar');
+    await expect(toolbar).toBeVisible();
     const filter = page.getByTestId('kirtan-filter');
     await expect(filter).toBeVisible();
+    const clearBtn = page.getByTestId('kirtan-filter-clear');
+    const emptyState = page.getByTestId('kirtan-filter-empty');
+    await expect(clearBtn).toBeHidden();
+    await expect(emptyState).toBeHidden();
+    await expect(toolbar).toContainText(/138\s+recordings/i);
 
     const rows = page.getByTestId('track-row');
-    const initialCount = await rows.count();
-    expect(initialCount).toBeGreaterThan(0);
+    const totalCount = await rows.count();
+    expect(totalCount).toBe(138);
+    const initialDisplayed = await rows.evaluateAll(
+      (els) => els.filter((el) => window.getComputedStyle(el).display !== 'none').length,
+    );
+    expect(initialDisplayed).toBe(138);
 
-    await filter.click();
-    await filter.fill('zzzz-nonexistent-query');
+    // Multi-word query: "Ab Ki Baar"
+    await filter.fill('Ab Ki Baar');
+    await expect(clearBtn).toBeVisible();
     await expect
-      .poll(async () => {
-        return rows.evaluateAll((els) =>
-          els.filter(
-            (el) => window.getComputedStyle(el).display !== 'none' && !el.hasAttribute('hidden'),
-          ).length,
-        );
-      })
+      .poll(async () =>
+        rows.evaluateAll(
+          (els) => els.filter((el) => window.getComputedStyle(el).display !== 'none').length,
+        ),
+      )
+      .toBeLessThan(totalCount);
+
+    const matchingRow = rows.filter({ hasText: /Ab Ki Baar Baksh Bande Ko/i }).first();
+    const nonMatchingRow = rows.filter({ hasText: /Aakhan Wala Kya Vechara/i }).first();
+    await expect(matchingRow).toBeVisible();
+    await expect(nonMatchingRow).toBeHidden();
+    expect(
+      await nonMatchingRow.evaluate((el) => window.getComputedStyle(el).display),
+    ).toBe('none');
+
+    const visibleAfterQuery = await rows.evaluateAll(
+      (els) => els.filter((el) => window.getComputedStyle(el).display !== 'none').length,
+    );
+    await expect(toolbar).toContainText(new RegExp(`Showing\\s+${visibleAfterQuery}\\s+of\\s+138`, 'i'));
+
+    // Clear button restores all 138 rows visually
+    await clearBtn.click();
+    await expect(clearBtn).toBeHidden();
+    await expect
+      .poll(async () =>
+        rows.evaluateAll(
+          (els) => els.filter((el) => window.getComputedStyle(el).display !== 'none').length,
+        ),
+      )
+      .toBe(138);
+
+    // Unmatched query hides ALL rows visually (computed display === 'none') and shows empty state
+    await filter.fill('zzzznomatch9999');
+    await expect
+      .poll(async () =>
+        rows.evaluateAll(
+          (els) => els.filter((el) => window.getComputedStyle(el).display !== 'none').length,
+        ),
+      )
       .toBe(0);
+    await expect(emptyState).toBeVisible();
+
+    // Empty-state clear button restores all rows visually
+    await page.getByTestId('kirtan-filter-empty-clear').click();
+    await expect(emptyState).toBeHidden();
+    await expect
+      .poll(async () =>
+        rows.evaluateAll(
+          (els) => els.filter((el) => window.getComputedStyle(el).display !== 'none').length,
+        ),
+      )
+      .toBe(138);
   });
 
   test('YouTube links on track rows and click-to-load facade on track detail page work', async ({
@@ -588,6 +645,12 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
     expect(Math.abs(playBox!.x - playBox2!.x)).toBeLessThanOrEqual(2);
     expect(Math.abs(dlBox!.x - dlBox2!.x)).toBeLessThanOrEqual(2);
 
+    // Retired Queue / Playlist / Play All controls must be absent
+    await expect(page.getByTestId('kirtan-play-all')).toHaveCount(0);
+    await expect(page.getByTestId('track-queue-btn')).toHaveCount(0);
+    await expect(page.getByTestId('track-playlist-btn')).toHaveCount(0);
+    await expect(page.getByTestId('player-queue-toggle')).toHaveCount(0);
+
     // Expandable drawer toggle
     const details = withYtRow.getByTestId('track-row-details');
     await expect(details).toBeHidden();
@@ -595,7 +658,6 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
     await expect(details).toBeVisible();
     await expect(withYtRow.getByTestId('track-expanded-play-btn')).toContainText(/Play Now/i);
     await expect(withYtRow.getByTestId('track-expanded-download-btn')).toBeVisible();
-    await expect(withYtRow.getByTestId('track-queue-btn')).toBeVisible();
     await expect(withYtRow.getByTestId('bookmark-btn')).toBeVisible();
     await expect(withYtRow.getByTestId('track-open-page-link')).toBeVisible();
 

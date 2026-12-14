@@ -5,7 +5,6 @@ const CORE_ROUTES = [
   '/hi/',
   '/pa/books/gdms/ch01',
   '/pa/kirtan',
-  '/pa/search',
   '/pa/account',
 ];
 

@@ -6,7 +6,6 @@ interface AudioSnapshot {
   currentTime: number;
   src: string;
   trackTitle: string;
-  queueCount: string;
 }
 
 async function getAudioSnapshot(page: Page): Promise<AudioSnapshot> {
@@ -22,8 +21,6 @@ async function getAudioSnapshot(page: Page): Promise<AudioSnapshot> {
 
     const trackTitle =
       document.querySelector('[data-testid="player-track-title"]')?.textContent?.trim() ?? '';
-    const queueCount =
-      document.querySelector('[data-testid="player-queue-count"]')?.textContent?.trim() ?? '';
 
     return {
       paused: audio.paused,
@@ -31,7 +28,6 @@ async function getAudioSnapshot(page: Page): Promise<AudioSnapshot> {
       currentTime: audio.currentTime,
       src: audio.currentSrc || audio.src,
       trackTitle,
-      queueCount,
     };
   });
 }
@@ -63,6 +59,10 @@ test.describe('Persistent Mini-Player across Astro View Transitions', () => {
     await playableBtn.click();
 
     await expect(miniPlayer).toBeVisible();
+    await expect(page.getByTestId('player-skip-back-btn')).toBeVisible();
+    await expect(page.getByTestId('player-skip-fwd-btn')).toBeVisible();
+    await expect(page.getByTestId('player-queue-toggle')).toHaveCount(0);
+    await expect(page.getByTestId('player-queue-count')).toHaveCount(0);
 
     // Wait for audio to actually start playing and advance past 0 (comfortable timeout for HTTPS CloudFront MP3s)
     await expect
@@ -79,7 +79,7 @@ test.describe('Persistent Mini-Player across Astro View Transitions', () => {
     expect(initial.paused).toBe(false);
     expect(initial.src).not.toBe('');
 
-    // Candidate routes covering Punjabi and Hindi pages (no /en/ or /privacy routes)
+    // Candidate routes covering Punjabi and Hindi pages (no /en/, /privacy, or /search routes)
     const candidateRoutes = [
       '/pa/',
       '/pa/books',
@@ -89,7 +89,8 @@ test.describe('Persistent Mini-Player across Astro View Transitions', () => {
       '/pa/books/gdms/ch03',
       '/pa/books/gdms/ch04',
       '/pa/books/gdms/ch05',
-      '/pa/search',
+      '/pa/books/gdms/ch06',
+      '/pa/account',
       '/hi/',
       '/hi/books',
       '/hi/books/gdms/ch01',
@@ -144,6 +145,10 @@ test.describe('Persistent Mini-Player across Astro View Transitions', () => {
       await page.waitForTimeout(200);
 
       await expect(miniPlayer).toBeVisible();
+    await expect(page.getByTestId('player-skip-back-btn')).toBeVisible();
+    await expect(page.getByTestId('player-skip-fwd-btn')).toBeVisible();
+    await expect(page.getByTestId('player-queue-toggle')).toHaveCount(0);
+    await expect(page.getByTestId('player-queue-count')).toHaveCount(0);
       const snap = await getAudioSnapshot(page);
 
       expect(snap.paused, `Audio paused after navigating to ${route}`).toBe(false);
@@ -156,9 +161,6 @@ test.describe('Persistent Mini-Player across Astro View Transitions', () => {
       expect(snap.trackTitle.length).toBeGreaterThan(0);
       if (route.startsWith('/pa')) {
         expect(snap.trackTitle).toBe(initial.trackTitle);
-      }
-      if (initial.queueCount) {
-        expect(snap.queueCount).toBe(initial.queueCount);
       }
 
       prevTime = snap.currentTime;
