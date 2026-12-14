@@ -229,7 +229,6 @@ export interface UiChrome {
     skipBack: DualLabel;
     skipForward: DualLabel;
     seek: DualLabel;
-    speed: DualLabel;
     markedListenedToast: DualLabel;
     markListenedBtn: DualLabel;
     notNowBtn: DualLabel;
@@ -479,7 +478,6 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       skipBack: { en: 'Rewind 15 seconds', native: '15 ਸਕਿੰਟ ਪਿੱਛੇ' },
       skipForward: { en: 'Forward 15 seconds', native: '15 ਸਕਿੰਟ ਅੱਗੇ' },
       seek: { en: 'Seek playback position', native: 'ਸਮਾਂ ਬਦਲੋ' },
-      speed: { en: 'Playback speed', native: 'ਗਤੀ' },
       markedListenedToast: { en: 'Marked as listened', native: 'ਸੁਣਿਆ ਵਜੋਂ ਦਰਜ ਕੀਤਾ ਗਿਆ' },
       markListenedBtn: { en: 'Mark Listened', native: 'ਸੁਣਿਆ ਦਰਜ ਕਰੋ' },
       notNowBtn: { en: 'Not now', native: 'ਹੁਣੇ ਨਹੀਂ' },
@@ -730,7 +728,6 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       skipBack: { en: 'Rewind 15 seconds', native: '15 सेकंड पीछे' },
       skipForward: { en: 'Forward 15 seconds', native: '15 सेकंड आगे' },
       seek: { en: 'Seek playback position', native: 'समय बदलें' },
-      speed: { en: 'Playback speed', native: 'गति' },
       markedListenedToast: { en: 'Marked as listened', native: 'सुना हुआ चिह्नित किया गया' },
       markListenedBtn: { en: 'Mark Listened', native: 'सुना चिह्नित करें' },
       notNowBtn: { en: 'Not now', native: 'अभी नहीं' },

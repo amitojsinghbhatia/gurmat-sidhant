@@ -4,12 +4,12 @@
  * Wave 10 single-track long-form listening architecture:
  * - Hidden until first user play (`.mini-player.is-hidden` + `hidden`).
  * - NEVER assigns `audio.src` before user presses Play (zero unsolicited CloudFront requests).
- * - Persists `{ version: 3, trackId, currentTime, playbackRate, volume }` in `gs_player_state_v3`
+ * - Persists `{ version: 3, trackId, currentTime, volume }` in `gs_player_state_v3`
  *   (with graceful fallback read of legacy `gs_player_state_v2`), resolving fresh URLs lazily
  *   from `/kirtan-catalog.json`.
- * - Single-track controls: -15s / Play-Pause / +15s, seek scrubber, clock, playback speed
- *   (`1×`/`1.25×`/`1.5×`/`0.75×`), keyboard shortcuts (`Space`, `ArrowLeft`/`ArrowRight`),
- *   Media Session metadata + seek actions, and mobile 2px top progress bar.
+ * - Single-track controls: -15s / Play-Pause / +15s, seek scrubber, clock, strictly 1× playback
+ *   rate, keyboard shortcuts (`Space`, `ArrowLeft`/`ArrowRight`), Media Session metadata + seek
+ *   actions, and mobile 2px top progress bar.
  * - Throttles listening history writes to once per 20s + immediate flush on pause/track change.
  * - Anti-skip unique played-seconds tracker (`getPlayedRatio()`): auto-marks signed-in user as
  *   listened when `ratio >= 0.8` (4s toast) or prompts non-blockingly when `ratio < 0.8`.
@@ -41,7 +41,6 @@ interface PersistedPlayerStateV3 {
   version: 3;
   trackId: string | null;
   currentTime: number;
-  playbackRate: number;
   volume: number;
 }
 
@@ -50,7 +49,6 @@ interface LegacyPersistedPlayerStateV2 {
   queueIds?: string[];
   currentIndex?: number;
   currentTime?: number;
-  playbackRate?: number;
   volume?: number;
 }
 
@@ -58,7 +56,6 @@ const STORAGE_KEY_V3 = 'gs_player_state_v3';
 const LEGACY_STORAGE_KEY_V2 = 'gs_player_state_v2';
 const HISTORY_THROTTLE_MS = 20_000;
 const SKIP_DELTA_SEC = 15;
-const PLAYBACK_RATES = [1, 1.25, 1.5, 0.75] as const;
 
 let catalogCache: Map<string, PlayerTrack> | null = null;
 let catalogPromise: Promise<Map<string, PlayerTrack>> | null = null;
@@ -124,7 +121,6 @@ export class PersistentPlayerController {
   private visible = false;
   private boundAudio: HTMLAudioElement | null = null;
   private isSeeking = false;
-  private playbackRate = 1;
   private lastSavedStateAt = 0;
   private lastHistorySavedAt = 0;
   private lastReportedPlayId: string | null = null;
@@ -139,13 +135,6 @@ export class PersistentPlayerController {
   private coverageFinished = false;
   private pendingPromptTrack: { track: PlayerTrack; durationSec?: number } | null = null;
   private toastTimerId: number | null = null;
-
-  constructor() {
-    const saved = this.loadState();
-    if (saved && PLAYBACK_RATES.includes(saved.playbackRate as (typeof PLAYBACK_RATES)[number])) {
-      this.playbackRate = saved.playbackRate;
-    }
-  }
 
   private getEl<T extends Element = HTMLElement>(selector: string): T | null {
     return document.querySelector<T>(selector);
@@ -165,7 +154,6 @@ export class PersistentPlayerController {
             version: 3,
             trackId: typeof parsed.trackId === 'string' && parsed.trackId.length > 0 ? parsed.trackId : null,
             currentTime: typeof parsed.currentTime === 'number' ? parsed.currentTime : 0,
-            playbackRate: typeof parsed.playbackRate === 'number' ? parsed.playbackRate : 1,
             volume: typeof parsed.volume === 'number' ? parsed.volume : 1,
           };
         }
@@ -187,7 +175,6 @@ export class PersistentPlayerController {
             version: 3,
             trackId: typeof id === 'string' && id.length > 0 ? id : null,
             currentTime: typeof legacy.currentTime === 'number' ? legacy.currentTime : 0,
-            playbackRate: typeof legacy.playbackRate === 'number' ? legacy.playbackRate : 1,
             volume: typeof legacy.volume === 'number' ? legacy.volume : 1,
           };
         }
@@ -208,7 +195,6 @@ export class PersistentPlayerController {
         version: 3,
         trackId: this.currentTrack?.id ?? null,
         currentTime: audio ? audio.currentTime : 0,
-        playbackRate: this.playbackRate,
         volume: audio ? audio.volume : 1,
       };
       localStorage.setItem(STORAGE_KEY_V3, JSON.stringify(state));
@@ -255,7 +241,7 @@ export class PersistentPlayerController {
 
     const deltaMedia = current - this.lastObservedTime;
     const deltaWall = Math.max(0, (now - this.lastObservedWallMs) / 1000);
-    const maxContinuousDelta = Math.max(2.5, deltaWall * this.playbackRate + 1.5);
+    const maxContinuousDelta = Math.max(2.5, deltaWall + 1.5);
 
     if (deltaMedia > 0 && deltaMedia <= maxContinuousDelta) {
       const startBucket = Math.max(0, Math.floor(this.lastObservedTime));
@@ -412,11 +398,13 @@ export class PersistentPlayerController {
   }
 
   private bindPlayerDom(audio: HTMLAudioElement): void {
+    audio.defaultPlaybackRate = 1;
+    audio.playbackRate = 1;
+
     const playBtn = this.getEl<HTMLButtonElement>('[data-testid="player-play-btn"]');
     const skipBackBtn = this.getEl<HTMLButtonElement>('[data-testid="player-skip-back-btn"]');
     const skipFwdBtn = this.getEl<HTMLButtonElement>('[data-testid="player-skip-fwd-btn"]');
     const seekInput = this.getEl<HTMLInputElement>('[data-testid="player-seek"]');
-    const speedBtn = this.getEl<HTMLButtonElement>('[data-testid="player-speed-btn"]');
     const promptConfirm = this.getEl<HTMLButtonElement>('[data-testid="player-prompt-confirm"]');
     const promptDismiss = this.getEl<HTMLButtonElement>('[data-testid="player-prompt-dismiss"]');
 
@@ -458,13 +446,10 @@ export class PersistentPlayerController {
       this.skipBy(SKIP_DELTA_SEC);
     });
 
-    speedBtn?.addEventListener('click', () => {
-      const idx = PLAYBACK_RATES.indexOf(this.playbackRate as (typeof PLAYBACK_RATES)[number]);
-      const nextRate = PLAYBACK_RATES[(idx + 1) % PLAYBACK_RATES.length];
-      this.playbackRate = nextRate;
-      audio.playbackRate = nextRate;
-      this.saveState(true);
-      this.renderUi();
+    audio.addEventListener('ratechange', () => {
+      if (audio.playbackRate !== 1) {
+        audio.playbackRate = 1;
+      }
     });
 
     seekInput?.addEventListener('input', () => {
@@ -500,7 +485,8 @@ export class PersistentPlayerController {
     });
 
     audio.addEventListener('play', () => {
-      audio.playbackRate = this.playbackRate;
+      audio.defaultPlaybackRate = 1;
+      audio.playbackRate = 1;
       this.updateMediaSessionState('playing');
       const track = this.currentTrack;
       if (track) {
@@ -706,7 +692,8 @@ export class PersistentPlayerController {
       else audio.addEventListener('loadedmetadata', seekTo, { once: true });
     }
 
-    audio.playbackRate = this.playbackRate;
+    audio.defaultPlaybackRate = 1;
+    audio.playbackRate = 1;
     this.updateMediaSessionMetadata(track);
     this.saveState(true);
 
@@ -862,7 +849,6 @@ export class PersistentPlayerController {
     const playBtn = this.getEl<HTMLButtonElement>('[data-testid="player-play-btn"]');
     const playIcon = this.getEl<SVGElement>('[data-player-icon="play"]');
     const pauseIcon = this.getEl<SVGElement>('[data-player-icon="pause"]');
-    const speedBtn = this.getEl<HTMLButtonElement>('[data-testid="player-speed-btn"]');
 
     if (aside) {
       aside.hidden = !this.visible;
@@ -877,8 +863,6 @@ export class PersistentPlayerController {
       }
       if (artistEl) artistEl.textContent = getLocalizedArtist(track);
     }
-
-    if (speedBtn) speedBtn.textContent = `${this.playbackRate}×`;
 
     if (playBtn && audio) {
       const playing = !audio.paused;
