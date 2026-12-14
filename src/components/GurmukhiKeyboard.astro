@@ -17,110 +17,49 @@ interface KbKey {
 const { lang } = Astro.props;
 const t = UI_CHROME[lang];
 
-const DOTTED_CIRCLE = '\u25CC';
-
-const VARG_ROWS: Array<{ left: KbKey[]; right: KbKey[]; rightSix?: boolean }> = [
-  {
-    left: [
-      { id: 'ura', char: '\u0A73', display: 'ੳ', hint: 'u', aria: 'Ura (ੳ)' },
-      { id: 'aira', char: '\u0A05', display: 'ਅ', hint: 'a', aria: 'Aira (ਅ)' },
-      { id: 'iri', char: '\u0A72', display: 'ੲ', hint: 'i', aria: 'Iri (ੲ)' },
-      { id: 'sassa', char: '\u0A38', display: 'ਸ', hint: 's', aria: 'Sassa (ਸ)' },
-      { id: 'haha', char: '\u0A39', display: 'ਹ', hint: 'h', aria: 'Haha (ਹ)' },
-    ],
-    right: [
-      { id: 'kakka', char: '\u0A15', display: 'ਕ', hint: 'k', aria: 'Kakka (ਕ)' },
-      { id: 'khakha', char: '\u0A16', display: 'ਖ', hint: 'kh', aria: 'Khakha (ਖ)' },
-      { id: 'gagga', char: '\u0A17', display: 'ਗ', hint: 'g', aria: 'Gagga (ਗ)' },
-      { id: 'ghagga', char: '\u0A18', display: 'ਘ', hint: 'gh', aria: 'Ghagga (ਘ)' },
-      { id: 'nganga', char: '\u0A19', display: 'ਙ', hint: 'ng', aria: 'Nganga (ਙ)' },
-    ],
-  },
-  {
-    left: [
-      { id: 'chacha', char: '\u0A1A', display: 'ਚ', hint: 'ch', aria: 'Chacha (ਚ)' },
-      { id: 'chhachha', char: '\u0A1B', display: 'ਛ', hint: 'chh', aria: 'Chhachha (ਛ)' },
-      { id: 'jajja', char: '\u0A1C', display: 'ਜ', hint: 'j', aria: 'Jajja (ਜ)' },
-      { id: 'jhajja', char: '\u0A1D', display: 'ਝ', hint: 'jh', aria: 'Jhajja (ਝ)' },
-      { id: 'nyanja', char: '\u0A1E', display: 'ਞ', hint: 'ny', aria: 'Nyanja (ਞ)' },
-    ],
-    right: [
-      { id: 'tainka', char: '\u0A1F', display: 'ਟ', hint: 'ṭ', aria: 'Tainka (ਟ)' },
-      { id: 'thatha', char: '\u0A20', display: 'ਠ', hint: 'ṭh', aria: 'Thatha (ਠ)' },
-      { id: 'dadda', char: '\u0A21', display: 'ਡ', hint: 'ḍ', aria: 'Dadda (ਡ)' },
-      { id: 'dhadda', char: '\u0A22', display: 'ਢ', hint: 'ḍh', aria: 'Dhadda (ਢ)' },
-      { id: 'nana', char: '\u0A23', display: 'ਣ', hint: 'ṇ', aria: 'Nana (ਣ)' },
-    ],
-  },
-  {
-    left: [
-      { id: 'tatta', char: '\u0A24', display: 'ਤ', hint: 't', aria: 'Tatta (ਤ)' },
-      { id: 'thatha-dental', char: '\u0A25', display: 'ਥ', hint: 'th', aria: 'Thatha (ਥ)' },
-      { id: 'dadda-dental', char: '\u0A26', display: 'ਦ', hint: 'd', aria: 'Dadda (ਦ)' },
-      { id: 'dhadda-dental', char: '\u0A27', display: 'ਧ', hint: 'dh', aria: 'Dhadda (ਧ)' },
-      { id: 'nanna', char: '\u0A28', display: 'ਨ', hint: 'n', aria: 'Nanna (ਨ)' },
-    ],
-    right: [
-      { id: 'pappa', char: '\u0A2A', display: 'ਪ', hint: 'p', aria: 'Pappa (ਪ)' },
-      { id: 'phapha', char: '\u0A2B', display: 'ਫ', hint: 'ph', aria: 'Phapha (ਫ)' },
-      { id: 'babba', char: '\u0A2C', display: 'ਬ', hint: 'b', aria: 'Babba (ਬ)' },
-      { id: 'bhabba', char: '\u0A2D', display: 'ਭ', hint: 'bh', aria: 'Bhabba (ਭ)' },
-      { id: 'mamma', char: '\u0A2E', display: 'ਮ', hint: 'm', aria: 'Mamma (ਮ)' },
-    ],
-  },
-  {
-    left: [
-      { id: 'yayya', char: '\u0A2F', display: 'ਯ', hint: 'y', aria: 'Yayya (ਯ)' },
-      { id: 'rara', char: '\u0A30', display: 'ਰ', hint: 'r', aria: 'Rara (ਰ)' },
-      { id: 'lalla', char: '\u0A32', display: 'ਲ', hint: 'l', aria: 'Lalla (ਲ)' },
-      { id: 'vava', char: '\u0A35', display: 'ਵ', hint: 'v', aria: 'Vava (ਵ)' },
-      { id: 'rara-retroflex', char: '\u0A5C', display: 'ੜ', hint: 'ṛ', aria: 'Rara (ੜ)' },
-    ],
-    rightSix: true,
-    right: [
-      { id: 'shasha', char: '\u0A38\u0A3C', display: 'ਸ਼', hint: 'sh', aria: 'Sassa pair bindi (ਸ਼)' },
-      { id: 'khakha-bindi', char: '\u0A16\u0A3C', display: 'ਖ਼', hint: 'kh', aria: 'Khakha pair bindi (ਖ਼)' },
-      { id: 'gagga-bindi', char: '\u0A17\u0A3C', display: 'ਗ਼', hint: 'gh', aria: 'Gagga pair bindi (ਗ਼)' },
-      { id: 'zazza', char: '\u0A1C\u0A3C', display: 'ਜ਼', hint: 'z', aria: 'Jajja pair bindi (ਜ਼)' },
-      { id: 'faffa', char: '\u0A2B\u0A3C', display: 'ਫ਼', hint: 'f', aria: 'Phapha pair bindi (ਫ਼)' },
-      { id: 'lalla-bindi', char: '\u0A32\u0A3C', display: 'ਲ਼', hint: 'ḷ', aria: 'Lalla pair bindi (ਲ਼)' },
-    ],
-  },
-];
-
-const MATRA_KEYS: KbKey[] = [
-  { id: 'matra-aa', char: '\u0A3E', display: `${DOTTED_CIRCLE}\u0A3E`, hint: 'aa', aria: 'Kanna (ਾ)' },
-  { id: 'matra-i', char: '\u0A3F', display: `${DOTTED_CIRCLE}\u0A3F`, hint: 'i', aria: 'Sihari (ਿ)' },
-  { id: 'matra-ee', char: '\u0A40', display: `${DOTTED_CIRCLE}\u0A40`, hint: 'ee', aria: 'Bihari (ੀ)' },
-  { id: 'matra-u', char: '\u0A41', display: `${DOTTED_CIRCLE}\u0A41`, hint: 'u', aria: 'Aunkar (ੁ)' },
-  { id: 'matra-oo', char: '\u0A42', display: `${DOTTED_CIRCLE}\u0A42`, hint: 'oo', aria: 'Dulainkar (ੂ)' },
-  { id: 'matra-e', char: '\u0A47', display: `${DOTTED_CIRCLE}\u0A47`, hint: 'e', aria: 'Lavan (ੇ)' },
-  { id: 'matra-ai', char: '\u0A48', display: `${DOTTED_CIRCLE}\u0A48`, hint: 'ai', aria: 'Dulavan (ੈ)' },
-  { id: 'matra-o', char: '\u0A4B', display: `${DOTTED_CIRCLE}\u0A4B`, hint: 'o', aria: 'Hora (ੋ)' },
-  { id: 'matra-au', char: '\u0A4C', display: `${DOTTED_CIRCLE}\u0A4C`, hint: 'au', aria: 'Kanaura (ੌ)' },
-];
-
-const VOWEL_KEYS: KbKey[] = [
-  { id: 'vowel-aa', char: '\u0A06', display: 'ਆ', hint: 'aa', aria: 'Independent vowel Aa (ਆ)' },
-  { id: 'vowel-i', char: '\u0A07', display: 'ਇ', hint: 'i', aria: 'Independent vowel I (ਇ)' },
-  { id: 'vowel-ee', char: '\u0A08', display: 'ਈ', hint: 'ee', aria: 'Independent vowel Ee (ਈ)' },
-  { id: 'vowel-u', char: '\u0A09', display: 'ਉ', hint: 'u', aria: 'Independent vowel U (ਉ)' },
-  { id: 'vowel-oo', char: '\u0A0A', display: 'ਊ', hint: 'oo', aria: 'Independent vowel Oo (ਊ)' },
-  { id: 'vowel-e', char: '\u0A0F', display: 'ਏ', hint: 'e', aria: 'Independent vowel E (ਏ)' },
-  { id: 'vowel-ai', char: '\u0A10', display: 'ਐ', hint: 'ai', aria: 'Independent vowel Ai (ਐ)' },
-  { id: 'vowel-o', char: '\u0A13', display: 'ਓ', hint: 'o', aria: 'Independent vowel O (ਓ)' },
-  { id: 'vowel-au', char: '\u0A14', display: 'ਔ', hint: 'au', aria: 'Independent vowel Au (ਔ)' },
-  { id: 'vowel-ik', char: '\u0A74', display: 'ੴ', hint: 'ik', aria: 'Ik Onkar (ੴ)' },
-];
-
-const MODIFIER_KEYS: KbKey[] = [
-  { id: 'mod-tippi', char: '\u0A70', display: `${DOTTED_CIRCLE}\u0A70`, hint: 'tippi', aria: 'Tippi (ੰ)' },
-  { id: 'mod-bindi', char: '\u0A02', display: `${DOTTED_CIRCLE}\u0A02`, hint: 'bindi', aria: 'Bindi (ਂ)' },
-  { id: 'mod-addak', char: '\u0A71', display: `${DOTTED_CIRCLE}\u0A71`, hint: 'addak', aria: 'Addak (ੱ)' },
-  { id: 'mod-halant', char: '\u0A4D', display: `${DOTTED_CIRCLE}\u0A4D`, hint: 'halant', aria: 'Halant (੍)' },
-  { id: 'mod-pair-h', char: '\u0A4D\u0A39', display: `${DOTTED_CIRCLE}\u0A4D\u0A39`, hint: 'pair-h', aria: 'Pairin Haha (੍ਹ)' },
-  { id: 'mod-pair-r', char: '\u0A4D\u0A30', display: `${DOTTED_CIRCLE}\u0A4D\u0A30`, hint: 'pair-r', aria: 'Pairin Rara (੍ਰ)' },
-  { id: 'mod-pair-v', char: '\u0A4D\u0A35', display: `${DOTTED_CIRCLE}\u0A4D\u0A35`, hint: 'pair-v', aria: 'Pairin Vava (੍ਵ)' },
+const PAINTI_KEYS: KbKey[] = [
+  // Row 1
+  { id: 'ura', char: '\u0A73', display: 'ੳ', hint: 'u', aria: 'Ura (ੳ)' },
+  { id: 'aira', char: '\u0A05', display: 'ਅ', hint: 'a', aria: 'Aira (ਅ)' },
+  { id: 'iri', char: '\u0A72', display: 'ੲ', hint: 'i', aria: 'Iri (ੲ)' },
+  { id: 'sassa', char: '\u0A38', display: 'ਸ', hint: 's', aria: 'Sassa (ਸ)' },
+  { id: 'haha', char: '\u0A39', display: 'ਹ', hint: 'h', aria: 'Haha (ਹ)' },
+  // Row 2
+  { id: 'kakka', char: '\u0A15', display: 'ਕ', hint: 'k', aria: 'Kakka (ਕ)' },
+  { id: 'khakha', char: '\u0A16', display: 'ਖ', hint: 'kh', aria: 'Khakha (ਖ)' },
+  { id: 'gagga', char: '\u0A17', display: 'ਗ', hint: 'g', aria: 'Gagga (ਗ)' },
+  { id: 'ghagga', char: '\u0A18', display: 'ਘ', hint: 'gh', aria: 'Ghagga (ਘ)' },
+  { id: 'nganga', char: '\u0A19', display: 'ਙ', hint: 'ng', aria: 'Nganga (ਙ)' },
+  // Row 3
+  { id: 'chacha', char: '\u0A1A', display: 'ਚ', hint: 'ch', aria: 'Chacha (ਚ)' },
+  { id: 'chhachha', char: '\u0A1B', display: 'ਛ', hint: 'chh', aria: 'Chhachha (ਛ)' },
+  { id: 'jajja', char: '\u0A1C', display: 'ਜ', hint: 'j', aria: 'Jajja (ਜ)' },
+  { id: 'jhajja', char: '\u0A1D', display: 'ਝ', hint: 'jh', aria: 'Jhajja (ਝ)' },
+  { id: 'nyanja', char: '\u0A1E', display: 'ਞ', hint: 'ny', aria: 'Nyanja (ਞ)' },
+  // Row 4
+  { id: 'tainka', char: '\u0A1F', display: 'ਟ', hint: 'ṭ', aria: 'Tainka (ਟ)' },
+  { id: 'thatha', char: '\u0A20', display: 'ਠ', hint: 'ṭh', aria: 'Thatha (ਠ)' },
+  { id: 'dadda', char: '\u0A21', display: 'ਡ', hint: 'ḍ', aria: 'Dadda (ਡ)' },
+  { id: 'dhadda', char: '\u0A22', display: 'ਢ', hint: 'ḍh', aria: 'Dhadda (ਢ)' },
+  { id: 'nana', char: '\u0A23', display: 'ਣ', hint: 'ṇ', aria: 'Nana (ਣ)' },
+  // Row 5
+  { id: 'tatta', char: '\u0A24', display: 'ਤ', hint: 't', aria: 'Tatta (ਤ)' },
+  { id: 'thatha-dental', char: '\u0A25', display: 'ਥ', hint: 'th', aria: 'Thatha (ਥ)' },
+  { id: 'dadda-dental', char: '\u0A26', display: 'ਦ', hint: 'd', aria: 'Dadda (ਦ)' },
+  { id: 'dhadda-dental', char: '\u0A27', display: 'ਧ', hint: 'dh', aria: 'Dhadda (ਧ)' },
+  { id: 'nanna', char: '\u0A28', display: 'ਨ', hint: 'n', aria: 'Nanna (ਨ)' },
+  // Row 6
+  { id: 'pappa', char: '\u0A2A', display: 'ਪ', hint: 'p', aria: 'Pappa (ਪ)' },
+  { id: 'phapha', char: '\u0A2B', display: 'ਫ', hint: 'ph', aria: 'Phapha (ਫ)' },
+  { id: 'babba', char: '\u0A2C', display: 'ਬ', hint: 'b', aria: 'Babba (ਬ)' },
+  { id: 'bhabba', char: '\u0A2D', display: 'ਭ', hint: 'bh', aria: 'Bhabba (ਭ)' },
+  { id: 'mamma', char: '\u0A2E', display: 'ਮ', hint: 'm', aria: 'Mamma (ਮ)' },
+  // Row 7
+  { id: 'yayya', char: '\u0A2F', display: 'ਯ', hint: 'y', aria: 'Yayya (ਯ)' },
+  { id: 'rara', char: '\u0A30', display: 'ਰ', hint: 'r', aria: 'Rara (ਰ)' },
+  { id: 'lalla', char: '\u0A32', display: 'ਲ', hint: 'l', aria: 'Lalla (ਲ)' },
+  { id: 'vava', char: '\u0A35', display: 'ਵ', hint: 'v', aria: 'Vava (ਵ)' },
+  { id: 'rara-retroflex', char: '\u0A5C', display: 'ੜ', hint: 'ṛ', aria: 'Rara (ੜ)' },
 ];
 ---
 
@@ -137,158 +76,106 @@ const MODIFIER_KEYS: KbKey[] = [
     <span class="gurmukhi-kb__title">
       <UiText label={t.kirtan.gurmukhiKeyboard} />
     </span>
-    <div class="gurmukhi-kb__actions">
-      <button
-        type="button"
-        class="gurmukhi-kb__action-btn"
-        data-testid="gurmukhi-kb-space"
-        data-kb-action="space"
-      >
-        <UiText label={t.kirtan.kbSpace} />
-      </button>
-      <button
-        type="button"
-        class="gurmukhi-kb__action-btn"
-        data-testid="gurmukhi-kb-backspace"
-        data-kb-action="backspace"
-        aria-label={t.kirtan.kbBackspace.en}
-        data-label-en={t.kirtan.kbBackspace.en}
-        data-label-native={t.kirtan.kbBackspace.native}
-      >
-        ⌫ <UiText label={t.kirtan.kbBackspace} />
-      </button>
-      <button
-        type="button"
-        class="gurmukhi-kb__action-btn"
-        data-testid="gurmukhi-kb-clear"
-        data-kb-action="clear"
-      >
-        <UiText label={t.kirtan.kbClear} />
-      </button>
-      <button
-        type="button"
-        class="gurmukhi-kb__close-btn"
-        data-testid="gurmukhi-kb-close"
-        data-kb-action="close"
-        aria-label={t.kirtan.kbClose.en}
-        data-label-en={t.kirtan.kbClose.en}
-        data-label-native={t.kirtan.kbClose.native}
-        title={t.kirtan.kbClose.en}
-      >
-        ×
-      </button>
-    </div>
+    <button
+      type="button"
+      class="gurmukhi-kb__close-btn"
+      data-testid="gurmukhi-kb-close"
+      data-kb-action="close"
+      aria-label={t.kirtan.kbClose.en}
+      data-label-en={t.kirtan.kbClose.en}
+      data-label-native={t.kirtan.kbClose.native}
+      title={t.kirtan.kbClose.en}
+    >
+      ×
+    </button>
   </div>
 
-  <div class="gurmukhi-kb__layout">
-    <div class="gurmukhi-kb__group">
-      <p class="gurmukhi-kb__group-label">
-        <UiText label={t.kirtan.kbPainti} />
-      </p>
-      <div class="gurmukhi-kb__varg-grid">
-        {
-          VARG_ROWS.map((row) => (
-            <div class="gurmukhi-kb__varg-row">
-              <div class="gurmukhi-kb__varg">
-                {row.left.map((key) => (
-                  <button
-                    type="button"
-                    class="gurmukhi-kb__key"
-                    data-kb-char={key.char}
-                    data-testid={`gurmukhi-key-${key.id}`}
-                    aria-label={key.aria}
-                  >
-                    <span class="gurmukhi-kb__char" lang="pa">{key.display}</span>
-                    <span class="gurmukhi-kb__hint" lang="en">{key.hint}</span>
-                  </button>
-                ))}
-              </div>
-              <div class:list={['gurmukhi-kb__varg', row.rightSix && 'gurmukhi-kb__varg--six']}>
-                {row.right.map((key) => (
-                  <button
-                    type="button"
-                    class="gurmukhi-kb__key"
-                    data-kb-char={key.char}
-                    data-testid={`gurmukhi-key-${key.id}`}
-                    aria-label={key.aria}
-                  >
-                    <span class="gurmukhi-kb__char" lang="pa">{key.display}</span>
-                    <span class="gurmukhi-kb__hint" lang="en">{key.hint}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))
-        }
-      </div>
+  <div class="gurmukhi-kb__mode-bar">
+    <div
+      class="gurmukhi-kb__modes"
+      data-testid="gurmukhi-mode-group"
+      role="group"
+      aria-label={t.kirtan.kbModeGroup.en}
+      data-label-en={t.kirtan.kbModeGroup.en}
+      data-label-native={t.kirtan.kbModeGroup.native}
+    >
+      <button
+        type="button"
+        class="gurmukhi-kb__mode-btn"
+        data-kb-mode="both"
+        data-testid="gurmukhi-mode-both"
+        aria-pressed="true"
+      >
+        <UiText label={t.kirtan.kbModeBoth} />
+      </button>
+      <button
+        type="button"
+        class="gurmukhi-kb__mode-btn"
+        data-kb-mode="first"
+        data-testid="gurmukhi-mode-first"
+        aria-pressed="false"
+      >
+        <UiText label={t.kirtan.kbModeFirst} />
+      </button>
+      <button
+        type="button"
+        class="gurmukhi-kb__mode-btn"
+        data-kb-mode="consonant"
+        data-testid="gurmukhi-mode-consonant"
+        aria-pressed="false"
+      >
+        <UiText label={t.kirtan.kbModeConsonant} />
+      </button>
     </div>
+    <p class="gurmukhi-kb__tip">
+      <UiText label={t.kirtan.kbTip} />
+    </p>
+  </div>
 
-    <div class="gurmukhi-kb__side">
-      <div class="gurmukhi-kb__group">
-        <p class="gurmukhi-kb__group-label">
-          <UiText label={t.kirtan.kbMatras} />
-        </p>
-        <div class="gurmukhi-kb__key-grid">
-          {
-            MATRA_KEYS.map((key) => (
-              <button
-                type="button"
-                class="gurmukhi-kb__key gurmukhi-kb__key--matra"
-                data-kb-char={key.char}
-                data-testid={`gurmukhi-key-${key.id}`}
-                aria-label={key.aria}
-              >
-                <span class="gurmukhi-kb__char" lang="pa">{key.display}</span>
-                <span class="gurmukhi-kb__hint" lang="en">{key.hint}</span>
-              </button>
-            ))
-          }
-        </div>
-      </div>
+  <div class="gurmukhi-kb__grid" data-testid="gurmukhi-kb-grid">
+    {
+      PAINTI_KEYS.map((key) => (
+        <button
+          type="button"
+          class="gurmukhi-kb__key"
+          data-kb-char={key.char}
+          data-testid={`gurmukhi-key-${key.id}`}
+          aria-label={key.aria}
+        >
+          <span class="gurmukhi-kb__char" lang="pa">{key.display}</span>
+          <span class="gurmukhi-kb__hint" lang="en">{key.hint}</span>
+        </button>
+      ))
+    }
+  </div>
 
-      <div class="gurmukhi-kb__group">
-        <p class="gurmukhi-kb__group-label">
-          <UiText label={t.kirtan.kbVowels} />
-        </p>
-        <div class="gurmukhi-kb__key-grid">
-          {
-            VOWEL_KEYS.map((key) => (
-              <button
-                type="button"
-                class="gurmukhi-kb__key gurmukhi-kb__key--vowel"
-                data-kb-char={key.char}
-                data-testid={`gurmukhi-key-${key.id}`}
-                aria-label={key.aria}
-              >
-                <span class="gurmukhi-kb__char" lang="pa">{key.display}</span>
-                <span class="gurmukhi-kb__hint" lang="en">{key.hint}</span>
-              </button>
-            ))
-          }
-        </div>
-      </div>
-
-      <div class="gurmukhi-kb__group">
-        <p class="gurmukhi-kb__group-label">
-          <UiText label={t.kirtan.kbModifiers} />
-        </p>
-        <div class="gurmukhi-kb__key-grid gurmukhi-kb__key-grid--compact">
-          {
-            MODIFIER_KEYS.map((key) => (
-              <button
-                type="button"
-                class="gurmukhi-kb__key gurmukhi-kb__key--mod"
-                data-kb-char={key.char}
-                data-testid={`gurmukhi-key-${key.id}`}
-                aria-label={key.aria}
-              >
-                <span class="gurmukhi-kb__char" lang="pa">{key.display}</span>
-                <span class="gurmukhi-kb__hint" lang="en">{key.hint}</span>
-              </button>
-            ))
-          }
-        </div>
-      </div>
-    </div>
+  <div class="gurmukhi-kb__footer">
+    <button
+      type="button"
+      class="gurmukhi-kb__action-btn gurmukhi-kb__action-btn--space"
+      data-testid="gurmukhi-kb-space"
+      data-kb-action="space"
+    >
+      <UiText label={t.kirtan.kbSpace} />
+    </button>
+    <button
+      type="button"
+      class="gurmukhi-kb__action-btn gurmukhi-kb__action-btn--backspace"
+      data-testid="gurmukhi-kb-backspace"
+      data-kb-action="backspace"
+      aria-label={t.kirtan.kbBackspace.en}
+      data-label-en={t.kirtan.kbBackspace.en}
+      data-label-native={t.kirtan.kbBackspace.native}
+    >
+      ⌫ <UiText label={t.kirtan.kbBackspace} />
+    </button>
+    <button
+      type="button"
+      class="gurmukhi-kb__action-btn gurmukhi-kb__action-btn--clear"
+      data-testid="gurmukhi-kb-clear"
+      data-kb-action="clear"
+    >
+      <UiText label={t.kirtan.kbClear} />
+    </button>
   </div>
 </section>

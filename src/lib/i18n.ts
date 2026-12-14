@@ -189,10 +189,11 @@ export interface UiChrome {
     oneDayAgo: DualLabel;
     daysAgo: DualLabel;
     gurmukhiKeyboard: DualLabel;
-    kbPainti: DualLabel;
-    kbMatras: DualLabel;
-    kbVowels: DualLabel;
-    kbModifiers: DualLabel;
+    kbModeGroup: DualLabel;
+    kbModeBoth: DualLabel;
+    kbModeFirst: DualLabel;
+    kbModeConsonant: DualLabel;
+    kbTip: DualLabel;
     kbSpace: DualLabel;
     kbBackspace: DualLabel;
     kbClear: DualLabel;
@@ -427,10 +428,14 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       oneDayAgo: { en: '1 day ago', native: '1 ਦਿਨ ਪਹਿਲਾਂ' },
       daysAgo: { en: '{n} days ago', native: '{n} ਦਿਨ ਪਹਿਲਾਂ' },
       gurmukhiKeyboard: { en: 'Gurmukhi Keyboard', native: 'ਗੁਰਮੁਖੀ ਕੀਬੋਰਡ' },
-      kbPainti: { en: 'Painti Akhari · ਪੈਂਤੀ ਅੱਖਰੀ', native: 'ਪੈਂਤੀ ਅੱਖਰੀ' },
-      kbMatras: { en: 'Lagaan Matras · ਲਗਾਂ ਮਾਤਰਾਵਾਂ', native: 'ਲਗਾਂ ਮਾਤਰਾਵਾਂ' },
-      kbVowels: { en: 'Vowels · ਸ੍ਵਰ', native: 'ਸ੍ਵਰ' },
-      kbModifiers: { en: 'Modifiers · ਚਿੰਨ੍ਹ · ਪੈਰ ਵਿੱਚ', native: 'ਚਿੰਨ੍ਹ · ਪੈਰ ਵਿੱਚ' },
+      kbModeGroup: { en: 'Gurmukhi search mode', native: 'ਗੁਰਮੁਖੀ ਖੋਜ ਵਿਧੀ' },
+      kbModeBoth: { en: 'Both', native: 'ਦੋਵੇਂ' },
+      kbModeFirst: { en: 'First Letters', native: 'ਪਹਿਲੇ ਅੱਖਰ' },
+      kbModeConsonant: { en: 'Consonants', native: 'ਬਿਨਾਂ ਲਗਾਂ' },
+      kbTip: {
+        en: 'First letters (ਅਮਲਬ) or consonants (ਅਤਰਮਲ) — no matras needed',
+        native: 'ਪਹਿਲੇ ਅੱਖਰ (ਅਮਲਬ) ਜਾਂ ਬਿਨਾਂ ਲਗਾਂ (ਅਤਰਮਲ) ਲਿਖੋ',
+      },
       kbSpace: { en: 'Space', native: 'ਸਪੇਸ' },
       kbBackspace: { en: 'Backspace', native: 'ਮਿਟਾਓ' },
       kbClear: { en: 'Clear', native: 'ਸਾਫ਼ ਕਰੋ' },
@@ -678,10 +683,14 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       oneDayAgo: { en: '1 day ago', native: '1 दिन पहले' },
       daysAgo: { en: '{n} days ago', native: '{n} दिन पहले' },
       gurmukhiKeyboard: { en: 'Gurmukhi Keyboard', native: 'गुरमुखी कीबोर्ड' },
-      kbPainti: { en: 'Painti Akhari · ਪੈਂਤੀ ਅੱਖਰੀ', native: 'पैंती अखरी · ਪੈਂਤੀ ਅੱਖਰੀ' },
-      kbMatras: { en: 'Lagaan Matras · ਲਗਾਂ ਮਾਤਰਾਵਾਂ', native: 'लगाँ मात्राएँ · ਲਗਾਂ ਮਾਤਰਾਵਾਂ' },
-      kbVowels: { en: 'Vowels · ਸ੍ਵਰ', native: 'स्वर · ਸ੍ਵਰ' },
-      kbModifiers: { en: 'Modifiers · ਚਿੰਨ੍ਹ · ਪੈਰ ਵਿੱਚ', native: 'चिह्न · ਪੈਰ ਵਿੱਚ' },
+      kbModeGroup: { en: 'Gurmukhi search mode', native: 'गुरमुखी खोज विधि' },
+      kbModeBoth: { en: 'Both', native: 'दोनों' },
+      kbModeFirst: { en: 'First Letters', native: 'पहले अक्षर' },
+      kbModeConsonant: { en: 'Consonants', native: 'बिना मात्रा' },
+      kbTip: {
+        en: 'First letters (ਅਮਲਬ) or consonants (ਅਤਰਮਲ) — no matras needed',
+        native: 'पहले अक्षर (ਅਮਲਬ) या बिना मात्रा (ਅਤਰਮਲ) लिखें',
+      },
       kbSpace: { en: 'Space', native: 'स्पेस' },
       kbBackspace: { en: 'Backspace', native: 'मिटाएँ' },
       kbClear: { en: 'Clear', native: 'साफ़ करें' },
