@@ -53,21 +53,21 @@
   /* ==========================================================================
      Base Self-Hosted @fontsource Stacks (Indic-then-Latin pairing)
      ========================================================================== */
-  --font-gurmukhi: 'Noto Serif Gurmukhi', 'Source Serif 4', 'Gurmukhi Fallback',
-    'Source Serif Fallback', 'Raavi', 'Gurmukhi MN', Georgia, serif;
-  --font-gurmukhi-ui: 'Noto Sans Gurmukhi', 'Inter Variable', 'Inter',
-    'Inter Fallback', 'Raavi', 'Gurmukhi MN', system-ui, sans-serif;
+  --font-gurmukhi: 'Noto Serif Gurmukhi', 'Google Sans Flex Variable', 'Google Sans',
+    'Gurmukhi Fallback', 'Inter Fallback', 'Raavi', 'Gurmukhi MN', sans-serif;
+  --font-gurmukhi-ui: 'Noto Sans Gurmukhi', 'Google Sans Flex Variable', 'Google Sans',
+    'Inter Variable', 'Inter Fallback', 'Raavi', 'Gurmukhi MN', system-ui, sans-serif;
 
-  --font-devanagari: 'Noto Serif Devanagari', 'Source Serif 4',
-    'Devanagari Fallback', 'Source Serif Fallback', 'Kohinoor Devanagari',
-    'Mangal', Georgia, serif;
-  --font-devanagari-ui: 'Noto Sans Devanagari', 'Inter Variable', 'Inter',
-    'Inter Fallback', 'Kohinoor Devanagari', 'Mangal', system-ui, sans-serif;
+  --font-devanagari: 'Noto Serif Devanagari', 'Google Sans Flex Variable', 'Google Sans',
+    'Devanagari Fallback', 'Inter Fallback', 'Kohinoor Devanagari', 'Mangal', sans-serif;
+  --font-devanagari-ui: 'Noto Sans Devanagari', 'Google Sans Flex Variable', 'Google Sans',
+    'Inter Variable', 'Inter Fallback', 'Kohinoor Devanagari', 'Mangal', system-ui, sans-serif;
 
   --font-latin-serif: 'Source Serif 4', 'Source Serif Fallback',
     'Iowan Old Style', Georgia, serif;
-  --font-latin-sans: 'Inter Variable', 'Inter', 'Inter Fallback',
-    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-latin-sans: 'Google Sans Flex Variable', 'Google Sans', 'Inter Variable',
+    'Inter', 'Inter Fallback', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    Roboto, sans-serif;
   --font-display-latin: 'Cinzel', 'Cormorant Garamond', 'Source Serif 4',
     Georgia, serif;
   --font-mono: ui-monospace, 'SFMono-Regular', 'Cascadia Code', Menlo, Consolas,
@@ -76,16 +76,16 @@
   /* Independent Reading Body Font Tokens (overridden by html[data-body-font]) */
   --font-body-pa: var(--font-gurmukhi);
   --font-body-hi: var(--font-devanagari);
-  --font-body-en: var(--font-latin-serif);
+  --font-body-en: var(--font-latin-sans);
 
   /* Independent Gurbani Quote Font Tokens (overridden by html[data-quote-font]) */
   --font-quote-pa: var(--font-gurmukhi);
   --font-quote-hi: var(--font-devanagari);
-  --font-quote-en: var(--font-latin-serif);
+  --font-quote-en: var(--font-latin-sans);
 
   /* Active semantic font aliases (overridden per-language & UI mode) */
   --font-body: var(--font-body-en);
-  --font-heading: var(--font-latin-serif);
+  --font-heading: var(--font-latin-sans);
   --font-quote: var(--font-quote-pa);
   --font-ui: var(--font-latin-sans);
 
@@ -212,84 +212,84 @@ html[data-text-size='3'] {
    Independent Reading Body Font Presets (html[data-body-font])
    ========================================================================== */
 html[data-body-font='noto-serif'] {
-  --font-body-pa: 'Noto Serif Gurmukhi', 'Source Serif 4', 'Gurmukhi Fallback',
-    'Source Serif Fallback', 'Raavi', Georgia, serif;
-  --font-body-hi: 'Noto Serif Devanagari', 'Source Serif 4',
-    'Devanagari Fallback', 'Source Serif Fallback', 'Mangal', Georgia, serif;
-  --font-body-en: 'Source Serif 4', 'Source Serif Fallback', Georgia, serif;
+  --font-body-pa: 'Noto Serif Gurmukhi', 'Google Sans Flex Variable', 'Google Sans',
+    'Gurmukhi Fallback', 'Inter Fallback', 'Raavi', sans-serif;
+  --font-body-hi: 'Noto Serif Devanagari', 'Google Sans Flex Variable', 'Google Sans',
+    'Devanagari Fallback', 'Inter Fallback', 'Mangal', sans-serif;
+  --font-body-en: var(--font-latin-sans);
 }
 
 html[data-body-font='tiro'] {
-  --font-body-pa: 'Tiro Gurmukhi', 'Cormorant Garamond', 'Source Serif 4',
-    'Gurmukhi Fallback', Georgia, serif;
-  --font-body-hi: 'Tiro Devanagari Hindi', 'Cormorant Garamond', 'Source Serif 4',
-    'Devanagari Fallback', Georgia, serif;
-  --font-body-en: 'Cormorant Garamond', 'Source Serif 4', Georgia, serif;
+  --font-body-pa: 'Tiro Gurmukhi', 'Google Sans Flex Variable', 'Google Sans',
+    'Gurmukhi Fallback', 'Inter Fallback', sans-serif;
+  --font-body-hi: 'Tiro Devanagari Hindi', 'Google Sans Flex Variable', 'Google Sans',
+    'Devanagari Fallback', 'Inter Fallback', sans-serif;
+  --font-body-en: var(--font-latin-sans);
 }
 
 html[data-body-font='mukta'] {
-  --font-body-pa: 'Mukta Mahee', 'Inter Variable', 'Inter', 'Gurmukhi Fallback',
-    system-ui, sans-serif;
-  --font-body-hi: 'Mukta', 'Inter Variable', 'Inter', 'Devanagari Fallback',
-    system-ui, sans-serif;
-  --font-body-en: 'Inter Variable', 'Inter', 'Inter Fallback', system-ui, sans-serif;
+  --font-body-pa: 'Mukta Mahee', 'Google Sans Flex Variable', 'Google Sans',
+    'Inter Variable', 'Gurmukhi Fallback', system-ui, sans-serif;
+  --font-body-hi: 'Mukta', 'Google Sans Flex Variable', 'Google Sans',
+    'Inter Variable', 'Devanagari Fallback', system-ui, sans-serif;
+  --font-body-en: var(--font-latin-sans);
 }
 
 html[data-body-font='noto-sans'] {
-  --font-body-pa: 'Noto Sans Gurmukhi', 'Inter Variable', 'Inter',
-    'Gurmukhi Fallback', system-ui, sans-serif;
-  --font-body-hi: 'Noto Sans Devanagari', 'Inter Variable', 'Inter',
-    'Devanagari Fallback', system-ui, sans-serif;
-  --font-body-en: 'Inter Variable', 'Inter', 'Inter Fallback', system-ui, sans-serif;
+  --font-body-pa: 'Noto Sans Gurmukhi', 'Google Sans Flex Variable', 'Google Sans',
+    'Inter Variable', 'Gurmukhi Fallback', system-ui, sans-serif;
+  --font-body-hi: 'Noto Sans Devanagari', 'Google Sans Flex Variable', 'Google Sans',
+    'Inter Variable', 'Devanagari Fallback', system-ui, sans-serif;
+  --font-body-en: var(--font-latin-sans);
 }
 
 html[data-body-font='anek'] {
-  --font-body-pa: 'Anek Gurmukhi', 'Inter Variable', 'Inter',
-    'Gurmukhi Fallback', system-ui, sans-serif;
-  --font-body-hi: 'Noto Sans Devanagari', 'Inter Variable', 'Inter',
-    'Devanagari Fallback', system-ui, sans-serif;
-  --font-body-en: 'Inter Variable', 'Inter', 'Inter Fallback', system-ui, sans-serif;
+  --font-body-pa: 'Anek Gurmukhi', 'Google Sans Flex Variable', 'Google Sans',
+    'Inter Variable', 'Gurmukhi Fallback', system-ui, sans-serif;
+  --font-body-hi: 'Noto Sans Devanagari', 'Google Sans Flex Variable', 'Google Sans',
+    'Inter Variable', 'Devanagari Fallback', system-ui, sans-serif;
+  --font-body-en: var(--font-latin-sans);
 }
 
 /* ==========================================================================
    Independent Gurbani Quote Font Presets (html[data-quote-font])
    ========================================================================== */
 html[data-quote-font='noto-serif'] {
-  --font-quote-pa: 'Noto Serif Gurmukhi', 'Source Serif 4', 'Gurmukhi Fallback',
-    Georgia, serif;
-  --font-quote-hi: 'Noto Serif Devanagari', 'Source Serif 4',
-    'Devanagari Fallback', Georgia, serif;
-  --font-quote-en: 'Source Serif 4', 'Source Serif Fallback', Georgia, serif;
+  --font-quote-pa: 'Noto Serif Gurmukhi', 'Google Sans Flex Variable', 'Google Sans',
+    'Gurmukhi Fallback', 'Inter Fallback', sans-serif;
+  --font-quote-hi: 'Noto Serif Devanagari', 'Google Sans Flex Variable', 'Google Sans',
+    'Devanagari Fallback', 'Inter Fallback', sans-serif;
+  --font-quote-en: var(--font-latin-sans);
 }
 
 html[data-quote-font='tiro'] {
-  --font-quote-pa: 'Tiro Gurmukhi', 'Cormorant Garamond', 'Source Serif 4',
-    'Gurmukhi Fallback', Georgia, serif;
-  --font-quote-hi: 'Tiro Devanagari Hindi', 'Cormorant Garamond', 'Source Serif 4',
-    'Devanagari Fallback', Georgia, serif;
-  --font-quote-en: 'Cormorant Garamond', 'Source Serif 4', Georgia, serif;
+  --font-quote-pa: 'Tiro Gurmukhi', 'Google Sans Flex Variable', 'Google Sans',
+    'Gurmukhi Fallback', 'Inter Fallback', sans-serif;
+  --font-quote-hi: 'Tiro Devanagari Hindi', 'Google Sans Flex Variable', 'Google Sans',
+    'Devanagari Fallback', 'Inter Fallback', sans-serif;
+  --font-quote-en: var(--font-latin-sans);
 }
 
 html[data-quote-font='baloo'] {
-  --font-quote-pa: 'Baloo Paaji 2', 'Cinzel', 'Source Serif 4',
-    'Gurmukhi Fallback', serif;
-  --font-quote-hi: 'Yatra One', 'Tiro Devanagari Hindi', 'Source Serif 4',
-    'Devanagari Fallback', serif;
-  --font-quote-en: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
+  --font-quote-pa: 'Baloo Paaji 2', 'Google Sans Flex Variable', 'Google Sans',
+    'Gurmukhi Fallback', 'Inter Fallback', sans-serif;
+  --font-quote-hi: 'Yatra One', 'Tiro Devanagari Hindi', 'Google Sans Flex Variable',
+    'Google Sans', 'Devanagari Fallback', sans-serif;
+  --font-quote-en: var(--font-latin-sans);
 }
 
 html[data-quote-font='mukta'] {
-  --font-quote-pa: 'Mukta Mahee', 'Source Serif 4', 'Gurmukhi Fallback',
-    system-ui, sans-serif;
-  --font-quote-hi: 'Mukta', 'Source Serif 4', 'Devanagari Fallback',
-    system-ui, sans-serif;
-  --font-quote-en: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --font-quote-pa: 'Mukta Mahee', 'Google Sans Flex Variable', 'Google Sans',
+    'Gurmukhi Fallback', system-ui, sans-serif;
+  --font-quote-hi: 'Mukta', 'Google Sans Flex Variable', 'Google Sans',
+    'Devanagari Fallback', system-ui, sans-serif;
+  --font-quote-en: var(--font-latin-sans);
 }
 
 html[data-quote-font='noto-sans'] {
-  --font-quote-pa: 'Noto Sans Gurmukhi', 'Inter Variable', 'Inter',
-    'Gurmukhi Fallback', system-ui, sans-serif;
-  --font-quote-hi: 'Noto Sans Devanagari', 'Inter Variable', 'Inter',
-    'Devanagari Fallback', system-ui, sans-serif;
-  --font-quote-en: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --font-quote-pa: 'Noto Sans Gurmukhi', 'Google Sans Flex Variable', 'Google Sans',
+    'Inter Variable', 'Gurmukhi Fallback', system-ui, sans-serif;
+  --font-quote-hi: 'Noto Sans Devanagari', 'Google Sans Flex Variable', 'Google Sans',
+    'Inter Variable', 'Devanagari Fallback', system-ui, sans-serif;
+  --font-quote-en: var(--font-latin-sans);
 }

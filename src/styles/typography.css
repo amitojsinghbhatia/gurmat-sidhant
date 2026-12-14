@@ -39,7 +39,7 @@ html:lang(en),
 [data-script='latin'],
 .script-latin {
   --font-body: var(--font-body-en);
-  --font-heading: var(--font-latin-serif);
+  --font-heading: var(--font-latin-sans);
   --font-quote: var(--font-quote-en);
   --font-ui: var(--font-latin-sans);
 }
@@ -66,7 +66,7 @@ html:lang(en),
   line-height: var(--leading-latin);
 }
 
-/* In Simplified UI mode, English chrome uses crisp Inter Variable */
+/* In Simplified UI mode, English chrome uses crisp Google Sans Flex Variable */
 html[data-ui='simple'],
 :root:not([data-ui]) {
   --font-ui: var(--font-latin-sans);
