@@ -39,7 +39,6 @@ export interface UiChrome {
     home: DualLabel;
     books: DualLabel;
     kirtan: DualLabel;
-    search: DualLabel;
     account: DualLabel;
     menu: DualLabel;
     close: DualLabel;
@@ -154,17 +153,12 @@ export interface UiChrome {
     audioNoteHeading: DualLabel;
     recordingsCount: DualLabel;
     filterPlaceholder: DualLabel;
+    clearFilter: DualLabel;
+    showingOf: DualLabel;
     noMatches: DualLabel;
-    playAll: DualLabel;
     play: DualLabel;
     playNow: DualLabel;
     audioComingSoon: DualLabel;
-    moreActions: DualLabel;
-    addToQueue: DualLabel;
-    inQueue: DualLabel;
-    addToPlaylist: DualLabel;
-    addedToPlaylist: DualLabel;
-    createPlaylistFirst: DualLabel;
     downloadAudio: DualLabel;
     downloadShort: DualLabel;
     downloading: DualLabel;
@@ -199,16 +193,6 @@ export interface UiChrome {
     save: DualLabel;
     saved: DualLabel;
   };
-  search: {
-    title: DualLabel;
-    subtitle: DualLabel;
-    placeholder: DualLabel;
-    allFilter: DualLabel;
-    chaptersFilter: DualLabel;
-    kirtanFilter: DualLabel;
-    bothLangsHint: DualLabel;
-    devFallbackNote: DualLabel;
-  };
   account: {
     title: DualLabel;
     subtitle: DualLabel;
@@ -227,11 +211,6 @@ export interface UiChrome {
     historyHeading: DualLabel;
     historyEmpty: DualLabel;
     resumeBtn: DualLabel;
-    playlistsHeading: DualLabel;
-    playlistsEmpty: DualLabel;
-    playlistPlaceholder: DualLabel;
-    createPlaylist: DualLabel;
-    playPlaylist: DualLabel;
     dataToolsHeading: DualLabel;
     exportData: DualLabel;
     deleteAccount: DualLabel;
@@ -241,14 +220,10 @@ export interface UiChrome {
     regionLabel: DualLabel;
     play: DualLabel;
     pause: DualLabel;
-    previous: DualLabel;
-    next: DualLabel;
+    skipBack: DualLabel;
+    skipForward: DualLabel;
     seek: DualLabel;
-    queue: DualLabel;
     speed: DualLabel;
-    closeQueue: DualLabel;
-    queueEmpty: DualLabel;
-    removeFromQueue: DualLabel;
     markedListenedToast: DualLabel;
     markListenedBtn: DualLabel;
     notNowBtn: DualLabel;
@@ -272,7 +247,6 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       home: { en: 'Home', native: 'ਮੁੱਖ ਪੰਨਾ' },
       books: { en: 'Books', native: 'ਪੁਸਤਕਾਂ' },
       kirtan: { en: 'Kirtan', native: 'ਕੀਰਤਨ' },
-      search: { en: 'Search', native: 'ਖੋਜ' },
       account: { en: 'Account', native: 'ਖਾਤਾ' },
       menu: { en: 'Menu', native: 'ਮੀਨੂ' },
       close: { en: 'Close', native: 'ਬੰਦ ਕਰੋ' },
@@ -395,21 +369,19 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       introHeading: { en: 'About the Recordings', native: 'ਰਿਕਾਰਡਿੰਗਾਂ ਬਾਰੇ ਜਾਣ-ਪਛਾਣ' },
       audioNoteHeading: { en: 'A Note About the Audio', native: 'ਆਡੀਓ ਬਾਰੇ ਜ਼ਰੂਰੀ ਨੋਟ' },
       recordingsCount: { en: 'recordings', native: 'ਰਿਕਾਰਡਿੰਗਾਂ' },
-      filterPlaceholder: { en: 'Filter by title…', native: 'ਸ਼ਬਦ ਖੋਜੋ…' },
+      filterPlaceholder: {
+        en: 'Filter by title, Gurmukhi, or lecture #…',
+        native: 'ਸ਼ਬਦ, ਗੁਰਮੁਖੀ ਜਾਂ ਨੰਬਰ ਖੋਜੋ…',
+      },
+      clearFilter: { en: 'Clear filter', native: 'ਖੋਜ ਸਾਫ਼ ਕਰੋ' },
+      showingOf: {
+        en: 'Showing {visible} of {total}',
+        native: '{total} ਵਿੱਚੋਂ {visible} ਦਿਖਾਈਆਂ ਗਈਆਂ',
+      },
       noMatches: { en: 'No matching recordings found.', native: 'ਕੋਈ ਮਿਲਦਾ ਸ਼ਬਦ ਨਹੀਂ ਮਿਲਿਆ।' },
-      playAll: { en: 'Play all', native: 'ਸਾਰੇ ਚਲਾਓ' },
       play: { en: 'Play', native: 'ਚਲਾਓ' },
       playNow: { en: 'Play Now', native: 'ਹੁਣੇ ਚਲਾਓ' },
       audioComingSoon: { en: 'Audio coming soon', native: 'ਆਡੀਓ ਜਲਦੀ ਉਪਲਬਧ' },
-      moreActions: { en: 'More actions', native: 'ਹੋਰ ਵਿਕਲਪ' },
-      addToQueue: { en: 'Add to queue', native: 'ਕਤਾਰ ਵਿੱਚ ਜੋੜੋ' },
-      inQueue: { en: 'Added to queue', native: 'ਕਤਾਰ ਵਿੱਚ ਸ਼ਾਮਲ' },
-      addToPlaylist: { en: 'Add to playlist', native: 'ਪਲੇਲਿਸਟ ਵਿੱਚ ਜੋੜੋ' },
-      addedToPlaylist: { en: 'Added to playlist', native: 'ਪਲੇਲਿਸਟ ਵਿੱਚ ਸ਼ਾਮਲ' },
-      createPlaylistFirst: {
-        en: 'Create a playlist on your Account page first.',
-        native: 'ਪਹਿਲਾਂ ਖਾਤਾ ਪੰਨੇ ਤੇ ਪਲੇਲਿਸਟ ਬਣਾਓ।',
-      },
       downloadAudio: { en: 'Download MP3', native: 'ਡਾਊਨਲੋਡ' },
       downloadShort: { en: 'Download', native: 'ਡਾਊਨਲੋਡ' },
       downloading: { en: 'Downloading…', native: 'ਡਾਊਨਲੋਡ ਹੋ ਰਿਹਾ ਹੈ…' },
@@ -450,22 +422,6 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       save: { en: 'Bookmark', native: 'ਬੁੱਕਮਾਰਕ' },
       saved: { en: 'Bookmarked', native: 'ਸੰਭਾਲਿਆ ਗਿਆ' },
     },
-    search: {
-      title: { en: 'Search', native: 'ਖੋਜ' },
-      subtitle: {
-        en: 'Search across Punjabi & Hindi chapters and Kirtan recordings.',
-        native: 'ਪੰਜਾਬੀ, ਹਿੰਦੀ ਅਧਿਆਇਆਂ ਅਤੇ ਕੀਰਤਨ ਰਿਕਾਰਡਿੰਗਾਂ ਵਿੱਚ ਖੋਜ ਕਰੋ।',
-      },
-      placeholder: { en: 'Search shabads, chapters, or topics…', native: 'ਸ਼ਬਦ, ਅਧਿਆਇ ਜਾਂ ਵਿਸ਼ਾ ਖੋਜੋ…' },
-      allFilter: { en: 'All', native: 'ਸਭ' },
-      chaptersFilter: { en: 'Chapters', native: 'ਅਧਿਆਇ' },
-      kirtanFilter: { en: 'Kirtan', native: 'ਕੀਰਤਨ' },
-      bothLangsHint: { en: 'Searches both Punjabi and Hindi', native: 'ਪੰਜਾਬੀ ਅਤੇ ਹਿੰਦੀ ਦੋਵਾਂ ਵਿੱਚ ਖੋਜ' },
-      devFallbackNote: {
-        en: 'Search index is generated during `npm run build`.',
-        native: 'ਖੋਜ ਇੰਡੈਕਸ `npm run build` ਤੋਂ ਬਾਅਦ ਤਿਆਰ ਹੁੰਦਾ ਹੈ।',
-      },
-    },
     account: {
       title: { en: 'Account', native: 'ਮੇਰਾ ਖਾਤਾ' },
       subtitle: {
@@ -473,8 +429,8 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
         native: 'ਸਾਰੇ ਅਧਿਆਇ ਅਤੇ ਕੀਰਤਨ ਬਿਨਾਂ ਖਾਤੇ ਦੇ ਉਪਲਬਧ ਹਨ। ਖਾਤਾ ਸਿਰਫ਼ ਡਿਵਾਈਸਾਂ ਵਿੱਚ ਸਿੰਕ ਕਰਨ ਲਈ ਵਿਕਲਪਿਕ ਹੈ।',
       },
       optionalNote: {
-        en: 'Signing in is optional — bookmarks, progress, and playlists are saved privately in this browser.',
-        native: 'ਸਾਈਨ-ਇਨ ਵਿਕਲਪਿਕ ਹੈ — ਤੁਹਾਡੇ ਬੁੱਕਮਾਰਕ ਅਤੇ ਪਲੇਲਿਸਟ ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਸੁਰੱਖਿਅਤ ਰਹਿੰਦੇ ਹਨ।',
+        en: 'Signing in is optional — bookmarks, listening history, annotations, and reading progress stay privately in this browser or sync when signed in.',
+        native: 'ਸਾਈਨ-ਇਨ ਵਿਕਲਪਿਕ ਹੈ — ਤੁਹਾਡੇ ਬੁੱਕਮਾਰਕ, ਸੁਣਨ ਦਾ ਇਤਿਹਾਸ, ਨੋਟ ਅਤੇ ਪਾਠ ਪ੍ਰਗਤੀ ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਸੁਰੱਖਿਅਤ ਰਹਿੰਦੇ ਹਨ ਜਾਂ ਸਾਈਨ-ਇਨ ਤੇ ਸਿੰਕ ਹੁੰਦੇ ਹਨ।',
       },
       signInHeading: { en: 'Optional Sign-In', native: 'ਸਾਈਨ-ਇਨ ਕਰੋ (ਵਿਕਲਪਿਕ)' },
       emailLabel: { en: 'Email address', native: 'ਈਮੇਲ ਪਤਾ' },
@@ -496,11 +452,6 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       historyHeading: { en: 'Recent History & Resume', native: 'ਹਾਲੀਆ ਇਤਿਹਾਸ / ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ' },
       historyEmpty: { en: 'No recent reading or listening history yet.', native: 'ਅਜੇ ਕੋਈ ਇਤਿਹਾਸ ਨਹੀਂ ਹੈ।' },
       resumeBtn: { en: 'Resume', native: 'ਮੁੜ ਸ਼ੁਰੂ' },
-      playlistsHeading: { en: 'Custom Playlists', native: 'ਮੇਰੀਆਂ ਪਲੇਲਿਸਟਾਂ' },
-      playlistsEmpty: { en: 'No custom playlists yet.', native: 'ਅਜੇ ਕੋਈ ਪਲੇਲਿਸਟ ਨਹੀਂ ਬਣੀ।' },
-      playlistPlaceholder: { en: 'New playlist name…', native: 'ਨਵੀਂ ਪਲੇਲਿਸਟ ਦਾ ਨਾਮ…' },
-      createPlaylist: { en: 'Create Playlist', native: 'ਪਲੇਲਿਸਟ ਬਣਾਓ' },
-      playPlaylist: { en: 'Play', native: 'ਚਲਾਓ' },
       dataToolsHeading: { en: 'Data Export & Deletion', native: 'ਮੇਰਾ ਡਾਟਾ ਅਤੇ ਨਿਰਯਾਤ' },
       exportData: { en: 'Export My Data (JSON)', native: 'ਮੇਰਾ ਡਾਟਾ ਡਾਊਨਲੋਡ ਕਰੋ (JSON)' },
       deleteAccount: { en: 'Delete Account / Clear Data', native: 'ਖਾਤਾ / ਡਾਟਾ ਮਿਟਾਓ' },
@@ -510,14 +461,10 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       regionLabel: { en: 'Persistent Kirtan Player', native: 'ਨਿਰੰਤਰ ਕੀਰਤਨ ਪਲੇਅਰ' },
       play: { en: 'Play', native: 'ਚਲਾਓ' },
       pause: { en: 'Pause', native: 'ਰੋਕੋ' },
-      previous: { en: 'Previous track', native: 'ਪਿਛਲਾ ਸ਼ਬਦ' },
-      next: { en: 'Next track', native: 'ਅਗਲਾ ਸ਼ਬਦ' },
+      skipBack: { en: 'Rewind 15 seconds', native: '15 ਸਕਿੰਟ ਪਿੱਛੇ' },
+      skipForward: { en: 'Forward 15 seconds', native: '15 ਸਕਿੰਟ ਅੱਗੇ' },
       seek: { en: 'Seek playback position', native: 'ਸਮਾਂ ਬਦਲੋ' },
-      queue: { en: 'Queue', native: 'ਕਤਾਰ' },
       speed: { en: 'Playback speed', native: 'ਗਤੀ' },
-      closeQueue: { en: 'Close queue', native: 'ਕਤਾਰ ਬੰਦ ਕਰੋ' },
-      queueEmpty: { en: 'Queue is empty', native: 'ਕਤਾਰ ਖਾਲੀ ਹੈ' },
-      removeFromQueue: { en: 'Remove from queue', native: 'ਕਤਾਰ ਵਿੱਚੋਂ ਹਟਾਓ' },
       markedListenedToast: { en: 'Marked as listened', native: 'ਸੁਣਿਆ ਵਜੋਂ ਦਰਜ ਕੀਤਾ ਗਿਆ' },
       markListenedBtn: { en: 'Mark Listened', native: 'ਸੁਣਿਆ ਦਰਜ ਕਰੋ' },
       notNowBtn: { en: 'Not now', native: 'ਹੁਣੇ ਨਹੀਂ' },
@@ -542,7 +489,6 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       home: { en: 'Home', native: 'मुख्य पृष्ठ' },
       books: { en: 'Books', native: 'पुस्तकें' },
       kirtan: { en: 'Kirtan', native: 'कीर्तन' },
-      search: { en: 'Search', native: 'खोज' },
       account: { en: 'Account', native: 'खाता' },
       menu: { en: 'Menu', native: 'मेनू' },
       close: { en: 'Close', native: 'बंद करें' },
@@ -665,21 +611,19 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       introHeading: { en: 'About the Recordings', native: 'रिकॉर्डिंग के बारे में' },
       audioNoteHeading: { en: 'A Note About the Audio', native: 'ऑडियो के बारे में एक नोट' },
       recordingsCount: { en: 'recordings', native: 'रिकॉर्डिंग' },
-      filterPlaceholder: { en: 'Filter by title…', native: 'शबद खोजें…' },
+      filterPlaceholder: {
+        en: 'Filter by title, Devanagari, or lecture #…',
+        native: 'शबद, देवनागरी या क्रमांक खोजें…',
+      },
+      clearFilter: { en: 'Clear filter', native: 'खोज साफ़ करें' },
+      showingOf: {
+        en: 'Showing {visible} of {total}',
+        native: '{total} में से {visible} दिखाए गए',
+      },
       noMatches: { en: 'No matching recordings found.', native: 'कोई मिलता शबद नहीं मिला।' },
-      playAll: { en: 'Play all', native: 'सभी चलाएँ' },
       play: { en: 'Play', native: 'चलाएँ' },
       playNow: { en: 'Play Now', native: 'अभी चलाएँ' },
       audioComingSoon: { en: 'Audio coming soon', native: 'ऑडियो शीघ्र उपलब्ध' },
-      moreActions: { en: 'More actions', native: 'अन्य विकल्प' },
-      addToQueue: { en: 'Add to queue', native: 'क़तार में जोड़ें' },
-      inQueue: { en: 'Added to queue', native: 'क़तार में शामिल' },
-      addToPlaylist: { en: 'Add to playlist', native: 'प्लेलिस्ट में जोड़ें' },
-      addedToPlaylist: { en: 'Added to playlist', native: 'प्लेलिस्ट में शामिल' },
-      createPlaylistFirst: {
-        en: 'Create a playlist on your Account page first.',
-        native: 'पहले खाता पृष्ठ पर एक प्लेलिस्ट बनाएँ।',
-      },
       downloadAudio: { en: 'Download MP3', native: 'डाउनलोड' },
       downloadShort: { en: 'Download', native: 'डाउनलोड' },
       downloading: { en: 'Downloading…', native: 'डाउनलोड हो रहा है…' },
@@ -720,22 +664,6 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       save: { en: 'Bookmark', native: 'बुकमार्क' },
       saved: { en: 'Bookmarked', native: 'सहेजा गया' },
     },
-    search: {
-      title: { en: 'Search', native: 'खोज' },
-      subtitle: {
-        en: 'Search across Hindi & Punjabi chapters and Kirtan recordings.',
-        native: 'हिन्दी, पंजाबी अध्यायों और कीर्तन रिकॉर्डिंग में खोजें।',
-      },
-      placeholder: { en: 'Search shabads, chapters, or topics…', native: 'शबद, अध्याय या विषय खोजें…' },
-      allFilter: { en: 'All', native: 'सभी' },
-      chaptersFilter: { en: 'Chapters', native: 'अध्याय' },
-      kirtanFilter: { en: 'Kirtan', native: 'कीर्तन' },
-      bothLangsHint: { en: 'Searches both Hindi and Punjabi', native: 'हिन्दी और पंजाबी दोनों में खोज' },
-      devFallbackNote: {
-        en: 'Search index is generated during `npm run build`.',
-        native: 'खोज इंडेक्स `npm run build` के बाद तैयार होता है।',
-      },
-    },
     account: {
       title: { en: 'Account', native: 'मेरा खाता' },
       subtitle: {
@@ -743,8 +671,8 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
         native: 'सभी अध्याय और कीर्तन बिना खाते के उपलब्ध हैं। खाता केवल डिवाइसों के बीच सिंक के लिए वैकल्पिक है।',
       },
       optionalNote: {
-        en: 'Signing in is optional — bookmarks, progress, and playlists are saved privately in this browser.',
-        native: 'साइन-इन वैकल्पिक है — आपके बुकमार्क और प्लेलिस्ट इस ब्राउज़र में सुरक्षित रहते हैं।',
+        en: 'Signing in is optional — bookmarks, listening history, annotations, and reading progress stay privately in this browser or sync when signed in.',
+        native: 'साइन-इन वैकल्पिक है — आपके बुकमार्क, श्रवण इतिहास, नोट्स और पठन प्रगति इस ब्राउज़र में सुरक्षित रहते हैं या साइन-इन पर सिंक होते हैं।',
       },
       signInHeading: { en: 'Optional Sign-In', native: 'साइन-इन करें (वैकल्पिक)' },
       emailLabel: { en: 'Email address', native: 'ईमेल पता' },
@@ -766,11 +694,6 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       historyHeading: { en: 'Recent History & Resume', native: 'हालिया इतिहास / फिर शुरू करें' },
       historyEmpty: { en: 'No recent reading or listening history yet.', native: 'अभी कोई इतिहास नहीं है।' },
       resumeBtn: { en: 'Resume', native: 'जारी रखें' },
-      playlistsHeading: { en: 'Custom Playlists', native: 'मेरी प्लेलिस्ट' },
-      playlistsEmpty: { en: 'No custom playlists yet.', native: 'अभी कोई प्लेलिस्ट नहीं है।' },
-      playlistPlaceholder: { en: 'New playlist name…', native: 'नई प्लेलिस्ट का नाम…' },
-      createPlaylist: { en: 'Create Playlist', native: 'प्लेलिस्ट बनाएँ' },
-      playPlaylist: { en: 'Play', native: 'चलाएँ' },
       dataToolsHeading: { en: 'Data Export & Deletion', native: 'मेरा डेटा एवं निर्यात' },
       exportData: { en: 'Export My Data (JSON)', native: 'मेरा डेटा निर्यात करें (JSON)' },
       deleteAccount: { en: 'Delete Account / Clear Data', native: 'खाता / डेटा हटाएँ' },
@@ -780,14 +703,10 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       regionLabel: { en: 'Persistent Kirtan Player', native: 'निरंतर कीर्तन प्लेयर' },
       play: { en: 'Play', native: 'चलाएँ' },
       pause: { en: 'Pause', native: 'रोकें' },
-      previous: { en: 'Previous track', native: 'पिछला शबद' },
-      next: { en: 'Next track', native: 'अगला शबद' },
+      skipBack: { en: 'Rewind 15 seconds', native: '15 सेकंड पीछे' },
+      skipForward: { en: 'Forward 15 seconds', native: '15 सेकंड आगे' },
       seek: { en: 'Seek playback position', native: 'समय बदलें' },
-      queue: { en: 'Queue', native: 'क़तार' },
       speed: { en: 'Playback speed', native: 'गति' },
-      closeQueue: { en: 'Close queue', native: 'क़तार बंद करें' },
-      queueEmpty: { en: 'Queue is empty', native: 'क़तार खाली है' },
-      removeFromQueue: { en: 'Remove from queue', native: 'क़तार से हटाएँ' },
       markedListenedToast: { en: 'Marked as listened', native: 'सुना हुआ चिह्नित किया गया' },
       markListenedBtn: { en: 'Mark Listened', native: 'सुना चिह्नित करें' },
       notNowBtn: { en: 'Not now', native: 'अभी नहीं' },

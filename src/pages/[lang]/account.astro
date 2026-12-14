@@ -19,12 +19,8 @@ const t = UI_CHROME[lang];
     data-empty-bookmarks-native={t.account.bookmarksEmpty.native}
     data-empty-history-en={t.account.historyEmpty.en}
     data-empty-history-native={t.account.historyEmpty.native}
-    data-empty-playlists-en={t.account.playlistsEmpty.en}
-    data-empty-playlists-native={t.account.playlistsEmpty.native}
     data-resume-en={t.account.resumeBtn.en}
     data-resume-native={t.account.resumeBtn.native}
-    data-play-en={t.account.playPlaylist.en}
-    data-play-native={t.account.playPlaylist.native}
     data-remove-en={t.account.removeItem.en}
     data-remove-native={t.account.removeItem.native}
     data-signed-in-en={t.account.signedInAs.en}
@@ -116,34 +112,6 @@ const t = UI_CHROME[lang];
       </div>
     </section>
 
-    <section class="account-section" aria-labelledby="account-playlists-heading">
-      <h2 id="account-playlists-heading"><UiText label={t.account.playlistsHeading} /></h2>
-      <form id="gs-create-playlist-form" class="playlist-form">
-        <input
-          type="text"
-          class="auth-input"
-          data-testid="account-playlist-input"
-          placeholder={t.account.playlistPlaceholder.en}
-          data-placeholder-en={t.account.playlistPlaceholder.en}
-          data-placeholder-native={t.account.playlistPlaceholder.native}
-          aria-label={t.account.playlistPlaceholder.en}
-          data-label-en={t.account.playlistPlaceholder.en}
-          data-label-native={t.account.playlistPlaceholder.native}
-          required
-        />
-        <button
-          type="submit"
-          class="btn btn-primary"
-          data-testid="account-playlist-create"
-        >
-          + <UiText label={t.account.createPlaylist} />
-        </button>
-      </form>
-      <div data-testid="account-playlists">
-        <p class="account-empty"><UiText label={t.account.playlistsEmpty} /></p>
-      </div>
-    </section>
-
     <section class="account-section account-danger-zone" aria-labelledby="account-data-tools-heading">
       <h2 id="account-data-tools-heading"><UiText label={t.account.dataToolsHeading} /></h2>
       <div class="account-tools-row">
@@ -167,15 +135,11 @@ const t = UI_CHROME[lang];
 </BaseLayout>
 
 <script>
-  import { loadKirtanCatalog, type PlayerTrack } from '../../lib/player';
   import {
-    createUserPlaylist,
     deleteAccountOrLocalData,
-    deleteUserPlaylist,
     exportAccountData,
     listBookmarks,
     listHistory,
-    listPlaylists,
     removeUserBookmark,
     requestAccountEmailLink,
     signInAccountGoogle,
@@ -312,71 +276,6 @@ const t = UI_CHROME[lang];
         historyBox.appendChild(ul);
       }
     }
-
-    // Playlists
-    const playlistsBox = root.querySelector<HTMLElement>('[data-testid="account-playlists"]');
-    if (playlistsBox) {
-      const playlists = await listPlaylists();
-      playlistsBox.innerHTML = '';
-      if (playlists.length === 0) {
-        const p = document.createElement('p');
-        p.className = 'account-empty';
-        p.appendChild(makeDualSpan(ds.emptyPlaylistsEn || 'No playlists yet.', ds.emptyPlaylistsNative || ''));
-        playlistsBox.appendChild(p);
-      } else {
-        const ul = document.createElement('ul');
-        ul.className = 'account-list';
-        for (const pl of playlists) {
-          const li = document.createElement('li');
-          li.className = 'account-item';
-
-          const info = document.createElement('div');
-          const nameEl = document.createElement('strong');
-          nameEl.textContent = pl.name;
-          const countEl = document.createElement('span');
-          countEl.className = 'badge';
-          countEl.textContent = String(pl.trackIds?.length ?? pl.tracks?.length ?? 0);
-          info.appendChild(nameEl);
-          info.appendChild(document.createTextNode(' '));
-          info.appendChild(countEl);
-
-          const actions = document.createElement('div');
-          actions.className = 'account-item__actions';
-
-          if ((pl.trackIds?.length ?? 0) > 0) {
-            const playBtn = document.createElement('button');
-            playBtn.type = 'button';
-            playBtn.className = 'btn btn-sm btn-primary';
-            playBtn.appendChild(makeDualSpan(ds.playEn || 'Play', ds.playNative || 'Play'));
-            playBtn.addEventListener('click', async () => {
-              const catalog = await loadKirtanCatalog();
-              const resolved = (pl.trackIds || [])
-                .map((id) => catalog.get(id))
-                .filter((t): t is PlayerTrack => Boolean(t));
-              if (resolved.length > 0) {
-                void window.__gsPlayer?.playQueue(resolved, 0);
-              }
-            });
-            actions.appendChild(playBtn);
-          }
-
-          const delBtn = document.createElement('button');
-          delBtn.type = 'button';
-          delBtn.className = 'btn btn-sm btn-ghost';
-          delBtn.appendChild(makeDualSpan(ds.removeEn || 'Remove', ds.removeNative || 'Remove'));
-          delBtn.addEventListener('click', async () => {
-            await deleteUserPlaylist(pl.id);
-            await renderUserSections();
-          });
-          actions.appendChild(delBtn);
-
-          li.appendChild(info);
-          li.appendChild(actions);
-          ul.appendChild(li);
-        }
-        playlistsBox.appendChild(ul);
-      }
-    }
   }
 
   function initAccountPage(): void {
@@ -391,8 +290,6 @@ const t = UI_CHROME[lang];
     const emailInput = root.querySelector<HTMLInputElement>('[data-testid="account-email-input"]');
     const googleBtn = root.querySelector<HTMLButtonElement>('[data-testid="account-google-btn"]');
     const signOutBtn = root.querySelector<HTMLButtonElement>('[data-testid="account-signout-btn"]');
-    const playlistForm = root.querySelector<HTMLFormElement>('#gs-create-playlist-form');
-    const playlistInput = root.querySelector<HTMLInputElement>('[data-testid="account-playlist-input"]');
     const exportBtn = root.querySelector<HTMLButtonElement>('[data-testid="account-export-btn"]');
     const deleteBtn = root.querySelector<HTMLButtonElement>('[data-testid="account-delete-btn"]');
 
@@ -447,15 +344,6 @@ const t = UI_CHROME[lang];
       await renderUserSections();
     });
 
-    playlistForm?.addEventListener('submit', async (ev) => {
-      ev.preventDefault();
-      const name = playlistInput?.value.trim() || '';
-      if (!name) return;
-      await createUserPlaylist(name);
-      if (playlistInput) playlistInput.value = '';
-      await renderUserSections();
-    });
-
     exportBtn?.addEventListener('click', async () => {
       try {
         const payload = await exportAccountData();
@@ -478,7 +366,7 @@ const t = UI_CHROME[lang];
         setStatus(
           mode === 'cloud'
             ? 'Your account and saved cloud data have been deleted.'
-            : 'Cleared all locally saved bookmarks, history, and playlists.',
+            : 'Cleared all locally saved bookmarks, listening history, and reading progress.',
           'success',
         );
         await renderUserSections();

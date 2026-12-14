@@ -47,7 +47,6 @@ const t = UI_CHROME[lang];
 
 const catNative = lang === 'hi' ? category.nameHi : category.namePa;
 const authorNative = author ? (lang === 'hi' ? author.nameHi : author.namePa) : null;
-const hasPlayable = tracks.some((tr) => tr.playable);
 ---
 
 <BaseLayout
@@ -82,82 +81,88 @@ const hasPlayable = tracks.some((tr) => tr.playable);
         )
       }
     </div>
-
-    <div class="kirtan-cat-header__actions">
-      {
-        hasPlayable && (
-          <button
-            type="button"
-            class="btn btn-primary"
-            data-testid="kirtan-play-all"
-          >
-            ▶ <UiText label={t.kirtan.playAll} />
-          </button>
-        )
-      }
-    </div>
   </header>
 
-  <div class="kirtan-filter">
-    <input
-      type="search"
-      class="auth-input kirtan-filter__input"
-      data-testid="kirtan-filter"
-      placeholder={t.kirtan.filterPlaceholder.en}
-      data-placeholder-en={t.kirtan.filterPlaceholder.en}
-      data-placeholder-native={t.kirtan.filterPlaceholder.native}
-      aria-label={t.kirtan.filterPlaceholder.en}
-      data-label-en={t.kirtan.filterPlaceholder.en}
-      data-label-native={t.kirtan.filterPlaceholder.native}
-    />
-    <span class="kirtan-filter__count" data-testid="kirtan-filter-count" aria-live="polite">
-      {tracks.length}
-    </span>
+  <div class="kirtan-toolbar" data-testid="kirtan-toolbar">
+    <div class="kirtan-search-box">
+      <svg
+        class="kirtan-search-box__icon"
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.35-4.35" />
+      </svg>
+      <input
+        type="search"
+        class="kirtan-filter__input"
+        data-testid="kirtan-filter"
+        placeholder={t.kirtan.filterPlaceholder.en}
+        data-placeholder-en={t.kirtan.filterPlaceholder.en}
+        data-placeholder-native={t.kirtan.filterPlaceholder.native}
+        aria-label={t.kirtan.filterPlaceholder.en}
+        data-label-en={t.kirtan.filterPlaceholder.en}
+        data-label-native={t.kirtan.filterPlaceholder.native}
+      />
+      <button
+        type="button"
+        class="kirtan-search-box__clear"
+        data-testid="kirtan-filter-clear"
+        aria-label={t.kirtan.clearFilter.en}
+        data-label-en={t.kirtan.clearFilter.en}
+        data-label-native={t.kirtan.clearFilter.native}
+        hidden
+      >
+        ×
+      </button>
+    </div>
+    <p
+      class="kirtan-toolbar__status"
+      data-testid="kirtan-filter-count"
+      aria-live="polite"
+      data-total={tracks.length}
+      data-recordings-en={t.kirtan.recordingsCount.en}
+      data-recordings-native={t.kirtan.recordingsCount.native}
+      data-showing-en={t.kirtan.showingOf.en}
+      data-showing-native={t.kirtan.showingOf.native}
+    >
+      <span data-ui-en>{tracks.length} {t.kirtan.recordingsCount.en}</span>
+      <span data-ui-native>{tracks.length} {t.kirtan.recordingsCount.native}</span>
+    </p>
   </div>
 
   <TrackList lang={lang} tracks={tracks} />
 
-  <p class="account-empty" data-testid="kirtan-filter-empty" hidden>
-    <UiText label={t.kirtan.noMatches} />
-  </p>
+  <div class="kirtan-filter-empty" data-testid="kirtan-filter-empty" hidden>
+    <p class="account-empty">
+      <UiText label={t.kirtan.noMatches} />
+    </p>
+    <button
+      type="button"
+      class="btn btn-sm"
+      data-testid="kirtan-filter-empty-clear"
+    >
+      <UiText label={t.kirtan.clearFilter} />
+    </button>
+  </div>
 </BaseLayout>
 
 <script>
   import { initTrackListController } from '../../../lib/trackListController';
 
-  function initKirtanCategoryPage(): void {
-    initTrackListController();
-
-    const input = document.querySelector<HTMLInputElement>('[data-testid="kirtan-filter"]');
-    if (!input || input.dataset.gsBound === '1') return;
-    input.dataset.gsBound = '1';
-
-    const rows = Array.from(document.querySelectorAll<HTMLElement>('[data-testid="track-row"]'));
-    const countEl = document.querySelector<HTMLElement>('[data-testid="kirtan-filter-count"]');
-    const emptyEl = document.querySelector<HTMLElement>('[data-testid="kirtan-filter-empty"]');
-
-    const applyFilter = () => {
-      const q = input.value.trim().toLowerCase();
-      let visible = 0;
-      for (const row of rows) {
-        const haystack = row.dataset.searchText || row.textContent?.toLowerCase() || '';
-        const match = !q || haystack.includes(q);
-        row.hidden = !match;
-        if (match) visible += 1;
-      }
-      if (countEl) countEl.textContent = String(visible);
-      if (emptyEl) emptyEl.hidden = visible > 0;
-    };
-
-    input.addEventListener('input', applyFilter);
-  }
-
-  const win = window as Window & { __gsKirtanFilterBound?: boolean };
-  if (!win.__gsKirtanFilterBound) {
-    win.__gsKirtanFilterBound = true;
-    document.addEventListener('astro:page-load', initKirtanCategoryPage);
+  const win = window as Window & { __gsKirtanCategoryBound?: boolean };
+  if (!win.__gsKirtanCategoryBound) {
+    win.__gsKirtanCategoryBound = true;
+    document.addEventListener('astro:page-load', initTrackListController);
   }
   if (document.readyState !== 'loading') {
-    initKirtanCategoryPage();
+    initTrackListController();
   }
 </script>
