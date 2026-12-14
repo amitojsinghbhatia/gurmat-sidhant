@@ -686,15 +686,17 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
     expect(firebaseReqs).toEqual([]);
   });
 
-  test('Wave 12: 5-wide 35-key Painti Akhari keypad supports First-Letter, Consonant-Only, and Pair-Bindi fuzzy search', async ({
+  test('Wave 12b: 5-wide 35-key Painti Akhari keypad docks side-by-side on desktop and runs always-on Both fuzzy search', async ({
     page,
   }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/pa/kirtan/satgur-bachan-kamavane-dr-kartar-singh-ji');
     await page.waitForLoadState('networkidle');
 
     const toggle = page.getByTestId('gurmukhi-kb-toggle');
     const panel = page.getByTestId('gurmukhi-kb-panel');
     const grid = page.getByTestId('gurmukhi-kb-grid');
+    const browseBody = page.getByTestId('kirtan-browse-body');
     const filter = page.getByTestId('kirtan-filter');
     const rows = page.getByTestId('track-row');
     const totalRows = await rows.count();
@@ -708,12 +710,16 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
     await expect(toggle).toBeVisible();
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await expect(panel).toBeHidden();
+    await expect(browseBody).not.toHaveClass(/is-kb-open/);
 
-    // Open 5-wide 35-key Painti Akhari keypad
+    // Open 5-wide 35-key Painti Akhari keypad (mode selector removed)
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
     await expect(panel).toBeVisible();
+    await expect(browseBody).toHaveClass(/is-kb-open/);
     await expect(grid.locator('button')).toHaveCount(35);
+    await expect(page.getByTestId('gurmukhi-mode-group')).toHaveCount(0);
+    await expect(page.locator('[data-testid^="gurmukhi-mode-"]')).toHaveCount(0);
     await expect(page.locator('[data-testid^="gurmukhi-key-matra-"]')).toHaveCount(0);
     await expect(page.locator('[data-testid^="gurmukhi-key-vowel-"]')).toHaveCount(0);
     await expect(page.locator('[data-testid^="gurmukhi-key-mod-"]')).toHaveCount(0);
@@ -723,9 +729,8 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
       (el) => window.getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length,
     );
     expect(colCount).toBe(5);
-    await expect(page.getByTestId('gurmukhi-mode-both')).toHaveAttribute('aria-pressed', 'true');
 
-    // 1. First-Letter match: ਅਮਲਬ -> ਅੰਤਰਿ ਮੈਲੁ ਲੋਭ ਬਹੁ ਝੂਠੇ
+    // 1. First-Letter match: ਅਮਲਬ -> ਅੰਤਰਿ ਮੈਲੁ ਲੋਭ ਬਹੁ ਝੂਠੇ (docked beside keypad on desktop)
     await page.getByTestId('gurmukhi-key-aira').click();
     await page.getByTestId('gurmukhi-key-mamma').click();
     await page.getByTestId('gurmukhi-key-lalla').click();
@@ -737,17 +742,12 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
     await expect(targetRow).toBeVisible();
     expect(await visibleRowCount()).toBeLessThan(totalRows);
 
-    // Mode toggle verification on ਅਮਲਬ
-    await page.getByTestId('gurmukhi-mode-consonant').click();
-    await expect(page.getByTestId('gurmukhi-mode-consonant')).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-    await expect.poll(visibleRowCount).toBe(0);
-
-    await page.getByTestId('gurmukhi-mode-first').click();
-    await expect(targetRow).toBeVisible();
-    await page.getByTestId('gurmukhi-mode-both').click();
+    const kbBox = await panel.boundingBox();
+    const rowBox = await targetRow.boundingBox();
+    expect(kbBox).not.toBeNull();
+    expect(rowBox).not.toBeNull();
+    expect(rowBox!.x).toBeGreaterThanOrEqual(kbBox!.x + kbBox!.width - 2);
+    expect(rowBox!.y).toBeLessThan(kbBox!.y + kbBox!.height);
 
     // 2. Consonant-Only continuous match: ਅਤਰਮਲ -> ਅੰਤਰਿ ਮੈਲੁ ਲੋਭ ਬਹੁ ਝੂਠੇ
     await page.getByTestId('gurmukhi-kb-clear').click();
@@ -758,12 +758,6 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
     await page.getByTestId('gurmukhi-key-lalla').click();
     await expect(filter).toHaveValue('ਅਤਰਮਲ');
     await expect(targetRow).toBeVisible();
-
-    await page.getByTestId('gurmukhi-mode-first').click();
-    await expect.poll(visibleRowCount).toBe(0);
-    await page.getByTestId('gurmukhi-mode-consonant').click();
-    await expect(targetRow).toBeVisible();
-    await page.getByTestId('gurmukhi-mode-both').click();
 
     // 3. Consonant-Only spaced match: ਅਤਰ ਮਲ + Backspace + Clear + Close
     await page.getByTestId('gurmukhi-kb-clear').click();
@@ -786,6 +780,7 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
 
     await page.getByTestId('gurmukhi-kb-close').click();
     await expect(panel).toBeHidden();
+    await expect(browseBody).not.toHaveClass(/is-kb-open/);
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 
     // 4. Pair-Bindi folding on Gurmat Vichar: ਸਬਦ & ਗਸਹਦਨ -> ਗੁਰੂ ਸ਼ਬਦ ਹੈ ਦੇਹ ਨਹੀਂ
