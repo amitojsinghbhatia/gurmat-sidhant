@@ -1658,6 +1658,10 @@ body:has(.mini-player:not(.is-hidden):not([hidden])) .site-main:not(:has(+ .site
   line-height: 1;
 }
 
+.kirtan-search-box__kb-glyph[lang='hi'] {
+  font-family: var(--font-devanagari);
+}
+
 .kirtan-toolbar__status {
   margin: 0;
   font-family: var(--font-ui);
@@ -1855,6 +1859,21 @@ body:has(.mini-player:not(.is-hidden):not([hidden])) .site-main:not(:has(+ .site
   color: inherit;
 }
 
+.gurmukhi-kb[data-kb-script='hi'] .gurmukhi-kb__grid {
+  gap: 0.25rem;
+}
+
+.gurmukhi-kb[data-kb-script='hi'] .gurmukhi-kb__key {
+  min-height: 2.25rem;
+  padding: 0.18rem 0.12rem;
+}
+
+.gurmukhi-kb[data-kb-script='hi'] .gurmukhi-kb__char,
+.gurmukhi-kb__char[lang='hi'] {
+  font-family: var(--font-devanagari);
+  font-size: 1.08rem;
+}
+
 .gurmukhi-kb__hint {
   font-family: var(--font-ui);
   font-size: 0.62rem;
@@ -1972,6 +1991,10 @@ body:has(.mini-player:not(.is-hidden):not([hidden])) .site-main:not(:has(+ .site
 
   .gurmukhi-kb__key {
     min-height: 2.55rem;
+  }
+
+  .gurmukhi-kb[data-kb-script='hi'] .gurmukhi-kb__key {
+    min-height: 2.4rem;
   }
 }
 
@@ -2135,6 +2158,9 @@ html[data-ui='strict'] .track-list-header {
 }
 
 .track-row__main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   flex: 1 1 auto;
   min-width: 0;
 }
@@ -2148,7 +2174,41 @@ html[data-ui='strict'] .track-list-header {
   line-height: 1.45;
 }
 
+/* Simplified / Default Mode: English title leads prominently above native subtitle */
+html:not([data-ui='strict']) .track-row__main--bilingual .roman-sub.track-row__roman,
+html:not([data-ui='strict']) .track-row__main--bilingual .track-row__roman {
+  order: 1;
+  margin-top: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--color-heading);
+  line-height: 1.4;
+}
+
+html:not([data-ui='strict']) .track-row__main--bilingual .track-row__title {
+  order: 2;
+  margin-top: 0.12rem;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--color-text-muted);
+  line-height: 1.45;
+}
+
+/* Strict Native Mode: restore full primary prominence to native title */
+html[data-ui='strict'] .track-row__main--bilingual .track-row__title {
+  order: 1;
+  margin-top: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--color-heading);
+  line-height: 1.45;
+}
+
 .track-row__status {
+  order: 3;
   display: inline-block;
   margin-top: 0.15rem;
   font-family: var(--font-ui);
