@@ -802,12 +802,126 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
     await expect(filter).toHaveValue('ਗਸਹਦਨ');
     await expect(rows.filter({ hasText: /ਗੁਰੂ ਸ਼ਬਦ ਹੈ ਦੇਹ ਨਹੀਂ/ }).first()).toBeVisible();
 
-    // 5. /hi/ support
-    await page.goto('/hi/kirtan/sifat-te-ardas-dr-kartar-singh-ji');
+    // 5. /hi/ Devanagari 38-key keypad + symmetric Hindi fuzzy search
+    await page.goto('/hi/kirtan/satgur-bachan-kamavane-dr-kartar-singh-ji');
+    await page.waitForLoadState('networkidle');
+    const hiToggle = page.getByTestId('gurmukhi-kb-toggle');
+    await expect(hiToggle).toHaveAttribute('data-kb-script', 'hi');
+    await expect(hiToggle).toContainText('क');
+    await hiToggle.click();
+
+    const hiPanel = page.getByTestId('gurmukhi-kb-panel');
+    const hiGrid = page.getByTestId('gurmukhi-kb-grid');
+    await expect(hiPanel).toBeVisible();
+    await expect(hiPanel).toHaveAttribute('data-kb-script', 'hi');
+    await expect(hiGrid.locator('button')).toHaveCount(38);
+    await expect(page.locator('[data-testid^="hindi-key-"]')).toHaveCount(38);
+    await expect(page.locator('[data-testid^="gurmukhi-key-"]')).toHaveCount(0);
+    const hiCols = await hiGrid.evaluate(
+      (el) => window.getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length,
+    );
+    expect(hiCols).toBe(5);
+
+    const hiTargetRow = rows.filter({ hasText: /अंतरि मैलु लोभ बहु झूठे/ }).first();
+    // First-Letter Hindi: अमलब
+    await page.getByTestId('hindi-key-a').click();
+    await page.getByTestId('hindi-key-ma').click();
+    await page.getByTestId('hindi-key-la').click();
+    await page.getByTestId('hindi-key-ba').click();
+    await expect(filter).toHaveValue('अमलब');
+    await expect(hiTargetRow).toBeVisible();
+    await expect.poll(visibleRowCount).toBe(1);
+
+    // Consonant-Only continuous Hindi: अतरमल
+    await page.getByTestId('gurmukhi-kb-clear').click();
+    await page.getByTestId('hindi-key-a').click();
+    await page.getByTestId('hindi-key-ta').click();
+    await page.getByTestId('hindi-key-ra').click();
+    await page.getByTestId('hindi-key-ma').click();
+    await page.getByTestId('hindi-key-la').click();
+    await expect(filter).toHaveValue('अतरमल');
+    await expect(hiTargetRow).toBeVisible();
+
+    // Consonant-Only spaced Hindi: अतर मल
+    await page.getByTestId('gurmukhi-kb-clear').click();
+    await page.getByTestId('hindi-key-a').click();
+    await page.getByTestId('hindi-key-ta').click();
+    await page.getByTestId('hindi-key-ra').click();
+    await page.getByTestId('gurmukhi-kb-space').click();
+    await page.getByTestId('hindi-key-ma').click();
+    await page.getByTestId('hindi-key-la').click();
+    await expect(filter).toHaveValue('अतर मल');
+    await expect(hiTargetRow).toBeVisible();
+
+    // /hi/kirtan/gurmat-vichar-dr-kartar-singh-ji: शबद -> गुरू शबद है देह नहीं
+    await page.goto('/hi/kirtan/gurmat-vichar-dr-kartar-singh-ji');
     await page.waitForLoadState('networkidle');
     await page.getByTestId('gurmukhi-kb-toggle').click();
-    await expect(page.getByTestId('gurmukhi-kb-panel')).toBeVisible();
-    await expect(page.getByTestId('gurmukhi-kb-grid').locator('button')).toHaveCount(35);
+    await page.getByTestId('hindi-key-sha').click();
+    await page.getByTestId('hindi-key-ba').click();
+    await page.getByTestId('hindi-key-da').click();
+    await expect(filter).toHaveValue('शबद');
+    await expect(rows.filter({ hasText: /गुरू शबद है देह नहीं/ }).first()).toBeVisible();
+  });
+
+  test('Wave 14: Kirtan list title prominence flips cleanly between Simple (English-first) and Strict (native-first)', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/pa/kirtan/satgur-bachan-kamavane-dr-kartar-singh-ji');
+    await page.waitForLoadState('networkidle');
+
+    await expect(page.locator('html')).toHaveAttribute('data-ui', 'simple');
+
+    const bilingualMain = page.locator('.track-row__main--bilingual').first();
+    await expect(bilingualMain).toBeVisible();
+    const romanEl = bilingualMain.locator('.track-row__roman');
+    const nativeEl = bilingualMain.locator('.track-row__title');
+
+    const romanBox = await romanEl.boundingBox();
+    const nativeBox = await nativeEl.boundingBox();
+    expect(romanBox).not.toBeNull();
+    expect(nativeBox).not.toBeNull();
+    expect(romanBox!.y).toBeLessThan(nativeBox!.y);
+
+    const simpleMetrics = await bilingualMain.evaluate((el) => {
+      const r = el.querySelector('.track-row__roman')!;
+      const n = el.querySelector('.track-row__title')!;
+      const rs = window.getComputedStyle(r);
+      const ns = window.getComputedStyle(n);
+      return {
+        romanSize: parseFloat(rs.fontSize),
+        nativeSize: parseFloat(ns.fontSize),
+        romanWeight: Number(rs.fontWeight),
+        nativeWeight: Number(ns.fontWeight),
+      };
+    });
+    expect(simpleMetrics.romanSize).toBeGreaterThan(simpleMetrics.nativeSize);
+    expect(simpleMetrics.romanWeight).toBeGreaterThan(simpleMetrics.nativeWeight);
+
+    // Switch to Strict mode
+    await openSettingsPopover(page);
+    await page.getByTestId('ui-mode-strict').click();
+    await expect(page.locator('html')).toHaveAttribute('data-ui', 'strict');
+
+    const strictMetrics = await bilingualMain.evaluate((el) => {
+      const r = el.querySelector('.track-row__roman')!;
+      const n = el.querySelector('.track-row__title')!;
+      const rs = window.getComputedStyle(r);
+      const ns = window.getComputedStyle(n);
+      return {
+        romanDisplay: rs.display,
+        nativeSize: parseFloat(ns.fontSize),
+        nativeWeight: Number(ns.fontWeight),
+      };
+    });
+    expect(strictMetrics.romanDisplay).toBe('none');
+    expect(strictMetrics.nativeWeight).toBeGreaterThanOrEqual(600);
+    expect(strictMetrics.nativeSize).toBeGreaterThan(simpleMetrics.nativeSize);
+
+    // Switch back to Simple mode
+    await page.getByTestId('ui-mode-simple').click();
+    await expect(page.locator('html')).toHaveAttribute('data-ui', 'simple');
   });
 
   test('Mobile 390x844 chapter page keeps at least 70% of viewport readable', async ({ page }) => {
