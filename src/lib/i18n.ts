@@ -229,6 +229,7 @@ export interface UiChrome {
     skipBack: DualLabel;
     skipForward: DualLabel;
     seek: DualLabel;
+    close: DualLabel;
     markedListenedToast: DualLabel;
     markListenedBtn: DualLabel;
     notNowBtn: DualLabel;
@@ -478,14 +479,15 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       skipBack: { en: 'Rewind 15 seconds', native: '15 ਸਕਿੰਟ ਪਿੱਛੇ' },
       skipForward: { en: 'Forward 15 seconds', native: '15 ਸਕਿੰਟ ਅੱਗੇ' },
       seek: { en: 'Seek playback position', native: 'ਸਮਾਂ ਬਦਲੋ' },
+      close: { en: 'Close player', native: 'ਪਲੇਅਰ ਬੰਦ ਕਰੋ' },
       markedListenedToast: { en: 'Marked as listened', native: 'ਸੁਣਿਆ ਵਜੋਂ ਦਰਜ ਕੀਤਾ ਗਿਆ' },
       markListenedBtn: { en: 'Mark Listened', native: 'ਸੁਣਿਆ ਦਰਜ ਕਰੋ' },
       notNowBtn: { en: 'Not now', native: 'ਹੁਣੇ ਨਹੀਂ' },
     },
     footer: {
       note: {
-        en: 'Gurmat Sidhant — Unicode Gurmukhi, Devanagari, and uninterrupted Kirtan.',
-        native: 'ਗੁਰਮਤਿ ਸਿਧਾਂਤ — ਸ਼ੁੱਧ ਯੂਨੀਕੋਡ ਗੁਰਮੁਖੀ, ਦੇਵਨਾਗਰੀ ਅਤੇ ਨਿਰੰਤਰ ਕੀਰਤਨ।',
+        en: 'Gurmat Sidhant. All rights reserved.',
+        native: 'ਗੁਰਮਤਿ ਸਿਧਾਂਤ। ਸਾਰੇ ਹੱਕ ਰਾਖਵੇਂ ਹਨ।',
       },
     },
   },
@@ -728,14 +730,15 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       skipBack: { en: 'Rewind 15 seconds', native: '15 सेकंड पीछे' },
       skipForward: { en: 'Forward 15 seconds', native: '15 सेकंड आगे' },
       seek: { en: 'Seek playback position', native: 'समय बदलें' },
+      close: { en: 'Close player', native: 'प्लेयर बंद करें' },
       markedListenedToast: { en: 'Marked as listened', native: 'सुना हुआ चिह्नित किया गया' },
       markListenedBtn: { en: 'Mark Listened', native: 'सुना चिह्नित करें' },
       notNowBtn: { en: 'Not now', native: 'अभी नहीं' },
     },
     footer: {
       note: {
-        en: 'Gurmat Sidhant — Unicode Gurmukhi, Devanagari, and uninterrupted Kirtan.',
-        native: 'गुरमत सिद्धांत — शुद्ध यूनिकोड गुरमुखी, देवनागरी एवं निरंतर कीर्तन।',
+        en: 'Gurmat Sidhant. All rights reserved.',
+        native: 'गुरमत सिद्धांत। सर्वाधिकार सुरक्षित।',
       },
     },
   },
