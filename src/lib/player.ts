@@ -125,6 +125,7 @@ export class PersistentPlayerController {
   private lastHistorySavedAt = 0;
   private lastReportedPlayId: string | null = null;
   private keyboardBound = false;
+  private youtubePauseBound = false;
 
   // Anti-skip unique played-seconds tracker
   private playedSeconds = new Set<number>();
@@ -380,8 +381,30 @@ export class PersistentPlayerController {
       this.bindKeyboardShortcuts();
     }
 
+    if (!this.youtubePauseBound) {
+      this.youtubePauseBound = true;
+      this.bindYoutubeAutoPause();
+    }
+
     this.bindPageTrackControls();
     this.renderUi();
+  }
+
+  private bindYoutubeAutoPause(): void {
+    const YOUTUBE_SELECTOR =
+      'a[href*="youtube.com"], a[href*="youtu.be"], [data-testid="track-youtube-link"], [data-testid="track-expanded-youtube-link"], [data-testid="track-youtube-embed"]';
+
+    const handleYoutubeInteraction = (ev: MouseEvent) => {
+      if (ev.type === 'auxclick' && ev.button !== 1) return;
+      const target = ev.target as HTMLElement | null;
+      if (!target?.closest(YOUTUBE_SELECTOR)) return;
+      if (this.currentTrack) {
+        this.pause();
+      }
+    };
+
+    document.addEventListener('click', handleYoutubeInteraction, { capture: true });
+    document.addEventListener('auxclick', handleYoutubeInteraction, { capture: true });
   }
 
   public skipBy(deltaSec: number): void {
@@ -404,6 +427,7 @@ export class PersistentPlayerController {
     const playBtn = this.getEl<HTMLButtonElement>('[data-testid="player-play-btn"]');
     const skipBackBtn = this.getEl<HTMLButtonElement>('[data-testid="player-skip-back-btn"]');
     const skipFwdBtn = this.getEl<HTMLButtonElement>('[data-testid="player-skip-fwd-btn"]');
+    const closeBtn = this.getEl<HTMLButtonElement>('[data-testid="player-close-btn"]');
     const seekInput = this.getEl<HTMLInputElement>('[data-testid="player-seek"]');
     const promptConfirm = this.getEl<HTMLButtonElement>('[data-testid="player-prompt-confirm"]');
     const promptDismiss = this.getEl<HTMLButtonElement>('[data-testid="player-prompt-dismiss"]');
@@ -444,6 +468,9 @@ export class PersistentPlayerController {
     });
     skipFwdBtn?.addEventListener('click', () => {
       this.skipBy(SKIP_DELTA_SEC);
+    });
+    closeBtn?.addEventListener('click', () => {
+      this.dismiss();
     });
 
     audio.addEventListener('ratechange', () => {
@@ -513,6 +540,7 @@ export class PersistentPlayerController {
     });
 
     audio.addEventListener('pause', () => {
+      if (!this.currentTrack || !this.visible) return;
       this.updateMediaSessionState('paused');
       this.lastObservedTime = audio.currentTime || 0;
       this.lastObservedWallMs = performance.now();
@@ -746,6 +774,55 @@ export class PersistentPlayerController {
       audio.pause();
       this.renderUi();
     }
+  }
+
+  /**
+   * Stops playback, unloads audio stream, clears persisted state & Media Session,
+   * and hides the mini-player bar cleanly.
+   */
+  public dismiss(): void {
+    const audio = this.getAudio();
+    if (audio && this.currentTrack && audio.currentTime > 1) {
+      this.persistHistory(true);
+    }
+
+    this.currentTrack = null;
+    this.visible = false;
+    this.resetCoverage(null, 0);
+    this.lastReportedPlayId = null;
+
+    if (audio) {
+      audio.pause();
+      audio.currentTime = 0;
+      audio.removeAttribute('src');
+      audio.load();
+    }
+
+    this.hideListenedPrompt();
+    if (this.toastTimerId !== null) {
+      window.clearTimeout(this.toastTimerId);
+      this.toastTimerId = null;
+    }
+    const toastEl = this.getEl<HTMLElement>('[data-testid="player-listened-toast"]');
+    if (toastEl) toastEl.hidden = true;
+
+    this.updateMediaSessionState('none');
+    if ('mediaSession' in navigator) {
+      try {
+        navigator.mediaSession.metadata = null;
+      } catch {
+        // Ignore
+      }
+    }
+
+    try {
+      localStorage.removeItem(STORAGE_KEY_V3);
+      localStorage.removeItem(LEGACY_STORAGE_KEY_V2);
+    } catch {
+      // Ignore storage errors
+    }
+
+    this.renderUi();
   }
 
   private setupMediaSession(): void {

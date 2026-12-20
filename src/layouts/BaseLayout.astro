@@ -93,6 +93,7 @@ const canonicalUrl = `${siteUrl}${pathname}`;
 const paAltUrl = `${siteUrl}${getLocalizedPath(pathname, 'pa')}`;
 const hiAltUrl = `${siteUrl}${getLocalizedPath(pathname, 'hi')}`;
 const preloadFontUrl = lang === 'hi' ? devanagariBodyWoff2 : gurmukhiBodyWoff2;
+const currentYear = new Date().getFullYear();
 ---
 
 <!doctype html>
@@ -233,20 +234,9 @@ const preloadFontUrl = lang === 'hi' ? devanagariBodyWoff2 : gurmukhiBodyWoff2;
 
     <footer class="site-footer" data-pagefind-ignore>
       <div class="container site-footer__inner">
-        <p class="site-footer__note">
-          <UiText label={t.footer.note} />
+        <p class="site-footer__note" data-testid="site-footer-note">
+          © {currentYear} <UiText label={t.footer.note} />
         </p>
-        <div class="site-footer__links">
-          <a href={`/${lang}/books`}>
-            <UiText label={t.nav.books} />
-          </a>
-          <a href={`/${lang}/kirtan`}>
-            <UiText label={t.nav.kirtan} />
-          </a>
-          <a href={`/${lang}/account`}>
-            <UiText label={t.nav.account} />
-          </a>
-        </div>
       </div>
     </footer>
 
