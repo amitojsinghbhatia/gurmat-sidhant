@@ -201,4 +201,66 @@ test.describe('Persistent Mini-Player across Astro View Transitions', () => {
     expect(forwardSnap.currentTime).toBeGreaterThanOrEqual(prevTime);
     expect(forwardSnap.src).toBe(initial.src);
   });
+
+  test('Wave 16: YouTube links auto-pause active Kirtan playback and close button dismisses & stops the Mini-Player', async ({
+    page,
+    context,
+  }) => {
+    context.on('page', (popup) => {
+      popup.close().catch(() => {});
+    });
+
+    await page.goto('/pa/kirtan/gurmat-vichar-dr-kartar-singh-ji');
+    await page.waitForLoadState('networkidle');
+
+    const ytRow = page
+      .getByTestId('track-row')
+      .filter({ has: page.getByTestId('track-youtube-link') })
+      .first();
+    await expect(ytRow).toBeVisible();
+
+    await ytRow.getByTestId('track-play-btn').click();
+    const miniPlayer = page.getByTestId('mini-player');
+    await expect(miniPlayer).toBeVisible();
+    await expect
+      .poll(async () => (await getAudioSnapshot(page)).paused, { timeout: 20_000 })
+      .toBe(false);
+
+    // 1. Clicking inline track-youtube-link auto-pauses audio immediately
+    await ytRow.getByTestId('track-youtube-link').click();
+    await expect.poll(async () => (await getAudioSnapshot(page)).paused).toBe(true);
+
+    // 2. Expand row, resume audio, click track-expanded-youtube-link -> auto-pauses immediately
+    await ytRow.locator('.track-row__summary').first().click();
+    await expect(ytRow.getByTestId('track-row-details')).toBeVisible();
+
+    const playBtn = page.getByTestId('player-play-btn');
+    await playBtn.click();
+    await expect.poll(async () => (await getAudioSnapshot(page)).paused).toBe(false);
+
+    await ytRow.getByTestId('track-expanded-youtube-link').click();
+    await expect.poll(async () => (await getAudioSnapshot(page)).paused).toBe(true);
+
+    // 3. Resume audio, click player-close-btn -> stops, clears src & storage, hides bar across reload
+    await playBtn.click();
+    await expect.poll(async () => (await getAudioSnapshot(page)).paused).toBe(false);
+
+    await page.getByTestId('player-close-btn').click();
+    await expect(miniPlayer).toBeHidden();
+
+    const afterDismiss = await page.evaluate(() => {
+      const audio = document.querySelector('[data-testid="player-audio"]') as HTMLAudioElement | null;
+      return {
+        paused: audio?.paused ?? true,
+        srcAttr: audio?.getAttribute('src') ?? null,
+        storedV3: localStorage.getItem('gs_player_state_v3'),
+      };
+    });
+    expect(afterDismiss.paused).toBe(true);
+    expect(afterDismiss.srcAttr === null || afterDismiss.srcAttr === '').toBe(true);
+    expect(afterDismiss.storedV3).toBeNull();
+
+    await page.reload();
+    await expect(miniPlayer).toBeHidden();
+  });
 });

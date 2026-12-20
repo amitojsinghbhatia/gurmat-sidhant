@@ -924,6 +924,28 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
     await expect(page.locator('html')).toHaveAttribute('data-ui', 'simple');
   });
 
+  test('Wave 16: minimal copyright footer without redundant links', async ({ page }) => {
+    await page.goto('/pa/');
+    const footerNote = page.getByTestId('site-footer-note');
+    await expect(footerNote).toBeVisible();
+    const simpleFooterText = (await footerNote.innerText()).trim();
+    expect(simpleFooterText).toContain('©');
+    expect(simpleFooterText).toContain('Gurmat Sidhant');
+    expect(simpleFooterText).not.toContain('uninterrupted Kirtan');
+
+    await expect(page.locator('.site-footer a')).toHaveCount(0);
+    await expect(page.locator('.site-footer__links')).toHaveCount(0);
+
+    await openSettingsPopover(page);
+    await page.getByTestId('ui-mode-strict').click();
+    await expect(page.locator('html')).toHaveAttribute('data-ui', 'strict');
+    const strictFooterText = (await footerNote.innerText()).trim();
+    expect(strictFooterText).toContain('ਗੁਰਮਤਿ ਸਿਧਾਂਤ');
+
+    await page.getByTestId('ui-mode-simple').click();
+    await expect(page.locator('html')).toHaveAttribute('data-ui', 'simple');
+  });
+
   test('Mobile 390x844 chapter page keeps at least 70% of viewport readable', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/pa/books/gdms/ch01');
