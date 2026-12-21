@@ -235,6 +235,7 @@ function bindExpandableRows(wrap: HTMLElement): void {
     if (!summary || !details) return;
 
     const toggleRow = () => {
+      const beforeTop = summary.getBoundingClientRect().top;
       const willExpand = details.hidden;
       if (willExpand) {
         wrap.querySelectorAll<HTMLElement>('[data-testid="track-row"].is-expanded').forEach((other) => {
@@ -254,6 +255,11 @@ function bindExpandableRows(wrap: HTMLElement): void {
       if (!willExpand) {
         const editor = row.querySelector<HTMLElement>('[data-testid="track-annotation-editor"]');
         if (editor) editor.hidden = true;
+      }
+      const afterTop = summary.getBoundingClientRect().top;
+      const deltaY = afterTop - beforeTop;
+      if (Math.abs(deltaY) > 0.5) {
+        window.scrollBy({ top: deltaY, left: 0, behavior: 'instant' });
       }
     };
 
