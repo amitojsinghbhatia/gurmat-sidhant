@@ -248,6 +248,12 @@ export interface UiChrome {
     clearAccountDataConfirmTitle: DualLabel;
     clearAccountDataConfirmBody: DualLabel;
     clearAccountDataConfirmCta: DualLabel;
+    markListenedConfirmTitle: DualLabel;
+    markListenedConfirmBody: DualLabel;
+    markListenedConfirmCta: DualLabel;
+    dismissContinueConfirmTitle: DualLabel;
+    dismissContinueConfirmBody: DualLabel;
+    dismissContinueConfirmCta: DualLabel;
     deleteAccountBtn: DualLabel;
     deleteAccountDesc: DualLabel;
     deleteAccountSignedOutHint: DualLabel;
@@ -585,14 +591,38 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
         en: 'Yes, Clear Account & Browser History',
         native: 'ਹਾਂ, ਖਾਤਾ ਅਤੇ ਬ੍ਰਾਊਜ਼ਰ ਇਤਿਹਾਸ ਸਾਫ਼ ਕਰੋ',
       },
+      markListenedConfirmTitle: {
+        en: 'Mark as listened?',
+        native: 'ਸੁਣਿਆ ਨਿਸ਼ਾਨਬੱਧ ਕਰਨਾ ਹੈ?',
+      },
+      markListenedConfirmBody: {
+        en: 'This will remove it from Continue Listening and mark it as listened in your Full Listening History.',
+        native: 'ਇਹ ਇਸਨੂੰ ਜਾਰੀ ਰੱਖੋ ਸੂਚੀ ਤੋਂ ਹਟਾ ਦੇਵੇਗਾ ਅਤੇ ਤੁਹਾਡੇ ਪੂਰੇ ਸਰਵਣ ਇਤਿਹਾਸ ਵਿੱਚ ਸੁਣਿਆ ਨਿਸ਼ਾਨਬੱਧ ਕਰ ਦੇਵੇਗਾ।',
+      },
+      markListenedConfirmCta: {
+        en: 'Mark Listened',
+        native: 'ਸੁਣਿਆ ਨਿਸ਼ਾਨਬੱਧ ਕਰੋ',
+      },
+      dismissContinueConfirmTitle: {
+        en: 'Remove from Continue Listening?',
+        native: 'ਜਾਰੀ ਰੱਖੋ ਸੂਚੀ ਤੋਂ ਹਟਾਉਣਾ ਹੈ?',
+      },
+      dismissContinueConfirmBody: {
+        en: 'Its saved resume position will reset to 0:00, and it will stay un-listened in your Full Listening History.',
+        native: 'ਇਸਦੀ ਸੁਰੱਖਿਅਤ ਸਥਿਤੀ 0:00 ਤੇ ਰੀਸੈਟ ਹੋ ਜਾਵੇਗੀ, ਅਤੇ ਇਹ ਤੁਹਾਡੇ ਪੂਰੇ ਸਰਵਣ ਇਤਿਹਾਸ ਵਿੱਚ ਅਣਸੁਣਿਆ ਰਹੇਗਾ।',
+      },
+      dismissContinueConfirmCta: {
+        en: 'Remove',
+        native: 'ਹਟਾਓ',
+      },
       deleteAccountBtn: { en: 'Delete Account', native: 'ਖਾਤਾ ਮਿਟਾਓ' },
       deleteAccountDesc: {
         en: 'Permanently delete your account and all synced cloud data.',
         native: 'ਆਪਣਾ ਖਾਤਾ ਅਤੇ ਸਾਰਾ ਸਿੰਕ ਕੀਤਾ ਕਲਾਊਡ ਡਾਟਾ ਹਮੇਸ਼ਾ ਲਈ ਮਿਟਾਓ।',
       },
       deleteAccountSignedOutHint: {
-        en: 'Sign in first to delete your cloud account. Use Clear Data above to clear local browser data.',
-        native: 'ਕਲਾਊਡ ਖਾਤਾ ਮਿਟਾਉਣ ਲਈ ਪਹਿਲਾਂ ਸਾਈਨ-ਇਨ ਕਰੋ। ਲੋਕਲ ਬ੍ਰਾਊਜ਼ਰ ਡਾਟਾ ਸਾਫ਼ ਕਰਨ ਲਈ ਉੱਪਰ ਡਾਟਾ ਸਾਫ਼ ਕਰੋ ਵਰਤੋ।',
+        en: 'Sign in first to delete your cloud account. Use Clear History above to clear local browser data.',
+        native: 'ਕਲਾਊਡ ਖਾਤਾ ਮਿਟਾਉਣ ਲਈ ਪਹਿਲਾਂ ਸਾਈਨ-ਇਨ ਕਰੋ। ਲੋਕਲ ਬ੍ਰਾਊਜ਼ਰ ਡਾਟਾ ਸਾਫ਼ ਕਰਨ ਲਈ ਉੱਪਰ ਇਤਿਹਾਸ ਸਾਫ਼ ਕਰੋ ਵਰਤੋ।',
       },
       deleteAccountConfirmTitle: {
         en: 'Permanently delete your account?',
@@ -935,14 +965,38 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
         en: 'Yes, Clear Account & Browser History',
         native: 'हाँ, खाता और ब्राउज़र इतिहास साफ़ करें',
       },
+      markListenedConfirmTitle: {
+        en: 'Mark as listened?',
+        native: 'सुना हुआ चिह्नित करें?',
+      },
+      markListenedConfirmBody: {
+        en: 'This will remove it from Continue Listening and mark it as listened in your Full Listening History.',
+        native: 'यह इसे जारी रखें सूची से हटा देगा और आपके संपूर्ण श्रवण इतिहास में सुना हुआ चिह्नित कर देगा।',
+      },
+      markListenedConfirmCta: {
+        en: 'Mark Listened',
+        native: 'सुना हुआ चिह्नित करें',
+      },
+      dismissContinueConfirmTitle: {
+        en: 'Remove from Continue Listening?',
+        native: 'जारी रखें सूची से हटाएं?',
+      },
+      dismissContinueConfirmBody: {
+        en: 'Its saved resume position will reset to 0:00, and it will stay un-listened in your Full Listening History.',
+        native: 'इसकी सहेजी गई स्थिति 0:00 पर रीसेट हो जाएगी, और यह आपके संपूर्ण श्रवण इतिहास में अनसुना रहेगा।',
+      },
+      dismissContinueConfirmCta: {
+        en: 'Remove',
+        native: 'हटाएं',
+      },
       deleteAccountBtn: { en: 'Delete Account', native: 'खाता हटाएं' },
       deleteAccountDesc: {
         en: 'Permanently delete your account and all synced cloud data.',
         native: 'अपना खाता और सारा सिंक किया क्लाउड डेटा स्थायी रूप से हटाएं।',
       },
       deleteAccountSignedOutHint: {
-        en: 'Sign in first to delete your cloud account. Use Clear Data above to clear local browser data.',
-        native: 'क्लाउड खाता हटाने के लिए पहले साइन-इन करें। लोकल ब्राउज़र डेटा साफ़ करने के लिए ऊपर डेटा साफ़ करें का उपयोग करें।',
+        en: 'Sign in first to delete your cloud account. Use Clear History above to clear local browser data.',
+        native: 'क्लाउड खाता हटाने के लिए पहले साइन-इन करें। लोकल ब्राउज़र डेटा साफ़ करने के लिए ऊपर इतिहास साफ़ करें का उपयोग करें।',
       },
       deleteAccountConfirmTitle: {
         en: 'Permanently delete your account?',

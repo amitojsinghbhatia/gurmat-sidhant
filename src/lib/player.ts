@@ -127,6 +127,7 @@ export class PersistentPlayerController {
   private lastReportedPlayId: string | null = null;
   private keyboardBound = false;
   private youtubePauseBound = false;
+  private historyFlushBound = false;
   private lastNonZeroVolume = 1;
 
   // Anti-skip unique played-seconds tracker
@@ -389,6 +390,21 @@ export class PersistentPlayerController {
     if (!this.youtubePauseBound) {
       this.youtubePauseBound = true;
       this.bindYoutubeAutoPause();
+    }
+
+    if (!this.historyFlushBound) {
+      this.historyFlushBound = true;
+      document.addEventListener('astro:before-swap', () => {
+        void this.flushHistory();
+      });
+      window.addEventListener('pagehide', () => {
+        void this.flushHistory();
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') {
+          void this.flushHistory();
+        }
+      });
     }
 
     this.bindPageTrackControls();
@@ -745,19 +761,19 @@ export class PersistentPlayerController {
       });
   }
 
-  private persistHistory(immediate: boolean): void {
+  private persistHistory(immediate: boolean): Promise<void> {
     const audio = this.getAudio();
     const track = this.currentTrack;
-    if (!audio || !track) return;
+    if (!audio || !track) return Promise.resolve();
 
     const now = Date.now();
     if (!immediate && now - this.lastHistorySavedAt < HISTORY_THROTTLE_MS) {
-      return;
+      return Promise.resolve();
     }
     this.lastHistorySavedAt = now;
 
     const lang = getPageLang();
-    void saveHistoryProgress(
+    return saveHistoryProgress(
       {
         id: `recording:${track.id}`,
         itemType: 'recording',
@@ -769,6 +785,16 @@ export class PersistentPlayerController {
       },
       { immediate },
     );
+  }
+
+  public flushHistory(): Promise<void> {
+    const audio = this.getAudio();
+    if (!audio || !this.currentTrack) return Promise.resolve();
+    if (audio.currentTime > 0 || !audio.paused) {
+      this.saveState(true);
+      return this.persistHistory(true);
+    }
+    return Promise.resolve();
   }
 
   public async playTrackById(

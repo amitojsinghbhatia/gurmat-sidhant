@@ -84,6 +84,18 @@ const t = UI_CHROME[lang];
     data-delete-body-native={t.account.deleteAccountConfirmBody.native}
     data-delete-cta-en={t.account.deleteAccountConfirmCta.en}
     data-delete-cta-native={t.account.deleteAccountConfirmCta.native}
+    data-mark-confirm-title-en={t.account.markListenedConfirmTitle.en}
+    data-mark-confirm-title-native={t.account.markListenedConfirmTitle.native}
+    data-mark-confirm-body-en={t.account.markListenedConfirmBody.en}
+    data-mark-confirm-body-native={t.account.markListenedConfirmBody.native}
+    data-mark-confirm-cta-en={t.account.markListenedConfirmCta.en}
+    data-mark-confirm-cta-native={t.account.markListenedConfirmCta.native}
+    data-dismiss-confirm-title-en={t.account.dismissContinueConfirmTitle.en}
+    data-dismiss-confirm-title-native={t.account.dismissContinueConfirmTitle.native}
+    data-dismiss-confirm-body-en={t.account.dismissContinueConfirmBody.en}
+    data-dismiss-confirm-body-native={t.account.dismissContinueConfirmBody.native}
+    data-dismiss-confirm-cta-en={t.account.dismissContinueConfirmCta.en}
+    data-dismiss-confirm-cta-native={t.account.dismissContinueConfirmCta.native}
   >
     <header class="account-header">
       <div class="account-header__titles">
@@ -321,7 +333,7 @@ const t = UI_CHROME[lang];
     >
       <div class="gs-modal">
         <div class="gs-modal__header">
-          <span class="gs-modal__icon" aria-hidden="true">⚠</span>
+          <span class="gs-modal__icon" data-modal-icon aria-hidden="true"></span>
           <h2 id="gs-confirm-modal-title" class="gs-modal__title" data-modal-title></h2>
         </div>
         <p id="gs-confirm-modal-body" class="gs-modal__body" data-modal-body></p>
@@ -346,6 +358,7 @@ const t = UI_CHROME[lang];
 </BaseLayout>
 
 <script>
+  import { loadKirtanCatalog } from '../../lib/player';
   import {
     clearAllUserData,
     deleteAccountOrLocalData,
@@ -368,8 +381,14 @@ const t = UI_CHROME[lang];
   let renderSeq = 0;
   let activeAuthUnsub: (() => void) | null = null;
   let isSignedIn = false;
+  let isFlushingHistory = false;
   let pendingModalAction: (() => Promise<void>) | null = null;
   let modalReturnFocusEl: HTMLElement | null = null;
+
+  const MODAL_ICON_DANGER =
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
+  const MODAL_ICON_PRIMARY =
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>';
 
   function formatSec(sec: number): string {
     if (!Number.isFinite(sec) || sec < 0) return '0:00';
@@ -467,6 +486,8 @@ const t = UI_CHROME[lang];
   }
 
   function openConfirmModal(opts: {
+    variant?: 'danger' | 'primary';
+    trackTitle?: string;
     titleEn: string;
     titleNative: string;
     bodyEn: string;
@@ -478,15 +499,33 @@ const t = UI_CHROME[lang];
   }): void {
     const modal = document.getElementById('gs-confirm-modal');
     if (!modal) return;
+    const variant = opts.variant ?? 'danger';
+    const dialog = modal.querySelector<HTMLElement>('.gs-modal');
+    const iconEl = modal.querySelector<HTMLElement>('[data-modal-icon]');
     const titleEl = modal.querySelector<HTMLElement>('[data-modal-title]');
     const bodyEl = modal.querySelector<HTMLElement>('[data-modal-body]');
     const confirmBtn = modal.querySelector<HTMLButtonElement>('[data-modal-confirm]');
     const cancelBtn = modal.querySelector<HTMLButtonElement>('[data-testid="confirm-modal-cancel"]');
 
+    if (dialog) {
+      dialog.classList.toggle('gs-modal--primary', variant === 'primary');
+    }
+    if (iconEl) {
+      iconEl.innerHTML = variant === 'primary' ? MODAL_ICON_PRIMARY : MODAL_ICON_DANGER;
+    }
+
+    const prefix = opts.trackTitle ? `“${opts.trackTitle}” — ` : '';
     if (titleEl) setDualContent(titleEl, opts.titleEn, opts.titleNative);
-    if (bodyEl) setDualContent(bodyEl, opts.bodyEn, opts.bodyNative);
+    if (bodyEl) {
+      setDualContent(
+        bodyEl,
+        `${prefix}${opts.bodyEn}`,
+        `${prefix}${opts.bodyNative || opts.bodyEn}`,
+      );
+    }
     if (confirmBtn) {
       confirmBtn.disabled = false;
+      confirmBtn.className = variant === 'primary' ? 'btn btn-primary' : 'btn btn-danger';
       setDualContent(confirmBtn, opts.ctaEn, opts.ctaNative);
     }
 
@@ -558,13 +597,23 @@ const t = UI_CHROME[lang];
     return chip;
   }
 
-  async function renderUserSections(): Promise<void> {
+  async function renderUserSections(options?: { skipFlush?: boolean }): Promise<void> {
     const root = document.querySelector<HTMLElement>('[data-testid="account-page"]');
     if (!root) return;
 
     const mySeq = ++renderSeq;
     const ds = root.dataset;
     const lang: 'pa' | 'hi' = ds.lang === 'hi' ? 'hi' : 'pa';
+
+    if (!options?.skipFlush && !isFlushingHistory) {
+      isFlushingHistory = true;
+      try {
+        await window.__gsPlayer?.flushHistory?.();
+      } finally {
+        isFlushingHistory = false;
+      }
+      if (mySeq !== renderSeq || !root.isConnected) return;
+    }
 
     const [bookmarks, rawHistory] = await Promise.all([listBookmarks(), listHistory(500)]);
     if (mySeq !== renderSeq || !root.isConnected) return;
@@ -686,13 +735,15 @@ const t = UI_CHROME[lang];
           const actions = document.createElement('div');
           actions.className = 'continue-card__actions';
 
-          const resumeBtn = document.createElement('button');
-          resumeBtn.type = 'button';
-          resumeBtn.className = 'btn btn-primary btn-sm';
-          resumeBtn.setAttribute('data-testid', 'continue-resume-btn');
-          resumeBtn.appendChild(document.createTextNode('▶ '));
-          resumeBtn.appendChild(makeDualSpan(ds.resumeEn || 'Resume', ds.resumeNative || 'Resume'));
-          resumeBtn.addEventListener('click', () => {
+          const trackHref = item.url || `/${lang}/kirtan/track/${cleanId}`;
+
+          const resumeLink = document.createElement('a');
+          resumeLink.className = 'btn btn-primary btn-sm';
+          resumeLink.href = trackHref;
+          resumeLink.setAttribute('data-testid', 'continue-resume-btn');
+          resumeLink.appendChild(document.createTextNode('▶ '));
+          resumeLink.appendChild(makeDualSpan(ds.resumeEn || 'Resume', ds.resumeNative || 'Resume'));
+          resumeLink.addEventListener('click', () => {
             void window.__gsPlayer?.playTrackById(cleanId, pos);
           });
 
@@ -704,21 +755,31 @@ const t = UI_CHROME[lang];
           markBtn.appendChild(
             makeDualSpan(ds.markListenedEn || 'Mark Listened', ds.markListenedNative || 'Mark Listened'),
           );
-          markBtn.addEventListener('click', async () => {
-            markBtn.disabled = true;
-            try {
-              await markTrackListened({
-                id: cleanId,
-                title: item.title,
-                url: item.url || `/${lang}/kirtan/track/${cleanId}`,
-                audioUrl: item.audioUrl,
-                durationSec: item.durationSec,
-                lang,
-              });
-              await renderUserSections();
-            } finally {
-              markBtn.disabled = false;
-            }
+          markBtn.addEventListener('click', () => {
+            openConfirmModal({
+              variant: 'primary',
+              trackTitle: item.title,
+              titleEn: ds.markConfirmTitleEn || 'Mark as listened?',
+              titleNative: ds.markConfirmTitleNative || ds.markConfirmTitleEn || 'Mark as listened?',
+              bodyEn:
+                ds.markConfirmBodyEn ||
+                'This will remove it from Continue Listening and mark it as listened in your Full Listening History.',
+              bodyNative: ds.markConfirmBodyNative || ds.markConfirmBodyEn || '',
+              ctaEn: ds.markConfirmCtaEn || 'Mark Listened',
+              ctaNative: ds.markConfirmCtaNative || ds.markConfirmCtaEn || 'Mark Listened',
+              triggerEl: markBtn,
+              onConfirm: async () => {
+                await markTrackListened({
+                  id: cleanId,
+                  title: item.title,
+                  url: trackHref,
+                  audioUrl: item.audioUrl,
+                  durationSec: item.durationSec,
+                  lang,
+                });
+                await renderUserSections({ skipFlush: true });
+              },
+            });
           });
 
           const dismissBtn = document.createElement('button');
@@ -737,24 +798,37 @@ const t = UI_CHROME[lang];
           dismissBtn.setAttribute('title', dismissLabel);
           dismissBtn.innerHTML =
             '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
-          dismissBtn.addEventListener('click', async () => {
-            dismissBtn.disabled = true;
-            try {
-              await dismissFromContinueListening({
-                id: cleanId,
-                title: item.title,
-                url: item.url || `/${lang}/kirtan/track/${cleanId}`,
-                audioUrl: item.audioUrl,
-                durationSec: item.durationSec,
-                lang,
-              });
-              await renderUserSections();
-            } finally {
-              dismissBtn.disabled = false;
-            }
+          dismissBtn.addEventListener('click', () => {
+            openConfirmModal({
+              variant: 'primary',
+              trackTitle: item.title,
+              titleEn: ds.dismissConfirmTitleEn || 'Remove from Continue Listening?',
+              titleNative:
+                ds.dismissConfirmTitleNative ||
+                ds.dismissConfirmTitleEn ||
+                'Remove from Continue Listening?',
+              bodyEn:
+                ds.dismissConfirmBodyEn ||
+                'Its saved resume position will reset to 0:00, and it will stay un-listened in your Full Listening History.',
+              bodyNative: ds.dismissConfirmBodyNative || ds.dismissConfirmBodyEn || '',
+              ctaEn: ds.dismissConfirmCtaEn || 'Remove',
+              ctaNative: ds.dismissConfirmCtaNative || ds.dismissConfirmCtaEn || 'Remove',
+              triggerEl: dismissBtn,
+              onConfirm: async () => {
+                await dismissFromContinueListening({
+                  id: cleanId,
+                  title: item.title,
+                  url: trackHref,
+                  audioUrl: item.audioUrl,
+                  durationSec: item.durationSec,
+                  lang,
+                });
+                await renderUserSections({ skipFlush: true });
+              },
+            });
           });
 
-          actions.append(resumeBtn, markBtn, dismissBtn);
+          actions.append(resumeLink, markBtn, dismissBtn);
           li.append(info, actions);
           ul.appendChild(li);
         }
@@ -827,16 +901,17 @@ const t = UI_CHROME[lang];
           actions.className = 'bookmark-item__actions';
 
           if (isRec) {
-            const playBtn = document.createElement('button');
-            playBtn.type = 'button';
-            playBtn.className = 'btn btn-primary btn-sm';
-            playBtn.setAttribute('data-testid', 'bookmark-play-btn');
-            playBtn.appendChild(document.createTextNode('▶ '));
-            playBtn.appendChild(makeDualSpan(ds.playEn || 'Play', ds.playNative || 'Play'));
-            playBtn.addEventListener('click', () => {
+            const trackHref = bm.url || `/${lang}/kirtan/track/${cleanId}`;
+            const playLink = document.createElement('a');
+            playLink.className = 'btn btn-primary btn-sm';
+            playLink.href = trackHref;
+            playLink.setAttribute('data-testid', 'bookmark-play-btn');
+            playLink.appendChild(document.createTextNode('▶ '));
+            playLink.appendChild(makeDualSpan(ds.playEn || 'Play', ds.playNative || 'Play'));
+            playLink.addEventListener('click', () => {
               void window.__gsPlayer?.playTrackById(cleanId, 0);
             });
-            actions.appendChild(playBtn);
+            actions.appendChild(playLink);
           }
 
           const rmBtn = document.createElement('button');
@@ -848,7 +923,7 @@ const t = UI_CHROME[lang];
             rmBtn.disabled = true;
             try {
               await removeUserBookmark(bm.id);
-              await renderUserSections();
+              await renderUserSections({ skipFlush: true });
             } finally {
               rmBtn.disabled = false;
             }
@@ -946,30 +1021,32 @@ const t = UI_CHROME[lang];
           const actions = document.createElement('div');
           actions.className = 'history-item__actions';
 
-          const listenAgainBtn = document.createElement('button');
-          listenAgainBtn.type = 'button';
-          listenAgainBtn.className = 'btn btn-sm';
-          listenAgainBtn.setAttribute('data-testid', 'history-listen-again-btn');
-          listenAgainBtn.appendChild(document.createTextNode('↻ '));
-          listenAgainBtn.appendChild(
+          const trackHref = item.url || `/${lang}/kirtan/track/${cleanId}`;
+
+          const listenAgainLink = document.createElement('a');
+          listenAgainLink.className = 'btn btn-sm';
+          listenAgainLink.href = trackHref;
+          listenAgainLink.setAttribute('data-testid', 'history-listen-again-btn');
+          listenAgainLink.appendChild(document.createTextNode('↻ '));
+          listenAgainLink.appendChild(
             makeDualSpan(ds.listenAgainEn || 'Listen Again', ds.listenAgainNative || 'Listen Again'),
           );
-          listenAgainBtn.addEventListener('click', () => {
+          listenAgainLink.addEventListener('click', () => {
             void window.__gsPlayer?.playTrackById(cleanId, 0, { restart: true });
           });
-          actions.appendChild(listenAgainBtn);
+          actions.appendChild(listenAgainLink);
 
           if (canResume) {
-            const resumeBtn = document.createElement('button');
-            resumeBtn.type = 'button';
-            resumeBtn.className = 'btn btn-primary btn-sm';
-            resumeBtn.setAttribute('data-testid', 'history-resume-btn');
-            resumeBtn.appendChild(document.createTextNode('▶ '));
-            resumeBtn.appendChild(makeDualSpan(ds.resumeEn || 'Resume', ds.resumeNative || 'Resume'));
-            resumeBtn.addEventListener('click', () => {
+            const resumeLink = document.createElement('a');
+            resumeLink.className = 'btn btn-primary btn-sm';
+            resumeLink.href = trackHref;
+            resumeLink.setAttribute('data-testid', 'history-resume-btn');
+            resumeLink.appendChild(document.createTextNode('▶ '));
+            resumeLink.appendChild(makeDualSpan(ds.resumeEn || 'Resume', ds.resumeNative || 'Resume'));
+            resumeLink.addEventListener('click', () => {
               void window.__gsPlayer?.playTrackById(cleanId, pos);
             });
-            actions.appendChild(resumeBtn);
+            actions.appendChild(resumeLink);
           }
 
           li.append(info, actions);
@@ -1000,6 +1077,9 @@ const t = UI_CHROME[lang];
     const modal = root.querySelector<HTMLElement>('#gs-confirm-modal');
     const modalCancelBtn = modal?.querySelector<HTMLButtonElement>('[data-testid="confirm-modal-cancel"]');
     const modalConfirmBtn = modal?.querySelector<HTMLButtonElement>('[data-testid="confirm-modal-confirm"]');
+
+    // Pre-warm catalog so Resume / Listen Again / Bookmark Play start inside user click gesture
+    void loadKirtanCatalog();
 
     // Prevent signed-in flash while Firebase Auth resolves
     if (hasAuthHint() && signinCard) {
@@ -1132,7 +1212,7 @@ const t = UI_CHROME[lang];
               : 'Cleared all listening history and bookmarks saved in this browser.',
             'success',
           );
-          await renderUserSections();
+          await renderUserSections({ skipFlush: true });
         },
       });
     });
@@ -1140,6 +1220,7 @@ const t = UI_CHROME[lang];
     deleteBtn?.addEventListener('click', () => {
       if (deleteBtn.disabled) return;
       openConfirmModal({
+        variant: 'danger',
         titleEn: ds.deleteTitleEn || 'Permanently delete your account?',
         titleNative: ds.deleteTitleNative || 'Permanently delete your account?',
         bodyEn:
@@ -1158,7 +1239,7 @@ const t = UI_CHROME[lang];
               : 'Cleared all locally saved data.',
             'success',
           );
-          await renderUserSections();
+          await renderUserSections({ skipFlush: true });
         },
       });
     });
@@ -1187,9 +1268,10 @@ const t = UI_CHROME[lang];
       }
     });
     window.addEventListener(USER_DATA_CHANGE_EVENT, () => {
+      if (isFlushingHistory) return;
       const root = document.querySelector<HTMLElement>('[data-testid="account-page"]');
       if (root) {
-        void renderUserSections();
+        void renderUserSections({ skipFlush: true });
       }
     });
   }
