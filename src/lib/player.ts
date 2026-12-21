@@ -756,7 +756,12 @@ export class PersistentPlayerController {
         btn.dataset.gsBound = '1';
         btn.addEventListener('click', () => {
           const track = this.readTrackFromDataset(btn.dataset);
-          if (track) void this.playTrack(track);
+          if (!track) return;
+          if (btn.dataset.trackToggle === '1' && this.visible && this.currentTrack?.id === track.id) {
+            void this.togglePlay();
+            return;
+          }
+          void this.playTrack(track);
         });
       });
   }
@@ -1133,9 +1138,36 @@ export class PersistentPlayerController {
 
     // Highlight currently playing track row on the active page
     document.querySelectorAll<HTMLElement>('[data-track-card-id]').forEach((row) => {
-      const active = Boolean(track && row.dataset.trackCardId === track.id && audio && !audio.paused);
+      const active = Boolean(
+        track &&
+          this.visible &&
+          row.dataset.trackCardId === track.id &&
+          audio &&
+          !audio.paused &&
+          !audio.ended,
+      );
       row.classList.toggle('is-playing', active);
     });
+
+    // Sync page-level Play / Pause toggle buttons (e.g. Track Detail primary CTA)
+    document
+      .querySelectorAll<HTMLButtonElement>('[data-track-toggle="1"][data-track-id]')
+      .forEach((btn) => {
+        const isThisTrackPlaying = Boolean(
+          track &&
+            this.visible &&
+            btn.dataset.trackId === track.id &&
+            audio &&
+            !audio.paused &&
+            !audio.ended,
+        );
+        btn.classList.toggle('is-playing', isThisTrackPlaying);
+        btn.setAttribute('aria-pressed', String(isThisTrackPlaying));
+        const playLabel = btn.querySelector<HTMLElement>('[data-track-play-label]');
+        const pauseLabel = btn.querySelector<HTMLElement>('[data-track-pause-label]');
+        if (playLabel) playLabel.hidden = isThisTrackPlaying;
+        if (pauseLabel) pauseLabel.hidden = !isThisTrackPlaying;
+      });
 
     this.renderVolumeUi();
     this.renderProgress();

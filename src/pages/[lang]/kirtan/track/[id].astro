@@ -161,6 +161,8 @@ const audioJsonLd = {
             type="button"
             class="btn btn-primary"
             data-testid="track-play-btn"
+            data-track-toggle="1"
+            aria-pressed="false"
             data-track-id={track.id}
             data-track-title={displayTitle}
             data-track-title-pa={displayTitlePa}
@@ -177,7 +179,19 @@ const audioJsonLd = {
             data-track-artwork={track.artworkUrl || ''}
             data-track-duration={track.durationSec ?? ''}
           >
-            ▶ <UiText label={t.kirtan.play} />
+            <span class="track-play-btn__state" data-track-play-label>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              <UiText label={t.kirtan.play} />
+            </span>
+            <span class="track-play-btn__state" data-track-pause-label hidden>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <rect x="6" y="4" width="4" height="16" rx="1" />
+                <rect x="14" y="4" width="4" height="16" rx="1" />
+              </svg>
+              <UiText label={t.player.pause} />
+            </span>
           </button>
         ) : (
           <span class="badge" data-testid="track-coming-soon">
@@ -185,25 +199,6 @@ const audioJsonLd = {
           </span>
         )
       }
-
-      <button
-        type="button"
-        class="btn bookmark-btn"
-        data-testid="bookmark-btn"
-        data-bookmark-id={`recording:${track.id}`}
-        data-bookmark-type="recording"
-        data-bookmark-title={displayTitle}
-        data-bookmark-subtitle={nativeArtist}
-        data-bookmark-url={`/${lang}/kirtan/track/${track.id}`}
-        data-save-en={t.bookmark.save.en}
-        data-save-native={t.bookmark.save.native}
-        data-saved-en={t.bookmark.saved.en}
-        data-saved-native={t.bookmark.saved.native}
-        aria-pressed="false"
-      >
-        <span data-bookmark-star aria-hidden="true">☆</span>{' '}
-        <UiText label={t.bookmark.save} />
-      </button>
 
       {
         canDownload && track.audioUrl && (
