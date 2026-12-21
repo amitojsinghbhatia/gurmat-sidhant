@@ -57,22 +57,25 @@ test.describe('Wave 4: Default-On Analytics, Removed Privacy/Consent, Accounts &
       .locator('.activity-empty-card')
       .first();
     await expect(emptyContinueCard).toBeVisible();
-    const emptyContinueLayout = await emptyContinueCard.evaluate((card) => {
-      const p = card.querySelector('p') as HTMLElement;
-      const btn = card.querySelector('.btn') as HTMLElement;
-      const cardRect = card.getBoundingClientRect();
-      const pRect = p.getBoundingClientRect();
-      const btnRect = btn.getBoundingClientRect();
-      return {
-        pTextAlign: getComputedStyle(p).textAlign,
-        pLeft: pRect.left,
-        btnLeft: btnRect.left,
-        btnRightGap: cardRect.right - btnRect.right,
-      };
-    });
-    expect(emptyContinueLayout.pTextAlign).toBe('left');
-    expect(emptyContinueLayout.btnLeft).toBeGreaterThan(emptyContinueLayout.pLeft);
-    expect(emptyContinueLayout.btnRightGap).toBeLessThanOrEqual(40);
+    await expect
+      .poll(async () => {
+        const layout = await emptyContinueCard.evaluate((card) => {
+          const p = card.querySelector('p') as HTMLElement | null;
+          const btn = card.querySelector('.btn') as HTMLElement | null;
+          if (!p || !btn) return null;
+          const cardRect = card.getBoundingClientRect();
+          const pRect = p.getBoundingClientRect();
+          const btnRect = btn.getBoundingClientRect();
+          return {
+            pTextAlign: getComputedStyle(p).textAlign,
+            pLeft: pRect.left,
+            btnLeft: btnRect.left,
+            btnRightGap: cardRect.right - btnRect.right,
+          };
+        });
+        return layout?.pTextAlign === 'left' && layout.btnLeft > layout.pLeft && layout.btnRightGap <= 40;
+      })
+      .toBe(true);
 
     const emptyBookmarksEl = page
       .getByTestId('account-bookmarks')
