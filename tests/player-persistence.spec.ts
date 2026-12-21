@@ -263,4 +263,105 @@ test.describe('Persistent Mini-Player across Astro View Transitions', () => {
     await page.reload();
     await expect(miniPlayer).toBeHidden();
   });
+
+  test('Wave 18: YouTube-style Speaker/Mute, hover-expanding volume slider without button shift, and ↺15/↻15 icons', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/pa/kirtan/gurmat-vichar-dr-kartar-singh-ji');
+
+    const playRow0 = page.locator('[data-testid="track-play-btn"]:not([disabled])').first();
+    await expect(playRow0).toBeVisible({ timeout: 10_000 });
+    await playRow0.click();
+
+    const miniPlayer = page.getByTestId('mini-player');
+    await expect(miniPlayer).toBeVisible();
+
+    await expect(page.locator('[data-testid="player-skip-back-btn"] svg')).toBeVisible();
+    await expect(page.locator('[data-testid="player-skip-fwd-btn"] svg')).toBeVisible();
+    const muteBtn = page.getByTestId('player-mute-btn');
+    await expect(muteBtn).toBeVisible();
+
+    const highIcon = page.locator('[data-volume-icon="high"]');
+    const lowIcon = page.locator('[data-volume-icon="low"]');
+    const mutedIcon = page.locator('[data-volume-icon="muted"]');
+    await expect(highIcon).toBeVisible();
+    await expect(mutedIcon).toBeHidden();
+
+    const playBtn = page.getByTestId('player-play-btn');
+    const volumeWrap = page.getByTestId('player-volume-wrap');
+    const volumeGroup = page.getByTestId('player-volume-group');
+
+    const playBoxBefore = await playBtn.boundingBox();
+    const muteBoxBefore = await muteBtn.boundingBox();
+    const wrapBoxBefore = await volumeWrap.boundingBox();
+    expect(playBoxBefore).not.toBeNull();
+    expect(muteBoxBefore).not.toBeNull();
+    expect(wrapBoxBefore).not.toBeNull();
+    expect(wrapBoxBefore!.width).toBeLessThan(2);
+
+    await volumeGroup.hover();
+    await page.waitForTimeout(260);
+
+    const wrapBoxAfter = await volumeWrap.boundingBox();
+    const playBoxAfter = await playBtn.boundingBox();
+    const muteBoxAfter = await muteBtn.boundingBox();
+    expect(wrapBoxAfter!.width).toBeGreaterThanOrEqual(60);
+    expect(Math.abs(muteBoxAfter!.x - muteBoxBefore!.x)).toBeLessThan(1);
+    expect(Math.abs(playBoxAfter!.x - playBoxBefore!.x)).toBeLessThan(1);
+
+    const volumeSlider = page.getByTestId('player-volume-slider');
+    await volumeSlider.evaluate((el) => {
+      const input = el as HTMLInputElement;
+      input.value = '0.3';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+
+    const afterLowVol = await page.evaluate(() => {
+      const audio = document.querySelector('[data-testid="player-audio"]') as HTMLAudioElement | null;
+      const raw = localStorage.getItem('gs_player_state_v3');
+      const parsed = raw ? (JSON.parse(raw) as { volume?: number; muted?: boolean }) : null;
+      return {
+        volume: audio?.volume ?? -1,
+        storedVolume: parsed?.volume ?? -1,
+      };
+    });
+    expect(afterLowVol.volume).toBeCloseTo(0.3, 2);
+    expect(afterLowVol.storedVolume).toBeCloseTo(0.3, 2);
+    await expect(lowIcon).toBeVisible();
+    await expect(highIcon).toBeHidden();
+    await expect(mutedIcon).toBeHidden();
+
+    await muteBtn.click();
+    await expect(muteBtn).toHaveAttribute('aria-pressed', 'true');
+    await expect(mutedIcon).toBeVisible();
+    const mutedState = await page.evaluate(() => {
+      const audio = document.querySelector('[data-testid="player-audio"]') as HTMLAudioElement | null;
+      const slider = document.querySelector('[data-testid="player-volume-slider"]') as HTMLInputElement | null;
+      return { muted: audio?.muted ?? false, sliderValue: slider?.value ?? '' };
+    });
+    expect(mutedState.muted).toBe(true);
+    expect(Number(mutedState.sliderValue)).toBe(0);
+
+    await muteBtn.click();
+    await expect(muteBtn).toHaveAttribute('aria-pressed', 'false');
+    await expect(lowIcon).toBeVisible();
+    const unmutedState = await page.evaluate(() => {
+      const audio = document.querySelector('[data-testid="player-audio"]') as HTMLAudioElement | null;
+      return { muted: audio?.muted ?? true, volume: audio?.volume ?? -1 };
+    });
+    expect(unmutedState.muted).toBe(false);
+    expect(unmutedState.volume).toBeCloseTo(0.3, 2);
+
+    await page.keyboard.press('m');
+    expect(
+      await page.evaluate(() => (document.querySelector('[data-testid="player-audio"]') as HTMLAudioElement).muted),
+    ).toBe(true);
+
+    await page.keyboard.press('m');
+    expect(
+      await page.evaluate(() => (document.querySelector('[data-testid="player-audio"]') as HTMLAudioElement).muted),
+    ).toBe(false);
+  });
 });
