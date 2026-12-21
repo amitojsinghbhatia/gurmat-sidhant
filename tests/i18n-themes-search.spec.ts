@@ -499,8 +499,25 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
       await expect(readOnlineBtn).toBeVisible();
       expect(await readOnlineBtn.getAttribute('href')).toBe(`/${lang}/books/intro`);
 
-      await expect(featured.getByTestId('gdms-pdf-pa')).toBeVisible();
-      await expect(featured.getByTestId('gdms-pdf-hi')).toBeVisible();
+      const hasRemoteMedia =
+        Boolean(
+          process.env.BASE_URL &&
+            !process.env.BASE_URL.includes('localhost') &&
+            !process.env.BASE_URL.includes('127.0.0.1'),
+        ) || Boolean(process.env.PUBLIC_MEDIA_BASE_URL);
+      if (hasRemoteMedia) {
+        await expect(featured.getByTestId('gdms-pdf-pa')).toBeVisible();
+        await expect(featured.getByTestId('gdms-pdf-hi')).toBeVisible();
+      } else {
+        const paVisible = await featured.getByTestId('gdms-pdf-pa').isVisible().catch(() => false);
+        const hiVisible = await featured.getByTestId('gdms-pdf-hi').isVisible().catch(() => false);
+        const badgeVisible = await featured
+          .locator('.book-featured__pdfs .badge')
+          .first()
+          .isVisible()
+          .catch(() => false);
+        expect((paVisible && hiVisible) || badgeVisible).toBe(true);
+      }
 
       const compactToc = featured.getByTestId('chapter-toc');
       await expect(compactToc).toBeVisible();
@@ -991,12 +1008,13 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
       releaseDownload = resolve;
     });
 
-    await page.route('**/*.mp3*', async (route) => {
+    await page.route(/\.(mp3|wav)(\?|$)/i, async (route) => {
       await heldPromise;
+      const isWav = route.request().url().toLowerCase().includes('.wav');
       await route.fulfill({
         status: 200,
         headers: {
-          'Content-Type': 'audio/mpeg',
+          'Content-Type': isWav ? 'audio/wav' : 'audio/mpeg',
           'Content-Length': '2048',
           'Access-Control-Allow-Origin': '*',
         },
@@ -1144,5 +1162,77 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
     for (const item of gothicRadii) {
       expect(item.radius, `${item.selector} borderTopLeftRadius in gothic theme`).toBeGreaterThanOrEqual(16);
     }
+  });
+
+  test('Wave 20: expanding, switching, and collapsing Kirtan rows keeps clicked title pinned in place', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/pa/kirtan/gurmat-vichar-dr-kartar-singh-ji');
+    await page.waitForLoadState('networkidle');
+
+    const rows = page.getByTestId('track-row');
+    const summary2 = rows.nth(2).locator('.track-row__summary').first();
+
+    // Test A (scrollY = 0): expand row 2 and verify summary stays pinned immediately and after 250ms
+    const box2Before = await summary2.boundingBox();
+    expect(box2Before).not.toBeNull();
+    await summary2.click();
+    await expect(rows.nth(2)).toHaveClass(/is-expanded/);
+
+    const box2Immediate = await summary2.boundingBox();
+    expect(Math.abs(box2Immediate!.y - box2Before!.y)).toBeLessThanOrEqual(1.5);
+    expect(Math.abs(box2Immediate!.x - box2Before!.x)).toBeLessThanOrEqual(1.5);
+
+    await page.waitForTimeout(250);
+    const box2Settled = await summary2.boundingBox();
+    expect(Math.abs(box2Settled!.y - box2Before!.y)).toBeLessThanOrEqual(1.5);
+    expect(Math.abs(box2Settled!.x - box2Before!.x)).toBeLessThanOrEqual(1.5);
+
+    // Collapse row 2 before Test B
+    await summary2.click();
+    await expect(rows.nth(2)).not.toHaveClass(/is-expanded/);
+
+    // Test B (scrolled mid-list): expand Row 4, switch to Row 7, then collapse Row 7
+    await page.evaluate(() => window.scrollTo({ top: 380, behavior: 'instant' }));
+
+    const summary4 = rows.nth(4).locator('.track-row__summary').first();
+    const box4Before = await summary4.boundingBox();
+    await summary4.click();
+    await expect(rows.nth(4)).toHaveClass(/is-expanded/);
+
+    const box4Immediate = await summary4.boundingBox();
+    expect(Math.abs(box4Immediate!.y - box4Before!.y)).toBeLessThanOrEqual(1.5);
+    expect(Math.abs(box4Immediate!.x - box4Before!.x)).toBeLessThanOrEqual(1.5);
+    await page.waitForTimeout(250);
+    const box4Settled = await summary4.boundingBox();
+    expect(Math.abs(box4Settled!.y - box4Before!.y)).toBeLessThanOrEqual(1.5);
+    expect(Math.abs(box4Settled!.x - box4Before!.x)).toBeLessThanOrEqual(1.5);
+
+    const summary7 = rows.nth(7).locator('.track-row__summary').first();
+    const scrollYBeforeSwitch = await page.evaluate(() => window.scrollY);
+    const box7Before = await summary7.boundingBox();
+    await summary7.click();
+    await expect(rows.nth(7)).toHaveClass(/is-expanded/);
+    await expect(rows.nth(4)).not.toHaveClass(/is-expanded/);
+
+    const scrollYAfterSwitch = await page.evaluate(() => window.scrollY);
+    expect(Math.abs(scrollYAfterSwitch - scrollYBeforeSwitch)).toBeGreaterThan(20);
+
+    const box7Immediate = await summary7.boundingBox();
+    expect(Math.abs(box7Immediate!.y - box7Before!.y)).toBeLessThanOrEqual(1.5);
+    expect(Math.abs(box7Immediate!.x - box7Before!.x)).toBeLessThanOrEqual(1.5);
+    await page.waitForTimeout(250);
+    const box7Settled = await summary7.boundingBox();
+    expect(Math.abs(box7Settled!.y - box7Before!.y)).toBeLessThanOrEqual(1.5);
+    expect(Math.abs(box7Settled!.x - box7Before!.x)).toBeLessThanOrEqual(1.5);
+
+    // Collapse Row 7
+    const box7PreCollapse = await summary7.boundingBox();
+    await summary7.click();
+    await expect(rows.nth(7)).not.toHaveClass(/is-expanded/);
+    const box7Collapsed = await summary7.boundingBox();
+    expect(Math.abs(box7Collapsed!.y - box7PreCollapse!.y)).toBeLessThanOrEqual(1.5);
+    expect(Math.abs(box7Collapsed!.x - box7PreCollapse!.x)).toBeLessThanOrEqual(1.5);
   });
 });
