@@ -3802,7 +3802,7 @@ img.book-cover {
 }
 
 .mini-player__volume:hover .mini-player__volume-slider-wrap,
-.mini-player__volume:focus-within .mini-player__volume-slider-wrap,
+.mini-player__volume:has(:focus-visible) .mini-player__volume-slider-wrap,
 .mini-player__volume.is-dragging .mini-player__volume-slider-wrap {
   width: 5.25rem;
   opacity: 1;
