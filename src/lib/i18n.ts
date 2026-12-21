@@ -162,6 +162,7 @@ export interface UiChrome {
     downloadAudio: DualLabel;
     downloadShort: DualLabel;
     downloading: DualLabel;
+    downloaded: DualLabel;
     openTrackPage: DualLabel;
     openTrackPageShort: DualLabel;
     watchOnYoutube: DualLabel;
@@ -391,6 +392,7 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       downloadAudio: { en: 'Download MP3', native: 'ਡਾਊਨਲੋਡ' },
       downloadShort: { en: 'Download', native: 'ਡਾਊਨਲੋਡ' },
       downloading: { en: 'Downloading…', native: 'ਡਾਊਨਲੋਡ ਹੋ ਰਿਹਾ ਹੈ…' },
+      downloaded: { en: 'Downloaded', native: 'ਡਾਊਨਲੋਡ ਹੋ ਗਿਆ' },
       openTrackPage: { en: 'Track details & share link', native: 'ਸ਼ਬਦ ਪੰਨਾ ਖੋਲ੍ਹੋ' },
       openTrackPageShort: { en: 'Open Track Page', native: 'ਸ਼ਬਦ ਪੰਨਾ ਖੋਲ੍ਹੋ' },
       watchOnYoutube: { en: 'Watch on YouTube', native: 'YouTube ਤੇ ਵੇਖੋ' },
@@ -642,6 +644,7 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       downloadAudio: { en: 'Download MP3', native: 'डाउनलोड' },
       downloadShort: { en: 'Download', native: 'डाउनलोड' },
       downloading: { en: 'Downloading…', native: 'डाउनलोड हो रहा है…' },
+      downloaded: { en: 'Downloaded', native: 'डाउनलोड हो गया' },
       openTrackPage: { en: 'Track details & share link', native: 'शबद पृष्ठ खोलें' },
       openTrackPageShort: { en: 'Open Track Page', native: 'शबद पृष्ठ खोलें' },
       watchOnYoutube: { en: 'Watch on YouTube', native: 'YouTube पर देखें' },

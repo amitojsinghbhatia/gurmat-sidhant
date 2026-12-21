@@ -70,6 +70,29 @@ const nativeArtist = getTrackLocalizedArtist(track, lang);
 const nativeCategory = lang === 'hi' ? track.categoryHi : track.categoryPa;
 const durationLabel = formatDuration(track.durationSec);
 
+function getDownloadFilename(item: TrackItem, fallbackTitle: string): string {
+  if (item.isLiveMedia) {
+    const pathBase = (item.audioPath || '').split('/').pop()?.trim();
+    if (pathBase && /\.[a-z0-9]{2,5}$/i.test(pathBase)) {
+      return pathBase;
+    }
+  } else if (item.audioUrl) {
+    const urlBase = item.audioUrl.split('?')[0].split('/').pop()?.trim();
+    if (urlBase && /\.[a-z0-9]{2,5}$/i.test(urlBase)) {
+      return urlBase;
+    }
+  }
+  const slug = fallbackTitle
+    .replace(/[^a-zA-Z0-9._ -]+/g, '')
+    .trim()
+    .replace(/\s+/g, '-')
+    .slice(0, 80);
+  return `${slug || item.id}.mp3`;
+}
+
+const canDownload = Boolean(track.playable && track.audioUrl);
+const downloadFileName = canDownload ? getDownloadFilename(track, displayTitleRoman) : '';
+
 const siteUrl = getSiteUrl();
 const audioJsonLd = {
   '@context': 'https://schema.org',
@@ -185,16 +208,24 @@ const audioJsonLd = {
       </button>
 
       {
-        track.isLiveMedia && track.audioUrl && (
+        canDownload && track.audioUrl && (
           <a
-            class="btn btn-ghost"
+            class="btn btn-ghost track-expanded-download"
+            data-testid="track-detail-download-btn"
             href={track.audioUrl}
-            download
+            download={downloadFileName}
             rel="noopener noreferrer"
             data-download-item-id={track.id}
             data-download-item-type="recording"
+            data-download-filename={downloadFileName}
+            data-download-title={displayTitle}
           >
-            ↓ <UiText label={t.kirtan.downloadAudio} />
+            <span class="dl-icon dl-icon--idle" aria-hidden="true">↓</span>
+            <span class="dl-icon dl-icon--spinner" aria-hidden="true"></span>
+            <span class="dl-icon dl-icon--done" aria-hidden="true">✓</span>
+            <span class="dl-btn-label" data-dl-label>
+              <UiText label={t.kirtan.downloadAudio} />
+            </span>
           </a>
         )
       }
@@ -290,6 +321,8 @@ const audioJsonLd = {
 </BaseLayout>
 
 <script>
+  import { bindDirectDownloadLinks } from '../../../../lib/trackListController';
+
   function initYoutubeFacades(): void {
     document.querySelectorAll<HTMLElement>('[data-testid="track-youtube-embed"]').forEach((facade) => {
       if (facade.dataset.gsYtBound === '1') return;
@@ -322,9 +355,17 @@ const audioJsonLd = {
     });
   }
 
+  function initTrackDetailPage(): void {
+    initYoutubeFacades();
+    bindDirectDownloadLinks(document);
+  }
+
   const win = window as Window & { __gsYtFacadeBound?: boolean };
   if (!win.__gsYtFacadeBound) {
     win.__gsYtFacadeBound = true;
-    document.addEventListener('astro:page-load', initYoutubeFacades);
+    document.addEventListener('astro:page-load', initTrackDetailPage);
+  }
+  if (document.readyState !== 'loading') {
+    initTrackDetailPage();
   }
 </script>

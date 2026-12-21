@@ -171,26 +171,31 @@ function getDownloadFilename(track: TrackItem, fallbackTitle: string): string {
                       data-download-item-id={track.id}
                       data-download-item-type="recording"
                       data-download-filename={downloadFileName}
+                      data-download-title={displayTitle}
                       aria-label={`${t.kirtan.downloadAudio.en}: ${displayTitle}`}
                       title={`${t.kirtan.downloadAudio.en}: ${displayTitle}`}
                       data-label-en={`${t.kirtan.downloadAudio.en}: ${displayTitle}`}
                       data-label-native={`${t.kirtan.downloadAudio.native}: ${displayTitle}`}
                     >
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M12 3v12" />
-                        <path d="m7 10 5 5 5-5" />
-                        <path d="M5 21h14" />
-                      </svg>
+                      <span class="dl-icon dl-icon--idle" aria-hidden="true">
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M12 3v12" />
+                          <path d="m7 10 5 5 5-5" />
+                          <path d="M5 21h14" />
+                        </svg>
+                      </span>
+                      <span class="dl-icon dl-icon--spinner" aria-hidden="true"></span>
+                      <span class="dl-icon dl-icon--done" aria-hidden="true">✓</span>
                     </a>
                   )}
                 </span>
@@ -275,7 +280,7 @@ function getDownloadFilename(track: TrackItem, fallbackTitle: string): string {
                     </button>
 
                     <a
-                      class="btn"
+                      class="btn track-expanded-download"
                       data-testid="track-expanded-download-btn"
                       href={track.audioUrl}
                       download={downloadFileName}
@@ -283,8 +288,14 @@ function getDownloadFilename(track: TrackItem, fallbackTitle: string): string {
                       data-download-item-id={track.id}
                       data-download-item-type="recording"
                       data-download-filename={downloadFileName}
+                      data-download-title={displayTitle}
                     >
-                      ↓ <UiText label={t.kirtan.downloadShort} />
+                      <span class="dl-icon dl-icon--idle" aria-hidden="true">↓</span>
+                      <span class="dl-icon dl-icon--spinner" aria-hidden="true"></span>
+                      <span class="dl-icon dl-icon--done" aria-hidden="true">✓</span>
+                      <span class="dl-btn-label" data-dl-label>
+                        <UiText label={t.kirtan.downloadShort} />
+                      </span>
                     </a>
                   </>
                 )}
