@@ -588,6 +588,11 @@ export class PersistentPlayerController {
       audio.defaultPlaybackRate = 1;
       audio.playbackRate = 1;
       this.updateMediaSessionState('playing');
+      window.dispatchEvent(
+        new CustomEvent('gs:audio-play', {
+          detail: { trackId: this.currentTrack?.id ?? null },
+        }),
+      );
       const track = this.currentTrack;
       if (track) {
         if (this.coverageTrackId !== track.id || this.coverageFinished) {

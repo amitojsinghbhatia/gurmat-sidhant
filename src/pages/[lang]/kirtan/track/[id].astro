@@ -236,6 +236,7 @@ const audioJsonLd = {
     track.youtubeId && (
       <section
         class="track-video"
+        id="video"
         data-testid="track-youtube-section"
         aria-labelledby="track-video-heading"
         data-pagefind-ignore
@@ -323,7 +324,180 @@ const audioJsonLd = {
 <script>
   import { bindDirectDownloadLinks } from '../../../../lib/trackListController';
 
+  const YT_NOCOOKIE_ORIGIN = 'https://www.youtube-nocookie.com';
+  const YT_ALLOWED_ORIGINS = new Set([YT_NOCOOKIE_ORIGIN, 'https://www.youtube.com']);
+
+  interface YtIframeState {
+    clientId: number;
+    handshakeDone: boolean;
+    timerId: number | null;
+    lastYtState: number;
+  }
+
+  let ytClientCounter = 0;
+  let lastAudioPlayAt = 0;
+  const ytIframeStates = new WeakMap<HTMLIFrameElement, YtIframeState>();
+  const activeHandshakeTimers = new Set<number>();
+
+  function postYtMessage(iframe: HTMLIFrameElement, payload: Record<string, unknown>): void {
+    try {
+      iframe.contentWindow?.postMessage(JSON.stringify(payload), YT_NOCOOKIE_ORIGIN);
+    } catch {
+      // Ignore postMessage cross-origin edge errors
+    }
+  }
+
+  function postYtCommand(iframe: HTMLIFrameElement, func: string, args: unknown[] = []): void {
+    postYtMessage(iframe, { event: 'command', func, args });
+  }
+
+  function disableYoutubeCaptions(iframe: HTMLIFrameElement): void {
+    postYtCommand(iframe, 'unloadModule', ['captions']);
+    postYtCommand(iframe, 'unloadModule', ['cc']);
+    postYtCommand(iframe, 'setOption', ['captions', 'track', {}]);
+    postYtCommand(iframe, 'setOption', ['cc', 'track', {}]);
+    iframe.dataset.ytCaptionsDisabled = '1';
+  }
+
+  function stopHandshakeTimer(state: YtIframeState): void {
+    if (state.timerId !== null) {
+      window.clearInterval(state.timerId);
+      activeHandshakeTimers.delete(state.timerId);
+      state.timerId = null;
+    }
+  }
+
+  function startYtHandshake(iframe: HTMLIFrameElement, state: YtIframeState): void {
+    stopHandshakeTimer(state);
+    let attempts = 0;
+
+    const sendListening = () => {
+      if (!iframe.isConnected || state.handshakeDone || attempts >= 20) {
+        stopHandshakeTimer(state);
+        return;
+      }
+      attempts += 1;
+      postYtMessage(iframe, {
+        event: 'listening',
+        id: state.clientId,
+        channel: 'widget',
+      });
+    };
+
+    iframe.addEventListener('load', () => {
+      if (!state.handshakeDone && iframe.isConnected) {
+        sendListening();
+      }
+    });
+
+    const timerId = window.setInterval(sendListening, 250);
+    state.timerId = timerId;
+    activeHandshakeTimers.add(timerId);
+  }
+
+  function handleYoutubeMessage(ev: MessageEvent): void {
+    if (!YT_ALLOWED_ORIGINS.has(ev.origin)) return;
+
+    let data: Record<string, unknown> | null = null;
+    if (typeof ev.data === 'string') {
+      try {
+        const parsed = JSON.parse(ev.data) as unknown;
+        if (parsed && typeof parsed === 'object') {
+          data = parsed as Record<string, unknown>;
+        }
+      } catch {
+        return;
+      }
+    } else if (ev.data && typeof ev.data === 'object') {
+      data = ev.data as Record<string, unknown>;
+    }
+    if (!data) return;
+
+    const eventName = typeof data.event === 'string' ? data.event : '';
+    if (
+      eventName !== 'onReady' &&
+      eventName !== 'initialDelivery' &&
+      eventName !== 'infoDelivery' &&
+      eventName !== 'onStateChange' &&
+      eventName !== 'onApiChange'
+    ) {
+      return;
+    }
+
+    const iframes = Array.from(document.querySelectorAll<HTMLIFrameElement>('.yt-facade__iframe'));
+    if (iframes.length === 0) return;
+
+    const matchedIframe =
+      (ev.source ? iframes.find((el) => el.contentWindow === ev.source) : undefined) ?? iframes[0];
+    if (!matchedIframe) return;
+
+    let state = ytIframeStates.get(matchedIframe);
+    if (!state) {
+      ytClientCounter += 1;
+      state = {
+        clientId: ytClientCounter,
+        handshakeDone: false,
+        timerId: null,
+        lastYtState: -1,
+      };
+      ytIframeStates.set(matchedIframe, state);
+    }
+
+    if (!state.handshakeDone) {
+      state.handshakeDone = true;
+      stopHandshakeTimer(state);
+      postYtCommand(matchedIframe, 'addEventListener', ['onStateChange']);
+      postYtCommand(matchedIframe, 'addEventListener', ['onApiChange']);
+      disableYoutubeCaptions(matchedIframe);
+    } else if (
+      eventName === 'onReady' ||
+      eventName === 'initialDelivery' ||
+      eventName === 'onApiChange'
+    ) {
+      disableYoutubeCaptions(matchedIframe);
+    }
+
+    let nextState: number | null = null;
+    if (eventName === 'onStateChange' && typeof data.info === 'number') {
+      nextState = data.info;
+    } else if (
+      (eventName === 'infoDelivery' || eventName === 'initialDelivery') &&
+      data.info &&
+      typeof data.info === 'object' &&
+      typeof (data.info as { playerState?: unknown }).playerState === 'number'
+    ) {
+      nextState = (data.info as { playerState: number }).playerState;
+    }
+
+    if (nextState !== null) {
+      const prevState = state.lastYtState;
+      state.lastYtState = nextState;
+      if (nextState === 1 || nextState === 3 || nextState === 5) {
+        disableYoutubeCaptions(matchedIframe);
+      }
+      if (
+        nextState === 1 &&
+        (eventName === 'onStateChange' || prevState !== 1 || performance.now() - lastAudioPlayAt > 600)
+      ) {
+        window.__gsPlayer?.pause();
+      }
+    }
+  }
+
+  function handleAudioPlayEvent(): void {
+    lastAudioPlayAt = performance.now();
+    document.querySelectorAll<HTMLIFrameElement>('.yt-facade__iframe').forEach((iframe) => {
+      if (!iframe.isConnected) return;
+      postYtCommand(iframe, 'pauseVideo', []);
+      iframe.dataset.ytLastCommand = 'pauseVideo';
+    });
+  }
+
   function initYoutubeFacades(): void {
+    const shouldAutoOpen =
+      new URLSearchParams(window.location.search).get('video') === '1' ||
+      window.location.hash === '#video';
+
     document.querySelectorAll<HTMLElement>('[data-testid="track-youtube-embed"]').forEach((facade) => {
       if (facade.dataset.gsYtBound === '1') return;
       facade.dataset.gsYtBound = '1';
@@ -338,20 +512,45 @@ const audioJsonLd = {
         // Pause persistent Kirtan audio so audio doesn't overlap with video
         window.__gsPlayer?.pause();
 
+        const params = new URLSearchParams({
+          autoplay: '1',
+          rel: '0',
+          enablejsapi: '1',
+          cc_load_policy: '0',
+          iv_load_policy: '3',
+          origin: window.location.origin,
+        });
+
+        ytClientCounter += 1;
         const iframe = document.createElement('iframe');
         iframe.className = 'yt-facade__iframe';
-        iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0`;
+        iframe.src = `${YT_NOCOOKIE_ORIGIN}/embed/${encodeURIComponent(id)}?${params.toString()}`;
         iframe.title = facade.dataset.videoTitle || 'Gurmat Sidhant Kirtan Video';
         iframe.allow =
           'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
         iframe.allowFullscreen = true;
         iframe.referrerPolicy = 'strict-origin-when-cross-origin';
 
+        const state: YtIframeState = {
+          clientId: ytClientCounter,
+          handshakeDone: false,
+          timerId: null,
+          lastYtState: -1,
+        };
+        ytIframeStates.set(iframe, state);
+
         facade.innerHTML = '';
         facade.appendChild(iframe);
+        startYtHandshake(iframe, state);
       };
 
       facade.addEventListener('click', activate);
+
+      if (shouldAutoOpen) {
+        activate();
+        const section = facade.closest<HTMLElement>('.track-video') ?? facade;
+        section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
     });
   }
 
@@ -364,6 +563,12 @@ const audioJsonLd = {
   if (!win.__gsYtFacadeBound) {
     win.__gsYtFacadeBound = true;
     document.addEventListener('astro:page-load', initTrackDetailPage);
+    document.addEventListener('astro:before-swap', () => {
+      activeHandshakeTimers.forEach((timerId) => window.clearInterval(timerId));
+      activeHandshakeTimers.clear();
+    });
+    window.addEventListener('message', handleYoutubeMessage);
+    window.addEventListener('gs:audio-play', handleAudioPlayEvent);
   }
   if (document.readyState !== 'loading') {
     initTrackDetailPage();

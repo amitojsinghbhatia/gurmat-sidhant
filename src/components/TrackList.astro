@@ -140,9 +140,8 @@ function getDownloadFilename(track: TrackItem, fallbackTitle: string): string {
                   {track.youtubeId && (
                     <a
                       class="track-row__yt"
-                      href={`https://www.youtube.com/watch?v=${track.youtubeId}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      href={`/${lang}/kirtan/track/${track.id}?video=1#video`}
+                      data-youtube-id={track.youtubeId}
                       data-testid="track-youtube-link"
                       aria-label={`${t.kirtan.watchOnYoutube.en}: ${displayTitle}`}
                       title={`${t.kirtan.watchOnYoutube.en}: ${displayTitle}`}
@@ -304,9 +303,8 @@ function getDownloadFilename(track: TrackItem, fallbackTitle: string): string {
                   <a
                     class="btn btn-youtube"
                     data-testid="track-expanded-youtube-link"
-                    href={`https://www.youtube.com/watch?v=${track.youtubeId}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href={`/${lang}/kirtan/track/${track.id}?video=1#video`}
+                    data-youtube-id={track.youtubeId}
                   >
                     <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
                       <path
