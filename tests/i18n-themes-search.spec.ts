@@ -387,7 +387,7 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
   }) => {
     await page.goto('/pa/kirtan/sifat-te-ardas-dr-kartar-singh-ji');
 
-    // Track with youtubeId shows track-youtube-link
+    // Track with youtubeId shows internal track-youtube-link (?video=1#video, same tab)
     const withYtRow = page
       .getByTestId('track-row')
       .filter({ hasText: /Ab Ki Baar Baksh Bande Ko/i })
@@ -395,7 +395,8 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
     await expect(withYtRow).toBeVisible();
     const ytLink = withYtRow.getByTestId('track-youtube-link').first();
     await expect(ytLink).toBeVisible();
-    expect(await ytLink.getAttribute('href')).toMatch(/^https:\/\/www\.youtube\.com\/watch\?v=/);
+    expect(await ytLink.getAttribute('href')).toMatch(/^\/pa\/kirtan\/track\/.+\?video=1#video$/);
+    expect(await ytLink.getAttribute('target')).toBeNull();
 
     // Track without youtubeId does not show track-youtube-link
     const withoutYtRow = page
@@ -410,7 +411,24 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
     expect(sifatText).toContain('Daya Karo Basaho Man Aaye');
     expect(sifatText).not.toContain('Daya Karol');
 
-    // Track detail page click-to-load YouTube facade
+    // Clicking list track-youtube-link navigates to Track Detail and auto-mounts YouTube iframe
+    await ytLink.click();
+    await expect(page).toHaveURL(/\/pa\/kirtan\/track\/.+\?video=1#video$/);
+    const autoIframe = page.getByTestId('track-youtube-embed').locator('iframe');
+    await expect(autoIframe).toBeVisible();
+    const autoSrc = (await autoIframe.getAttribute('src')) ?? '';
+    expect(autoSrc).toContain('youtube-nocookie.com/embed/');
+    expect(autoSrc).toContain('autoplay=1');
+    expect(autoSrc).toContain('enablejsapi=1');
+    expect(autoSrc).toContain('cc_load_policy=0');
+    expect(autoSrc).toContain('iv_load_policy=3');
+
+    // Track Detail page still keeps external "Watch on YouTube" link
+    const detailYtLink = page.getByTestId('track-youtube-link').first();
+    await expect(detailYtLink).toBeVisible();
+    expect(await detailYtLink.getAttribute('href')).toMatch(/^https:\/\/www\.youtube\.com\/watch\?v=/);
+
+    // Track detail page loaded WITHOUT ?video=1 shows click-to-load facade and mounts with same params
     await page.goto('/pa/kirtan/track/2c55c416-f89e-4f73-9d40-3d862ca76df1');
     const facade = page.getByTestId('track-youtube-embed');
     await expect(facade).toBeVisible();
@@ -419,7 +437,11 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
     await facade.locator('button').first().click();
     const iframe = facade.locator('iframe');
     await expect(iframe).toBeVisible();
-    expect(await iframe.getAttribute('src')).toContain('youtube-nocookie.com/embed/');
+    const clickedSrc = (await iframe.getAttribute('src')) ?? '';
+    expect(clickedSrc).toContain('youtube-nocookie.com/embed/');
+    expect(clickedSrc).toContain('enablejsapi=1');
+    expect(clickedSrc).toContain('cc_load_policy=0');
+    expect(clickedSrc).toContain('iv_load_policy=3');
   });
 
   test('Wave 8: Home section order, equal stacked author cards, and author-anchored Books links', async ({

@@ -202,14 +202,9 @@ test.describe('Persistent Mini-Player across Astro View Transitions', () => {
     expect(forwardSnap.src).toBe(initial.src);
   });
 
-  test('Wave 16: YouTube links auto-pause active Kirtan playback and close button dismisses & stops the Mini-Player', async ({
+  test('Wave 16 & 22: YouTube links auto-pause audio, auto-open embed, enforce two-way pause & captions off, and close button dismisses Mini-Player', async ({
     page,
-    context,
   }) => {
-    context.on('page', (popup) => {
-      popup.close().catch(() => {});
-    });
-
     await page.goto('/pa/kirtan/gurmat-vichar-dr-kartar-singh-ji');
     await page.waitForLoadState('networkidle');
 
@@ -226,22 +221,65 @@ test.describe('Persistent Mini-Player across Astro View Transitions', () => {
       .poll(async () => (await getAudioSnapshot(page)).paused, { timeout: 20_000 })
       .toBe(false);
 
-    // 1. Clicking inline track-youtube-link auto-pauses audio immediately
+    // 1. Clicking compact track-youtube-link auto-pauses audio, navigates to ?video=1#video, and auto-mounts YouTube iframe
     await ytRow.getByTestId('track-youtube-link').click();
+    await expect(page).toHaveURL(/\/pa\/kirtan\/track\/.+\?video=1#video$/);
     await expect.poll(async () => (await getAudioSnapshot(page)).paused).toBe(true);
 
-    // 2. Expand row, resume audio, click track-expanded-youtube-link -> auto-pauses immediately
-    await ytRow.locator('.track-row__summary').first().click();
-    await expect(ytRow.getByTestId('track-row-details')).toBeVisible();
+    const compactIframe = page.getByTestId('track-youtube-embed').locator('iframe');
+    await expect(compactIframe).toBeVisible();
+    const compactSrc = (await compactIframe.getAttribute('src')) ?? '';
+    expect(compactSrc).toContain('cc_load_policy=0');
+    expect(compactSrc).toContain('enablejsapi=1');
+
+    // 2. Go back, expand the same row, resume audio, click track-expanded-youtube-link -> auto-pauses & opens embed
+    await page.goBack();
+    await expect(page).toHaveURL(/\/pa\/kirtan\/gurmat-vichar-dr-kartar-singh-ji/);
+    const ytRowBack = page
+      .getByTestId('track-row')
+      .filter({ has: page.getByTestId('track-youtube-link') })
+      .first();
+    await ytRowBack.locator('.track-row__summary').first().click();
+    await expect(ytRowBack.getByTestId('track-row-details')).toBeVisible();
 
     const playBtn = page.getByTestId('player-play-btn');
     await playBtn.click();
     await expect.poll(async () => (await getAudioSnapshot(page)).paused).toBe(false);
 
-    await ytRow.getByTestId('track-expanded-youtube-link').click();
+    await ytRowBack.getByTestId('track-expanded-youtube-link').click();
+    await expect(page).toHaveURL(/\/pa\/kirtan\/track\/.+\?video=1#video$/);
     await expect.poll(async () => (await getAudioSnapshot(page)).paused).toBe(true);
 
-    // 3. Resume audio, click player-close-btn -> stops, clears src & storage, hides bar across reload
+    const detailIframe = page.getByTestId('track-youtube-embed').locator('iframe');
+    await expect(detailIframe).toBeVisible();
+
+    // 3. Wave 22 Two-Way Mutual Pause: Audio -> YouTube pauseVideo
+    await playBtn.click();
+    await expect.poll(async () => (await getAudioSnapshot(page)).paused).toBe(false);
+    await expect
+      .poll(async () =>
+        page.evaluate(
+          () => (document.querySelector('.yt-facade__iframe') as HTMLElement | null)?.dataset.ytLastCommand ?? '',
+        ),
+      )
+      .toBe('pauseVideo');
+
+    // 4. Wave 22 Two-Way Mutual Pause: YouTube PLAYING -> Audio pauses & captions disabled
+    await page.evaluate(() => {
+      window.dispatchEvent(
+        new MessageEvent('message', {
+          origin: 'https://www.youtube-nocookie.com',
+          data: JSON.stringify({ event: 'onStateChange', info: 1 }),
+        }),
+      );
+    });
+    await expect.poll(async () => (await getAudioSnapshot(page)).paused).toBe(true);
+    const ytCaptionsDisabled = await page.evaluate(
+      () => (document.querySelector('.yt-facade__iframe') as HTMLElement | null)?.dataset.ytCaptionsDisabled ?? '',
+    );
+    expect(ytCaptionsDisabled).toBe('1');
+
+    // 5. Resume audio, click player-close-btn -> stops, clears src & storage, hides bar across reload
     await playBtn.click();
     await expect.poll(async () => (await getAudioSnapshot(page)).paused).toBe(false);
 
