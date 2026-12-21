@@ -45,10 +45,41 @@ test.describe('Wave 4: Default-On Analytics, Removed Privacy/Consent, Accounts &
     page.on('pageerror', (err) => errors.push(String(err)));
 
     // 1. Rebrand & Signed-Out Sign-In Hero (Simple + Strict pa/hi)
+    await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/pa/account');
 
     await expect(page.getByTestId('nav-account')).toContainText('My Activity');
     await expect(page.locator('h1')).toContainText('My Activity');
+
+    // Wave 24: Empty state left-aligned text + right-aligned Browse Kirtan CTA
+    const emptyContinueCard = page
+      .getByTestId('activity-continue-listening')
+      .locator('.activity-empty-card')
+      .first();
+    await expect(emptyContinueCard).toBeVisible();
+    const emptyContinueLayout = await emptyContinueCard.evaluate((card) => {
+      const p = card.querySelector('p') as HTMLElement;
+      const btn = card.querySelector('.btn') as HTMLElement;
+      const cardRect = card.getBoundingClientRect();
+      const pRect = p.getBoundingClientRect();
+      const btnRect = btn.getBoundingClientRect();
+      return {
+        pTextAlign: getComputedStyle(p).textAlign,
+        pLeft: pRect.left,
+        btnLeft: btnRect.left,
+        btnRightGap: cardRect.right - btnRect.right,
+      };
+    });
+    expect(emptyContinueLayout.pTextAlign).toBe('left');
+    expect(emptyContinueLayout.btnLeft).toBeGreaterThan(emptyContinueLayout.pLeft);
+    expect(emptyContinueLayout.btnRightGap).toBeLessThanOrEqual(40);
+
+    const emptyBookmarksAlign = await page
+      .getByTestId('account-bookmarks')
+      .locator('.activity-empty-card p, .account-empty')
+      .first()
+      .evaluate((el) => getComputedStyle(el).textAlign);
+    expect(emptyBookmarksAlign).toBe('left');
 
     await expect(page.getByTestId('activity-signin-card')).toBeVisible();
     await expect(page.getByTestId('account-email-input')).toBeVisible();
@@ -154,6 +185,20 @@ test.describe('Wave 4: Default-On Analytics, Removed Privacy/Consent, Accounts &
     await expect(continueSection).not.toContainText('Test Completed Kirtan');
     await expect(continueSection).not.toContainText('Chapter 1');
 
+    // Wave 24: Uniform pill widths across My Activity action buttons (>= 130px, within <= 4px)
+    const pillWidths = await Promise.all([
+      continueItems.first().getByTestId('continue-resume-btn').boundingBox(),
+      continueItems.first().getByTestId('continue-mark-listened-btn').boundingBox(),
+      clearDataBtn.boundingBox(),
+      deleteAccountBtn.boundingBox(),
+    ]);
+    for (const box of pillWidths) {
+      expect(box).not.toBeNull();
+      expect(box!.width).toBeGreaterThanOrEqual(130);
+    }
+    const widths = pillWidths.map((b) => b!.width);
+    expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(4);
+
     // Bookmarks shows the 1 seeded bookmark
     const bookmarksSection = page.getByTestId('account-bookmarks');
     await expect(bookmarksSection).toBeVisible();
@@ -183,8 +228,22 @@ test.describe('Wave 4: Default-On Analytics, Removed Privacy/Consent, Accounts &
     await expect(completeRow.getByTestId('history-listen-again-btn')).toBeVisible();
     await expect(completeRow.getByTestId('history-resume-btn')).toHaveCount(0);
 
-    // 3. Dismiss (x) removes from Continue Listening without marking listened, rotates 6th item in
+    // 3. Wave 24: Confirmation dialogs on BOTH Dismiss (x) AND Mark Listened
+    const modal = page.getByTestId('confirm-modal');
+
+    // Dismiss (x) -> Cancel keeps item
     await continueItems.first().getByTestId('continue-dismiss-btn').click();
+    await expect(modal).toBeVisible();
+    await page.getByTestId('confirm-modal-cancel').click();
+    await expect(modal).toBeHidden();
+    await expect(continueItems).toHaveCount(5);
+    await expect(continueItems.first()).toContainText('Test Incomplete Kirtan 1');
+
+    // Dismiss (x) -> Confirm removes from Continue Listening without marking listened, rotates 6th item in
+    await continueItems.first().getByTestId('continue-dismiss-btn').click();
+    await expect(modal).toBeVisible();
+    await page.getByTestId('confirm-modal-confirm').click();
+    await expect(modal).toBeHidden();
     await expect(continueItems).toHaveCount(5);
     await expect(continueSection).not.toContainText('Test Incomplete Kirtan 1');
     await expect(continueSection).toContainText('Test Incomplete Kirtan 6');
@@ -198,14 +257,23 @@ test.describe('Wave 4: Default-On Analytics, Removed Privacy/Consent, Accounts &
     await expect(incompleteRow1.getByTestId('history-listen-again-btn')).toBeVisible();
     await expect(incompleteRow1.getByTestId('history-resume-btn')).toHaveCount(0);
 
-    // Mark Listened on new first item rotates 7th item in
+    // Mark Listened -> Cancel keeps item
     await continueItems.first().getByTestId('continue-mark-listened-btn').click();
+    await expect(modal).toBeVisible();
+    await page.getByTestId('confirm-modal-cancel').click();
+    await expect(modal).toBeHidden();
+    await expect(continueItems.first()).toContainText('Test Incomplete Kirtan 2');
+
+    // Mark Listened -> Confirm removes item, marks listened in Full History, and rotates 7th item in
+    await continueItems.first().getByTestId('continue-mark-listened-btn').click();
+    await expect(modal).toBeVisible();
+    await page.getByTestId('confirm-modal-confirm').click();
+    await expect(modal).toBeHidden();
     await expect(continueItems).toHaveCount(5);
     await expect(continueSection).not.toContainText('Test Incomplete Kirtan 2');
     await expect(continueSection).toContainText('Test Incomplete Kirtan 7');
 
     // 4. Clear Browser Data Warning Modal (Cancel keeps data, Confirm clears all data)
-    const modal = page.getByTestId('confirm-modal');
     await clearDataBtn.click();
     await expect(modal).toBeVisible();
     await expect(modal).toContainText(/this browser/i);
@@ -242,5 +310,82 @@ test.describe('Wave 4: Default-On Analytics, Removed Privacy/Consent, Accounts &
 
     await expect(page.getByTestId('admin-auth-gate')).toBeVisible();
     await expect(page.getByTestId('admin-dashboard')).toBeHidden();
+  });
+
+  test('Wave 24: Resume navigates to Track Detail, plays audio, and updates Continue Listening progress on return', async ({
+    page,
+  }) => {
+    const catalogRes = await page.request.get('/kirtan-catalog.json');
+    expect(catalogRes.ok()).toBe(true);
+    const catalog = (await catalogRes.json()) as Array<{
+      id?: string;
+      titleRoman?: string;
+      titlePa?: string;
+      audioUrl?: string;
+    }>;
+    const playable = catalog.find((r) => Boolean(r.id && r.audioUrl));
+    expect(playable).toBeTruthy();
+    const trackId = playable!.id!;
+
+    await page.addInitScript(
+      ({ id, title }) => {
+        localStorage.setItem(
+          'gs_history_v1',
+          JSON.stringify([
+            {
+              id: `recording:${id}`,
+              itemType: 'recording',
+              title,
+              url: `/pa/kirtan/track/${id}`,
+              listened: false,
+              positionSec: 1,
+              durationSec: 600,
+              lastListenedAt: Date.now(),
+            },
+          ]),
+        );
+      },
+      { id: trackId, title: playable!.titleRoman || 'Sample Kirtan' },
+    );
+
+    await page.goto('/pa/account');
+    const continueItem = page.getByTestId('activity-continue-listening').getByTestId('continue-item').first();
+    await expect(continueItem).toBeVisible();
+
+    await continueItem.getByTestId('continue-resume-btn').click();
+    await expect(page).toHaveURL(new RegExp(`/pa/kirtan/track/${trackId}/?$`));
+
+    await expect
+      .poll(
+        async () =>
+          page.evaluate(() => {
+            const audio = document.querySelector('[data-testid="player-audio"]') as HTMLAudioElement | null;
+            return { paused: audio?.paused ?? true, currentTime: audio?.currentTime ?? 0 };
+          }),
+        { timeout: 20_000 },
+      )
+      .toMatchObject({ paused: false });
+
+    await expect
+      .poll(
+        async () =>
+          page.evaluate(() => {
+            const audio = document.querySelector('[data-testid="player-audio"]') as HTMLAudioElement | null;
+            return audio?.currentTime ?? 0;
+          }),
+        { timeout: 20_000 },
+      )
+      .toBeGreaterThanOrEqual(2.1);
+
+    // Return to My Activity without pausing first
+    await page.getByTestId('nav-account').click();
+    await expect(page).toHaveURL(/\/pa\/account\/?$/);
+
+    const savedPos = await page.evaluate((id) => {
+      const raw = localStorage.getItem('gs_history_v1') || '[]';
+      const list = JSON.parse(raw) as Array<{ id: string; positionSec?: number }>;
+      return list.find((item) => item.id === `recording:${id}`)?.positionSec ?? 0;
+    }, trackId);
+    expect(savedPos).toBeGreaterThanOrEqual(2);
   });
 });

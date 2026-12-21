@@ -1186,6 +1186,15 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
       expect(item.radius, `${item.selector} borderTopLeftRadius in default theme`).toBeGreaterThanOrEqual(16);
     }
 
+    // Wave 24: Play and Read Along primary pills share matching width (>= 130px, within 2px)
+    const expPlayBox = await expandedRow.getByTestId('track-expanded-play-btn').boundingBox();
+    const expReadAlongBox = await expandedRow.getByTestId('track-expanded-youtube-link').boundingBox();
+    expect(expPlayBox).not.toBeNull();
+    expect(expReadAlongBox).not.toBeNull();
+    expect(expPlayBox!.width).toBeGreaterThanOrEqual(130);
+    expect(expReadAlongBox!.width).toBeGreaterThanOrEqual(130);
+    expect(Math.abs(expPlayBox!.width - expReadAlongBox!.width)).toBeLessThanOrEqual(2);
+
     await page.evaluate(() => {
       document.documentElement.dataset.theme = 'gothic';
     });
