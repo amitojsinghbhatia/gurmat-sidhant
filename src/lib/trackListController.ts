@@ -263,15 +263,6 @@ function bindExpandableRows(wrap: HTMLElement): void {
       }
     };
 
-    // Prevent right-side action clicks from bubbling into summary row expansion
-    summary
-      .querySelectorAll<HTMLElement>('.track-row__actions a, .track-row__actions button')
-      .forEach((ctrl) => {
-        ctrl.addEventListener('click', (ev) => {
-          ev.stopPropagation();
-        });
-      });
-
     summary.addEventListener('click', (ev) => {
       const target = ev.target as HTMLElement | null;
       if (target?.closest('a, button, input, textarea, select')) return;
