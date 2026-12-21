@@ -184,6 +184,12 @@ export interface UiChrome {
     unmarkListened: DualLabel;
     addAnnotation: DualLabel;
     editAnnotation: DualLabel;
+    personalNoteLabel: DualLabel;
+    notePrivacyTooltip: DualLabel;
+    deleteNote: DualLabel;
+    deleteNoteConfirmTitle: DualLabel;
+    deleteNoteConfirmBody: DualLabel;
+    deleteNoteConfirmCta: DualLabel;
     saveNote: DualLabel;
     cancel: DualLabel;
     annotationPlaceholder: DualLabel;
@@ -490,8 +496,20 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       markedListened: { en: 'Listened', native: 'ਸੁਣਿਆ ਗਿਆ' },
       notListenedYet: { en: 'Not listened yet', native: 'ਅਜੇ ਨਹੀਂ ਸੁਣਿਆ' },
       unmarkListened: { en: 'Unmark', native: 'ਹਟਾਓ' },
-      addAnnotation: { en: 'Add Annotation', native: 'ਨੋਟ ਜੋੜੋ' },
-      editAnnotation: { en: 'Edit Annotation', native: 'ਨੋਟ ਸੋਧੋ' },
+      addAnnotation: { en: 'Add Note', native: 'ਨੋਟ ਜੋੜੋ' },
+      editAnnotation: { en: 'Edit Note', native: 'ਨੋਟ ਸੋਧੋ' },
+      personalNoteLabel: { en: 'Personal Note', native: 'ਨਿੱਜੀ ਨੋਟ' },
+      notePrivacyTooltip: {
+        en: 'Only visible to you. You can edit or delete this note.',
+        native: 'ਸਿਰਫ਼ ਤੁਹਾਨੂੰ ਦਿਖਾਈ ਦਿੰਦਾ ਹੈ। ਤੁਸੀਂ ਇਸ ਨੋਟ ਨੂੰ ਸੋਧ ਜਾਂ ਮਿਟਾ ਸਕਦੇ ਹੋ।',
+      },
+      deleteNote: { en: 'Delete Note', native: 'ਨੋਟ ਮਿਟਾਓ' },
+      deleteNoteConfirmTitle: { en: 'Delete personal note?', native: 'ਨਿੱਜੀ ਨੋਟ ਮਿਟਾਉਣਾ ਹੈ?' },
+      deleteNoteConfirmBody: {
+        en: 'This will permanently delete your personal note for “{title}”.',
+        native: 'ਇਹ “{title}” ਲਈ ਤੁਹਾਡਾ ਨਿੱਜੀ ਨੋਟ ਪੱਕੇ ਤੌਰ ਤੇ ਮਿਟਾ ਦੇਵੇਗਾ।',
+      },
+      deleteNoteConfirmCta: { en: 'Delete Note', native: 'ਨੋਟ ਮਿਟਾਓ' },
       saveNote: { en: 'Save Note', native: 'ਨੋਟ ਸੇਵ ਕਰੋ' },
       cancel: { en: 'Cancel', native: 'ਰੱਦ ਕਰੋ' },
       annotationPlaceholder: {
@@ -892,8 +910,20 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       markedListened: { en: 'Listened', native: 'सुना गया' },
       notListenedYet: { en: 'Not listened yet', native: 'अभी नहीं सुना' },
       unmarkListened: { en: 'Unmark', native: 'हटाएँ' },
-      addAnnotation: { en: 'Add Annotation', native: 'नोट जोड़ें' },
-      editAnnotation: { en: 'Edit Annotation', native: 'नोट संपादित करें' },
+      addAnnotation: { en: 'Add Note', native: 'नोट जोड़ें' },
+      editAnnotation: { en: 'Edit Note', native: 'नोट संपादित करें' },
+      personalNoteLabel: { en: 'Personal Note', native: 'निजी नोट' },
+      notePrivacyTooltip: {
+        en: 'Only visible to you. You can edit or delete this note.',
+        native: 'केवल आपको दिखाई देता है। आप इस नोट को संपादित या हटा सकते हैं।',
+      },
+      deleteNote: { en: 'Delete Note', native: 'नोट हटाएं' },
+      deleteNoteConfirmTitle: { en: 'Delete personal note?', native: 'निजी नोट हटाएं?' },
+      deleteNoteConfirmBody: {
+        en: 'This will permanently delete your personal note for “{title}”.',
+        native: 'यह “{title}” के लिए आपका निजी नोट स्थायी रूप से हटा देगा।',
+      },
+      deleteNoteConfirmCta: { en: 'Delete Note', native: 'नोट हटाएं' },
       saveNote: { en: 'Save Note', native: 'नोट सहेजें' },
       cancel: { en: 'Cancel', native: 'रद्द करें' },
       annotationPlaceholder: {

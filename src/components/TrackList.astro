@@ -51,6 +51,12 @@ function getDownloadFilename(track: TrackItem, fallbackTitle: string): string {
   data-add-note-native={t.kirtan.addAnnotation.native}
   data-edit-note-en={t.kirtan.editAnnotation.en}
   data-edit-note-native={t.kirtan.editAnnotation.native}
+  data-delete-note-title-en={t.kirtan.deleteNoteConfirmTitle.en}
+  data-delete-note-title-native={t.kirtan.deleteNoteConfirmTitle.native}
+  data-delete-note-body-en={t.kirtan.deleteNoteConfirmBody.en}
+  data-delete-note-body-native={t.kirtan.deleteNoteConfirmBody.native}
+  data-delete-note-cta-en={t.kirtan.deleteNoteConfirmCta.en}
+  data-delete-note-cta-native={t.kirtan.deleteNoteConfirmCta.native}
   data-listened-en={t.kirtan.markedListened.en}
   data-listened-native={t.kirtan.markedListened.native}
   data-not-listened-en={t.kirtan.notListenedYet.en}
@@ -62,9 +68,6 @@ function getDownloadFilename(track: TrackItem, fallbackTitle: string): string {
     </span>
     <span class="track-list-header__last-listened">
       <UiText label={t.kirtan.colLastListened} />
-    </span>
-    <span class="track-list-header__annotation">
-      <UiText label={t.kirtan.colAnnotations} />
     </span>
     <span class="track-list-header__actions">
       <UiText label={t.kirtan.colRuntime} />
@@ -153,11 +156,38 @@ function getDownloadFilename(track: TrackItem, fallbackTitle: string): string {
                     <UiText label={t.kirtan.audioComingSoon} />
                   </span>
                 )}
+                <div class="track-row__note" data-testid="track-note-line" hidden>
+                  <span class="track-row__note-meta">
+                    <span class="track-row__note-label">
+                      <UiText label={t.kirtan.personalNoteLabel} />
+                    </span>
+                    <span class="gs-info-tip" data-testid="track-note-privacy-info">
+                      <button
+                        type="button"
+                        class="gs-info-tip__trigger"
+                        data-testid="track-note-privacy-btn"
+                        aria-label={t.kirtan.notePrivacyTooltip.en}
+                        data-label-en={t.kirtan.notePrivacyTooltip.en}
+                        data-label-native={t.kirtan.notePrivacyTooltip.native}
+                      >
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <circle cx="12" cy="12" r="10" />
+                          <line x1="12" y1="16" x2="12" y2="12" />
+                          <line x1="12" y1="8" x2="12.01" y2="8" />
+                        </svg>
+                      </button>
+                      <span class="gs-info-tip__bubble" data-testid="track-note-privacy-tooltip" role="tooltip">
+                        <UiText label={t.kirtan.notePrivacyTooltip} />
+                      </span>
+                    </span>
+                    <span class="track-row__note-colon" aria-hidden="true">:</span>
+                  </span>
+                  <span class="track-row__note-text" data-testid="track-note-text"></span>
+                </div>
               </div>
 
               <div class="track-row__user-cols" hidden>
                 <span class="track-row__last-listened" data-testid="track-last-listened">—</span>
-                <span class="track-row__annotation" data-testid="track-annotation-preview">—</span>
               </div>
 
               <div class="track-row__actions">
@@ -343,10 +373,43 @@ function getDownloadFilename(track: TrackItem, fallbackTitle: string): string {
                     >
                       <UiText label={t.kirtan.addAnnotation} />
                     </button>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-danger-outline"
+                      data-testid="track-delete-note-btn"
+                      hidden
+                    >
+                      <UiText label={t.kirtan.deleteNote} />
+                    </button>
                   </div>
                 </div>
 
-                <p class="track-annotation-full" data-testid="track-annotation-full" hidden></p>
+                <div class="track-note-box" data-testid="track-annotation-full" hidden>
+                  <div class="track-note-box__head">
+                    <span class="track-note-box__label">
+                      <UiText label={t.kirtan.personalNoteLabel} />
+                    </span>
+                    <span class="gs-info-tip">
+                      <button
+                        type="button"
+                        class="gs-info-tip__trigger"
+                        aria-label={t.kirtan.notePrivacyTooltip.en}
+                        data-label-en={t.kirtan.notePrivacyTooltip.en}
+                        data-label-native={t.kirtan.notePrivacyTooltip.native}
+                      >
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <circle cx="12" cy="12" r="10" />
+                          <line x1="12" y1="16" x2="12" y2="12" />
+                          <line x1="12" y1="8" x2="12.01" y2="8" />
+                        </svg>
+                      </button>
+                      <span class="gs-info-tip__bubble" role="tooltip">
+                        <UiText label={t.kirtan.notePrivacyTooltip} />
+                      </span>
+                    </span>
+                  </div>
+                  <p class="track-note-box__body" data-testid="track-annotation-full-body"></p>
+                </div>
 
                 <div class="track-annotation-editor" data-testid="track-annotation-editor" hidden>
                   <textarea
@@ -356,7 +419,9 @@ function getDownloadFilename(track: TrackItem, fallbackTitle: string): string {
                     placeholder={t.kirtan.annotationPlaceholder.en}
                     data-placeholder-en={t.kirtan.annotationPlaceholder.en}
                     data-placeholder-native={t.kirtan.annotationPlaceholder.native}
-                    aria-label={`${t.kirtan.colAnnotations.en}: ${displayTitle}`}
+                    aria-label={`${t.kirtan.personalNoteLabel.en}: ${displayTitle}`}
+                    data-label-en={`${t.kirtan.personalNoteLabel.en}: ${displayTitle}`}
+                    data-label-native={`${t.kirtan.personalNoteLabel.native}: ${displayTitle}`}
                   ></textarea>
                   <div class="track-annotation-editor__actions">
                     <button
@@ -382,4 +447,29 @@ function getDownloadFilename(track: TrackItem, fallbackTitle: string): string {
       })
     }
   </ul>
+
+  <div
+    id="gs-track-confirm-modal"
+    class="gs-modal-backdrop"
+    data-testid="track-confirm-modal"
+    role="alertdialog"
+    aria-modal="true"
+    aria-labelledby="gs-track-confirm-title"
+    aria-describedby="gs-track-confirm-body"
+    hidden
+  >
+    <div class="gs-modal">
+      <div class="gs-modal__header">
+        <span class="gs-modal__icon" aria-hidden="true">⚠</span>
+        <h2 id="gs-track-confirm-title" class="gs-modal__title" data-modal-title></h2>
+      </div>
+      <p id="gs-track-confirm-body" class="gs-modal__body" data-modal-body></p>
+      <div class="gs-modal__actions">
+        <button type="button" class="btn" data-testid="track-confirm-modal-cancel">
+          <UiText label={t.kirtan.cancel} />
+        </button>
+        <button type="button" class="btn btn-danger" data-testid="track-confirm-modal-confirm" data-modal-confirm></button>
+      </div>
+    </div>
+  </div>
 </div>

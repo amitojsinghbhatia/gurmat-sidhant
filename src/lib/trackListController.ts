@@ -70,6 +70,12 @@ interface TrackListLabels {
   addNoteNative: string;
   editNoteEn: string;
   editNoteNative: string;
+  deleteNoteTitleEn: string;
+  deleteNoteTitleNative: string;
+  deleteNoteBodyEn: string;
+  deleteNoteBodyNative: string;
+  deleteNoteCtaEn: string;
+  deleteNoteCtaNative: string;
   listenedEn: string;
   listenedNative: string;
   notListenedEn: string;
@@ -85,10 +91,18 @@ function readWrapLabels(wrap: HTMLElement): TrackListLabels {
     oneDayNative: ds.oneDayNative || '1 day ago',
     daysAgoEn: ds.daysAgoEn || '{n} days ago',
     daysAgoNative: ds.daysAgoNative || '{n} days ago',
-    addNoteEn: ds.addNoteEn || 'Add Annotation',
-    addNoteNative: ds.addNoteNative || 'Add Annotation',
-    editNoteEn: ds.editNoteEn || 'Edit Annotation',
-    editNoteNative: ds.editNoteNative || 'Edit Annotation',
+    addNoteEn: ds.addNoteEn || 'Add Note',
+    addNoteNative: ds.addNoteNative || 'Add Note',
+    editNoteEn: ds.editNoteEn || 'Edit Note',
+    editNoteNative: ds.editNoteNative || 'Edit Note',
+    deleteNoteTitleEn: ds.deleteNoteTitleEn || 'Delete personal note?',
+    deleteNoteTitleNative: ds.deleteNoteTitleNative || 'Delete personal note?',
+    deleteNoteBodyEn:
+      ds.deleteNoteBodyEn || 'This will permanently delete your personal note for “{title}”.',
+    deleteNoteBodyNative:
+      ds.deleteNoteBodyNative || 'This will permanently delete your personal note for “{title}”.',
+    deleteNoteCtaEn: ds.deleteNoteCtaEn || 'Delete Note',
+    deleteNoteCtaNative: ds.deleteNoteCtaNative || 'Delete Note',
     listenedEn: ds.listenedEn || 'Listened',
     listenedNative: ds.listenedNative || 'Listened',
     notListenedEn: ds.notListenedEn || 'Not listened yet',
@@ -165,9 +179,8 @@ function applyRowUserState(
   row.dataset.lastListenedTs = ts > 0 ? String(ts) : '0';
 
   const lastListenedEl = row.querySelector<HTMLElement>('[data-testid="track-last-listened"]');
-  const annotationPreviewEl = row.querySelector<HTMLElement>(
-    '[data-testid="track-annotation-preview"]',
-  );
+  const noteLineEl = row.querySelector<HTMLElement>('[data-testid="track-note-line"]');
+  const noteTextEl = row.querySelector<HTMLElement>('[data-testid="track-note-text"]');
   const statusEl = row.querySelector<HTMLElement>('[data-track-listened-status]');
   const unmarkBtn = row.querySelector<HTMLButtonElement>(
     '[data-testid="track-unmark-listened-btn"]',
@@ -175,7 +188,13 @@ function applyRowUserState(
   const addNoteBtn = row.querySelector<HTMLButtonElement>(
     '[data-testid="track-add-annotation-btn"]',
   );
+  const deleteNoteBtn = row.querySelector<HTMLButtonElement>(
+    '[data-testid="track-delete-note-btn"]',
+  );
   const fullNoteEl = row.querySelector<HTMLElement>('[data-testid="track-annotation-full"]');
+  const fullNoteBodyEl = row.querySelector<HTMLElement>(
+    '[data-testid="track-annotation-full-body"]',
+  );
 
   const isListened = Boolean(state?.listened && typeof state.lastListenedAt === 'number');
   if (lastListenedEl) {
@@ -210,21 +229,32 @@ function applyRowUserState(
   const note = (state?.annotation || '').trim();
   row.dataset.savedAnnotation = note;
 
-  if (annotationPreviewEl) {
+  if (noteTextEl) {
     if (note) {
       const singleLine = note.replace(/\s+/g, ' ').trim();
-      annotationPreviewEl.textContent =
-        singleLine.length > 120 ? `${singleLine.slice(0, 117)}…` : singleLine;
-      annotationPreviewEl.title = note;
+      noteTextEl.textContent =
+        singleLine.length > 180 ? `${singleLine.slice(0, 177).trimEnd()}…` : singleLine;
     } else {
-      annotationPreviewEl.textContent = '—';
-      annotationPreviewEl.removeAttribute('title');
+      noteTextEl.textContent = '';
     }
   }
 
-  if (fullNoteEl) {
+  if (noteLineEl) {
+    noteLineEl.hidden = !note;
+  }
+
+  if (fullNoteBodyEl) {
+    fullNoteBodyEl.textContent = note;
+  } else if (fullNoteEl) {
     fullNoteEl.textContent = note;
+  }
+
+  if (fullNoteEl) {
     fullNoteEl.hidden = !note;
+  }
+
+  if (deleteNoteBtn) {
+    deleteNoteBtn.hidden = !note;
   }
 
   if (addNoteBtn) {
@@ -277,13 +307,13 @@ function bindExpandableRows(wrap: HTMLElement): void {
 
     summary.addEventListener('click', (ev) => {
       const target = ev.target as HTMLElement | null;
-      if (target?.closest('a, button, input, textarea, select')) return;
+      if (target?.closest('a, button, input, textarea, select, .gs-info-tip')) return;
       toggleRow();
     });
 
     summary.addEventListener('keydown', (ev) => {
       const target = ev.target as HTMLElement | null;
-      if (target?.closest('a, button, input, textarea, select')) return;
+      if (target?.closest('a, button, input, textarea, select, .gs-info-tip')) return;
       if (ev.key === 'Enter' || ev.key === ' ') {
         ev.preventDefault();
         toggleRow();
@@ -591,7 +621,113 @@ export function bindDirectDownloadLinks(root: ParentNode = document): void {
   });
 }
 
+let activeTrackModal: HTMLElement | null = null;
+let pendingTrackModalConfirm: (() => Promise<void>) | null = null;
+let trackModalReturnFocusEl: HTMLElement | null = null;
+let isTrackModalBusy = false;
+
+function closeTrackConfirmModal(restoreFocus = true, force = false): void {
+  if (isTrackModalBusy && !force) return;
+  const modal =
+    activeTrackModal ??
+    document.querySelector<HTMLElement>('[data-testid="track-confirm-modal"]');
+  if (modal) {
+    modal.hidden = true;
+  }
+  activeTrackModal = null;
+  pendingTrackModalConfirm = null;
+  const returnTarget = trackModalReturnFocusEl;
+  trackModalReturnFocusEl = null;
+  if (restoreFocus && returnTarget && returnTarget.isConnected) {
+    returnTarget.focus();
+  }
+}
+
+function bindTrackConfirmModal(wrap: HTMLElement): void {
+  const modal = wrap.querySelector<HTMLElement>('[data-testid="track-confirm-modal"]');
+  if (!modal || modal.dataset.gsModalBound === '1') return;
+  modal.dataset.gsModalBound = '1';
+
+  const cancelBtn = modal.querySelector<HTMLButtonElement>(
+    '[data-testid="track-confirm-modal-cancel"]',
+  );
+  const confirmBtn = modal.querySelector<HTMLButtonElement>(
+    '[data-testid="track-confirm-modal-confirm"]',
+  );
+
+  cancelBtn?.addEventListener('click', () => {
+    closeTrackConfirmModal(true);
+  });
+
+  modal.addEventListener('click', (ev) => {
+    if (ev.target === modal) {
+      closeTrackConfirmModal(true);
+    }
+  });
+
+  confirmBtn?.addEventListener('click', async () => {
+    if (!pendingTrackModalConfirm || isTrackModalBusy) return;
+    const action = pendingTrackModalConfirm;
+    isTrackModalBusy = true;
+    confirmBtn.disabled = true;
+    if (cancelBtn) cancelBtn.disabled = true;
+    try {
+      await action();
+    } finally {
+      isTrackModalBusy = false;
+      confirmBtn.disabled = false;
+      if (cancelBtn) cancelBtn.disabled = false;
+    }
+  });
+}
+
+function openTrackConfirmModal(
+  wrap: HTMLElement,
+  opts: {
+    titleEn: string;
+    titleNative: string;
+    bodyEn: string;
+    bodyNative: string;
+    ctaEn: string;
+    ctaNative: string;
+    triggerEl: HTMLElement | null;
+    onConfirm: () => Promise<void>;
+  },
+): void {
+  const modal =
+    wrap.querySelector<HTMLElement>('[data-testid="track-confirm-modal"]') ??
+    document.getElementById('gs-track-confirm-modal');
+  if (!modal) return;
+  bindTrackConfirmModal(wrap);
+
+  const titleEl = modal.querySelector<HTMLElement>('[data-modal-title]');
+  const bodyEl = modal.querySelector<HTMLElement>('[data-modal-body]');
+  const confirmBtn = modal.querySelector<HTMLButtonElement>(
+    '[data-testid="track-confirm-modal-confirm"]',
+  );
+  const cancelBtn = modal.querySelector<HTMLButtonElement>(
+    '[data-testid="track-confirm-modal-cancel"]',
+  );
+
+  if (titleEl) setDualText(titleEl, opts.titleEn, opts.titleNative);
+  if (bodyEl) setDualText(bodyEl, opts.bodyEn, opts.bodyNative);
+  if (confirmBtn) {
+    confirmBtn.disabled = false;
+    setDualText(confirmBtn, opts.ctaEn, opts.ctaNative);
+  }
+  if (cancelBtn) {
+    cancelBtn.disabled = false;
+  }
+
+  activeTrackModal = modal;
+  pendingTrackModalConfirm = opts.onConfirm;
+  trackModalReturnFocusEl = opts.triggerEl;
+  modal.hidden = false;
+  (cancelBtn ?? confirmBtn)?.focus();
+}
+
 function bindSignedInRowControls(wrap: HTMLElement, labels: TrackListLabels): void {
+  bindTrackConfirmModal(wrap);
   const rows = wrap.querySelectorAll<HTMLElement>('[data-testid="track-row"]');
   rows.forEach((row) => {
     const panel = row.querySelector<HTMLElement>('[data-testid="track-user-panel"]');
@@ -606,6 +742,9 @@ function bindSignedInRowControls(wrap: HTMLElement, labels: TrackListLabels): vo
     );
     const addNoteBtn = panel.querySelector<HTMLButtonElement>(
       '[data-testid="track-add-annotation-btn"]',
+    );
+    const deleteNoteBtn = panel.querySelector<HTMLButtonElement>(
+      '[data-testid="track-delete-note-btn"]',
     );
     const editor = panel.querySelector<HTMLElement>('[data-testid="track-annotation-editor"]');
     const textarea = panel.querySelector<HTMLTextAreaElement>(
@@ -658,6 +797,36 @@ function bindSignedInRowControls(wrap: HTMLElement, labels: TrackListLabels): vo
       textarea.focus();
     });
 
+    deleteNoteBtn?.addEventListener('click', () => {
+      const meta = readRowMeta(row, wrap);
+      if (!meta.id) return;
+      openTrackConfirmModal(wrap, {
+        titleEn: labels.deleteNoteTitleEn,
+        titleNative: labels.deleteNoteTitleNative,
+        bodyEn: labels.deleteNoteBodyEn.replace('{title}', meta.title),
+        bodyNative: labels.deleteNoteBodyNative.replace('{title}', meta.title),
+        ctaEn: labels.deleteNoteCtaEn,
+        ctaNative: labels.deleteNoteCtaNative,
+        triggerEl: deleteNoteBtn,
+        onConfirm: async () => {
+          const updated = await saveTrackAnnotation({
+            ...meta,
+            annotation: '',
+          });
+          applyRowUserState(row, updated, labels);
+          if (editor) editor.hidden = true;
+          const filterInput = document.querySelector<HTMLInputElement>(
+            '[data-testid="kirtan-filter"]',
+          );
+          if (filterInput && filterInput.value.trim().length > 0) {
+            applyKirtanFilter();
+          }
+          closeTrackConfirmModal(false, true);
+          addNoteBtn?.focus();
+        },
+      });
+    });
+
     cancelBtn?.addEventListener('click', () => {
       if (!editor) return;
       editor.hidden = true;
@@ -675,6 +844,12 @@ function bindSignedInRowControls(wrap: HTMLElement, labels: TrackListLabels): vo
         });
         applyRowUserState(row, updated, labels);
         editor.hidden = true;
+        const filterInput = document.querySelector<HTMLInputElement>(
+          '[data-testid="kirtan-filter"]',
+        );
+        if (filterInput && filterInput.value.trim().length > 0) {
+          applyKirtanFilter();
+        }
       } finally {
         saveBtn.disabled = false;
       }
@@ -777,6 +952,9 @@ async function hydrateSignedInState(wrap: HTMLElement): Promise<void> {
     const header = wrap.querySelector<HTMLElement>('.track-list-header');
     const userCols = wrap.querySelectorAll<HTMLElement>('.track-row__user-cols');
     const userPanels = wrap.querySelectorAll<HTMLElement>('[data-testid="track-user-panel"]');
+    const noteLines = wrap.querySelectorAll<HTMLElement>('[data-testid="track-note-line"]');
+    const fullNoteBoxes = wrap.querySelectorAll<HTMLElement>('[data-testid="track-annotation-full"]');
+    const deleteNoteBtns = wrap.querySelectorAll<HTMLElement>('[data-testid="track-delete-note-btn"]');
 
     const signedIn = await isUserSignedIn();
     if (!signedIn) {
@@ -790,6 +968,18 @@ async function hydrateSignedInState(wrap: HTMLElement): Promise<void> {
       });
       userPanels.forEach((el) => {
         el.hidden = true;
+      });
+      noteLines.forEach((el) => {
+        el.hidden = true;
+      });
+      fullNoteBoxes.forEach((el) => {
+        el.hidden = true;
+      });
+      deleteNoteBtns.forEach((el) => {
+        el.hidden = true;
+      });
+      wrap.querySelectorAll<HTMLElement>('[data-testid="track-row"]').forEach((row) => {
+        row.dataset.savedAnnotation = '';
       });
       await hydrateLastListenedTimestamps(wrap);
       return;
@@ -1475,13 +1665,34 @@ export function initTrackListController(): void {
   wraps.forEach((wrap) => {
     bindExpandableRows(wrap);
     bindDirectDownloadLinks(wrap);
+    bindTrackConfirmModal(wrap);
     void hydrateSignedInState(wrap);
   });
 
   const win = window as Window & {
     __gsTrackListSyncBound?: boolean;
     __gsTrackListUiObserverBound?: boolean;
+    __gsTrackConfirmGlobalBound?: boolean;
   };
+  if (!win.__gsTrackConfirmGlobalBound) {
+    win.__gsTrackConfirmGlobalBound = true;
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'Escape') return;
+      if (activeTrackModal && !activeTrackModal.hidden && !isTrackModalBusy) {
+        ev.preventDefault();
+        closeTrackConfirmModal(true);
+        return;
+      }
+      const focused = document.activeElement as HTMLElement | null;
+      if (focused?.classList.contains('gs-info-tip__trigger')) {
+        focused.blur();
+      }
+    });
+    document.addEventListener('astro:before-swap', () => {
+      isTrackModalBusy = false;
+      closeTrackConfirmModal(false, true);
+    });
+  }
   if (!win.__gsTrackListSyncBound) {
     win.__gsTrackListSyncBound = true;
     window.addEventListener(USER_DATA_CHANGE_EVENT, (ev) => {
