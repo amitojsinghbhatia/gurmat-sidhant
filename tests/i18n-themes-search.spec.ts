@@ -743,7 +743,9 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
     await page.goto('/pa/kirtan/gurmat-vichar-dr-kartar-singh-ji');
     await page.waitForLoadState('networkidle');
     await expect(page.getByTestId('track-last-listened').first()).toBeHidden();
-    await expect(page.getByTestId('track-annotation-preview').first()).toBeHidden();
+    await expect(page.getByTestId('track-note-line').first()).toBeHidden();
+    await expect(page.locator('.track-list-header__annotation')).toHaveCount(0);
+    await expect(page.locator('.track-row__annotation')).toHaveCount(0);
     await expect(page.getByTestId('track-user-panel').first()).toBeHidden();
     expect(firebaseReqs).toEqual([]);
   });
