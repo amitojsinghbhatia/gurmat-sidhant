@@ -3661,8 +3661,22 @@ html[data-ui='strict'] .track-row.is-expanded .track-row__main .track-row__title
   white-space: nowrap;
 }
 
-.track-detail__actions .bookmark-btn {
-  font-weight: 500;
+.track-play-btn__state {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+}
+
+.track-play-btn__state[hidden] {
+  display: none !important;
+}
+
+.track-play-btn__state svg {
+  flex: 0 0 auto;
+  width: 0.875rem;
+  height: 0.875rem;
+  display: block;
 }
 
 .track-detail__actions .btn-ghost {
