@@ -1065,4 +1065,84 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
 
     expect(metrics.readableRatio).toBeGreaterThanOrEqual(0.7);
   });
+
+  test('Wave 19: expanded Kirtan row unified card framing and pill-rounded expansion bar buttons', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/pa/kirtan/gurmat-vichar-dr-kartar-singh-ji');
+    await page.waitForLoadState('networkidle');
+
+    const rows = page.getByTestId('track-row');
+    const expandedRow = rows.nth(2);
+    const siblingRow = rows.nth(1);
+    await expandedRow.locator('.track-row__summary').first().click();
+    await expect(expandedRow).toHaveClass(/is-expanded/);
+
+    const cardMetrics = await expandedRow.evaluate((el, sib) => {
+      const s = getComputedStyle(el);
+      const expSummary = el.querySelector('.track-row__summary') as HTMLElement;
+      const sibSummary = sib.querySelector('.track-row__summary') as HTMLElement;
+      const expTitle = el.querySelector('.track-row__roman') as HTMLElement;
+      const sibTitle = sib.querySelector('.track-row__roman') as HTMLElement;
+
+      return {
+        borderLeftWidth: parseFloat(s.borderLeftWidth),
+        borderTopLeftRadius: parseFloat(s.borderTopLeftRadius),
+        boxShadow: s.boxShadow,
+        marginTop: parseFloat(s.marginTop),
+        expSummaryBg: getComputedStyle(expSummary).backgroundColor,
+        sibSummaryBg: getComputedStyle(sibSummary).backgroundColor,
+        expTitleColor: getComputedStyle(expTitle).color,
+        sibTitleColor: getComputedStyle(sibTitle).color,
+      };
+    }, await siblingRow.elementHandle() as unknown as HTMLElement);
+
+    expect(cardMetrics.borderLeftWidth).toBeGreaterThanOrEqual(3);
+    expect(cardMetrics.borderTopLeftRadius).toBeGreaterThanOrEqual(10);
+    expect(cardMetrics.boxShadow).not.toBe('none');
+    expect(cardMetrics.marginTop).toBeGreaterThan(0);
+    expect(cardMetrics.expSummaryBg).not.toBe(cardMetrics.sibSummaryBg);
+    expect(cardMetrics.expTitleColor).not.toBe(cardMetrics.sibTitleColor);
+
+    const checkActionRadii = async () => {
+      return expandedRow.locator('.track-row__expanded-actions').evaluate((actions) => {
+        const selectors = [
+          '[data-testid="track-expanded-play-btn"]',
+          '[data-testid="track-expanded-download-btn"]',
+          '[data-testid="track-expanded-youtube-link"]',
+          '[data-testid="bookmark-btn"]',
+          '[data-testid="track-open-page-link"]',
+        ];
+        const results: { selector: string; radius: number }[] = [];
+        for (const sel of selectors) {
+          const el = actions.querySelector(sel) as HTMLElement | null;
+          if (!el) continue;
+          const style = getComputedStyle(el);
+          if (style.display === 'none' || style.visibility === 'hidden') continue;
+          results.push({ selector: sel, radius: parseFloat(style.borderTopLeftRadius) });
+        }
+        return results;
+      });
+    };
+
+    const defaultRadii = await checkActionRadii();
+    expect(defaultRadii.length).toBeGreaterThanOrEqual(3);
+    for (const item of defaultRadii) {
+      expect(item.radius, `${item.selector} borderTopLeftRadius in default theme`).toBeGreaterThanOrEqual(16);
+    }
+
+    await page.evaluate(() => {
+      document.documentElement.dataset.theme = 'gothic';
+    });
+
+    const gothicCardRadius = await expandedRow.evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius));
+    expect(gothicCardRadius).toBeGreaterThanOrEqual(10);
+
+    const gothicRadii = await checkActionRadii();
+    expect(gothicRadii.length).toBeGreaterThanOrEqual(3);
+    for (const item of gothicRadii) {
+      expect(item.radius, `${item.selector} borderTopLeftRadius in gothic theme`).toBeGreaterThanOrEqual(16);
+    }
+  });
 });
