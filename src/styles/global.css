@@ -2652,8 +2652,15 @@ html[data-ui='strict'] .track-row.is-expanded .track-row__main .track-row__title
 .track-row__expanded-actions .btn,
 .btn-read-along {
   min-height: 2.35rem;
-  padding: 0.45rem 1.1rem;
+  padding: 0.45rem 1rem;
   border-radius: var(--radius-full);
+}
+
+.track-row__primary-actions .btn {
+  min-width: 8.75rem;
+  justify-content: center;
+  text-align: center;
+  white-space: nowrap;
 }
 
 .track-row__utility-link {
@@ -2915,12 +2922,43 @@ html[data-ui='strict'] .track-row.is-expanded .track-row__main .track-row__title
     padding: var(--space-3) var(--space-3) var(--space-4);
   }
 
+  .track-row__primary-actions .btn {
+    min-width: 7.75rem;
+  }
+
   .track-row__secondary-actions {
     margin-left: 0;
   }
 }
 
-/* Track Detail Archival Description & Click-to-Load YouTube Video Facade */
+/* Track Detail Primary Action Pills & Archival Description */
+.track-detail__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.track-detail__actions .btn:not(.btn-ghost) {
+  min-width: 7.75rem;
+  min-height: 2.35rem;
+  padding: 0.45rem 1rem;
+  border-radius: var(--radius-full);
+  justify-content: center;
+  text-align: center;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.track-detail__actions .bookmark-btn {
+  font-weight: 500;
+}
+
+.track-detail__actions .btn-ghost {
+  border-radius: var(--radius-full);
+}
+
 .track-description,
 .track-detail__desc {
   margin: var(--space-4) 0;
@@ -3512,6 +3550,7 @@ img.book-cover {
    My Activity Page (/[lang]/account) — Serene Editorial Listening Hub
    ========================================================================== */
 .account-layout {
+  --activity-pill-min-width: 8.75rem;
   display: flex;
   flex-direction: column;
   gap: var(--space-7);
@@ -3942,9 +3981,13 @@ img.book-cover {
 }
 
 .continue-list .continue-card__actions .btn {
+  min-width: var(--activity-pill-min-width);
+  justify-content: center;
+  text-align: center;
   border-radius: var(--radius-full);
-  padding: 0.45rem 1.05rem;
+  padding: 0.45rem 0.9rem;
   min-height: 2.3rem;
+  white-space: nowrap;
 }
 
 .continue-card__dismiss {
@@ -3982,27 +4025,36 @@ img.book-cover {
 
 .activity-empty-card {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: var(--space-3);
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-5);
   border-radius: 0.85rem;
-  padding: var(--space-6);
-  text-align: center;
   background: var(--color-surface-subtle);
   border: 1px dashed var(--color-border-strong);
+  text-align: left;
+}
+
+.activity-empty-card p {
+  margin: 0;
+  flex: 1 1 16rem;
+  text-align: left;
   font-family: var(--font-ui);
   font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
 
-.activity-empty-card p {
-  margin: 0;
-}
-
 .activity-empty-card .btn {
+  margin-left: auto;
+  flex: 0 0 auto;
+  min-width: var(--activity-pill-min-width);
+  justify-content: center;
+  text-align: center;
   border-radius: var(--radius-full);
-  padding: 0.45rem 1.15rem;
+  min-height: 2.3rem;
+  padding: 0.45rem 0.9rem;
+  white-space: nowrap;
 }
 
 /* Section 2 — Bookmarks */
@@ -4098,6 +4150,13 @@ img.book-cover {
   border-radius: var(--radius-full);
   padding: 0.36rem 0.9rem;
   min-height: 2.1rem;
+  white-space: nowrap;
+}
+
+.bookmark-item__actions .btn:not(.btn-ghost) {
+  min-width: var(--activity-pill-min-width);
+  justify-content: center;
+  text-align: center;
 }
 
 /* Section 3 — Collapsible Full Listening History */
@@ -4181,7 +4240,7 @@ img.book-cover {
 
 .history-accordion__panel .account-empty {
   padding: var(--space-5);
-  text-align: center;
+  text-align: left;
 }
 
 .history-list {
@@ -4274,9 +4333,13 @@ img.book-cover {
 }
 
 .history-item__actions .btn {
+  min-width: var(--activity-pill-min-width);
+  justify-content: center;
+  text-align: center;
   border-radius: var(--radius-full);
   padding: 0.36rem 0.9rem;
   min-height: 2.1rem;
+  white-space: nowrap;
 }
 
 /* Section 4 — Account Management */
@@ -4352,14 +4415,19 @@ img.book-cover {
 }
 
 .account-mgmt-row .btn {
+  min-width: var(--activity-pill-min-width);
+  justify-content: center;
+  text-align: center;
   border-radius: var(--radius-full);
-  padding: 0.45rem 1.1rem;
+  padding: 0.45rem 0.9rem;
   min-height: 2.3rem;
   flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 .account-empty {
   margin: 0;
+  text-align: left;
   font-family: var(--font-ui);
   font-size: var(--text-sm);
   color: var(--color-text-muted);
@@ -4410,11 +4478,18 @@ img.book-cover {
   width: 2.35rem;
   height: 2.35rem;
   border-radius: var(--radius-full);
+  border: 1px solid color-mix(in srgb, var(--color-danger) 28%, transparent);
   background: color-mix(in srgb, var(--color-danger) 12%, var(--color-surface));
   color: var(--color-danger);
   font-family: var(--font-ui);
   font-size: 1.1rem;
   font-weight: 700;
+}
+
+.gs-modal--primary .gs-modal__icon {
+  background: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface));
+  color: var(--color-accent);
+  border-color: color-mix(in srgb, var(--color-accent) 30%, transparent);
 }
 
 .gs-modal__title {
@@ -4445,12 +4520,19 @@ img.book-cover {
 .gs-modal__actions .btn {
   border-radius: var(--radius-full);
   padding: 0.45rem 1.15rem;
+  min-width: 6.5rem;
   min-height: 2.35rem;
+  justify-content: center;
 }
 
 @media (max-width: 36rem) {
   .account-layout {
+    --activity-pill-min-width: 8rem;
     gap: var(--space-5);
+  }
+
+  .activity-empty-card .btn {
+    margin-left: auto;
   }
 
   .activity-user-pill__name {
