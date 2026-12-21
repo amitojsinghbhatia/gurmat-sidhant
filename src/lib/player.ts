@@ -766,44 +766,57 @@ export class PersistentPlayerController {
     );
   }
 
-  public async playTrackById(trackId: string, startSec = 0): Promise<void> {
+  public async playTrackById(
+    trackId: string,
+    startSec = 0,
+    options?: { restart?: boolean },
+  ): Promise<void> {
     const cleanId = trackId.replace(/^recording:/, '');
     const catalog = await loadKirtanCatalog();
     const track = catalog.get(cleanId);
     if (track) {
-      await this.playTrack(track, startSec);
+      await this.playTrack(track, startSec, options);
     }
   }
 
-  public async playTrack(track: PlayerTrack, startSec = 0): Promise<void> {
+  public async playTrack(
+    track: PlayerTrack,
+    startSec = 0,
+    options?: { restart?: boolean },
+  ): Promise<void> {
     if (!track.audioUrl) return;
     if (this.currentTrack && this.currentTrack.id !== track.id) {
       this.persistHistory(true);
     }
     this.currentTrack = track;
-    await this.loadAndPlayCurrent(startSec);
+    await this.loadAndPlayCurrent(startSec, Boolean(options?.restart));
   }
 
-  private async loadAndPlayCurrent(startSec = 0): Promise<void> {
+  private async loadAndPlayCurrent(startSec = 0, restart = false): Promise<void> {
     const audio = this.getAudio();
     const track = this.currentTrack;
     if (!audio || !track || !track.audioUrl) return;
 
     this.showPlayer();
 
+    const effectiveStart = restart ? 0 : startSec;
+
     if (audio.getAttribute('src') !== track.audioUrl) {
       this.lastReportedPlayId = null;
-      this.resetCoverage(track.id, startSec);
+      this.resetCoverage(track.id, effectiveStart);
       audio.src = track.audioUrl;
       audio.currentTime = 0;
+    } else if (restart) {
+      this.resetCoverage(track.id, 0);
+      audio.currentTime = 0;
     } else if (this.coverageTrackId !== track.id || this.coverageFinished) {
-      this.resetCoverage(track.id, startSec);
+      this.resetCoverage(track.id, effectiveStart);
     }
 
-    if (startSec > 0) {
+    if (effectiveStart > 0) {
       const seekTo = () => {
-        if (!Number.isFinite(audio.duration) || startSec < audio.duration) {
-          audio.currentTime = startSec;
+        if (!Number.isFinite(audio.duration) || effectiveStart < audio.duration) {
+          audio.currentTime = effectiveStart;
         }
       };
       if (audio.readyState >= 1) seekTo();

@@ -205,6 +205,11 @@ export interface UiChrome {
     subtitle: DualLabel;
     optionalNote: DualLabel;
     signInHeading: DualLabel;
+    signInPitch: DualLabel;
+    benefitSync: DualLabel;
+    benefitNotes: DualLabel;
+    benefitResume: DualLabel;
+    syncedBadge: DualLabel;
     emailLabel: DualLabel;
     emailPlaceholder: DualLabel;
     sendEmailLink: DualLabel;
@@ -213,14 +218,41 @@ export interface UiChrome {
     signOut: DualLabel;
     signedInAs: DualLabel;
     localModeNotice: DualLabel;
+    continueHeading: DualLabel;
+    continueEmpty: DualLabel;
+    browseKirtan: DualLabel;
     bookmarksHeading: DualLabel;
     bookmarksEmpty: DualLabel;
-    historyHeading: DualLabel;
-    historyEmpty: DualLabel;
+    fullHistoryHeading: DualLabel;
+    fullHistoryEmpty: DualLabel;
+    expandHistory: DualLabel;
+    collapseHistory: DualLabel;
+    listenAgainBtn: DualLabel;
     resumeBtn: DualLabel;
-    dataToolsHeading: DualLabel;
-    exportData: DualLabel;
-    deleteAccount: DualLabel;
+    markListenedBtn: DualLabel;
+    playBtn: DualLabel;
+    statusListened: DualLabel;
+    statusInProgress: DualLabel;
+    typeKirtan: DualLabel;
+    typeBook: DualLabel;
+    typeChapter: DualLabel;
+    accountSectionHeading: DualLabel;
+    clearDataBtn: DualLabel;
+    clearDataDesc: DualLabel;
+    clearDataConfirmTitle: DualLabel;
+    clearDataConfirmBody: DualLabel;
+    clearDataConfirmCta: DualLabel;
+    deleteAccountBtn: DualLabel;
+    deleteAccountDesc: DualLabel;
+    deleteAccountSignedOutHint: DualLabel;
+    deleteAccountConfirmTitle: DualLabel;
+    deleteAccountConfirmBody: DualLabel;
+    deleteAccountConfirmCta: DualLabel;
+    cancelBtn: DualLabel;
+    recordingsUnit: DualLabel;
+    today: DualLabel;
+    oneDayAgo: DualLabel;
+    daysAgo: DualLabel;
     removeItem: DualLabel;
   };
   player: {
@@ -257,7 +289,7 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       home: { en: 'Home', native: 'ਮੁੱਖ ਪੰਨਾ' },
       books: { en: 'Books', native: 'ਪੁਸਤਕਾਂ' },
       kirtan: { en: 'Kirtan', native: 'ਕੀਰਤਨ' },
-      account: { en: 'Account', native: 'ਖਾਤਾ' },
+      account: { en: 'My Activity', native: 'ਮੇਰੀ ਗਤੀਵਿਧੀ' },
       menu: { en: 'Menu', native: 'ਮੀਨੂ' },
       close: { en: 'Close', native: 'ਬੰਦ ਕਰੋ' },
     },
@@ -443,16 +475,33 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       saved: { en: 'Bookmarked', native: 'ਸੰਭਾਲਿਆ ਗਿਆ' },
     },
     account: {
-      title: { en: 'Account', native: 'ਮੇਰਾ ਖਾਤਾ' },
+      title: { en: 'My Activity', native: 'ਮੇਰੀ ਗਤੀਵਿਧੀ' },
       subtitle: {
-        en: 'All chapters and Kirtan are freely accessible without signing in. Sign in optionally to sync across devices.',
-        native: 'ਸਾਰੇ ਅਧਿਆਇ ਅਤੇ ਕੀਰਤਨ ਬਿਨਾਂ ਖਾਤੇ ਦੇ ਉਪਲਬਧ ਹਨ। ਖਾਤਾ ਸਿਰਫ਼ ਡਿਵਾਈਸਾਂ ਵਿੱਚ ਸਿੰਕ ਕਰਨ ਲਈ ਵਿਕਲਪਿਕ ਹੈ।',
+        en: 'Your Kirtan listening progress, saved bookmarks, and account.',
+        native: 'ਤੁਹਾਡੀ ਕੀਰਤਨ ਸਰਵਣ ਪ੍ਰਗਤੀ, ਸੰਭਾਲੇ ਬੁੱਕਮਾਰਕ ਅਤੇ ਖਾਤਾ।',
       },
       optionalNote: {
-        en: 'Signing in is optional — bookmarks, listening history, annotations, and reading progress stay privately in this browser or sync when signed in.',
-        native: 'ਸਾਈਨ-ਇਨ ਵਿਕਲਪਿਕ ਹੈ — ਤੁਹਾਡੇ ਬੁੱਕਮਾਰਕ, ਸੁਣਨ ਦਾ ਇਤਿਹਾਸ, ਨੋਟ ਅਤੇ ਪਾਠ ਪ੍ਰਗਤੀ ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਸੁਰੱਖਿਅਤ ਰਹਿੰਦੇ ਹਨ ਜਾਂ ਸਾਈਨ-ਇਨ ਤੇ ਸਿੰਕ ਹੁੰਦੇ ਹਨ।',
+        en: 'Signing in is optional — bookmarks, listening history, and annotations stay privately in this browser or sync when signed in.',
+        native: 'ਸਾਈਨ-ਇਨ ਵਿਕਲਪਿਕ ਹੈ — ਤੁਹਾਡੇ ਬੁੱਕਮਾਰਕ, ਸਰਵਣ ਇਤਿਹਾਸ ਅਤੇ ਨੋਟ ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਸੁਰੱਖਿਅਤ ਰਹਿੰਦੇ ਹਨ ਜਾਂ ਸਾਈਨ-ਇਨ ਤੇ ਸਿੰਕ ਹੁੰਦੇ ਹਨ।',
       },
-      signInHeading: { en: 'Optional Sign-In', native: 'ਸਾਈਨ-ਇਨ ਕਰੋ (ਵਿਕਲਪਿਕ)' },
+      signInHeading: { en: 'Sign in to sync your listening', native: 'ਆਪਣਾ ਸਰਵਣ ਸਿੰਕ ਕਰਨ ਲਈ ਸਾਈਨ-ਇਨ ਕਰੋ' },
+      signInPitch: {
+        en: 'Everything on Gurmat Sidhant is freely accessible without an account. Sign in optionally to keep your Kirtan progress synced across devices.',
+        native: 'ਗੁਰਮਤਿ ਸਿਧਾਂਤ ਤੇ ਸਭ ਕੁਝ ਬਿਨਾਂ ਖਾਤੇ ਦੇ ਮੁਫ਼ਤ ਉਪਲਬਧ ਹੈ। ਆਪਣੀ ਕੀਰਤਨ ਪ੍ਰਗਤੀ ਸਾਰੇ ਡਿਵਾਈਸਾਂ ਤੇ ਸਿੰਕ ਰੱਖਣ ਲਈ ਵਿਕਲਪਿਕ ਸਾਈਨ-ਇਨ ਕਰੋ।',
+      },
+      benefitSync: {
+        en: 'Sync listening progress and listened badges across devices',
+        native: 'ਸਾਰੇ ਡਿਵਾਈਸਾਂ ਤੇ ਸਰਵਣ ਪ੍ਰਗਤੀ ਅਤੇ ਸੁਣੇ ਸ਼ਬਦ ਸਿੰਕ ਕਰੋ',
+      },
+      benefitNotes: {
+        en: 'Keep personal notes and saved bookmarks privately backed up',
+        native: 'ਨਿੱਜੀ ਨੋਟ ਅਤੇ ਬੁੱਕਮਾਰਕ ਸੁਰੱਖਿਅਤ ਰੱਖੋ',
+      },
+      benefitResume: {
+        en: 'Resume long-form Kirtan recordings right where you left off',
+        native: 'ਲੰਬੀਆਂ ਕੀਰਤਨ ਰਿਕਾਰਡਿੰਗਾਂ ਉੱਥੋਂ ਹੀ ਜਾਰੀ ਰੱਖੋ ਜਿੱਥੇ ਛੱਡੀਆਂ ਸਨ',
+      },
+      syncedBadge: { en: 'Synced', native: 'ਸਿੰਕ' },
       emailLabel: { en: 'Email address', native: 'ਈਮੇਲ ਪਤਾ' },
       emailPlaceholder: { en: 'you@example.com', native: 'you@example.com' },
       sendEmailLink: { en: 'Send Sign-In Link', native: 'ਈਮੇਲ ਲਿੰਕ ਭੇਜੋ' },
@@ -464,17 +513,71 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
         en: 'Browsing without an account — saved locally in this browser.',
         native: 'ਇਸ ਸਮੇਂ ਤੁਸੀਂ ਬਿਨਾਂ ਸਾਈਨ-ਇਨ ਦੇ ਲੋਕਲ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਸੇਵ ਕਰ ਰਹੇ ਹੋ।',
       },
+      continueHeading: { en: 'Continue Listening', native: 'ਸਰਵਣ ਜਾਰੀ ਰੱਖੋ' },
+      continueEmpty: {
+        en: 'No Kirtan in progress right now. Start listening to any recording and it will appear here.',
+        native: 'ਇਸ ਸਮੇਂ ਕੋਈ ਕੀਰਤਨ ਜਾਰੀ ਨਹੀਂ ਹੈ। ਕੋਈ ਵੀ ਰਿਕਾਰਡਿੰਗ ਸੁਣਨਾ ਸ਼ੁਰੂ ਕਰੋ ਅਤੇ ਉਹ ਇੱਥੇ ਦਿਖਾਈ ਦੇਵੇਗੀ।',
+      },
+      browseKirtan: { en: 'Browse Kirtan', native: 'ਕੀਰਤਨ ਵੇਖੋ' },
       bookmarksHeading: { en: 'Bookmarks', native: 'ਬੁੱਕਮਾਰਕ' },
       bookmarksEmpty: {
         en: 'No bookmarks yet. Bookmark any chapter or Kirtan recording.',
         native: 'ਅਜੇ ਕੋਈ ਬੁੱਕਮਾਰਕ ਨਹੀਂ ਹੈ।',
       },
-      historyHeading: { en: 'Recent History & Resume', native: 'ਹਾਲੀਆ ਇਤਿਹਾਸ / ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ' },
-      historyEmpty: { en: 'No recent reading or listening history yet.', native: 'ਅਜੇ ਕੋਈ ਇਤਿਹਾਸ ਨਹੀਂ ਹੈ।' },
-      resumeBtn: { en: 'Resume', native: 'ਮੁੜ ਸ਼ੁਰੂ' },
-      dataToolsHeading: { en: 'Data Export & Deletion', native: 'ਮੇਰਾ ਡਾਟਾ ਅਤੇ ਨਿਰਯਾਤ' },
-      exportData: { en: 'Export My Data (JSON)', native: 'ਮੇਰਾ ਡਾਟਾ ਡਾਊਨਲੋਡ ਕਰੋ (JSON)' },
-      deleteAccount: { en: 'Delete Account / Clear Data', native: 'ਖਾਤਾ / ਡਾਟਾ ਮਿਟਾਓ' },
+      fullHistoryHeading: { en: 'Full Listening History', native: 'ਪੂਰਾ ਸਰਵਣ ਇਤਿਹਾਸ' },
+      fullHistoryEmpty: {
+        en: 'No Kirtan listening history yet.',
+        native: 'ਅਜੇ ਕੋਈ ਕੀਰਤਨ ਸਰਵਣ ਇਤਿਹਾਸ ਨਹੀਂ ਹੈ।',
+      },
+      expandHistory: { en: 'Show listening history', native: 'ਸਰਵਣ ਇਤਿਹਾਸ ਵੇਖੋ' },
+      collapseHistory: { en: 'Hide listening history', native: 'ਸਰਵਣ ਇਤਿਹਾਸ ਲੁਕਾਓ' },
+      listenAgainBtn: { en: 'Listen Again', native: 'ਦੁਬਾਰਾ ਸੁਣੋ' },
+      resumeBtn: { en: 'Resume', native: 'ਜਾਰੀ ਰੱਖੋ' },
+      markListenedBtn: { en: 'Mark Listened', native: 'ਸੁਣਿਆ ਨਿਸ਼ਾਨਬੱਧ ਕਰੋ' },
+      playBtn: { en: 'Play', native: 'ਚਲਾਓ' },
+      statusListened: { en: 'Listened', native: 'ਸੁਣਿਆ ਗਿਆ' },
+      statusInProgress: { en: 'In progress', native: 'ਜਾਰੀ ਹੈ' },
+      typeKirtan: { en: 'Kirtan', native: 'ਕੀਰਤਨ' },
+      typeBook: { en: 'Book', native: 'ਪੁਸਤਕ' },
+      typeChapter: { en: 'Chapter', native: 'ਅਧਿਆਇ' },
+      accountSectionHeading: { en: 'Account', native: 'ਖਾਤਾ' },
+      clearDataBtn: { en: 'Clear Data', native: 'ਡਾਟਾ ਸਾਫ਼ ਕਰੋ' },
+      clearDataDesc: {
+        en: 'Permanently remove all listening history, personal notes, and saved bookmarks while staying signed in.',
+        native: 'ਸਾਈਨ-ਇਨ ਰਹਿੰਦਿਆਂ ਸਾਰਾ ਸਰਵਣ ਇਤਿਹਾਸ, ਨਿੱਜੀ ਨੋਟ ਅਤੇ ਬੁੱਕਮਾਰਕ ਹਮੇਸ਼ਾ ਲਈ ਮਿਟਾਓ।',
+      },
+      clearDataConfirmTitle: {
+        en: 'Clear all activity data?',
+        native: 'ਕੀ ਸਾਰਾ ਗਤੀਵਿਧੀ ਡਾਟਾ ਸਾਫ਼ ਕਰੀਏ?',
+      },
+      clearDataConfirmBody: {
+        en: 'This will permanently erase all of your Kirtan listening history, listened status, personal notes, and saved bookmarks. You will remain signed in. This cannot be undone.',
+        native: 'ਇਸ ਨਾਲ ਤੁਹਾਡਾ ਸਾਰਾ ਕੀਰਤਨ ਸਰਵਣ ਇਤਿਹਾਸ, ਸੁਣੇ ਸ਼ਬਦ, ਨਿੱਜੀ ਨੋਟ ਅਤੇ ਬੁੱਕਮਾਰਕ ਹਮੇਸ਼ਾ ਲਈ ਮਿਟ ਜਾਣਗੇ। ਤੁਸੀਂ ਸਾਈਨ-ਇਨ ਰਹੋਗੇ। ਇਹ ਵਾਪਸ ਨਹੀਂ ਹੋ ਸਕਦਾ।',
+      },
+      clearDataConfirmCta: { en: 'Yes, Clear All Data', native: 'ਹਾਂ, ਸਾਰਾ ਡਾਟਾ ਸਾਫ਼ ਕਰੋ' },
+      deleteAccountBtn: { en: 'Delete Account', native: 'ਖਾਤਾ ਮਿਟਾਓ' },
+      deleteAccountDesc: {
+        en: 'Permanently delete your account and all synced cloud data.',
+        native: 'ਆਪਣਾ ਖਾਤਾ ਅਤੇ ਸਾਰਾ ਸਿੰਕ ਕੀਤਾ ਕਲਾਊਡ ਡਾਟਾ ਹਮੇਸ਼ਾ ਲਈ ਮਿਟਾਓ।',
+      },
+      deleteAccountSignedOutHint: {
+        en: 'Sign in first to delete your cloud account. Use Clear Data above to clear local browser data.',
+        native: 'ਕਲਾਊਡ ਖਾਤਾ ਮਿਟਾਉਣ ਲਈ ਪਹਿਲਾਂ ਸਾਈਨ-ਇਨ ਕਰੋ। ਲੋਕਲ ਬ੍ਰਾਊਜ਼ਰ ਡਾਟਾ ਸਾਫ਼ ਕਰਨ ਲਈ ਉੱਪਰ ਡਾਟਾ ਸਾਫ਼ ਕਰੋ ਵਰਤੋ।',
+      },
+      deleteAccountConfirmTitle: {
+        en: 'Permanently delete your account?',
+        native: 'ਕੀ ਆਪਣਾ ਖਾਤਾ ਹਮੇਸ਼ਾ ਲਈ ਮਿਟਾਉਣਾ ਹੈ?',
+      },
+      deleteAccountConfirmBody: {
+        en: 'This will permanently delete your account and all synced listening history, personal notes, and bookmarks. This cannot be undone.',
+        native: 'ਇਸ ਨਾਲ ਤੁਹਾਡਾ ਖਾਤਾ ਅਤੇ ਸਾਰਾ ਸਿੰਕ ਕੀਤਾ ਸਰਵਣ ਇਤਿਹਾਸ, ਨਿੱਜੀ ਨੋਟ ਅਤੇ ਬੁੱਕਮਾਰਕ ਹਮੇਸ਼ਾ ਲਈ ਮਿਟ ਜਾਣਗੇ। ਇਹ ਵਾਪਸ ਨਹੀਂ ਹੋ ਸਕਦਾ।',
+      },
+      deleteAccountConfirmCta: { en: 'Yes, Delete Account', native: 'ਹਾਂ, ਖਾਤਾ ਮਿਟਾਓ' },
+      cancelBtn: { en: 'Cancel', native: 'ਰੱਦ ਕਰੋ' },
+      recordingsUnit: { en: 'recordings', native: 'ਰਿਕਾਰਡਿੰਗਾਂ' },
+      today: { en: 'Today', native: 'ਅੱਜ' },
+      oneDayAgo: { en: '1 day ago', native: '1 ਦਿਨ ਪਹਿਲਾਂ' },
+      daysAgo: { en: '{n} days ago', native: '{n} ਦਿਨ ਪਹਿਲਾਂ' },
       removeItem: { en: 'Remove', native: 'ਹਟਾਓ' },
     },
     player: {
@@ -512,7 +615,7 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       home: { en: 'Home', native: 'मुख्य पृष्ठ' },
       books: { en: 'Books', native: 'पुस्तकें' },
       kirtan: { en: 'Kirtan', native: 'कीर्तन' },
-      account: { en: 'Account', native: 'खाता' },
+      account: { en: 'My Activity', native: 'मेरी गतिविधि' },
       menu: { en: 'Menu', native: 'मेनू' },
       close: { en: 'Close', native: 'बंद करें' },
     },
@@ -698,16 +801,33 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       saved: { en: 'Bookmarked', native: 'सहेजा गया' },
     },
     account: {
-      title: { en: 'Account', native: 'मेरा खाता' },
+      title: { en: 'My Activity', native: 'मेरी गतिविधि' },
       subtitle: {
-        en: 'All chapters and Kirtan are freely accessible without signing in. Sign in optionally to sync across devices.',
-        native: 'सभी अध्याय और कीर्तन बिना खाते के उपलब्ध हैं। खाता केवल डिवाइसों के बीच सिंक के लिए वैकल्पिक है।',
+        en: 'Your Kirtan listening progress, saved bookmarks, and account.',
+        native: 'आपकी कीर्तन श्रवण प्रगति, सहेजे गए बुकमार्क और खाता।',
       },
       optionalNote: {
-        en: 'Signing in is optional — bookmarks, listening history, annotations, and reading progress stay privately in this browser or sync when signed in.',
-        native: 'साइन-इन वैकल्पिक है — आपके बुकमार्क, श्रवण इतिहास, नोट्स और पठन प्रगति इस ब्राउज़र में सुरक्षित रहते हैं या साइन-इन पर सिंक होते हैं।',
+        en: 'Signing in is optional — bookmarks, listening history, and annotations stay privately in this browser or sync when signed in.',
+        native: 'साइन-इन वैकल्पिक है — आपके बुकमार्क, श्रवण इतिहास और नोट्स इस ब्राउज़र में सुरक्षित रहते हैं या साइन-इन पर सिंक होते हैं।',
       },
-      signInHeading: { en: 'Optional Sign-In', native: 'साइन-इन करें (वैकल्पिक)' },
+      signInHeading: { en: 'Sign in to sync your listening', native: 'अपना श्रवण सिंक करने के लिए साइन-इन करें' },
+      signInPitch: {
+        en: 'Everything on Gurmat Sidhant is freely accessible without an account. Sign in optionally to keep your Kirtan progress synced across devices.',
+        native: 'गुरमत सिद्धांत पर सब कुछ बिना खाते के निशुल्क उपलब्ध है। अपनी कीर्तन प्रगति सभी डिवाइसों पर सिंक रखने के लिए वैकल्पिक साइन-इन करें।',
+      },
+      benefitSync: {
+        en: 'Sync listening progress and listened badges across devices',
+        native: 'सभी डिवाइसों पर श्रवण प्रगति और सुने शबद सिंक करें',
+      },
+      benefitNotes: {
+        en: 'Keep personal notes and saved bookmarks privately backed up',
+        native: 'निजी नोट्स और बुकमार्क सुरक्षित रखें',
+      },
+      benefitResume: {
+        en: 'Resume long-form Kirtan recordings right where you left off',
+        native: 'लंबी कीर्तन रिकॉर्डिंग वहीं से जारी रखें जहाँ आपने छोड़ी थी',
+      },
+      syncedBadge: { en: 'Synced', native: 'सिंक' },
       emailLabel: { en: 'Email address', native: 'ईमेल पता' },
       emailPlaceholder: { en: 'you@example.com', native: 'you@example.com' },
       sendEmailLink: { en: 'Send Sign-In Link', native: 'ईमेल लिंक भेजें' },
@@ -719,17 +839,71 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
         en: 'Browsing without an account — saved locally in this browser.',
         native: 'आप अभी बिना साइन-इन के लोकल ब्राउज़र में सहेज रहे हैं।',
       },
+      continueHeading: { en: 'Continue Listening', native: 'श्रवण जारी रखें' },
+      continueEmpty: {
+        en: 'No Kirtan in progress right now. Start listening to any recording and it will appear here.',
+        native: 'इस समय कोई कीर्तन जारी नहीं है। कोई भी रिकॉर्डिंग सुनना शुरू करें और वह यहाँ दिखाई देगी।',
+      },
+      browseKirtan: { en: 'Browse Kirtan', native: 'कीर्तन देखें' },
       bookmarksHeading: { en: 'Bookmarks', native: 'बुकमार्क' },
       bookmarksEmpty: {
         en: 'No bookmarks yet. Bookmark any chapter or Kirtan recording.',
         native: 'अभी कोई बुकमार्क नहीं है।',
       },
-      historyHeading: { en: 'Recent History & Resume', native: 'हालिया इतिहास / फिर शुरू करें' },
-      historyEmpty: { en: 'No recent reading or listening history yet.', native: 'अभी कोई इतिहास नहीं है।' },
+      fullHistoryHeading: { en: 'Full Listening History', native: 'संपूर्ण श्रवण इतिहास' },
+      fullHistoryEmpty: {
+        en: 'No Kirtan listening history yet.',
+        native: 'अभी कोई कीर्तन श्रवण इतिहास नहीं है।',
+      },
+      expandHistory: { en: 'Show listening history', native: 'श्रवण इतिहास दिखाएं' },
+      collapseHistory: { en: 'Hide listening history', native: 'श्रवण इतिहास छिपाएं' },
+      listenAgainBtn: { en: 'Listen Again', native: 'फिर से सुनें' },
       resumeBtn: { en: 'Resume', native: 'जारी रखें' },
-      dataToolsHeading: { en: 'Data Export & Deletion', native: 'मेरा डेटा एवं निर्यात' },
-      exportData: { en: 'Export My Data (JSON)', native: 'मेरा डेटा निर्यात करें (JSON)' },
-      deleteAccount: { en: 'Delete Account / Clear Data', native: 'खाता / डेटा हटाएँ' },
+      markListenedBtn: { en: 'Mark Listened', native: 'सुना हुआ चिह्नित करें' },
+      playBtn: { en: 'Play', native: 'चलाएं' },
+      statusListened: { en: 'Listened', native: 'सुना गया' },
+      statusInProgress: { en: 'In progress', native: 'जारी है' },
+      typeKirtan: { en: 'Kirtan', native: 'कीर्तन' },
+      typeBook: { en: 'Book', native: 'पुस्तक' },
+      typeChapter: { en: 'Chapter', native: 'अध्याय' },
+      accountSectionHeading: { en: 'Account', native: 'खाता' },
+      clearDataBtn: { en: 'Clear Data', native: 'डेटा साफ़ करें' },
+      clearDataDesc: {
+        en: 'Permanently remove all listening history, personal notes, and saved bookmarks while staying signed in.',
+        native: 'साइन-इन रहते हुए संपूर्ण श्रवण इतिहास, निजी नोट्स और बुकमार्क स्थायी रूप से हटाएं।',
+      },
+      clearDataConfirmTitle: {
+        en: 'Clear all activity data?',
+        native: 'क्या संपूर्ण गतिविधि डेटा साफ़ करें?',
+      },
+      clearDataConfirmBody: {
+        en: 'This will permanently erase all of your Kirtan listening history, listened status, personal notes, and saved bookmarks. You will remain signed in. This cannot be undone.',
+        native: 'इससे आपका संपूर्ण कीर्तन श्रवण इतिहास, सुने शबद, निजी नोट्स और बुकमार्क स्थायी रूप से मिट जाएंगे। आप साइन-इन बने रहेंगे। इसे पूर्ववत नहीं किया जा सकता।',
+      },
+      clearDataConfirmCta: { en: 'Yes, Clear All Data', native: 'हाँ, सारा डेटा साफ़ करें' },
+      deleteAccountBtn: { en: 'Delete Account', native: 'खाता हटाएं' },
+      deleteAccountDesc: {
+        en: 'Permanently delete your account and all synced cloud data.',
+        native: 'अपना खाता और सारा सिंक किया क्लाउड डेटा स्थायी रूप से हटाएं।',
+      },
+      deleteAccountSignedOutHint: {
+        en: 'Sign in first to delete your cloud account. Use Clear Data above to clear local browser data.',
+        native: 'क्लाउड खाता हटाने के लिए पहले साइन-इन करें। लोकल ब्राउज़र डेटा साफ़ करने के लिए ऊपर डेटा साफ़ करें का उपयोग करें।',
+      },
+      deleteAccountConfirmTitle: {
+        en: 'Permanently delete your account?',
+        native: 'क्या अपना खाता स्थायी रूप से हटाना है?',
+      },
+      deleteAccountConfirmBody: {
+        en: 'This will permanently delete your account and all synced listening history, personal notes, and bookmarks. This cannot be undone.',
+        native: 'इससे आपका खाता और सारा सिंक किया श्रवण इतिहास, निजी नोट्स और बुकमार्क स्थायी रूप से मिट जाएंगे। इसे पूर्ववत नहीं किया जा सकता।',
+      },
+      deleteAccountConfirmCta: { en: 'Yes, Delete Account', native: 'हाँ, खाता हटाएं' },
+      cancelBtn: { en: 'Cancel', native: 'रद्द करें' },
+      recordingsUnit: { en: 'recordings', native: 'रिकॉर्डिंग' },
+      today: { en: 'Today', native: 'आज' },
+      oneDayAgo: { en: '1 day ago', native: '1 दिन पहले' },
+      daysAgo: { en: '{n} days ago', native: '{n} दिन पहले' },
       removeItem: { en: 'Remove', native: 'हटाएँ' },
     },
     player: {
