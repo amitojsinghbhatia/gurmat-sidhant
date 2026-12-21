@@ -2100,6 +2100,7 @@ html[data-ui='strict'] .track-list-header {
   margin: 0;
   padding: 0;
   border-top: 1px solid var(--color-border);
+  overflow-anchor: none;
 }
 
 .track-list-wrap.is-signed-in .track-list {
@@ -2111,10 +2112,11 @@ html[data-ui='strict'] .track-list-header {
   position: relative;
   display: flex;
   flex-direction: column;
+  border: 1px solid transparent;
+  border-left: 4px solid transparent;
   border-bottom: 1px solid var(--color-border);
   background: transparent;
   transition:
-    margin var(--duration-fast) var(--ease-standard),
     border-color var(--duration-fast) var(--ease-standard),
     box-shadow var(--duration-fast) var(--ease-standard),
     background-color var(--duration-fast) var(--ease-standard);
@@ -2130,8 +2132,8 @@ html[data-ui='strict'] .track-list-header {
 
 .track-row.is-expanded {
   margin: var(--space-3) 0;
-  border: 1px solid color-mix(in srgb, var(--color-accent) 36%, var(--color-border-strong));
-  border-left: 4px solid var(--color-accent);
+  border-color: color-mix(in srgb, var(--color-accent) 36%, var(--color-border-strong));
+  border-left-color: var(--color-accent);
   border-radius: 0.75rem;
   background: var(--color-surface);
   box-shadow: var(--shadow-md);
@@ -2142,7 +2144,7 @@ html[data-ui='strict'] .track-list-header {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-2);
+  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
   cursor: pointer;
   background: transparent;
   transition: background-color var(--duration-fast) var(--ease-standard);
@@ -2164,7 +2166,6 @@ html[data-ui='strict'] .track-list-header {
 
 .track-row.is-expanded > .track-row__summary {
   background: color-mix(in srgb, var(--color-accent) 7%, var(--color-surface));
-  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
 }
 
 .track-row.is-expanded > .track-row__summary:hover {
@@ -2766,6 +2767,7 @@ html[data-ui='strict'] .track-row.is-expanded .track-row__main .track-row__title
 
   .track-row__summary {
     gap: var(--space-2);
+    padding: var(--space-3) var(--space-3) var(--space-3) var(--space-2);
   }
 
   .track-row__actions {
@@ -2782,10 +2784,6 @@ html[data-ui='strict'] .track-row.is-expanded .track-row__main .track-row__title
   .track-row__duration {
     flex: 0 0 3.6rem;
     width: 3.6rem;
-  }
-
-  .track-row.is-expanded > .track-row__summary {
-    padding: var(--space-3) var(--space-3) var(--space-3) var(--space-2);
   }
 
   .track-row.is-expanded > .track-row__details {
