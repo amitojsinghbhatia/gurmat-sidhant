@@ -190,6 +190,7 @@ export async function toggleUserBookmark(
   if (hasAuthHint()) {
     const auth = await loadAuthSdk();
     const res = await auth.toggleBookmark({ ...input, id: safeId });
+    emitLocalChange('bookmarks');
     return res.bookmarked;
   }
 
@@ -222,6 +223,7 @@ export async function removeUserBookmark(id: string): Promise<void> {
   if (hasAuthHint()) {
     const auth = await loadAuthSdk();
     await auth.removeBookmark(safeId);
+    emitLocalChange('bookmarks');
     return;
   }
   const list = readLocalArray<BookmarkItem>(BOOKMARKS_STORAGE_KEY);

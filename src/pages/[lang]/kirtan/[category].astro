@@ -48,6 +48,16 @@ const t = UI_CHROME[lang];
 
 const catNative = lang === 'hi' ? category.nameHi : category.namePa;
 const authorNative = author ? (lang === 'hi' ? author.nameHi : author.namePa) : null;
+
+const maxTrackDurationSec = tracks.reduce(
+  (max, item) =>
+    typeof item.durationSec === 'number' && Number.isFinite(item.durationSec) && item.durationSec > max
+      ? item.durationSec
+      : max,
+  0,
+);
+const customSliderMaxMin = Math.max(30, Math.ceil(maxTrackDurationSec / 60 / 5) * 5);
+const customSliderMidMin = Math.round(customSliderMaxMin / 2);
 ---
 
 <BaseLayout
@@ -85,88 +95,369 @@ const authorNative = author ? (lang === 'hi' ? author.nameHi : author.namePa) : 
   </header>
 
   <div class="kirtan-toolbar" data-testid="kirtan-toolbar">
-    <div class="kirtan-search-box">
-      <svg
-        class="kirtan-search-box__icon"
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <circle cx="11" cy="11" r="8" />
-        <path d="m21 21-4.35-4.35" />
-      </svg>
-      <input
-        type="search"
-        class="kirtan-filter__input"
-        data-testid="kirtan-filter"
-        placeholder={t.kirtan.filterPlaceholder.en}
-        data-placeholder-en={t.kirtan.filterPlaceholder.en}
-        data-placeholder-native={t.kirtan.filterPlaceholder.native}
-        aria-label={t.kirtan.filterPlaceholder.en}
-        data-label-en={t.kirtan.filterPlaceholder.en}
-        data-label-native={t.kirtan.filterPlaceholder.native}
-      />
-      <button
-        type="button"
-        class="kirtan-search-box__clear"
-        data-testid="kirtan-filter-clear"
-        aria-label={t.kirtan.clearFilter.en}
-        data-label-en={t.kirtan.clearFilter.en}
-        data-label-native={t.kirtan.clearFilter.native}
-        hidden
-      >
-        ×
-      </button>
-      <button
-        type="button"
-        class="kirtan-search-box__kb-btn"
-        data-testid="gurmukhi-kb-toggle"
-        data-kb-script={lang}
-        aria-expanded="false"
-        aria-controls="gurmukhi-keyboard-panel"
-        aria-label={t.kirtan.gurmukhiKeyboard.en}
-        data-label-en={t.kirtan.gurmukhiKeyboard.en}
-        data-label-native={t.kirtan.gurmukhiKeyboard.native}
-        title={t.kirtan.gurmukhiKeyboard.en}
-      >
+    <div class="kirtan-toolbar__top">
+      <div class="kirtan-search-box">
         <svg
+          class="kirtan-search-box__icon"
           width="16"
           height="16"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          stroke-width="1.8"
+          stroke-width="2"
           stroke-linecap="round"
           stroke-linejoin="round"
           aria-hidden="true"
         >
-          <rect x="2" y="5" width="20" height="14" rx="2" />
-          <path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M10 13h.01M14 13h.01M18 13h.01M8 16h8" />
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.35-4.35" />
         </svg>
-        <span class="kirtan-search-box__kb-glyph" lang={lang} aria-hidden="true">
-          {lang === 'hi' ? 'क' : 'ਕ'}
+        <input
+          type="search"
+          class="kirtan-filter__input"
+          data-testid="kirtan-filter"
+          placeholder={t.kirtan.filterPlaceholder.en}
+          data-placeholder-en={t.kirtan.filterPlaceholder.en}
+          data-placeholder-native={t.kirtan.filterPlaceholder.native}
+          aria-label={t.kirtan.filterPlaceholder.en}
+          data-label-en={t.kirtan.filterPlaceholder.en}
+          data-label-native={t.kirtan.filterPlaceholder.native}
+        />
+        <button
+          type="button"
+          class="kirtan-search-box__clear"
+          data-testid="kirtan-filter-clear"
+          aria-label={t.kirtan.clearFilter.en}
+          data-label-en={t.kirtan.clearFilter.en}
+          data-label-native={t.kirtan.clearFilter.native}
+          hidden
+        >
+          ×
+        </button>
+        <button
+          type="button"
+          class="kirtan-search-box__kb-btn"
+          data-testid="gurmukhi-kb-toggle"
+          data-kb-script={lang}
+          aria-expanded="false"
+          aria-controls="gurmukhi-keyboard-panel"
+          aria-label={t.kirtan.gurmukhiKeyboard.en}
+          data-label-en={t.kirtan.gurmukhiKeyboard.en}
+          data-label-native={t.kirtan.gurmukhiKeyboard.native}
+          title={t.kirtan.gurmukhiKeyboard.en}
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="2" y="5" width="20" height="14" rx="2" />
+            <path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M10 13h.01M14 13h.01M18 13h.01M8 16h8" />
+          </svg>
+          <span class="kirtan-search-box__kb-glyph" lang={lang} aria-hidden="true">
+            {lang === 'hi' ? 'क' : 'ਕ'}
+          </span>
+        </button>
+      </div>
+
+      <div class="kirtan-toolbar__right">
+        <div class="kirtan-sort" data-testid="kirtan-sort">
+          <label class="kirtan-sort__label" for="kirtan-sort-select">
+            <UiText label={t.kirtan.sortLabel} />
+          </label>
+          <div class="kirtan-sort__control">
+            <select
+              id="kirtan-sort-select"
+              class="kirtan-sort__select"
+              data-testid="kirtan-sort-select"
+              aria-label={t.kirtan.sortLabel.en}
+              data-label-en={t.kirtan.sortLabel.en}
+              data-label-native={t.kirtan.sortLabel.native}
+            >
+              <option
+                value="default"
+                data-en={t.kirtan.sortDefault.en}
+                data-native={t.kirtan.sortDefault.native}
+                data-label-en={t.kirtan.sortDefault.en}
+                data-label-native={t.kirtan.sortDefault.native}
+              >
+                {t.kirtan.sortDefault.en}
+              </option>
+              <option
+                value="title"
+                data-en={t.kirtan.sortTitle.en}
+                data-native={t.kirtan.sortTitle.native}
+                data-label-en={t.kirtan.sortTitle.en}
+                data-label-native={t.kirtan.sortTitle.native}
+              >
+                {t.kirtan.sortTitle.en}
+              </option>
+              <option
+                value="last-listened"
+                data-en={t.kirtan.sortLastListened.en}
+                data-native={t.kirtan.sortLastListened.native}
+                data-label-en={t.kirtan.sortLastListened.en}
+                data-label-native={t.kirtan.sortLastListened.native}
+              >
+                {t.kirtan.sortLastListened.en}
+              </option>
+              <option
+                value="duration"
+                data-en={t.kirtan.sortDuration.en}
+                data-native={t.kirtan.sortDuration.native}
+                data-label-en={t.kirtan.sortDuration.en}
+                data-label-native={t.kirtan.sortDuration.native}
+              >
+                {t.kirtan.sortDuration.en}
+              </option>
+            </select>
+            <button
+              type="button"
+              class="kirtan-sort__dir"
+              data-testid="kirtan-sort-dir"
+              data-dir="asc"
+              data-title-asc-en={t.kirtan.sortTitleAsc.en}
+              data-title-asc-native={t.kirtan.sortTitleAsc.native}
+              data-title-desc-en={t.kirtan.sortTitleDesc.en}
+              data-title-desc-native={t.kirtan.sortTitleDesc.native}
+              data-recent-desc-en={t.kirtan.sortRecentDesc.en}
+              data-recent-desc-native={t.kirtan.sortRecentDesc.native}
+              data-recent-asc-en={t.kirtan.sortRecentAsc.en}
+              data-recent-asc-native={t.kirtan.sortRecentAsc.native}
+              data-dur-asc-en={t.kirtan.sortDurationAsc.en}
+              data-dur-asc-native={t.kirtan.sortDurationAsc.native}
+              data-dur-desc-en={t.kirtan.sortDurationDesc.en}
+              data-dur-desc-native={t.kirtan.sortDurationDesc.native}
+              aria-label={t.kirtan.sortTitleAsc.en}
+              title={t.kirtan.sortTitleAsc.en}
+              hidden
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 19V5" />
+                <path d="m5 12 7-7 7 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <p
+          class="kirtan-toolbar__status"
+          data-testid="kirtan-filter-count"
+          aria-live="polite"
+          data-total={tracks.length}
+          data-recordings-en={t.kirtan.recordingsCount.en}
+          data-recordings-native={t.kirtan.recordingsCount.native}
+          data-showing-en={t.kirtan.showingOf.en}
+          data-showing-native={t.kirtan.showingOf.native}
+        >
+          <span data-ui-en>{tracks.length} {t.kirtan.recordingsCount.en}</span>
+          <span data-ui-native>{tracks.length} {t.kirtan.recordingsCount.native}</span>
+        </p>
+      </div>
+    </div>
+
+    <div
+      class="kirtan-filters"
+      data-testid="kirtan-filters"
+      role="region"
+      aria-label={t.kirtan.filterRegionLabel.en}
+      data-label-en={t.kirtan.filterRegionLabel.en}
+      data-label-native={t.kirtan.filterRegionLabel.native}
+    >
+      <button
+        type="button"
+        class="kirtan-filter-chip kirtan-filter-chip--starred"
+        data-testid="filter-starred"
+        aria-pressed="false"
+      >
+        <svg class="kirtan-filter-chip__star" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+        </svg>
+        <UiText label={t.kirtan.filterStarred} />
+      </button>
+
+      <div class="kirtan-filter-group">
+        <span class="kirtan-filter-group__label">
+          <UiText label={t.kirtan.filterVideoLabel} />
         </span>
+        <div
+          class="kirtan-segmented"
+          role="group"
+          aria-label={t.kirtan.filterVideoLabel.en}
+          data-label-en={t.kirtan.filterVideoLabel.en}
+          data-label-native={t.kirtan.filterVideoLabel.native}
+        >
+          <button
+            type="button"
+            class="kirtan-seg-btn"
+            data-filter-video="all"
+            data-testid="filter-video-all"
+            aria-pressed="true"
+          >
+            <UiText label={t.kirtan.filterVideoAll} />
+          </button>
+          <button
+            type="button"
+            class="kirtan-seg-btn"
+            data-filter-video="with-video"
+            data-testid="filter-video-yes"
+            aria-pressed="false"
+          >
+            <UiText label={t.kirtan.filterVideoYes} />
+          </button>
+          <button
+            type="button"
+            class="kirtan-seg-btn"
+            data-filter-video="no-video"
+            data-testid="filter-video-no"
+            aria-pressed="false"
+          >
+            <UiText label={t.kirtan.filterVideoNo} />
+          </button>
+        </div>
+      </div>
+
+      <div class="kirtan-filter-group">
+        <span class="kirtan-filter-group__label">
+          <UiText label={t.kirtan.filterDurationLabel} />
+        </span>
+        <div
+          class="kirtan-segmented"
+          role="group"
+          aria-label={t.kirtan.filterDurationLabel.en}
+          data-label-en={t.kirtan.filterDurationLabel.en}
+          data-label-native={t.kirtan.filterDurationLabel.native}
+        >
+          <button
+            type="button"
+            class="kirtan-seg-btn"
+            data-filter-duration="all"
+            data-testid="filter-dur-all"
+            aria-pressed="true"
+          >
+            <UiText label={t.kirtan.filterDurationAll} />
+          </button>
+          <button
+            type="button"
+            class="kirtan-seg-btn"
+            data-filter-duration="short"
+            data-testid="filter-dur-short"
+            aria-pressed="false"
+          >
+            <UiText label={t.kirtan.filterDurationShort} />
+            <span class="kirtan-seg-btn__sub">&lt;45m</span>
+          </button>
+          <button
+            type="button"
+            class="kirtan-seg-btn"
+            data-filter-duration="hour"
+            data-testid="filter-dur-hour"
+            aria-pressed="false"
+          >
+            <UiText label={t.kirtan.filterDurationHour} />
+            <span class="kirtan-seg-btn__sub">45–70m</span>
+          </button>
+          <button
+            type="button"
+            class="kirtan-seg-btn"
+            data-filter-duration="full"
+            data-testid="filter-dur-full"
+            aria-pressed="false"
+          >
+            <UiText label={t.kirtan.filterDurationFull} />
+            <span class="kirtan-seg-btn__sub">&gt;70m</span>
+          </button>
+          <button
+            type="button"
+            class="kirtan-seg-btn"
+            data-filter-duration="custom"
+            data-testid="filter-dur-custom"
+            aria-pressed="false"
+          >
+            <UiText label={t.kirtan.filterDurationCustom} />
+          </button>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="kirtan-filters__reset"
+        data-testid="kirtan-filters-reset"
+        hidden
+      >
+        <UiText label={t.kirtan.resetFilters} />
       </button>
     </div>
-    <p
-      class="kirtan-toolbar__status"
-      data-testid="kirtan-filter-count"
-      aria-live="polite"
-      data-total={tracks.length}
-      data-recordings-en={t.kirtan.recordingsCount.en}
-      data-recordings-native={t.kirtan.recordingsCount.native}
-      data-showing-en={t.kirtan.showingOf.en}
-      data-showing-native={t.kirtan.showingOf.native}
+
+    <div
+      class="kirtan-duration-custom"
+      data-testid="filter-dur-custom-panel"
+      data-max-min={customSliderMaxMin}
+      hidden
     >
-      <span data-ui-en>{tracks.length} {t.kirtan.recordingsCount.en}</span>
-      <span data-ui-native>{tracks.length} {t.kirtan.recordingsCount.native}</span>
-    </p>
+      <div class="kirtan-duration-custom__head">
+        <span class="kirtan-duration-custom__title">
+          <UiText label={t.kirtan.customDurationRange} />
+        </span>
+        <span class="kirtan-duration-custom__readout" data-testid="filter-dur-custom-readout">
+          0m – {customSliderMaxMin}m
+        </span>
+      </div>
+      <div
+        class="kirtan-range-slider"
+        data-testid="filter-dur-slider"
+        style="--range-min: 0%; --range-max: 100%;"
+      >
+        <div class="kirtan-range-slider__track">
+          <div class="kirtan-range-slider__fill"></div>
+        </div>
+        <input
+          type="range"
+          class="kirtan-range-slider__input kirtan-range-slider__input--min"
+          data-testid="filter-dur-min"
+          min="0"
+          max={customSliderMaxMin}
+          step="1"
+          value="0"
+          aria-label={t.kirtan.minDuration.en}
+          data-label-en={t.kirtan.minDuration.en}
+          data-label-native={t.kirtan.minDuration.native}
+        />
+        <input
+          type="range"
+          class="kirtan-range-slider__input kirtan-range-slider__input--max"
+          data-testid="filter-dur-max"
+          min="0"
+          max={customSliderMaxMin}
+          step="1"
+          value={customSliderMaxMin}
+          aria-label={t.kirtan.maxDuration.en}
+          data-label-en={t.kirtan.maxDuration.en}
+          data-label-native={t.kirtan.maxDuration.native}
+        />
+      </div>
+      <div class="kirtan-duration-custom__scale" aria-hidden="true">
+        <span>0m</span>
+        <span>{customSliderMidMin}m</span>
+        <span>{customSliderMaxMin}m</span>
+      </div>
+    </div>
   </div>
 
   <div class="kirtan-browse-body" data-testid="kirtan-browse-body">
@@ -184,7 +475,7 @@ const authorNative = author ? (lang === 'hi' ? author.nameHi : author.namePa) : 
           class="btn btn-sm"
           data-testid="kirtan-filter-empty-clear"
         >
-          <UiText label={t.kirtan.clearFilter} />
+          <UiText label={t.kirtan.clearAllFilters} />
         </button>
       </div>
     </div>

@@ -73,7 +73,7 @@ function getDownloadFilename(track: TrackItem, fallbackTitle: string): string {
 
   <ul class="track-list">
     {
-      tracks.map((track) => {
+      tracks.map((track, idx) => {
         const nativeTitle = getTrackLocalizedTitle(track, lang);
         const displayTitle = formatTrackDisplayTitle(nativeTitle, track.lectureNumber);
         const displayTitlePa = formatTrackDisplayTitle(track.titlePa, track.lectureNumber);
@@ -94,6 +94,9 @@ function getDownloadFilename(track: TrackItem, fallbackTitle: string): string {
           <li
             class="track-row"
             data-testid="track-row"
+            data-orig-index={idx}
+            data-has-video={track.youtubeId ? '1' : '0'}
+            data-title-roman={track.titleRoman}
             data-track-card-id={track.id}
             data-track-title={displayTitle}
             data-gurmukhi-title={track.titlePa}

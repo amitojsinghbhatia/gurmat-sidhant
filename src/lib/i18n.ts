@@ -196,6 +196,34 @@ export interface UiChrome {
     kbBackspace: DualLabel;
     kbClear: DualLabel;
     kbClose: DualLabel;
+    filterRegionLabel: DualLabel;
+    filterStarred: DualLabel;
+    filterVideoLabel: DualLabel;
+    filterVideoAll: DualLabel;
+    filterVideoYes: DualLabel;
+    filterVideoNo: DualLabel;
+    filterDurationLabel: DualLabel;
+    filterDurationAll: DualLabel;
+    filterDurationShort: DualLabel;
+    filterDurationHour: DualLabel;
+    filterDurationFull: DualLabel;
+    filterDurationCustom: DualLabel;
+    customDurationRange: DualLabel;
+    minDuration: DualLabel;
+    maxDuration: DualLabel;
+    resetFilters: DualLabel;
+    clearAllFilters: DualLabel;
+    sortLabel: DualLabel;
+    sortDefault: DualLabel;
+    sortTitle: DualLabel;
+    sortLastListened: DualLabel;
+    sortDuration: DualLabel;
+    sortTitleAsc: DualLabel;
+    sortTitleDesc: DualLabel;
+    sortRecentDesc: DualLabel;
+    sortRecentAsc: DualLabel;
+    sortDurationAsc: DualLabel;
+    sortDurationDesc: DualLabel;
   };
   bookmark: {
     save: DualLabel;
@@ -482,6 +510,34 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       kbBackspace: { en: 'Backspace', native: 'ਮਿਟਾਓ' },
       kbClear: { en: 'Clear', native: 'ਸਾਫ਼ ਕਰੋ' },
       kbClose: { en: 'Close keyboard', native: 'ਕੀਬੋਰਡ ਬੰਦ ਕਰੋ' },
+      filterRegionLabel: { en: 'Filter recordings', native: 'ਰਿਕਾਰਡਿੰਗਾਂ ਫ਼ਿਲਟਰ ਕਰੋ' },
+      filterStarred: { en: 'Starred', native: 'ਸੰਭਾਲੇ' },
+      filterVideoLabel: { en: 'Video', native: 'ਵੀਡੀਓ' },
+      filterVideoAll: { en: 'All', native: 'ਸਾਰੇ' },
+      filterVideoYes: { en: 'With video', native: 'ਵੀਡੀਓ ਸਮੇਤ' },
+      filterVideoNo: { en: 'Audio only', native: 'ਸਿਰਫ਼ ਆਡੀਓ' },
+      filterDurationLabel: { en: 'Duration', native: 'ਸਮਾਂ' },
+      filterDurationAll: { en: 'All', native: 'ਸਾਰੇ' },
+      filterDurationShort: { en: 'Short', native: 'ਛੋਟਾ' },
+      filterDurationHour: { en: '~1 hr', native: '~1 ਘੰਟਾ' },
+      filterDurationFull: { en: 'Full length', native: 'ਪੂਰਾ ਸਮਾਂ' },
+      filterDurationCustom: { en: 'Custom', native: 'ਕਸਟਮ' },
+      customDurationRange: { en: 'Duration range', native: 'ਸਮਾਂ ਸੀਮਾ' },
+      minDuration: { en: 'Minimum duration (minutes)', native: 'ਘੱਟੋ-ਘੱਟ ਸਮਾਂ (ਮਿੰਟ)' },
+      maxDuration: { en: 'Maximum duration (minutes)', native: 'ਵੱਧ ਤੋਂ ਵੱਧ ਸਮਾਂ (ਮਿੰਟ)' },
+      resetFilters: { en: 'Reset filters', native: 'ਫ਼ਿਲਟਰ ਰੀਸੈਟ ਕਰੋ' },
+      clearAllFilters: { en: 'Clear all filters', native: 'ਸਾਰੇ ਫ਼ਿਲਟਰ ਸਾਫ਼ ਕਰੋ' },
+      sortLabel: { en: 'Sort', native: 'ਕ੍ਰਮ' },
+      sortDefault: { en: 'Default', native: 'ਮੂਲ ਕ੍ਰਮ' },
+      sortTitle: { en: 'Title', native: 'ਸ਼ਬਦ / ਨਾਮ' },
+      sortLastListened: { en: 'Last Listened', native: 'ਆਖ਼ਰੀ ਵਾਰ ਸੁਣਿਆ' },
+      sortDuration: { en: 'Duration', native: 'ਸਮਾਂ' },
+      sortTitleAsc: { en: 'A → Z', native: 'ੳ → ੜ (A → Z)' },
+      sortTitleDesc: { en: 'Z → A', native: 'ੜ → ੳ (Z → A)' },
+      sortRecentDesc: { en: 'Most recent first', native: 'ਸਭ ਤੋਂ ਨਵਾਂ ਪਹਿਲਾਂ' },
+      sortRecentAsc: { en: 'Oldest first', native: 'ਸਭ ਤੋਂ ਪੁਰਾਣਾ ਪਹਿਲਾਂ' },
+      sortDurationAsc: { en: 'Shortest first', native: 'ਸਭ ਤੋਂ ਛੋਟਾ ਪਹਿਲਾਂ' },
+      sortDurationDesc: { en: 'Longest first', native: 'ਸਭ ਤੋਂ ਲੰਬਾ ਪਹਿਲਾਂ' },
     },
     bookmark: {
       save: { en: 'Bookmark', native: 'ਬੁੱਕਮਾਰਕ' },
@@ -856,6 +912,34 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       kbBackspace: { en: 'Backspace', native: 'मिटाएँ' },
       kbClear: { en: 'Clear', native: 'साफ़ करें' },
       kbClose: { en: 'Close keyboard', native: 'कीबोर्ड बंद करें' },
+      filterRegionLabel: { en: 'Filter recordings', native: 'रिकॉर्डिंग फ़िल्टर करें' },
+      filterStarred: { en: 'Starred', native: 'सहेजे गए' },
+      filterVideoLabel: { en: 'Video', native: 'वीडियो' },
+      filterVideoAll: { en: 'All', native: 'सभी' },
+      filterVideoYes: { en: 'With video', native: 'वीडियो सहित' },
+      filterVideoNo: { en: 'Audio only', native: 'केवल ऑडियो' },
+      filterDurationLabel: { en: 'Duration', native: 'अवधि' },
+      filterDurationAll: { en: 'All', native: 'सभी' },
+      filterDurationShort: { en: 'Short', native: 'छोटा' },
+      filterDurationHour: { en: '~1 hr', native: '~1 घंटा' },
+      filterDurationFull: { en: 'Full length', native: 'पूर्ण अवधि' },
+      filterDurationCustom: { en: 'Custom', native: 'कस्टम' },
+      customDurationRange: { en: 'Duration range', native: 'अवधि सीमा' },
+      minDuration: { en: 'Minimum duration (minutes)', native: 'न्यूनतम अवधि (मिनट)' },
+      maxDuration: { en: 'Maximum duration (minutes)', native: 'अधिकतम अवधि (मिनट)' },
+      resetFilters: { en: 'Reset filters', native: 'फ़िल्टर रीसेट करें' },
+      clearAllFilters: { en: 'Clear all filters', native: 'सभी फ़िल्टर साफ़ करें' },
+      sortLabel: { en: 'Sort', native: 'क्रम' },
+      sortDefault: { en: 'Default', native: 'मूल क्रम' },
+      sortTitle: { en: 'Title', native: 'शीर्षक' },
+      sortLastListened: { en: 'Last Listened', native: 'अंतिम बार सुना' },
+      sortDuration: { en: 'Duration', native: 'अवधि' },
+      sortTitleAsc: { en: 'A → Z', native: 'अ → ह (A → Z)' },
+      sortTitleDesc: { en: 'Z → A', native: 'ह → अ (Z → A)' },
+      sortRecentDesc: { en: 'Most recent first', native: 'सबसे हालिया पहले' },
+      sortRecentAsc: { en: 'Oldest first', native: 'सबसे पुराना पहले' },
+      sortDurationAsc: { en: 'Shortest first', native: 'सबसे छोटा पहले' },
+      sortDurationDesc: { en: 'Longest first', native: 'सबसे लंबा पहले' },
     },
     bookmark: {
       save: { en: 'Bookmark', native: 'बुकमार्क' },
