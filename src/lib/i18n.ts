@@ -165,6 +165,7 @@ export interface UiChrome {
     downloaded: DualLabel;
     openTrackPage: DualLabel;
     openTrackPageShort: DualLabel;
+    readAlong: DualLabel;
     watchOnYoutube: DualLabel;
     videoWithTranscription: DualLabel;
     playVideo: DualLabel;
@@ -220,6 +221,7 @@ export interface UiChrome {
     localModeNotice: DualLabel;
     continueHeading: DualLabel;
     continueEmpty: DualLabel;
+    continueDismissLabel: DualLabel;
     browseKirtan: DualLabel;
     bookmarksHeading: DualLabel;
     bookmarksEmpty: DualLabel;
@@ -238,10 +240,14 @@ export interface UiChrome {
     typeChapter: DualLabel;
     accountSectionHeading: DualLabel;
     clearDataBtn: DualLabel;
-    clearDataDesc: DualLabel;
-    clearDataConfirmTitle: DualLabel;
-    clearDataConfirmBody: DualLabel;
-    clearDataConfirmCta: DualLabel;
+    clearBrowserDataDesc: DualLabel;
+    clearBrowserDataConfirmTitle: DualLabel;
+    clearBrowserDataConfirmBody: DualLabel;
+    clearBrowserDataConfirmCta: DualLabel;
+    clearAccountDataDesc: DualLabel;
+    clearAccountDataConfirmTitle: DualLabel;
+    clearAccountDataConfirmBody: DualLabel;
+    clearAccountDataConfirmCta: DualLabel;
     deleteAccountBtn: DualLabel;
     deleteAccountDesc: DualLabel;
     deleteAccountSignedOutHint: DualLabel;
@@ -422,14 +428,15 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       },
       noMatches: { en: 'No matching recordings found.', native: 'ਕੋਈ ਮਿਲਦਾ ਸ਼ਬਦ ਨਹੀਂ ਮਿਲਿਆ।' },
       play: { en: 'Play', native: 'ਚਲਾਓ' },
-      playNow: { en: 'Play Now', native: 'ਹੁਣੇ ਚਲਾਓ' },
+      playNow: { en: 'Play', native: 'ਚਲਾਓ' },
       audioComingSoon: { en: 'Audio coming soon', native: 'ਆਡੀਓ ਜਲਦੀ ਉਪਲਬਧ' },
       downloadAudio: { en: 'Download MP3', native: 'ਡਾਊਨਲੋਡ' },
       downloadShort: { en: 'Download', native: 'ਡਾਊਨਲੋਡ' },
       downloading: { en: 'Downloading…', native: 'ਡਾਊਨਲੋਡ ਹੋ ਰਿਹਾ ਹੈ…' },
       downloaded: { en: 'Downloaded', native: 'ਡਾਊਨਲੋਡ ਹੋ ਗਿਆ' },
       openTrackPage: { en: 'Track details & share link', native: 'ਸ਼ਬਦ ਪੰਨਾ ਖੋਲ੍ਹੋ' },
-      openTrackPageShort: { en: 'Open Track Page', native: 'ਸ਼ਬਦ ਪੰਨਾ ਖੋਲ੍ਹੋ' },
+      openTrackPageShort: { en: 'Track page', native: 'ਵੇਰਵਾ ਪੰਨਾ' },
+      readAlong: { en: 'Read Along', native: 'ਨਾਲ ਪੜ੍ਹੋ' },
       watchOnYoutube: { en: 'Watch on YouTube', native: 'YouTube ਤੇ ਵੇਖੋ' },
       videoWithTranscription: { en: 'Video with Transcription', native: 'ਵੀਡੀਓ (ਗੁਰਬਾਣੀ ਲਿਪੀ ਸਮੇਤ)' },
       playVideo: { en: 'Play transcription video', native: 'ਵੀਡੀਓ ਚਲਾਓ' },
@@ -484,10 +491,10 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
         en: 'Signing in is optional — bookmarks, listening history, and annotations stay privately in this browser or sync when signed in.',
         native: 'ਸਾਈਨ-ਇਨ ਵਿਕਲਪਿਕ ਹੈ — ਤੁਹਾਡੇ ਬੁੱਕਮਾਰਕ, ਸਰਵਣ ਇਤਿਹਾਸ ਅਤੇ ਨੋਟ ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਸੁਰੱਖਿਅਤ ਰਹਿੰਦੇ ਹਨ ਜਾਂ ਸਾਈਨ-ਇਨ ਤੇ ਸਿੰਕ ਹੁੰਦੇ ਹਨ।',
       },
-      signInHeading: { en: 'Sign in to sync your listening', native: 'ਆਪਣਾ ਸਰਵਣ ਸਿੰਕ ਕਰਨ ਲਈ ਸਾਈਨ-ਇਨ ਕਰੋ' },
+      signInHeading: { en: 'Sync across devices', native: 'ਡਿਵਾਈਸਾਂ ਵਿੱਚ ਸਿੰਕ ਕਰੋ' },
       signInPitch: {
-        en: 'Everything on Gurmat Sidhant is freely accessible without an account. Sign in optionally to keep your Kirtan progress synced across devices.',
-        native: 'ਗੁਰਮਤਿ ਸਿਧਾਂਤ ਤੇ ਸਭ ਕੁਝ ਬਿਨਾਂ ਖਾਤੇ ਦੇ ਮੁਫ਼ਤ ਉਪਲਬਧ ਹੈ। ਆਪਣੀ ਕੀਰਤਨ ਪ੍ਰਗਤੀ ਸਾਰੇ ਡਿਵਾਈਸਾਂ ਤੇ ਸਿੰਕ ਰੱਖਣ ਲਈ ਵਿਕਲਪਿਕ ਸਾਈਨ-ਇਨ ਕਰੋ।',
+        en: 'Your listening progress and bookmarks are already saved in this browser. Sign in to back them up, sync across devices, and add personal notes.',
+        native: 'ਤੁਹਾਡੀ ਸਰਵਣ ਪ੍ਰਗਤੀ ਅਤੇ ਬੁੱਕਮਾਰਕ ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਪਹਿਲਾਂ ਹੀ ਸੁਰੱਖਿਅਤ ਹਨ। ਇਹਨਾਂ ਦਾ ਬੈਕਅੱਪ ਲੈਣ, ਡਿਵਾਈਸਾਂ ਵਿੱਚ ਸਿੰਕ ਕਰਨ ਅਤੇ ਨਿੱਜੀ ਨੋਟਸ ਜੋੜਨ ਲਈ ਸਾਈਨ ਇਨ ਕਰੋ।',
       },
       benefitSync: {
         en: 'Sync listening progress and listened badges across devices',
@@ -518,6 +525,10 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
         en: 'No Kirtan in progress right now. Start listening to any recording and it will appear here.',
         native: 'ਇਸ ਸਮੇਂ ਕੋਈ ਕੀਰਤਨ ਜਾਰੀ ਨਹੀਂ ਹੈ। ਕੋਈ ਵੀ ਰਿਕਾਰਡਿੰਗ ਸੁਣਨਾ ਸ਼ੁਰੂ ਕਰੋ ਅਤੇ ਉਹ ਇੱਥੇ ਦਿਖਾਈ ਦੇਵੇਗੀ।',
       },
+      continueDismissLabel: {
+        en: 'Remove from Continue Listening',
+        native: 'ਜਾਰੀ ਰੱਖੋ ਸੂਚੀ ਤੋਂ ਹਟਾਓ',
+      },
       browseKirtan: { en: 'Browse Kirtan', native: 'ਕੀਰਤਨ ਵੇਖੋ' },
       bookmarksHeading: { en: 'Bookmarks', native: 'ਬੁੱਕਮਾਰਕ' },
       bookmarksEmpty: {
@@ -541,20 +552,39 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       typeBook: { en: 'Book', native: 'ਪੁਸਤਕ' },
       typeChapter: { en: 'Chapter', native: 'ਅਧਿਆਇ' },
       accountSectionHeading: { en: 'Account', native: 'ਖਾਤਾ' },
-      clearDataBtn: { en: 'Clear Data', native: 'ਡਾਟਾ ਸਾਫ਼ ਕਰੋ' },
-      clearDataDesc: {
-        en: 'Permanently remove all listening history, personal notes, and saved bookmarks while staying signed in.',
-        native: 'ਸਾਈਨ-ਇਨ ਰਹਿੰਦਿਆਂ ਸਾਰਾ ਸਰਵਣ ਇਤਿਹਾਸ, ਨਿੱਜੀ ਨੋਟ ਅਤੇ ਬੁੱਕਮਾਰਕ ਹਮੇਸ਼ਾ ਲਈ ਮਿਟਾਓ।',
+      clearDataBtn: { en: 'Clear History', native: 'ਇਤਿਹਾਸ ਸਾਫ਼ ਕਰੋ' },
+      clearBrowserDataDesc: {
+        en: 'Permanently removes listening history and bookmarks saved in this browser.',
+        native: 'ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਸੁਰੱਖਿਅਤ ਸਰਵਣ ਇਤਿਹਾਸ ਅਤੇ ਬੁੱਕਮਾਰਕ ਹਮੇਸ਼ਾ ਲਈ ਮਿਟਾਉਂਦਾ ਹੈ।',
       },
-      clearDataConfirmTitle: {
-        en: 'Clear all activity data?',
-        native: 'ਕੀ ਸਾਰਾ ਗਤੀਵਿਧੀ ਡਾਟਾ ਸਾਫ਼ ਕਰੀਏ?',
+      clearBrowserDataConfirmTitle: {
+        en: 'Clear history from this browser?',
+        native: 'ਕੀ ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਤੋਂ ਇਤਿਹਾਸ ਸਾਫ਼ ਕਰੀਏ?',
       },
-      clearDataConfirmBody: {
-        en: 'This will permanently erase all of your Kirtan listening history, listened status, personal notes, and saved bookmarks. You will remain signed in. This cannot be undone.',
-        native: 'ਇਸ ਨਾਲ ਤੁਹਾਡਾ ਸਾਰਾ ਕੀਰਤਨ ਸਰਵਣ ਇਤਿਹਾਸ, ਸੁਣੇ ਸ਼ਬਦ, ਨਿੱਜੀ ਨੋਟ ਅਤੇ ਬੁੱਕਮਾਰਕ ਹਮੇਸ਼ਾ ਲਈ ਮਿਟ ਜਾਣਗੇ। ਤੁਸੀਂ ਸਾਈਨ-ਇਨ ਰਹੋਗੇ। ਇਹ ਵਾਪਸ ਨਹੀਂ ਹੋ ਸਕਦਾ।',
+      clearBrowserDataConfirmBody: {
+        en: 'This will permanently erase all listening history and bookmarks saved in this browser. This cannot be undone.',
+        native: 'ਇਸ ਨਾਲ ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਸੁਰੱਖਿਅਤ ਸਾਰਾ ਸਰਵਣ ਇਤਿਹਾਸ ਅਤੇ ਬੁੱਕਮਾਰਕ ਹਮੇਸ਼ਾ ਲਈ ਮਿਟ ਜਾਣਗੇ। ਇਹ ਵਾਪਸ ਨਹੀਂ ਹੋ ਸਕਦਾ।',
       },
-      clearDataConfirmCta: { en: 'Yes, Clear All Data', native: 'ਹਾਂ, ਸਾਰਾ ਡਾਟਾ ਸਾਫ਼ ਕਰੋ' },
+      clearBrowserDataConfirmCta: {
+        en: 'Yes, Clear Browser History',
+        native: 'ਹਾਂ, ਬ੍ਰਾਊਜ਼ਰ ਇਤਿਹਾਸ ਸਾਫ਼ ਕਰੋ',
+      },
+      clearAccountDataDesc: {
+        en: 'Permanently removes all listening history, personal notes, and bookmarks from your synced account and this browser. You will stay signed in.',
+        native: 'ਤੁਹਾਡੇ ਸਿੰਕ ਕੀਤੇ ਖਾਤੇ ਅਤੇ ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਤੋਂ ਸਾਰਾ ਸਰਵਣ ਇਤਿਹਾਸ, ਨਿੱਜੀ ਨੋਟ ਅਤੇ ਬੁੱਕਮਾਰਕ ਹਮੇਸ਼ਾ ਲਈ ਮਿਟਾਉਂਦਾ ਹੈ। ਤੁਸੀਂ ਸਾਈਨ-ਇਨ ਰਹੋਗੇ।',
+      },
+      clearAccountDataConfirmTitle: {
+        en: 'Clear history from your account & this browser?',
+        native: 'ਕੀ ਆਪਣੇ ਖਾਤੇ ਅਤੇ ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਤੋਂ ਇਤਿਹਾਸ ਸਾਫ਼ ਕਰੀਏ?',
+      },
+      clearAccountDataConfirmBody: {
+        en: 'This will permanently erase all listening history, listened status, personal notes, and saved bookmarks from your synced account and this browser. You will stay signed in. This cannot be undone.',
+        native: 'ਇਸ ਨਾਲ ਤੁਹਾਡੇ ਸਿੰਕ ਕੀਤੇ ਖਾਤੇ ਅਤੇ ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਤੋਂ ਸਾਰਾ ਸਰਵਣ ਇਤਿਹਾਸ, ਸੁਣੇ ਸ਼ਬਦ, ਨਿੱਜੀ ਨੋਟ ਅਤੇ ਬੁੱਕਮਾਰਕ ਹਮੇਸ਼ਾ ਲਈ ਮਿਟ ਜਾਣਗੇ। ਤੁਸੀਂ ਸਾਈਨ-ਇਨ ਰਹੋਗੇ। ਇਹ ਵਾਪਸ ਨਹੀਂ ਹੋ ਸਕਦਾ।',
+      },
+      clearAccountDataConfirmCta: {
+        en: 'Yes, Clear Account & Browser History',
+        native: 'ਹਾਂ, ਖਾਤਾ ਅਤੇ ਬ੍ਰਾਊਜ਼ਰ ਇਤਿਹਾਸ ਸਾਫ਼ ਕਰੋ',
+      },
       deleteAccountBtn: { en: 'Delete Account', native: 'ਖਾਤਾ ਮਿਟਾਓ' },
       deleteAccountDesc: {
         en: 'Permanently delete your account and all synced cloud data.',
@@ -748,14 +778,15 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       },
       noMatches: { en: 'No matching recordings found.', native: 'कोई मिलता शबद नहीं मिला।' },
       play: { en: 'Play', native: 'चलाएँ' },
-      playNow: { en: 'Play Now', native: 'अभी चलाएँ' },
+      playNow: { en: 'Play', native: 'चलाएँ' },
       audioComingSoon: { en: 'Audio coming soon', native: 'ऑडियो शीघ्र उपलब्ध' },
       downloadAudio: { en: 'Download MP3', native: 'डाउनलोड' },
       downloadShort: { en: 'Download', native: 'डाउनलोड' },
       downloading: { en: 'Downloading…', native: 'डाउनलोड हो रहा है…' },
       downloaded: { en: 'Downloaded', native: 'डाउनलोड हो गया' },
       openTrackPage: { en: 'Track details & share link', native: 'शबद पृष्ठ खोलें' },
-      openTrackPageShort: { en: 'Open Track Page', native: 'शबद पृष्ठ खोलें' },
+      openTrackPageShort: { en: 'Track page', native: 'विवरण पृष्ठ' },
+      readAlong: { en: 'Read Along', native: 'साथ पढ़ें' },
       watchOnYoutube: { en: 'Watch on YouTube', native: 'YouTube पर देखें' },
       videoWithTranscription: { en: 'Video with Transcription', native: 'वीडियो (गुरबाणी लिपि सहित)' },
       playVideo: { en: 'Play transcription video', native: 'वीडियो चलाएँ' },
@@ -810,10 +841,10 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
         en: 'Signing in is optional — bookmarks, listening history, and annotations stay privately in this browser or sync when signed in.',
         native: 'साइन-इन वैकल्पिक है — आपके बुकमार्क, श्रवण इतिहास और नोट्स इस ब्राउज़र में सुरक्षित रहते हैं या साइन-इन पर सिंक होते हैं।',
       },
-      signInHeading: { en: 'Sign in to sync your listening', native: 'अपना श्रवण सिंक करने के लिए साइन-इन करें' },
+      signInHeading: { en: 'Sync across devices', native: 'डिवाइसों में सिंक करें' },
       signInPitch: {
-        en: 'Everything on Gurmat Sidhant is freely accessible without an account. Sign in optionally to keep your Kirtan progress synced across devices.',
-        native: 'गुरमत सिद्धांत पर सब कुछ बिना खाते के निशुल्क उपलब्ध है। अपनी कीर्तन प्रगति सभी डिवाइसों पर सिंक रखने के लिए वैकल्पिक साइन-इन करें।',
+        en: 'Your listening progress and bookmarks are already saved in this browser. Sign in to back them up, sync across devices, and add personal notes.',
+        native: 'आपकी श्रवण प्रगति और बुकमार्क इस ब्राउज़र में पहले से ही सहेजे गए हैं। इनका बैकअप लेने, डिवाइसों में सिंक करने और निजी नोट्स जोड़ने के लिए साइन-इन करें।',
       },
       benefitSync: {
         en: 'Sync listening progress and listened badges across devices',
@@ -844,6 +875,10 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
         en: 'No Kirtan in progress right now. Start listening to any recording and it will appear here.',
         native: 'इस समय कोई कीर्तन जारी नहीं है। कोई भी रिकॉर्डिंग सुनना शुरू करें और वह यहाँ दिखाई देगी।',
       },
+      continueDismissLabel: {
+        en: 'Remove from Continue Listening',
+        native: 'जारी रखें सूची से हटाएं',
+      },
       browseKirtan: { en: 'Browse Kirtan', native: 'कीर्तन देखें' },
       bookmarksHeading: { en: 'Bookmarks', native: 'बुकमार्क' },
       bookmarksEmpty: {
@@ -867,20 +902,39 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       typeBook: { en: 'Book', native: 'पुस्तक' },
       typeChapter: { en: 'Chapter', native: 'अध्याय' },
       accountSectionHeading: { en: 'Account', native: 'खाता' },
-      clearDataBtn: { en: 'Clear Data', native: 'डेटा साफ़ करें' },
-      clearDataDesc: {
-        en: 'Permanently remove all listening history, personal notes, and saved bookmarks while staying signed in.',
-        native: 'साइन-इन रहते हुए संपूर्ण श्रवण इतिहास, निजी नोट्स और बुकमार्क स्थायी रूप से हटाएं।',
+      clearDataBtn: { en: 'Clear History', native: 'इतिहास साफ़ करें' },
+      clearBrowserDataDesc: {
+        en: 'Permanently removes listening history and bookmarks saved in this browser.',
+        native: 'इस ब्राउज़र में सहेजे गए श्रवण इतिहास और बुकमार्क स्थायी रूप से हटाता है।',
       },
-      clearDataConfirmTitle: {
-        en: 'Clear all activity data?',
-        native: 'क्या संपूर्ण गतिविधि डेटा साफ़ करें?',
+      clearBrowserDataConfirmTitle: {
+        en: 'Clear history from this browser?',
+        native: 'क्या इस ब्राउज़र से इतिहास साफ़ करें?',
       },
-      clearDataConfirmBody: {
-        en: 'This will permanently erase all of your Kirtan listening history, listened status, personal notes, and saved bookmarks. You will remain signed in. This cannot be undone.',
-        native: 'इससे आपका संपूर्ण कीर्तन श्रवण इतिहास, सुने शबद, निजी नोट्स और बुकमार्क स्थायी रूप से मिट जाएंगे। आप साइन-इन बने रहेंगे। इसे पूर्ववत नहीं किया जा सकता।',
+      clearBrowserDataConfirmBody: {
+        en: 'This will permanently erase all listening history and bookmarks saved in this browser. This cannot be undone.',
+        native: 'इससे इस ब्राउज़र में सहेजा गया सारा श्रवण इतिहास और बुकमार्क स्थायी रूप से मिट जाएंगे। इसे पूर्ववत नहीं किया जा सकता।',
       },
-      clearDataConfirmCta: { en: 'Yes, Clear All Data', native: 'हाँ, सारा डेटा साफ़ करें' },
+      clearBrowserDataConfirmCta: {
+        en: 'Yes, Clear Browser History',
+        native: 'हाँ, ब्राउज़र इतिहास साफ़ करें',
+      },
+      clearAccountDataDesc: {
+        en: 'Permanently removes all listening history, personal notes, and bookmarks from your synced account and this browser. You will stay signed in.',
+        native: 'आपके सिंक किए खाते और इस ब्राउज़र से सारा श्रवण इतिहास, निजी नोट्स और बुकमार्क स्थायी रूप से हटाता है। आप साइन-इन बने रहेंगे।',
+      },
+      clearAccountDataConfirmTitle: {
+        en: 'Clear history from your account & this browser?',
+        native: 'क्या अपने खाते और इस ब्राउज़र से इतिहास साफ़ करें?',
+      },
+      clearAccountDataConfirmBody: {
+        en: 'This will permanently erase all listening history, listened status, personal notes, and saved bookmarks from your synced account and this browser. You will stay signed in. This cannot be undone.',
+        native: 'इससे आपके सिंक किए खाते और इस ब्राउज़र से सारा श्रवण इतिहास, सुने शबद, निजी नोट्स और बुकमार्क स्थायी रूप से मिट जाएंगे। आप साइन-इन बने रहेंगे। इसे पूर्ववत नहीं किया जा सकता।',
+      },
+      clearAccountDataConfirmCta: {
+        en: 'Yes, Clear Account & Browser History',
+        native: 'हाँ, खाता और ब्राउज़र इतिहास साफ़ करें',
+      },
       deleteAccountBtn: { en: 'Delete Account', native: 'खाता हटाएं' },
       deleteAccountDesc: {
         en: 'Permanently delete your account and all synced cloud data.',

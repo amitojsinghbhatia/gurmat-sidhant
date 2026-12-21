@@ -18,6 +18,8 @@ const t = UI_CHROME[lang];
     data-lang={lang}
     data-continue-empty-en={t.account.continueEmpty.en}
     data-continue-empty-native={t.account.continueEmpty.native}
+    data-continue-dismiss-en={t.account.continueDismissLabel.en}
+    data-continue-dismiss-native={t.account.continueDismissLabel.native}
     data-browse-kirtan-en={t.account.browseKirtan.en}
     data-browse-kirtan-native={t.account.browseKirtan.native}
     data-empty-bookmarks-en={t.account.bookmarksEmpty.en}
@@ -60,12 +62,22 @@ const t = UI_CHROME[lang];
     data-signed-in-native={t.account.signedInAs.native}
     data-local-en={t.account.localModeNotice.en}
     data-local-native={t.account.localModeNotice.native}
-    data-clear-title-en={t.account.clearDataConfirmTitle.en}
-    data-clear-title-native={t.account.clearDataConfirmTitle.native}
-    data-clear-body-en={t.account.clearDataConfirmBody.en}
-    data-clear-body-native={t.account.clearDataConfirmBody.native}
-    data-clear-cta-en={t.account.clearDataConfirmCta.en}
-    data-clear-cta-native={t.account.clearDataConfirmCta.native}
+    data-clear-browser-desc-en={t.account.clearBrowserDataDesc.en}
+    data-clear-browser-desc-native={t.account.clearBrowserDataDesc.native}
+    data-clear-browser-title-en={t.account.clearBrowserDataConfirmTitle.en}
+    data-clear-browser-title-native={t.account.clearBrowserDataConfirmTitle.native}
+    data-clear-browser-body-en={t.account.clearBrowserDataConfirmBody.en}
+    data-clear-browser-body-native={t.account.clearBrowserDataConfirmBody.native}
+    data-clear-browser-cta-en={t.account.clearBrowserDataConfirmCta.en}
+    data-clear-browser-cta-native={t.account.clearBrowserDataConfirmCta.native}
+    data-clear-account-desc-en={t.account.clearAccountDataDesc.en}
+    data-clear-account-desc-native={t.account.clearAccountDataDesc.native}
+    data-clear-account-title-en={t.account.clearAccountDataConfirmTitle.en}
+    data-clear-account-title-native={t.account.clearAccountDataConfirmTitle.native}
+    data-clear-account-body-en={t.account.clearAccountDataConfirmBody.en}
+    data-clear-account-body-native={t.account.clearAccountDataConfirmBody.native}
+    data-clear-account-cta-en={t.account.clearAccountDataConfirmCta.en}
+    data-clear-account-cta-native={t.account.clearAccountDataConfirmCta.native}
     data-delete-title-en={t.account.deleteAccountConfirmTitle.en}
     data-delete-title-native={t.account.deleteAccountConfirmTitle.native}
     data-delete-body-en={t.account.deleteAccountConfirmBody.en}
@@ -264,7 +276,9 @@ const t = UI_CHROME[lang];
         <div class="account-mgmt-row">
           <div class="account-mgmt-row__info">
             <h3 class="account-mgmt-row__title"><UiText label={t.account.clearDataBtn} /></h3>
-            <p class="account-mgmt-row__desc"><UiText label={t.account.clearDataDesc} /></p>
+            <p class="account-mgmt-row__desc" data-clear-desc>
+              <UiText label={t.account.clearBrowserDataDesc} />
+            </p>
           </div>
           <button
             type="button"
@@ -335,6 +349,7 @@ const t = UI_CHROME[lang];
   import {
     clearAllUserData,
     deleteAccountOrLocalData,
+    dismissFromContinueListening,
     hasAuthHint,
     listBookmarks,
     listHistory,
@@ -352,6 +367,7 @@ const t = UI_CHROME[lang];
 
   let renderSeq = 0;
   let activeAuthUnsub: (() => void) | null = null;
+  let isSignedIn = false;
   let pendingModalAction: (() => Promise<void>) | null = null;
   let modalReturnFocusEl: HTMLElement | null = null;
 
@@ -481,12 +497,15 @@ const t = UI_CHROME[lang];
   }
 
   function applyAuthUserUi(root: HTMLElement, user: AuthUser | null): void {
+    isSignedIn = Boolean(user);
+    const ds = root.dataset;
     const signinCard = root.querySelector<HTMLElement>('#gs-signin-card');
     const userPill = root.querySelector<HTMLElement>('[data-testid="activity-user-pill"]');
     const avatarEl = userPill?.querySelector<HTMLElement>('[data-user-avatar]');
     const nameEl = userPill?.querySelector<HTMLElement>('[data-user-name]');
     const identityRow = root.querySelector<HTMLElement>('#gs-account-identity-row');
     const signedInUserEl = root.querySelector<HTMLElement>('#gs-signed-in-user');
+    const clearDescEl = root.querySelector<HTMLElement>('[data-clear-desc]');
     const deleteBtn = root.querySelector<HTMLButtonElement>('[data-testid="account-delete-btn"]');
     const deleteHint = root.querySelector<HTMLElement>('[data-delete-signed-out-hint]');
 
@@ -503,12 +522,28 @@ const t = UI_CHROME[lang];
           ? `${user.displayName} (${user.email})`
           : displayLabel;
       }
+      if (clearDescEl) {
+        setDualContent(
+          clearDescEl,
+          ds.clearAccountDescEn ||
+            'Permanently removes all listening history, personal notes, and bookmarks from your synced account and this browser. You will stay signed in.',
+          ds.clearAccountDescNative || ds.clearAccountDescEn || '',
+        );
+      }
       if (deleteBtn) deleteBtn.disabled = false;
       if (deleteHint) deleteHint.hidden = true;
     } else {
       if (signinCard) signinCard.hidden = false;
       if (userPill) userPill.hidden = true;
       if (identityRow) identityRow.hidden = true;
+      if (clearDescEl) {
+        setDualContent(
+          clearDescEl,
+          ds.clearBrowserDescEn ||
+            'Permanently removes listening history and bookmarks saved in this browser.',
+          ds.clearBrowserDescNative || ds.clearBrowserDescEn || '',
+        );
+      }
       if (deleteBtn) deleteBtn.disabled = true;
       if (deleteHint) deleteHint.hidden = false;
     }
@@ -553,9 +588,10 @@ const t = UI_CHROME[lang];
       return tsB - tsA;
     });
 
-    const continueItems = recordings.filter(
+    const inProgress = recordings.filter(
       (item) => !item.listened && (item.positionSec || 0) > 0,
     );
+    const continueItems = inProgress.slice(0, 5);
 
     // 1. Continue Listening
     const continueCountEl = root.querySelector<HTMLElement>('[data-continue-count]');
@@ -685,7 +721,40 @@ const t = UI_CHROME[lang];
             }
           });
 
-          actions.append(resumeBtn, markBtn);
+          const dismissBtn = document.createElement('button');
+          dismissBtn.type = 'button';
+          dismissBtn.className = 'continue-card__dismiss';
+          dismissBtn.setAttribute('data-testid', 'continue-dismiss-btn');
+          const dismissEn = ds.continueDismissEn || 'Remove from Continue Listening';
+          const dismissNative = ds.continueDismissNative || dismissEn;
+          const dismissLabel =
+            document.documentElement.getAttribute('data-ui') === 'strict'
+              ? dismissNative
+              : dismissEn;
+          dismissBtn.dataset.labelEn = dismissEn;
+          dismissBtn.dataset.labelNative = dismissNative;
+          dismissBtn.setAttribute('aria-label', dismissLabel);
+          dismissBtn.setAttribute('title', dismissLabel);
+          dismissBtn.innerHTML =
+            '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+          dismissBtn.addEventListener('click', async () => {
+            dismissBtn.disabled = true;
+            try {
+              await dismissFromContinueListening({
+                id: cleanId,
+                title: item.title,
+                url: item.url || `/${lang}/kirtan/track/${cleanId}`,
+                audioUrl: item.audioUrl,
+                durationSec: item.durationSec,
+                lang,
+              });
+              await renderUserSections();
+            } finally {
+              dismissBtn.disabled = false;
+            }
+          });
+
+          actions.append(resumeBtn, markBtn, dismissBtn);
           li.append(info, actions);
           ul.appendChild(li);
         }
@@ -1032,22 +1101,35 @@ const t = UI_CHROME[lang];
     });
 
     clearDataBtn?.addEventListener('click', () => {
+      const signedInNow = isSignedIn;
       openConfirmModal({
-        titleEn: ds.clearTitleEn || 'Clear all activity data?',
-        titleNative: ds.clearTitleNative || 'Clear all activity data?',
-        bodyEn:
-          ds.clearBodyEn ||
-          'This will permanently clear all listening history, personal notes, and bookmarks while keeping you signed in.',
-        bodyNative: ds.clearBodyNative || ds.clearBodyEn || '',
-        ctaEn: ds.clearCtaEn || 'Yes, Clear All Data',
-        ctaNative: ds.clearCtaNative || 'Yes, Clear All Data',
+        titleEn: signedInNow
+          ? ds.clearAccountTitleEn || 'Clear history from your account & this browser?'
+          : ds.clearBrowserTitleEn || 'Clear history from this browser?',
+        titleNative: signedInNow
+          ? ds.clearAccountTitleNative || ds.clearAccountTitleEn || ''
+          : ds.clearBrowserTitleNative || ds.clearBrowserTitleEn || '',
+        bodyEn: signedInNow
+          ? ds.clearAccountBodyEn ||
+            'This will permanently erase all listening history, listened status, personal notes, and saved bookmarks from your synced account and this browser. You will stay signed in. This cannot be undone.'
+          : ds.clearBrowserBodyEn ||
+            'This will permanently erase all listening history and bookmarks saved in this browser. This cannot be undone.',
+        bodyNative: signedInNow
+          ? ds.clearAccountBodyNative || ds.clearAccountBodyEn || ''
+          : ds.clearBrowserBodyNative || ds.clearBrowserBodyEn || '',
+        ctaEn: signedInNow
+          ? ds.clearAccountCtaEn || 'Yes, Clear Account & Browser History'
+          : ds.clearBrowserCtaEn || 'Yes, Clear Browser History',
+        ctaNative: signedInNow
+          ? ds.clearAccountCtaNative || ds.clearAccountCtaEn || ''
+          : ds.clearBrowserCtaNative || ds.clearBrowserCtaEn || '',
         triggerEl: clearDataBtn,
         onConfirm: async () => {
           const mode = await clearAllUserData();
           setStatus(
             mode === 'cloud'
-              ? 'Cleared all synced listening history, personal notes, and bookmarks.'
-              : 'Cleared all locally saved listening history, personal notes, and bookmarks.',
+              ? 'Cleared all listening history, personal notes, and bookmarks from your account and this browser.'
+              : 'Cleared all listening history and bookmarks saved in this browser.',
             'success',
           );
           await renderUserSections();

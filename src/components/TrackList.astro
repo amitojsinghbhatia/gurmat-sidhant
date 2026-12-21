@@ -112,6 +112,28 @@ function getDownloadFilename(track: TrackItem, fallbackTitle: string): string {
             >
               <span class="track-row__chevron" aria-hidden="true">▸</span>
 
+              <button
+                type="button"
+                class="track-row__bookmark"
+                data-testid="bookmark-btn"
+                data-bookmark-id={`recording:${track.id}`}
+                data-bookmark-type="recording"
+                data-bookmark-title={displayTitle}
+                data-bookmark-subtitle={nativeArtist}
+                data-bookmark-url={`/${lang}/kirtan/track/${track.id}`}
+                data-save-en={t.bookmark.save.en}
+                data-save-native={t.bookmark.save.native}
+                data-saved-en={t.bookmark.saved.en}
+                data-saved-native={t.bookmark.saved.native}
+                aria-label={t.bookmark.save.en}
+                title={t.bookmark.save.en}
+                aria-pressed="false"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                </svg>
+              </button>
+
               {track.lectureNumber && (
                 <span class="track-row__num" data-testid="track-lecture-num" lang="en">
                   {track.lectureNumber}
@@ -143,10 +165,10 @@ function getDownloadFilename(track: TrackItem, fallbackTitle: string): string {
                       href={`/${lang}/kirtan/track/${track.id}?video=1#video`}
                       data-youtube-id={track.youtubeId}
                       data-testid="track-youtube-link"
-                      aria-label={`${t.kirtan.watchOnYoutube.en}: ${displayTitle}`}
-                      title={`${t.kirtan.watchOnYoutube.en}: ${displayTitle}`}
-                      data-label-en={`${t.kirtan.watchOnYoutube.en}: ${displayTitle}`}
-                      data-label-native={`${t.kirtan.watchOnYoutube.native}: ${displayTitle}`}
+                      aria-label={`${t.kirtan.readAlong.en}: ${displayTitle}`}
+                      title={`${t.kirtan.readAlong.en}: ${displayTitle}`}
+                      data-label-en={`${t.kirtan.readAlong.en}: ${displayTitle}`}
+                      data-label-native={`${t.kirtan.readAlong.native}: ${displayTitle}`}
                     >
                       <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
                         <path
@@ -155,46 +177,6 @@ function getDownloadFilename(track: TrackItem, fallbackTitle: string): string {
                         />
                         <path fill="#FFFFFF" d="M9.6 15.6V8.4l6.3 3.6-6.3 3.6z" />
                       </svg>
-                    </a>
-                  )}
-                </span>
-
-                <span class="track-row__slot track-row__slot--dl">
-                  {canDownload && track.audioUrl && (
-                    <a
-                      class="track-row__download"
-                      data-testid="track-download-btn"
-                      href={track.audioUrl}
-                      download={downloadFileName}
-                      rel="noopener noreferrer"
-                      data-download-item-id={track.id}
-                      data-download-item-type="recording"
-                      data-download-filename={downloadFileName}
-                      data-download-title={displayTitle}
-                      aria-label={`${t.kirtan.downloadAudio.en}: ${displayTitle}`}
-                      title={`${t.kirtan.downloadAudio.en}: ${displayTitle}`}
-                      data-label-en={`${t.kirtan.downloadAudio.en}: ${displayTitle}`}
-                      data-label-native={`${t.kirtan.downloadAudio.native}: ${displayTitle}`}
-                    >
-                      <span class="dl-icon dl-icon--idle" aria-hidden="true">
-                        <svg
-                          width="16"
-                          height="16"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="2"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          aria-hidden="true"
-                        >
-                          <path d="M12 3v12" />
-                          <path d="m7 10 5 5 5-5" />
-                          <path d="M5 21h14" />
-                        </svg>
-                      </span>
-                      <span class="dl-icon dl-icon--spinner" aria-hidden="true"></span>
-                      <span class="dl-icon dl-icon--done" aria-hidden="true">✓</span>
                     </a>
                   )}
                 </span>
@@ -253,8 +235,8 @@ function getDownloadFilename(track: TrackItem, fallbackTitle: string): string {
 
             <div class="track-row__details" id={detailsId} data-testid="track-row-details" hidden>
               <div class="track-row__expanded-actions">
-                {track.playable && track.audioUrl && (
-                  <>
+                <div class="track-row__primary-actions">
+                  {track.playable && track.audioUrl && (
                     <button
                       type="button"
                       class="btn btn-primary"
@@ -277,9 +259,31 @@ function getDownloadFilename(track: TrackItem, fallbackTitle: string): string {
                     >
                       ▶ <UiText label={t.kirtan.playNow} />
                     </button>
+                  )}
 
+                  {track.youtubeId && (
                     <a
-                      class="btn track-expanded-download"
+                      class="btn btn-youtube btn-read-along"
+                      data-testid="track-expanded-youtube-link"
+                      href={`/${lang}/kirtan/track/${track.id}?video=1#video`}
+                      data-youtube-id={track.youtubeId}
+                    >
+                      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                        <path
+                          fill="#FF0000"
+                          d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8z"
+                        />
+                        <path fill="#FFFFFF" d="M9.6 15.6V8.4l6.3 3.6-6.3 3.6z" />
+                      </svg>
+                      <UiText label={t.kirtan.readAlong} />
+                    </a>
+                  )}
+                </div>
+
+                <div class="track-row__secondary-actions">
+                  {canDownload && track.audioUrl && (
+                    <a
+                      class="track-row__utility-link track-expanded-download"
                       data-testid="track-expanded-download-btn"
                       href={track.audioUrl}
                       download={downloadFileName}
@@ -296,53 +300,16 @@ function getDownloadFilename(track: TrackItem, fallbackTitle: string): string {
                         <UiText label={t.kirtan.downloadShort} />
                       </span>
                     </a>
-                  </>
-                )}
+                  )}
 
-                {track.youtubeId && (
                   <a
-                    class="btn btn-youtube"
-                    data-testid="track-expanded-youtube-link"
-                    href={`/${lang}/kirtan/track/${track.id}?video=1#video`}
-                    data-youtube-id={track.youtubeId}
+                    class="track-row__utility-link track-row__utility-link--muted"
+                    data-testid="track-open-page-link"
+                    href={`/${lang}/kirtan/track/${track.id}`}
                   >
-                    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-                      <path
-                        fill="#FF0000"
-                        d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8z"
-                      />
-                      <path fill="#FFFFFF" d="M9.6 15.6V8.4l6.3 3.6-6.3 3.6z" />
-                    </svg>
-                    <UiText label={t.kirtan.watchOnYoutube} />
+                    <UiText label={t.kirtan.openTrackPageShort} /> →
                   </a>
-                )}
-
-                <button
-                  type="button"
-                  class="btn bookmark-btn"
-                  data-testid="bookmark-btn"
-                  data-bookmark-id={`recording:${track.id}`}
-                  data-bookmark-type="recording"
-                  data-bookmark-title={displayTitle}
-                  data-bookmark-subtitle={nativeArtist}
-                  data-bookmark-url={`/${lang}/kirtan/track/${track.id}`}
-                  data-save-en={t.bookmark.save.en}
-                  data-save-native={t.bookmark.save.native}
-                  data-saved-en={t.bookmark.saved.en}
-                  data-saved-native={t.bookmark.saved.native}
-                  aria-pressed="false"
-                >
-                  <span data-bookmark-star aria-hidden="true">☆</span>{' '}
-                  <UiText label={t.bookmark.save} />
-                </button>
-
-                <a
-                  class="btn btn-ghost"
-                  data-testid="track-open-page-link"
-                  href={`/${lang}/kirtan/track/${track.id}`}
-                >
-                  <UiText label={t.kirtan.openTrackPageShort} /> →
-                </a>
+                </div>
               </div>
 
               <div class="track-row__user-panel" data-testid="track-user-panel" hidden>

@@ -298,6 +298,29 @@ export async function saveHistoryProgress(
   if (options?.immediate) emitLocalChange('history');
 }
 
+export async function dismissFromContinueListening(input: {
+  id: string;
+  title: string;
+  url?: string;
+  audioUrl?: string;
+  durationSec?: number;
+  lang?: 'pa' | 'hi';
+}): Promise<void> {
+  await saveHistoryProgress(
+    {
+      id: toRecordingHistoryId(input.id),
+      itemType: 'recording',
+      title: input.title,
+      positionSec: 0,
+      ...(typeof input.durationSec === 'number' ? { durationSec: input.durationSec } : {}),
+      ...(input.url ? { url: input.url } : {}),
+      ...(input.audioUrl ? { audioUrl: input.audioUrl } : {}),
+      ...(input.lang ? { lang: input.lang } : {}),
+    },
+    { immediate: true },
+  );
+}
+
 /**
  * Fetches all recording listening/annotation states in one query, keyed by clean track ID
  * (without the `recording:` prefix).
@@ -662,7 +685,9 @@ export function initBookmarkButtons(): void {
       btn.dataset.labelEn = saved ? savedEn : saveEn;
       btn.dataset.labelNative = saved ? savedNative : saveNative;
       const mode = document.documentElement.getAttribute('data-ui') === 'strict' ? 'strict' : 'simple';
-      btn.setAttribute('aria-label', mode === 'strict' ? btn.dataset.labelNative : btn.dataset.labelEn);
+      const activeLabel = mode === 'strict' ? btn.dataset.labelNative : btn.dataset.labelEn;
+      btn.setAttribute('aria-label', activeLabel);
+      btn.setAttribute('title', activeLabel);
     };
 
     void checkIsBookmarked(itemId).then(syncButton);
