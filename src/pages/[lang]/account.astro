@@ -15,29 +15,133 @@ const t = UI_CHROME[lang];
   <div
     class="account-layout"
     data-testid="account-page"
+    data-lang={lang}
+    data-continue-empty-en={t.account.continueEmpty.en}
+    data-continue-empty-native={t.account.continueEmpty.native}
+    data-browse-kirtan-en={t.account.browseKirtan.en}
+    data-browse-kirtan-native={t.account.browseKirtan.native}
     data-empty-bookmarks-en={t.account.bookmarksEmpty.en}
     data-empty-bookmarks-native={t.account.bookmarksEmpty.native}
-    data-empty-history-en={t.account.historyEmpty.en}
-    data-empty-history-native={t.account.historyEmpty.native}
+    data-empty-history-en={t.account.fullHistoryEmpty.en}
+    data-empty-history-native={t.account.fullHistoryEmpty.native}
+    data-listen-again-en={t.account.listenAgainBtn.en}
+    data-listen-again-native={t.account.listenAgainBtn.native}
     data-resume-en={t.account.resumeBtn.en}
     data-resume-native={t.account.resumeBtn.native}
+    data-mark-listened-en={t.account.markListenedBtn.en}
+    data-mark-listened-native={t.account.markListenedBtn.native}
+    data-play-en={t.account.playBtn.en}
+    data-play-native={t.account.playBtn.native}
     data-remove-en={t.account.removeItem.en}
     data-remove-native={t.account.removeItem.native}
+    data-status-listened-en={t.account.statusListened.en}
+    data-status-listened-native={t.account.statusListened.native}
+    data-status-progress-en={t.account.statusInProgress.en}
+    data-status-progress-native={t.account.statusInProgress.native}
+    data-type-kirtan-en={t.account.typeKirtan.en}
+    data-type-kirtan-native={t.account.typeKirtan.native}
+    data-type-book-en={t.account.typeBook.en}
+    data-type-book-native={t.account.typeBook.native}
+    data-type-chapter-en={t.account.typeChapter.en}
+    data-type-chapter-native={t.account.typeChapter.native}
+    data-expand-history-en={t.account.expandHistory.en}
+    data-expand-history-native={t.account.expandHistory.native}
+    data-collapse-history-en={t.account.collapseHistory.en}
+    data-collapse-history-native={t.account.collapseHistory.native}
+    data-recordings-unit-en={t.account.recordingsUnit.en}
+    data-recordings-unit-native={t.account.recordingsUnit.native}
+    data-today-en={t.account.today.en}
+    data-today-native={t.account.today.native}
+    data-one-day-en={t.account.oneDayAgo.en}
+    data-one-day-native={t.account.oneDayAgo.native}
+    data-days-ago-en={t.account.daysAgo.en}
+    data-days-ago-native={t.account.daysAgo.native}
     data-signed-in-en={t.account.signedInAs.en}
     data-signed-in-native={t.account.signedInAs.native}
     data-local-en={t.account.localModeNotice.en}
     data-local-native={t.account.localModeNotice.native}
+    data-clear-title-en={t.account.clearDataConfirmTitle.en}
+    data-clear-title-native={t.account.clearDataConfirmTitle.native}
+    data-clear-body-en={t.account.clearDataConfirmBody.en}
+    data-clear-body-native={t.account.clearDataConfirmBody.native}
+    data-clear-cta-en={t.account.clearDataConfirmCta.en}
+    data-clear-cta-native={t.account.clearDataConfirmCta.native}
+    data-delete-title-en={t.account.deleteAccountConfirmTitle.en}
+    data-delete-title-native={t.account.deleteAccountConfirmTitle.native}
+    data-delete-body-en={t.account.deleteAccountConfirmBody.en}
+    data-delete-body-native={t.account.deleteAccountConfirmBody.native}
+    data-delete-cta-en={t.account.deleteAccountConfirmCta.en}
+    data-delete-cta-native={t.account.deleteAccountConfirmCta.native}
   >
     <header class="account-header">
-      <h1><UiText label={t.account.title} /></h1>
-      <p class="page-subtitle"><UiText label={t.account.subtitle} /></p>
+      <div class="account-header__titles">
+        <h1><UiText label={t.account.title} /></h1>
+        <p class="page-subtitle"><UiText label={t.account.subtitle} /></p>
+      </div>
+      <div class="activity-user-pill" data-testid="activity-user-pill" hidden>
+        <span class="activity-user-pill__avatar" data-user-avatar aria-hidden="true"></span>
+        <div class="activity-user-pill__info">
+          <span class="activity-user-pill__name" data-user-name></span>
+          <span class="activity-user-pill__sync">
+            ✓ <UiText label={t.account.syncedBadge} />
+          </span>
+        </div>
+      </div>
     </header>
 
-    <section class="auth-card" aria-labelledby="account-signin-heading">
-      <h2 id="account-signin-heading"><UiText label={t.account.signInHeading} /></h2>
-      <p class="auth-card__note"><UiText label={t.account.optionalNote} /></p>
+    <p
+      class="auth-status"
+      data-testid="account-status"
+      role="status"
+      aria-live="polite"
+      hidden
+    ></p>
 
-      <div id="gs-signed-out-panel">
+    <section
+      id="gs-signin-card"
+      class="activity-signin-card"
+      data-testid="activity-signin-card"
+      aria-labelledby="account-signin-heading"
+    >
+      <div class="activity-signin-card__pitch">
+        <h2 id="account-signin-heading"><UiText label={t.account.signInHeading} /></h2>
+        <p class="auth-card__note"><UiText label={t.account.signInPitch} /></p>
+        <ul class="activity-signin-benefits">
+          <li><UiText label={t.account.benefitSync} /></li>
+          <li><UiText label={t.account.benefitNotes} /></li>
+          <li><UiText label={t.account.benefitResume} /></li>
+        </ul>
+      </div>
+
+      <div class="activity-signin-card__controls">
+        <button
+          type="button"
+          class="btn btn-google"
+          data-testid="account-google-btn"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              fill="#4285F4"
+              d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+            />
+            <path
+              fill="#34A853"
+              d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+            />
+            <path
+              fill="#FBBC05"
+              d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+            />
+            <path
+              fill="#EA4335"
+              d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+            />
+          </svg>
+          <UiText label={t.account.signInWithGoogle} />
+        </button>
+
+        <div class="auth-divider"><UiText label={t.account.orDivider} /></div>
+
         <form id="gs-email-signin-form" class="auth-form" novalidate>
           <label for="gs-account-email" class="auth-label">
             <UiText label={t.account.emailLabel} />
@@ -61,97 +165,205 @@ const t = UI_CHROME[lang];
             <UiText label={t.account.sendEmailLink} />
           </button>
         </form>
+      </div>
+    </section>
 
-        <div class="auth-divider"><UiText label={t.account.orDivider} /></div>
-
-        <div class="auth-actions">
-          <button
-            type="button"
-            class="btn"
-            data-testid="account-google-btn"
-          >
-            <UiText label={t.account.signInWithGoogle} />
-          </button>
+    <section
+      class="activity-section"
+      data-testid="activity-continue-listening"
+      aria-labelledby="activity-continue-heading"
+    >
+      <div class="activity-section__header">
+        <h2 id="activity-continue-heading"><UiText label={t.account.continueHeading} /></h2>
+        <span class="activity-count-badge" data-continue-count hidden>0</span>
+      </div>
+      <div data-continue-list>
+        <div class="activity-empty-card">
+          <p class="account-empty"><UiText label={t.account.continueEmpty} /></p>
+          <a class="btn btn-primary btn-sm" href={`/${lang}/kirtan`}>
+            <UiText label={t.account.browseKirtan} /> →
+          </a>
         </div>
       </div>
+    </section>
 
-      <div id="gs-signed-in-panel" hidden>
-        <p id="gs-signed-in-user" class="auth-signed-in-user"></p>
-        <div class="auth-actions">
+    <section class="activity-section" aria-labelledby="account-bookmarks-heading">
+      <div class="activity-section__header">
+        <h2 id="account-bookmarks-heading"><UiText label={t.account.bookmarksHeading} /></h2>
+        <span class="activity-count-badge" data-bookmarks-count hidden>0</span>
+      </div>
+      <div data-testid="account-bookmarks">
+        <div class="activity-empty-card">
+          <p class="account-empty"><UiText label={t.account.bookmarksEmpty} /></p>
+        </div>
+      </div>
+    </section>
+
+    <section
+      class="activity-section"
+      data-testid="account-history"
+      aria-labelledby="account-history-heading"
+    >
+      <div class="history-accordion">
+        <button
+          type="button"
+          class="history-accordion__toggle"
+          data-testid="history-accordion-toggle"
+          aria-expanded="false"
+          aria-controls="gs-full-history-panel"
+        >
+          <span class="history-accordion__title-wrap">
+            <h2 id="account-history-heading"><UiText label={t.account.fullHistoryHeading} /></h2>
+          </span>
+          <span class="history-accordion__right">
+            <span class="activity-count-badge" data-history-count>
+              <span data-ui-en>0 {t.account.recordingsUnit.en}</span>
+              <span data-ui-native>0 {t.account.recordingsUnit.native}</span>
+            </span>
+            <span class="history-accordion__chevron" aria-hidden="true">▸</span>
+          </span>
+        </button>
+
+        <div
+          id="gs-full-history-panel"
+          class="history-accordion__panel"
+          data-testid="account-history-panel"
+          hidden
+        >
+          <div data-history-list>
+            <p class="account-empty"><UiText label={t.account.fullHistoryEmpty} /></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section
+      class="activity-section"
+      data-testid="account-settings-section"
+      aria-labelledby="account-settings-heading"
+    >
+      <div class="account-mgmt-card">
+        <div class="account-mgmt-card__header">
+          <h2 id="account-settings-heading"><UiText label={t.account.accountSectionHeading} /></h2>
+        </div>
+
+        <div id="gs-account-identity-row" class="account-mgmt-row" hidden>
+          <div class="account-mgmt-row__info">
+            <h3 class="account-mgmt-row__title"><UiText label={t.account.signedInAs} /></h3>
+            <p id="gs-signed-in-user" class="account-mgmt-row__desc"></p>
+          </div>
           <button
             type="button"
-            class="btn"
+            class="btn btn-sm"
             data-testid="account-signout-btn"
           >
             <UiText label={t.account.signOut} />
           </button>
         </div>
-      </div>
 
-      <p
-        class="auth-status"
-        data-testid="account-status"
-        role="status"
-        aria-live="polite"
-      >
-        <UiText label={t.account.localModeNotice} />
-      </p>
-    </section>
+        <div class="account-mgmt-row">
+          <div class="account-mgmt-row__info">
+            <h3 class="account-mgmt-row__title"><UiText label={t.account.clearDataBtn} /></h3>
+            <p class="account-mgmt-row__desc"><UiText label={t.account.clearDataDesc} /></p>
+          </div>
+          <button
+            type="button"
+            class="btn btn-danger-outline"
+            data-testid="account-clear-data-btn"
+          >
+            <UiText label={t.account.clearDataBtn} />
+          </button>
+        </div>
 
-    <section class="account-section" aria-labelledby="account-bookmarks-heading">
-      <h2 id="account-bookmarks-heading"><UiText label={t.account.bookmarksHeading} /></h2>
-      <div data-testid="account-bookmarks">
-        <p class="account-empty"><UiText label={t.account.bookmarksEmpty} /></p>
-      </div>
-    </section>
-
-    <section class="account-section" aria-labelledby="account-history-heading">
-      <h2 id="account-history-heading"><UiText label={t.account.historyHeading} /></h2>
-      <div data-testid="account-history">
-        <p class="account-empty"><UiText label={t.account.historyEmpty} /></p>
-      </div>
-    </section>
-
-    <section class="account-section account-danger-zone" aria-labelledby="account-data-tools-heading">
-      <h2 id="account-data-tools-heading"><UiText label={t.account.dataToolsHeading} /></h2>
-      <div class="account-tools-row">
-        <button
-          type="button"
-          class="btn"
-          data-testid="account-export-btn"
-        >
-          <UiText label={t.account.exportData} />
-        </button>
-        <button
-          type="button"
-          class="btn btn-danger"
-          data-testid="account-delete-btn"
-        >
-          <UiText label={t.account.deleteAccount} />
-        </button>
+        <div class="account-mgmt-row">
+          <div class="account-mgmt-row__info">
+            <h3 class="account-mgmt-row__title"><UiText label={t.account.deleteAccountBtn} /></h3>
+            <p class="account-mgmt-row__desc"><UiText label={t.account.deleteAccountDesc} /></p>
+            <p class="account-mgmt-row__hint" data-delete-signed-out-hint>
+              <UiText label={t.account.deleteAccountSignedOutHint} />
+            </p>
+          </div>
+          <button
+            type="button"
+            class="btn btn-danger"
+            data-testid="account-delete-btn"
+            disabled
+          >
+            <UiText label={t.account.deleteAccountBtn} />
+          </button>
+        </div>
       </div>
     </section>
+
+    <div
+      id="gs-confirm-modal"
+      class="gs-modal-backdrop"
+      data-testid="confirm-modal"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="gs-confirm-modal-title"
+      aria-describedby="gs-confirm-modal-body"
+      hidden
+    >
+      <div class="gs-modal">
+        <div class="gs-modal__header">
+          <span class="gs-modal__icon" aria-hidden="true">⚠</span>
+          <h2 id="gs-confirm-modal-title" class="gs-modal__title" data-modal-title></h2>
+        </div>
+        <p id="gs-confirm-modal-body" class="gs-modal__body" data-modal-body></p>
+        <div class="gs-modal__actions">
+          <button
+            type="button"
+            class="btn"
+            data-testid="confirm-modal-cancel"
+          >
+            <UiText label={t.account.cancelBtn} />
+          </button>
+          <button
+            type="button"
+            class="btn btn-danger"
+            data-testid="confirm-modal-confirm"
+            data-modal-confirm
+          ></button>
+        </div>
+      </div>
+    </div>
   </div>
 </BaseLayout>
 
 <script>
   import {
+    clearAllUserData,
     deleteAccountOrLocalData,
-    exportAccountData,
+    hasAuthHint,
     listBookmarks,
     listHistory,
+    markTrackListened,
     removeUserBookmark,
     requestAccountEmailLink,
     signInAccountGoogle,
     signOutAccount,
     subscribeAccountAuth,
     tryCompleteAccountEmailLink,
+    USER_DATA_CHANGE_EVENT,
+    type AuthUser,
+    type RecordingHistoryItem,
   } from '../../lib/userActions';
+
+  let renderSeq = 0;
+  let activeAuthUnsub: (() => void) | null = null;
+  let pendingModalAction: (() => Promise<void>) | null = null;
+  let modalReturnFocusEl: HTMLElement | null = null;
 
   function formatSec(sec: number): string {
     if (!Number.isFinite(sec) || sec < 0) return '0:00';
-    const m = Math.floor(sec / 60);
-    const s = Math.floor(sec % 60);
+    const total = Math.floor(sec);
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    if (h > 0) {
+      return `${h}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+    }
     return `${m}:${s.toString().padStart(2, '0')}`;
   }
 
@@ -162,10 +374,59 @@ const t = UI_CHROME[lang];
     s1.textContent = en;
     const s2 = document.createElement('span');
     s2.setAttribute('data-ui-native', '');
-    s2.textContent = native;
+    s2.textContent = native || en;
     frag.appendChild(s1);
     frag.appendChild(s2);
     return frag;
+  }
+
+  function setDualContent(el: HTMLElement, en: string, native: string): void {
+    el.textContent = '';
+    el.appendChild(makeDualSpan(en, native));
+  }
+
+  function getCalendarDaysAgo(timestampMs: number): number {
+    const now = new Date();
+    const then = new Date(timestampMs);
+    const startNow = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const startThen = new Date(then.getFullYear(), then.getMonth(), then.getDate()).getTime();
+    return Math.max(0, Math.round((startNow - startThen) / 86_400_000));
+  }
+
+  function formatRelativeDay(
+    timestampMs: number,
+    ds: DOMStringMap,
+  ): { en: string; native: string } {
+    const days = getCalendarDaysAgo(timestampMs);
+    if (days === 0) {
+      return {
+        en: ds.todayEn || 'Today',
+        native: ds.todayNative || 'Today',
+      };
+    }
+    if (days === 1) {
+      return {
+        en: ds.oneDayEn || '1 day ago',
+        native: ds.oneDayNative || '1 day ago',
+      };
+    }
+    const enTpl = ds.daysAgoEn || '{n} days ago';
+    const nativeTpl = ds.daysAgoNative || enTpl;
+    return {
+      en: enTpl.replace('{n}', String(days)),
+      native: nativeTpl.replace('{n}', String(days)),
+    };
+  }
+
+  function isRecordingItem(item: { id?: string; itemType?: string }): boolean {
+    return (
+      item.itemType === 'recording' ||
+      (typeof item.id === 'string' && item.id.startsWith('recording:'))
+    );
+  }
+
+  function cleanRecordingId(rawId: string): string {
+    return rawId.replace(/^recording:/, '');
   }
 
   function setStatus(message: string, kind: 'neutral' | 'success' | 'error' = 'neutral'): void {
@@ -175,105 +436,477 @@ const t = UI_CHROME[lang];
     el.classList.remove('auth-status--success', 'auth-status--error');
     if (kind === 'success') el.classList.add('auth-status--success');
     if (kind === 'error') el.classList.add('auth-status--error');
+    el.hidden = !message;
+  }
+
+  function closeConfirmModal(restoreFocus = true): void {
+    const modal = document.getElementById('gs-confirm-modal');
+    if (!modal) return;
+    modal.hidden = true;
+    pendingModalAction = null;
+    if (restoreFocus && modalReturnFocusEl && modalReturnFocusEl.isConnected) {
+      modalReturnFocusEl.focus();
+    }
+    modalReturnFocusEl = null;
+  }
+
+  function openConfirmModal(opts: {
+    titleEn: string;
+    titleNative: string;
+    bodyEn: string;
+    bodyNative: string;
+    ctaEn: string;
+    ctaNative: string;
+    triggerEl: HTMLElement | null;
+    onConfirm: () => Promise<void>;
+  }): void {
+    const modal = document.getElementById('gs-confirm-modal');
+    if (!modal) return;
+    const titleEl = modal.querySelector<HTMLElement>('[data-modal-title]');
+    const bodyEl = modal.querySelector<HTMLElement>('[data-modal-body]');
+    const confirmBtn = modal.querySelector<HTMLButtonElement>('[data-modal-confirm]');
+    const cancelBtn = modal.querySelector<HTMLButtonElement>('[data-testid="confirm-modal-cancel"]');
+
+    if (titleEl) setDualContent(titleEl, opts.titleEn, opts.titleNative);
+    if (bodyEl) setDualContent(bodyEl, opts.bodyEn, opts.bodyNative);
+    if (confirmBtn) {
+      confirmBtn.disabled = false;
+      setDualContent(confirmBtn, opts.ctaEn, opts.ctaNative);
+    }
+
+    pendingModalAction = opts.onConfirm;
+    modalReturnFocusEl = opts.triggerEl;
+    modal.hidden = false;
+    cancelBtn?.focus();
+  }
+
+  function applyAuthUserUi(root: HTMLElement, user: AuthUser | null): void {
+    const signinCard = root.querySelector<HTMLElement>('#gs-signin-card');
+    const userPill = root.querySelector<HTMLElement>('[data-testid="activity-user-pill"]');
+    const avatarEl = userPill?.querySelector<HTMLElement>('[data-user-avatar]');
+    const nameEl = userPill?.querySelector<HTMLElement>('[data-user-name]');
+    const identityRow = root.querySelector<HTMLElement>('#gs-account-identity-row');
+    const signedInUserEl = root.querySelector<HTMLElement>('#gs-signed-in-user');
+    const deleteBtn = root.querySelector<HTMLButtonElement>('[data-testid="account-delete-btn"]');
+    const deleteHint = root.querySelector<HTMLElement>('[data-delete-signed-out-hint]');
+
+    if (user) {
+      const displayLabel = (user.displayName || user.email || user.uid || 'Member').trim();
+      const initial = (displayLabel.charAt(0) || 'G').toUpperCase();
+      if (signinCard) signinCard.hidden = true;
+      if (userPill) userPill.hidden = false;
+      if (avatarEl) avatarEl.textContent = initial;
+      if (nameEl) nameEl.textContent = displayLabel;
+      if (identityRow) identityRow.hidden = false;
+      if (signedInUserEl) {
+        signedInUserEl.textContent = user.email && user.displayName
+          ? `${user.displayName} (${user.email})`
+          : displayLabel;
+      }
+      if (deleteBtn) deleteBtn.disabled = false;
+      if (deleteHint) deleteHint.hidden = true;
+    } else {
+      if (signinCard) signinCard.hidden = false;
+      if (userPill) userPill.hidden = true;
+      if (identityRow) identityRow.hidden = true;
+      if (deleteBtn) deleteBtn.disabled = true;
+      if (deleteHint) deleteHint.hidden = false;
+    }
+  }
+
+  function buildNoteChip(note: string): HTMLSpanElement {
+    const singleLine = note.replace(/\s+/g, ' ').trim();
+    const chip = document.createElement('span');
+    chip.className = 'activity-note-chip';
+    chip.textContent = singleLine.length > 96 ? `${singleLine.slice(0, 93)}…` : singleLine;
+    chip.title = note;
+    return chip;
   }
 
   async function renderUserSections(): Promise<void> {
     const root = document.querySelector<HTMLElement>('[data-testid="account-page"]');
     if (!root) return;
 
+    const mySeq = ++renderSeq;
     const ds = root.dataset;
+    const lang: 'pa' | 'hi' = ds.lang === 'hi' ? 'hi' : 'pa';
 
-    // Bookmarks
-    const bookmarksBox = root.querySelector<HTMLElement>('[data-testid="account-bookmarks"]');
-    if (bookmarksBox) {
-      const bookmarks = await listBookmarks();
-      bookmarksBox.innerHTML = '';
-      if (bookmarks.length === 0) {
+    const [bookmarks, rawHistory] = await Promise.all([listBookmarks(), listHistory(500)]);
+    if (mySeq !== renderSeq || !root.isConnected) return;
+
+    // Strictly filter to Kirtan recordings (exclude chapter/reading history items)
+    const recordingsById = new Map<string, RecordingHistoryItem>();
+    for (const raw of rawHistory as RecordingHistoryItem[]) {
+      if (!raw || !raw.id || !isRecordingItem(raw)) continue;
+      const cleanId = cleanRecordingId(raw.id);
+      const prev = recordingsById.get(cleanId);
+      const currTs = Math.max(raw.lastListenedAt || 0, raw.updatedAt || 0);
+      const prevTs = prev ? Math.max(prev.lastListenedAt || 0, prev.updatedAt || 0) : -1;
+      if (!prev || currTs >= prevTs) {
+        recordingsById.set(cleanId, raw);
+      }
+    }
+
+    const recordings = Array.from(recordingsById.values()).sort((a, b) => {
+      const tsA = Math.max(a.lastListenedAt || 0, a.updatedAt || 0);
+      const tsB = Math.max(b.lastListenedAt || 0, b.updatedAt || 0);
+      return tsB - tsA;
+    });
+
+    const continueItems = recordings.filter(
+      (item) => !item.listened && (item.positionSec || 0) > 0,
+    );
+
+    // 1. Continue Listening
+    const continueCountEl = root.querySelector<HTMLElement>('[data-continue-count]');
+    if (continueCountEl) {
+      continueCountEl.textContent = String(continueItems.length);
+      continueCountEl.hidden = continueItems.length === 0;
+    }
+
+    const continueListHost = root.querySelector<HTMLElement>('[data-continue-list]');
+    if (continueListHost) {
+      continueListHost.innerHTML = '';
+      if (continueItems.length === 0) {
+        const emptyCard = document.createElement('div');
+        emptyCard.className = 'activity-empty-card';
         const p = document.createElement('p');
         p.className = 'account-empty';
-        p.appendChild(makeDualSpan(ds.emptyBookmarksEn || 'No bookmarks yet.', ds.emptyBookmarksNative || ''));
-        bookmarksBox.appendChild(p);
+        p.appendChild(
+          makeDualSpan(
+            ds.continueEmptyEn || 'No Kirtan in progress right now.',
+            ds.continueEmptyNative || '',
+          ),
+        );
+        const cta = document.createElement('a');
+        cta.className = 'btn btn-primary btn-sm';
+        cta.href = `/${lang}/kirtan`;
+        cta.appendChild(
+          makeDualSpan(ds.browseKirtanEn || 'Browse Kirtan', ds.browseKirtanNative || ''),
+        );
+        cta.appendChild(document.createTextNode(' →'));
+        emptyCard.append(p, cta);
+        continueListHost.appendChild(emptyCard);
       } else {
         const ul = document.createElement('ul');
-        ul.className = 'account-list';
-        for (const bm of bookmarks) {
+        ul.className = 'continue-list';
+        for (const item of continueItems) {
+          const cleanId = cleanRecordingId(item.id);
+          const pos = Math.max(0, Math.floor(item.positionSec || 0));
+          const dur =
+            typeof item.durationSec === 'number' && item.durationSec > 0
+              ? Math.floor(item.durationSec)
+              : 0;
+          const pct = dur > 0 ? Math.max(0, Math.min(100, Math.round((pos / dur) * 100))) : 0;
+
           const li = document.createElement('li');
-          li.className = 'account-item';
+          li.className = 'continue-card';
+          li.setAttribute('data-testid', 'continue-item');
+
+          const info = document.createElement('div');
+          info.className = 'continue-card__info';
+
+          const titleLink = document.createElement('a');
+          titleLink.className = 'continue-card__title';
+          titleLink.href = item.url || `/${lang}/kirtan/track/${cleanId}`;
+          titleLink.textContent = item.title;
+          info.appendChild(titleLink);
+
+          const progressRow = document.createElement('div');
+          progressRow.className = 'continue-progress';
+          if (dur > 0) {
+            const track = document.createElement('div');
+            track.className = 'continue-progress__track';
+            track.setAttribute('aria-hidden', 'true');
+            const fill = document.createElement('div');
+            fill.className = 'continue-progress__fill';
+            fill.style.setProperty('--progress-pct', `${pct}%`);
+            track.appendChild(fill);
+            progressRow.appendChild(track);
+          }
+          const progressLabel = document.createElement('span');
+          progressLabel.className = 'continue-progress__label';
+          progressLabel.textContent = dur > 0 ? `${formatSec(pos)} / ${formatSec(dur)}` : formatSec(pos);
+          progressRow.appendChild(progressLabel);
+          info.appendChild(progressRow);
+
+          const ts = Math.max(item.lastListenedAt || 0, item.updatedAt || 0);
+          const note = (item.annotation || '').trim();
+          if (ts > 0 || note) {
+            const meta = document.createElement('div');
+            meta.className = 'continue-card__meta';
+            if (ts > 0) {
+              const rel = formatRelativeDay(ts, ds);
+              const dateEl = document.createElement('span');
+              dateEl.appendChild(makeDualSpan(rel.en, rel.native));
+              meta.appendChild(dateEl);
+            }
+            if (note) {
+              meta.appendChild(buildNoteChip(note));
+            }
+            info.appendChild(meta);
+          }
+
+          const actions = document.createElement('div');
+          actions.className = 'continue-card__actions';
+
+          const resumeBtn = document.createElement('button');
+          resumeBtn.type = 'button';
+          resumeBtn.className = 'btn btn-primary btn-sm';
+          resumeBtn.setAttribute('data-testid', 'continue-resume-btn');
+          resumeBtn.appendChild(document.createTextNode('▶ '));
+          resumeBtn.appendChild(makeDualSpan(ds.resumeEn || 'Resume', ds.resumeNative || 'Resume'));
+          resumeBtn.addEventListener('click', () => {
+            void window.__gsPlayer?.playTrackById(cleanId, pos);
+          });
+
+          const markBtn = document.createElement('button');
+          markBtn.type = 'button';
+          markBtn.className = 'btn btn-sm';
+          markBtn.setAttribute('data-testid', 'continue-mark-listened-btn');
+          markBtn.appendChild(document.createTextNode('✓ '));
+          markBtn.appendChild(
+            makeDualSpan(ds.markListenedEn || 'Mark Listened', ds.markListenedNative || 'Mark Listened'),
+          );
+          markBtn.addEventListener('click', async () => {
+            markBtn.disabled = true;
+            try {
+              await markTrackListened({
+                id: cleanId,
+                title: item.title,
+                url: item.url || `/${lang}/kirtan/track/${cleanId}`,
+                audioUrl: item.audioUrl,
+                durationSec: item.durationSec,
+                lang,
+              });
+              await renderUserSections();
+            } finally {
+              markBtn.disabled = false;
+            }
+          });
+
+          actions.append(resumeBtn, markBtn);
+          li.append(info, actions);
+          ul.appendChild(li);
+        }
+        continueListHost.appendChild(ul);
+      }
+    }
+
+    // 2. Bookmarks
+    const bookmarksCountEl = root.querySelector<HTMLElement>('[data-bookmarks-count]');
+    if (bookmarksCountEl) {
+      bookmarksCountEl.textContent = String(bookmarks.length);
+      bookmarksCountEl.hidden = bookmarks.length === 0;
+    }
+
+    const bookmarksBox = root.querySelector<HTMLElement>('[data-testid="account-bookmarks"]');
+    if (bookmarksBox) {
+      bookmarksBox.innerHTML = '';
+      if (bookmarks.length === 0) {
+        const emptyCard = document.createElement('div');
+        emptyCard.className = 'activity-empty-card';
+        const p = document.createElement('p');
+        p.className = 'account-empty';
+        p.appendChild(
+          makeDualSpan(ds.emptyBookmarksEn || 'No bookmarks yet.', ds.emptyBookmarksNative || ''),
+        );
+        emptyCard.appendChild(p);
+        bookmarksBox.appendChild(emptyCard);
+      } else {
+        const ul = document.createElement('ul');
+        ul.className = 'bookmark-list';
+        for (const bm of bookmarks) {
+          const isRec = isRecordingItem(bm);
+          const cleanId = isRec ? cleanRecordingId(bm.id) : bm.id;
+
+          const li = document.createElement('li');
+          li.className = 'bookmark-item';
+          li.setAttribute('data-testid', 'bookmark-item');
+
+          const info = document.createElement('div');
+          info.className = 'bookmark-item__info';
+
+          const pill = document.createElement('span');
+          pill.className = 'activity-type-pill';
+          if (isRec) {
+            pill.appendChild(makeDualSpan(ds.typeKirtanEn || 'Kirtan', ds.typeKirtanNative || 'Kirtan'));
+          } else if (bm.itemType === 'book') {
+            pill.appendChild(makeDualSpan(ds.typeBookEn || 'Book', ds.typeBookNative || 'Book'));
+          } else {
+            pill.appendChild(makeDualSpan(ds.typeChapterEn || 'Chapter', ds.typeChapterNative || 'Chapter'));
+          }
+
+          const topRow = document.createElement('div');
+          topRow.className = 'bookmark-item__top';
 
           const link = document.createElement('a');
-          link.href = bm.url || '/';
-          link.className = 'account-item__title';
+          link.href = bm.url || (isRec ? `/${lang}/kirtan/track/${cleanId}` : '/');
+          link.className = 'bookmark-item__title';
           link.textContent = bm.title;
+          topRow.append(pill, link);
+          info.appendChild(topRow);
+
+          if (bm.subtitle) {
+            const sub = document.createElement('span');
+            sub.className = 'bookmark-item__subtitle';
+            sub.textContent = bm.subtitle;
+            info.appendChild(sub);
+          }
+
+          const actions = document.createElement('div');
+          actions.className = 'bookmark-item__actions';
+
+          if (isRec) {
+            const playBtn = document.createElement('button');
+            playBtn.type = 'button';
+            playBtn.className = 'btn btn-primary btn-sm';
+            playBtn.setAttribute('data-testid', 'bookmark-play-btn');
+            playBtn.appendChild(document.createTextNode('▶ '));
+            playBtn.appendChild(makeDualSpan(ds.playEn || 'Play', ds.playNative || 'Play'));
+            playBtn.addEventListener('click', () => {
+              void window.__gsPlayer?.playTrackById(cleanId, 0);
+            });
+            actions.appendChild(playBtn);
+          }
 
           const rmBtn = document.createElement('button');
           rmBtn.type = 'button';
           rmBtn.className = 'btn btn-sm btn-ghost';
+          rmBtn.setAttribute('data-testid', 'bookmark-remove-btn');
           rmBtn.appendChild(makeDualSpan(ds.removeEn || 'Remove', ds.removeNative || 'Remove'));
           rmBtn.addEventListener('click', async () => {
-            await removeUserBookmark(bm.id);
-            await renderUserSections();
+            rmBtn.disabled = true;
+            try {
+              await removeUserBookmark(bm.id);
+              await renderUserSections();
+            } finally {
+              rmBtn.disabled = false;
+            }
           });
 
-          li.appendChild(link);
-          li.appendChild(rmBtn);
+          actions.appendChild(rmBtn);
+          li.append(info, actions);
           ul.appendChild(li);
         }
         bookmarksBox.appendChild(ul);
       }
     }
 
-    // History (reading + listening)
-    const historyBox = root.querySelector<HTMLElement>('[data-testid="account-history"]');
-    if (historyBox) {
-      const history = await listHistory(15);
-      historyBox.innerHTML = '';
-      if (history.length === 0) {
+    // 3. Full Listening History (Kirtan recordings only, preserves accordion open/closed state)
+    const historyCountEl = root.querySelector<HTMLElement>('[data-history-count]');
+    if (historyCountEl) {
+      const unitEn = ds.recordingsUnitEn || 'recordings';
+      const unitNative = ds.recordingsUnitNative || unitEn;
+      setDualContent(historyCountEl, `${recordings.length} ${unitEn}`, `${recordings.length} ${unitNative}`);
+    }
+
+    const historyListHost = root.querySelector<HTMLElement>('[data-history-list]');
+    if (historyListHost) {
+      historyListHost.innerHTML = '';
+      if (recordings.length === 0) {
         const p = document.createElement('p');
         p.className = 'account-empty';
-        p.appendChild(makeDualSpan(ds.emptyHistoryEn || 'No history yet.', ds.emptyHistoryNative || ''));
-        historyBox.appendChild(p);
+        p.appendChild(
+          makeDualSpan(ds.emptyHistoryEn || 'No Kirtan listening history yet.', ds.emptyHistoryNative || ''),
+        );
+        historyListHost.appendChild(p);
       } else {
         const ul = document.createElement('ul');
-        ul.className = 'account-list';
-        for (const item of history) {
+        ul.className = 'history-list';
+        for (const item of recordings) {
+          const cleanId = cleanRecordingId(item.id);
+          const pos = Math.max(0, Math.floor(item.positionSec || 0));
+          const dur =
+            typeof item.durationSec === 'number' && item.durationSec > 0
+              ? Math.floor(item.durationSec)
+              : 0;
+          const isListened = Boolean(item.listened);
+          const canResume = !isListened && pos > 0;
+
           const li = document.createElement('li');
-          li.className = 'account-item';
+          li.className = 'history-item';
+          li.setAttribute('data-testid', 'history-item');
 
           const info = document.createElement('div');
-          const titleEl = document.createElement('div');
-          titleEl.className = 'account-item__title';
-          titleEl.textContent = item.title;
-          const metaEl = document.createElement('div');
-          metaEl.className = 'account-item__meta';
-          metaEl.textContent =
-            item.itemType === 'chapter'
-              ? `${Math.min(100, item.positionSec || 0)}%`
-              : formatSec(item.positionSec || 0);
-          info.appendChild(titleEl);
-          info.appendChild(metaEl);
+          info.className = 'history-item__info';
 
-          if (item.itemType === 'chapter' && item.url) {
-            const link = document.createElement('a');
-            link.className = 'btn btn-sm';
-            link.href = `${item.url}?resume=1`;
-            link.appendChild(makeDualSpan(ds.resumeEn || 'Resume', ds.resumeNative || 'Resume'));
-            li.appendChild(info);
-            li.appendChild(link);
+          const titleLink = document.createElement('a');
+          titleLink.className = 'history-item__title';
+          titleLink.href = item.url || `/${lang}/kirtan/track/${cleanId}`;
+          titleLink.textContent = item.title;
+          info.appendChild(titleLink);
+
+          const meta = document.createElement('div');
+          meta.className = 'history-item__meta';
+
+          const statusPill = document.createElement('span');
+          if (isListened) {
+            statusPill.className = 'activity-status-pill activity-status-pill--listened';
+            statusPill.appendChild(document.createTextNode('✓ '));
+            statusPill.appendChild(
+              makeDualSpan(ds.statusListenedEn || 'Listened', ds.statusListenedNative || 'Listened'),
+            );
           } else {
-            const resumeBtn = document.createElement('button');
-            resumeBtn.type = 'button';
-            resumeBtn.className = 'btn btn-sm btn-primary';
-            resumeBtn.appendChild(makeDualSpan(ds.resumeEn || 'Resume', ds.resumeNative || 'Resume'));
-            resumeBtn.addEventListener('click', () => {
-              void window.__gsPlayer?.playTrackById(item.id, item.positionSec || 0);
-            });
-            li.appendChild(info);
-            li.appendChild(resumeBtn);
+            statusPill.className = 'activity-status-pill activity-status-pill--progress';
+            statusPill.appendChild(
+              makeDualSpan(ds.statusProgressEn || 'In progress', ds.statusProgressNative || 'In progress'),
+            );
+            if (pos > 0) {
+              const timeStr = dur > 0 ? `${formatSec(pos)} / ${formatSec(dur)}` : formatSec(pos);
+              statusPill.appendChild(document.createTextNode(` · ${timeStr}`));
+            }
+          }
+          meta.appendChild(statusPill);
+
+          const ts = Math.max(item.lastListenedAt || 0, item.updatedAt || 0);
+          if (ts > 0) {
+            const rel = formatRelativeDay(ts, ds);
+            const dateEl = document.createElement('span');
+            dateEl.appendChild(makeDualSpan(rel.en, rel.native));
+            meta.appendChild(dateEl);
           }
 
+          const note = (item.annotation || '').trim();
+          if (note) {
+            meta.appendChild(buildNoteChip(note));
+          }
+
+          info.appendChild(meta);
+
+          const actions = document.createElement('div');
+          actions.className = 'history-item__actions';
+
+          const listenAgainBtn = document.createElement('button');
+          listenAgainBtn.type = 'button';
+          listenAgainBtn.className = 'btn btn-sm';
+          listenAgainBtn.setAttribute('data-testid', 'history-listen-again-btn');
+          listenAgainBtn.appendChild(document.createTextNode('↻ '));
+          listenAgainBtn.appendChild(
+            makeDualSpan(ds.listenAgainEn || 'Listen Again', ds.listenAgainNative || 'Listen Again'),
+          );
+          listenAgainBtn.addEventListener('click', () => {
+            void window.__gsPlayer?.playTrackById(cleanId, 0, { restart: true });
+          });
+          actions.appendChild(listenAgainBtn);
+
+          if (canResume) {
+            const resumeBtn = document.createElement('button');
+            resumeBtn.type = 'button';
+            resumeBtn.className = 'btn btn-primary btn-sm';
+            resumeBtn.setAttribute('data-testid', 'history-resume-btn');
+            resumeBtn.appendChild(document.createTextNode('▶ '));
+            resumeBtn.appendChild(makeDualSpan(ds.resumeEn || 'Resume', ds.resumeNative || 'Resume'));
+            resumeBtn.addEventListener('click', () => {
+              void window.__gsPlayer?.playTrackById(cleanId, pos);
+            });
+            actions.appendChild(resumeBtn);
+          }
+
+          li.append(info, actions);
           ul.appendChild(li);
         }
-        historyBox.appendChild(ul);
+        historyListHost.appendChild(ul);
       }
     }
   }
@@ -283,38 +916,91 @@ const t = UI_CHROME[lang];
     if (!root || root.dataset.gsAccountBound === '1') return;
     root.dataset.gsAccountBound = '1';
 
-    const signedOutPanel = root.querySelector<HTMLElement>('#gs-signed-out-panel');
-    const signedInPanel = root.querySelector<HTMLElement>('#gs-signed-in-panel');
-    const signedInUser = root.querySelector<HTMLElement>('#gs-signed-in-user');
+    const ds = root.dataset;
+    const signinCard = root.querySelector<HTMLElement>('#gs-signin-card');
     const emailForm = root.querySelector<HTMLFormElement>('#gs-email-signin-form');
     const emailInput = root.querySelector<HTMLInputElement>('[data-testid="account-email-input"]');
     const googleBtn = root.querySelector<HTMLButtonElement>('[data-testid="account-google-btn"]');
     const signOutBtn = root.querySelector<HTMLButtonElement>('[data-testid="account-signout-btn"]');
-    const exportBtn = root.querySelector<HTMLButtonElement>('[data-testid="account-export-btn"]');
+    const clearDataBtn = root.querySelector<HTMLButtonElement>('[data-testid="account-clear-data-btn"]');
     const deleteBtn = root.querySelector<HTMLButtonElement>('[data-testid="account-delete-btn"]');
+    const historyToggle = root.querySelector<HTMLButtonElement>(
+      '[data-testid="history-accordion-toggle"]',
+    );
+    const historyPanel = root.querySelector<HTMLElement>('[data-testid="account-history-panel"]');
+    const modal = root.querySelector<HTMLElement>('#gs-confirm-modal');
+    const modalCancelBtn = modal?.querySelector<HTMLButtonElement>('[data-testid="confirm-modal-cancel"]');
+    const modalConfirmBtn = modal?.querySelector<HTMLButtonElement>('[data-testid="confirm-modal-confirm"]');
+
+    // Prevent signed-in flash while Firebase Auth resolves
+    if (hasAuthHint() && signinCard) {
+      signinCard.hidden = true;
+    }
+
+    // Collapsible Full Listening History toggle (starts collapsed)
+    historyToggle?.addEventListener('click', () => {
+      if (!historyPanel) return;
+      const willOpen = historyPanel.hidden;
+      historyPanel.hidden = !willOpen;
+      historyToggle.setAttribute('aria-expanded', String(willOpen));
+    });
+
+    // Confirmation modal handlers
+    modalCancelBtn?.addEventListener('click', () => {
+      closeConfirmModal(true);
+    });
+
+    modal?.addEventListener('click', (ev) => {
+      if (ev.target === modal) {
+        closeConfirmModal(true);
+      }
+    });
+
+    modalConfirmBtn?.addEventListener('click', async () => {
+      const action = pendingModalAction;
+      if (!action) {
+        closeConfirmModal(true);
+        return;
+      }
+      modalConfirmBtn.disabled = true;
+      try {
+        await action();
+        closeConfirmModal(true);
+      } catch (err) {
+        closeConfirmModal(true);
+        setStatus(err instanceof Error ? err.message : 'Unable to complete action.', 'error');
+      } finally {
+        modalConfirmBtn.disabled = false;
+      }
+    });
 
     void tryCompleteAccountEmailLink()
       .then((user) => {
-        if (user) setStatus('Email sign-in completed!', 'success');
+        if (user && root.isConnected) {
+          setStatus('Email sign-in completed!', 'success');
+        }
       })
       .catch((err) => {
-        setStatus(err instanceof Error ? err.message : 'Unable to complete sign-in link.', 'error');
+        if (root.isConnected) {
+          setStatus(err instanceof Error ? err.message : 'Unable to complete sign-in link.', 'error');
+        }
       });
 
+    if (activeAuthUnsub) {
+      activeAuthUnsub();
+      activeAuthUnsub = null;
+    }
+
     void subscribeAccountAuth((user) => {
-      if (user) {
-        if (signedOutPanel) signedOutPanel.hidden = true;
-        if (signedInPanel) signedInPanel.hidden = false;
-        if (signedInUser) {
-          const prefix = root.dataset.signedInEn || 'Signed in as';
-          signedInUser.textContent = `${prefix}: ${user.displayName || user.email || user.uid}`;
-        }
-        setStatus(user.email || 'Signed in', 'success');
-      } else {
-        if (signedOutPanel) signedOutPanel.hidden = false;
-        if (signedInPanel) signedInPanel.hidden = true;
-      }
+      if (!root.isConnected) return;
+      applyAuthUserUi(root, user);
       void renderUserSections();
+    }).then((unsub) => {
+      if (!root.isConnected) {
+        unsub();
+      } else {
+        activeAuthUnsub = unsub;
+      }
     });
 
     emailForm?.addEventListener('submit', async (ev) => {
@@ -340,39 +1026,59 @@ const t = UI_CHROME[lang];
 
     signOutBtn?.addEventListener('click', async () => {
       await signOutAccount();
-      setStatus(root.dataset.localEn || 'Signed out.', 'neutral');
+      applyAuthUserUi(root, null);
+      setStatus(ds.localEn || 'Signed out.', 'neutral');
       await renderUserSections();
     });
 
-    exportBtn?.addEventListener('click', async () => {
-      try {
-        const payload = await exportAccountData();
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `gurmat-sidhant-data-${new Date().toISOString().slice(0, 10)}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        setStatus('Exported your data as JSON.', 'success');
-      } catch (err) {
-        setStatus(err instanceof Error ? err.message : 'Unable to export data.', 'error');
-      }
+    clearDataBtn?.addEventListener('click', () => {
+      openConfirmModal({
+        titleEn: ds.clearTitleEn || 'Clear all activity data?',
+        titleNative: ds.clearTitleNative || 'Clear all activity data?',
+        bodyEn:
+          ds.clearBodyEn ||
+          'This will permanently clear all listening history, personal notes, and bookmarks while keeping you signed in.',
+        bodyNative: ds.clearBodyNative || ds.clearBodyEn || '',
+        ctaEn: ds.clearCtaEn || 'Yes, Clear All Data',
+        ctaNative: ds.clearCtaNative || 'Yes, Clear All Data',
+        triggerEl: clearDataBtn,
+        onConfirm: async () => {
+          const mode = await clearAllUserData();
+          setStatus(
+            mode === 'cloud'
+              ? 'Cleared all synced listening history, personal notes, and bookmarks.'
+              : 'Cleared all locally saved listening history, personal notes, and bookmarks.',
+            'success',
+          );
+          await renderUserSections();
+        },
+      });
     });
 
-    deleteBtn?.addEventListener('click', async () => {
-      try {
-        const mode = await deleteAccountOrLocalData();
-        setStatus(
-          mode === 'cloud'
-            ? 'Your account and saved cloud data have been deleted.'
-            : 'Cleared all locally saved bookmarks, listening history, and reading progress.',
-          'success',
-        );
-        await renderUserSections();
-      } catch (err) {
-        setStatus(err instanceof Error ? err.message : 'Unable to delete data.', 'error');
-      }
+    deleteBtn?.addEventListener('click', () => {
+      if (deleteBtn.disabled) return;
+      openConfirmModal({
+        titleEn: ds.deleteTitleEn || 'Permanently delete your account?',
+        titleNative: ds.deleteTitleNative || 'Permanently delete your account?',
+        bodyEn:
+          ds.deleteBodyEn ||
+          'This will permanently delete your account and all synced cloud data. This cannot be undone.',
+        bodyNative: ds.deleteBodyNative || ds.deleteBodyEn || '',
+        ctaEn: ds.deleteCtaEn || 'Yes, Delete Account',
+        ctaNative: ds.deleteCtaNative || 'Yes, Delete Account',
+        triggerEl: deleteBtn,
+        onConfirm: async () => {
+          const mode = await deleteAccountOrLocalData();
+          applyAuthUserUi(root, null);
+          setStatus(
+            mode === 'cloud'
+              ? 'Your account and saved cloud data have been deleted.'
+              : 'Cleared all locally saved data.',
+            'success',
+          );
+          await renderUserSections();
+        },
+      });
     });
 
     void renderUserSections();
@@ -382,5 +1088,30 @@ const t = UI_CHROME[lang];
   if (!win.__gsAccountPageBound) {
     win.__gsAccountPageBound = true;
     document.addEventListener('astro:page-load', initAccountPage);
+    document.addEventListener('astro:before-swap', () => {
+      if (activeAuthUnsub) {
+        activeAuthUnsub();
+        activeAuthUnsub = null;
+      }
+      closeConfirmModal(false);
+    });
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') {
+        const modal = document.getElementById('gs-confirm-modal');
+        if (modal && !modal.hidden) {
+          ev.preventDefault();
+          closeConfirmModal(true);
+        }
+      }
+    });
+    window.addEventListener(USER_DATA_CHANGE_EVENT, () => {
+      const root = document.querySelector<HTMLElement>('[data-testid="account-page"]');
+      if (root) {
+        void renderUserSections();
+      }
+    });
+  }
+  if (document.readyState !== 'loading') {
+    initAccountPage();
   }
 </script>

@@ -590,6 +590,30 @@ export async function exportAccountData(): Promise<unknown> {
   };
 }
 
+export async function clearAllUserData(): Promise<'cloud' | 'local'> {
+  try {
+    window.localStorage.removeItem(BOOKMARKS_STORAGE_KEY);
+    window.localStorage.removeItem(HISTORY_STORAGE_KEY);
+    window.localStorage.removeItem(PLAYLISTS_STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+
+  let mode: 'cloud' | 'local' = 'local';
+  if (hasAuthHint()) {
+    const auth = (await loadAuthSdk()) as Awaited<ReturnType<typeof loadAuthSdk>> & {
+      clearAllCloudUserData?: () => Promise<void>;
+    };
+    if (auth.isFirebaseConfigured() && auth.getCurrentUser()) {
+      await auth.clearAllCloudUserData?.();
+      mode = 'cloud';
+    }
+  }
+
+  emitLocalChange('all');
+  return mode;
+}
+
 export async function deleteAccountOrLocalData(): Promise<'cloud' | 'local'> {
   if (hasAuthHint()) {
     const auth = await loadAuthSdk();
