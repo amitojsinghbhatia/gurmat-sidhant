@@ -229,6 +229,9 @@ export interface UiChrome {
     pause: DualLabel;
     skipBack: DualLabel;
     skipForward: DualLabel;
+    mute: DualLabel;
+    unmute: DualLabel;
+    volume: DualLabel;
     seek: DualLabel;
     close: DualLabel;
     markedListenedToast: DualLabel;
@@ -480,6 +483,9 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       pause: { en: 'Pause', native: 'ਰੋਕੋ' },
       skipBack: { en: 'Rewind 15 seconds', native: '15 ਸਕਿੰਟ ਪਿੱਛੇ' },
       skipForward: { en: 'Forward 15 seconds', native: '15 ਸਕਿੰਟ ਅੱਗੇ' },
+      mute: { en: 'Mute', native: 'ਆਵਾਜ਼ ਬੰਦ ਕਰੋ' },
+      unmute: { en: 'Unmute', native: 'ਆਵਾਜ਼ ਚਾਲੂ ਕਰੋ' },
+      volume: { en: 'Volume', native: 'ਆਵਾਜ਼' },
       seek: { en: 'Seek playback position', native: 'ਸਮਾਂ ਬਦਲੋ' },
       close: { en: 'Close player', native: 'ਪਲੇਅਰ ਬੰਦ ਕਰੋ' },
       markedListenedToast: { en: 'Marked as listened', native: 'ਸੁਣਿਆ ਵਜੋਂ ਦਰਜ ਕੀਤਾ ਗਿਆ' },
@@ -732,6 +738,9 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       pause: { en: 'Pause', native: 'रोकें' },
       skipBack: { en: 'Rewind 15 seconds', native: '15 सेकंड पीछे' },
       skipForward: { en: 'Forward 15 seconds', native: '15 सेकंड आगे' },
+      mute: { en: 'Mute', native: 'आवाज़ बंद करें' },
+      unmute: { en: 'Unmute', native: 'आवाज़ चालू करें' },
+      volume: { en: 'Volume', native: 'आवाज़' },
       seek: { en: 'Seek playback position', native: 'समय बदलें' },
       close: { en: 'Close player', native: 'प्लेयर बंद करें' },
       markedListenedToast: { en: 'Marked as listened', native: 'सुना हुआ चिह्नित किया गया' },

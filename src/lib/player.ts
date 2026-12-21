@@ -42,6 +42,7 @@ interface PersistedPlayerStateV3 {
   trackId: string | null;
   currentTime: number;
   volume: number;
+  muted?: boolean;
 }
 
 interface LegacyPersistedPlayerStateV2 {
@@ -126,6 +127,7 @@ export class PersistentPlayerController {
   private lastReportedPlayId: string | null = null;
   private keyboardBound = false;
   private youtubePauseBound = false;
+  private lastNonZeroVolume = 1;
 
   // Anti-skip unique played-seconds tracker
   private playedSeconds = new Set<number>();
@@ -156,6 +158,7 @@ export class PersistentPlayerController {
             trackId: typeof parsed.trackId === 'string' && parsed.trackId.length > 0 ? parsed.trackId : null,
             currentTime: typeof parsed.currentTime === 'number' ? parsed.currentTime : 0,
             volume: typeof parsed.volume === 'number' ? parsed.volume : 1,
+            muted: typeof parsed.muted === 'boolean' ? parsed.muted : false,
           };
         }
       }
@@ -177,6 +180,7 @@ export class PersistentPlayerController {
             trackId: typeof id === 'string' && id.length > 0 ? id : null,
             currentTime: typeof legacy.currentTime === 'number' ? legacy.currentTime : 0,
             volume: typeof legacy.volume === 'number' ? legacy.volume : 1,
+            muted: false,
           };
         }
       }
@@ -197,6 +201,7 @@ export class PersistentPlayerController {
         trackId: this.currentTrack?.id ?? null,
         currentTime: audio ? audio.currentTime : 0,
         volume: audio ? audio.volume : 1,
+        muted: audio ? audio.muted : false,
       };
       localStorage.setItem(STORAGE_KEY_V3, JSON.stringify(state));
     } catch {
@@ -420,13 +425,57 @@ export class PersistentPlayerController {
     this.renderProgress();
   }
 
+  public toggleMute(): void {
+    const audio = this.getAudio();
+    if (!audio) return;
+    if (audio.muted || audio.volume === 0) {
+      audio.muted = false;
+      audio.volume = this.lastNonZeroVolume > 0.02 ? this.lastNonZeroVolume : 1;
+    } else {
+      this.lastNonZeroVolume = audio.volume;
+      audio.muted = true;
+    }
+    this.renderVolumeUi();
+    this.saveState(true);
+  }
+
+  public setVolume(nextVol: number): void {
+    const audio = this.getAudio();
+    if (!audio || !Number.isFinite(nextVol)) return;
+    const v = Math.max(0, Math.min(1, nextVol));
+    audio.volume = v;
+    if (v === 0) {
+      audio.muted = true;
+    } else {
+      audio.muted = false;
+      this.lastNonZeroVolume = v;
+    }
+    this.renderVolumeUi();
+  }
+
   private bindPlayerDom(audio: HTMLAudioElement): void {
     audio.defaultPlaybackRate = 1;
     audio.playbackRate = 1;
 
+    const saved = this.loadState();
+    if (saved) {
+      const savedVol = Math.max(
+        0,
+        Math.min(1, Number.isFinite(saved.volume) ? saved.volume : 1),
+      );
+      if (savedVol > 0) {
+        this.lastNonZeroVolume = savedVol;
+      }
+      audio.volume = savedVol;
+      audio.muted = Boolean(saved.muted) || savedVol === 0;
+    }
+
     const playBtn = this.getEl<HTMLButtonElement>('[data-testid="player-play-btn"]');
     const skipBackBtn = this.getEl<HTMLButtonElement>('[data-testid="player-skip-back-btn"]');
     const skipFwdBtn = this.getEl<HTMLButtonElement>('[data-testid="player-skip-fwd-btn"]');
+    const volumeGroup = this.getEl<HTMLElement>('[data-testid="player-volume-group"]');
+    const muteBtn = this.getEl<HTMLButtonElement>('[data-testid="player-mute-btn"]');
+    const volumeSlider = this.getEl<HTMLInputElement>('[data-testid="player-volume-slider"]');
     const closeBtn = this.getEl<HTMLButtonElement>('[data-testid="player-close-btn"]');
     const seekInput = this.getEl<HTMLInputElement>('[data-testid="player-seek"]');
     const promptConfirm = this.getEl<HTMLButtonElement>('[data-testid="player-prompt-confirm"]');
@@ -469,8 +518,32 @@ export class PersistentPlayerController {
     skipFwdBtn?.addEventListener('click', () => {
       this.skipBy(SKIP_DELTA_SEC);
     });
+    muteBtn?.addEventListener('click', () => {
+      this.toggleMute();
+    });
+    volumeSlider?.addEventListener('input', () => {
+      this.setVolume(Number(volumeSlider.value));
+    });
+    volumeSlider?.addEventListener('change', () => {
+      this.saveState(true);
+    });
+    volumeSlider?.addEventListener('pointerdown', () => {
+      if (!volumeGroup) return;
+      volumeGroup.classList.add('is-dragging');
+      const clearDrag = () => {
+        volumeGroup.classList.remove('is-dragging');
+        window.removeEventListener('pointerup', clearDrag);
+        window.removeEventListener('pointercancel', clearDrag);
+      };
+      window.addEventListener('pointerup', clearDrag, { once: true });
+      window.addEventListener('pointercancel', clearDrag, { once: true });
+    });
     closeBtn?.addEventListener('click', () => {
       this.dismiss();
+    });
+
+    audio.addEventListener('volumechange', () => {
+      this.renderVolumeUi();
     });
 
     audio.addEventListener('ratechange', () => {
@@ -588,9 +661,26 @@ export class PersistentPlayerController {
         tag === 'input' ||
         tag === 'textarea' ||
         tag === 'select' ||
+        target?.isContentEditable
+      ) {
+        return;
+      }
+
+      if (
+        (ev.key === 'm' || ev.key === 'M') &&
+        !ev.ctrlKey &&
+        !ev.metaKey &&
+        !ev.altKey &&
+        this.currentTrack
+      ) {
+        ev.preventDefault();
+        this.toggleMute();
+        return;
+      }
+
+      if (
         tag === 'button' ||
         tag === 'a' ||
-        target?.isContentEditable ||
         Boolean(target?.closest('.track-row__summary'))
       ) {
         return;
@@ -916,6 +1006,47 @@ export class PersistentPlayerController {
     }
   }
 
+  private renderVolumeUi(): void {
+    const audio = this.getAudio();
+    if (!audio) return;
+
+    const muteBtn = this.getEl<HTMLButtonElement>('[data-testid="player-mute-btn"]');
+    const volumeSlider = this.getEl<HTMLInputElement>('[data-testid="player-volume-slider"]');
+    const highIcon = this.getEl<SVGElement>('[data-volume-icon="high"]');
+    const lowIcon = this.getEl<SVGElement>('[data-volume-icon="low"]');
+    const mutedIcon = this.getEl<SVGElement>('[data-volume-icon="muted"]');
+
+    const eff = audio.muted ? 0 : Math.max(0, Math.min(1, audio.volume));
+    const isMuted = audio.muted || eff <= 0.001;
+    const pct = Math.round(eff * 100);
+
+    if (mutedIcon) mutedIcon.style.display = isMuted ? 'block' : 'none';
+    if (lowIcon) lowIcon.style.display = !isMuted && eff <= 0.5 ? 'block' : 'none';
+    if (highIcon) highIcon.style.display = !isMuted && eff > 0.5 ? 'block' : 'none';
+
+    if (muteBtn) {
+      const mode = document.documentElement.getAttribute('data-ui') === 'strict' ? 'strict' : 'simple';
+      const enLabel = isMuted
+        ? muteBtn.dataset.unmuteEn || 'Unmute'
+        : muteBtn.dataset.muteEn || 'Mute';
+      const nativeLabel = isMuted
+        ? muteBtn.dataset.unmuteNative || enLabel
+        : muteBtn.dataset.muteNative || enLabel;
+      const activeLabel = mode === 'strict' ? nativeLabel : enLabel;
+      muteBtn.dataset.labelEn = enLabel;
+      muteBtn.dataset.labelNative = nativeLabel;
+      muteBtn.setAttribute('aria-pressed', String(isMuted));
+      muteBtn.setAttribute('aria-label', activeLabel);
+      muteBtn.setAttribute('title', activeLabel);
+    }
+
+    if (volumeSlider) {
+      volumeSlider.value = String(eff);
+      volumeSlider.style.setProperty('--vol-progress', `${pct}%`);
+      volumeSlider.setAttribute('aria-valuetext', `${pct}%`);
+    }
+  }
+
   public renderUi(): void {
     const audio = this.getAudio();
     const track = this.currentTrack;
@@ -962,6 +1093,7 @@ export class PersistentPlayerController {
       row.classList.toggle('is-playing', active);
     });
 
+    this.renderVolumeUi();
     this.renderProgress();
   }
 }
