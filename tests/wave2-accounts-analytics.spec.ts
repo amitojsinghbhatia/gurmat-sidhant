@@ -74,12 +74,14 @@ test.describe('Wave 4: Default-On Analytics, Removed Privacy/Consent, Accounts &
     expect(emptyContinueLayout.btnLeft).toBeGreaterThan(emptyContinueLayout.pLeft);
     expect(emptyContinueLayout.btnRightGap).toBeLessThanOrEqual(40);
 
-    const emptyBookmarksAlign = await page
+    const emptyBookmarksEl = page
       .getByTestId('account-bookmarks')
       .locator('.activity-empty-card p, .account-empty')
-      .first()
-      .evaluate((el) => getComputedStyle(el).textAlign);
-    expect(emptyBookmarksAlign).toBe('left');
+      .first();
+    await expect(emptyBookmarksEl).toBeVisible();
+    await expect
+      .poll(async () => emptyBookmarksEl.evaluate((el) => getComputedStyle(el).textAlign))
+      .toBe('left');
 
     await expect(page.getByTestId('activity-signin-card')).toBeVisible();
     await expect(page.getByTestId('account-email-input')).toBeVisible();
