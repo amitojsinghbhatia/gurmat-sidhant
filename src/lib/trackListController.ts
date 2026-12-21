@@ -236,9 +236,25 @@ function bindExpandableRows(wrap: HTMLElement): void {
 
     const toggleRow = () => {
       const willExpand = details.hidden;
+      if (willExpand) {
+        wrap.querySelectorAll<HTMLElement>('[data-testid="track-row"].is-expanded').forEach((other) => {
+          if (other === row) return;
+          const otherDetails = other.querySelector<HTMLElement>('[data-testid="track-row-details"]');
+          const otherSummary = other.querySelector<HTMLElement>('.track-row__summary');
+          const otherEditor = other.querySelector<HTMLElement>('[data-testid="track-annotation-editor"]');
+          if (otherDetails) otherDetails.hidden = true;
+          if (otherEditor) otherEditor.hidden = true;
+          other.classList.remove('is-expanded');
+          otherSummary?.setAttribute('aria-expanded', 'false');
+        });
+      }
       details.hidden = !willExpand;
       row.classList.toggle('is-expanded', willExpand);
       summary.setAttribute('aria-expanded', String(willExpand));
+      if (!willExpand) {
+        const editor = row.querySelector<HTMLElement>('[data-testid="track-annotation-editor"]');
+        if (editor) editor.hidden = true;
+      }
     };
 
     // Prevent right-side action clicks from bubbling into summary row expansion
@@ -267,10 +283,137 @@ function bindExpandableRows(wrap: HTMLElement): void {
   });
 }
 
-function bindDirectDownloadButtons(wrap: HTMLElement): void {
-  const downloadLinks = wrap.querySelectorAll<HTMLAnchorElement>(
-    '[data-testid="track-download-btn"], [data-testid="track-expanded-download-btn"]',
+const DOWNLOAD_LINK_SELECTOR =
+  '[data-testid="track-download-btn"], [data-testid="track-expanded-download-btn"], [data-testid="track-detail-download-btn"]';
+const DOWNLOAD_COMPLETE_RESET_MS = 2800;
+
+const buttonResetTimers = new WeakMap<HTMLElement, number>();
+let downloadToastRunId = 0;
+let downloadToastHideTimer: number | null = null;
+
+interface DownloadStatusStrings {
+  downloading: string;
+  downloadingPct: (pct: number) => string;
+  downloaded: string;
+  toastDownloading: (title: string) => string;
+  toastDownloadingPct: (title: string, pct: number) => string;
+  toastDownloaded: (title: string) => string;
+}
+
+function getDownloadStatusStrings(): DownloadStatusStrings {
+  const isStrict = document.documentElement.getAttribute('data-ui') === 'strict';
+  if (!isStrict) {
+    return {
+      downloading: 'Downloading…',
+      downloadingPct: (pct) => `Downloading ${pct}%`,
+      downloaded: 'Downloaded',
+      toastDownloading: (title) => `Downloading ${title}…`,
+      toastDownloadingPct: (title, pct) => `Downloading ${title}… ${pct}%`,
+      toastDownloaded: (title) => `Download started — ${title}`,
+    };
+  }
+  if (document.documentElement.lang === 'hi') {
+    return {
+      downloading: 'डाउनलोड हो रहा है…',
+      downloadingPct: (pct) => `डाउनलोड हो रहा है ${pct}%`,
+      downloaded: 'डाउनलोड हो गया',
+      toastDownloading: (title) => `${title} डाउनलोड हो रहा है…`,
+      toastDownloadingPct: (title, pct) => `${title} डाउनलोड हो रहा है… ${pct}%`,
+      toastDownloaded: (title) => `डाउनलोड शुरू हुआ — ${title}`,
+    };
+  }
+  return {
+    downloading: 'ਡਾਊਨਲੋਡ ਹੋ ਰਿਹਾ ਹੈ…',
+    downloadingPct: (pct) => `ਡਾਊਨਲੋਡ ਹੋ ਰਿਹਾ ਹੈ ${pct}%`,
+    downloaded: 'ਡਾਊਨਲੋਡ ਹੋ ਗਿਆ',
+    toastDownloading: (title) => `${title} ਡਾਊਨਲੋਡ ਹੋ ਰਿਹਾ ਹੈ…`,
+    toastDownloadingPct: (title, pct) => `${title} ਡਾਊਨਲੋਡ ਹੋ ਰਿਹਾ ਹੈ… ${pct}%`,
+    toastDownloaded: (title) => `ਡਾਊਨਲੋਡ ਸ਼ੁਰੂ ਹੋਇਆ — ${title}`,
+  };
+}
+
+function ensureDownloadToast(): HTMLElement {
+  const existing = document.body.querySelector<HTMLElement>('[data-testid="download-toast"]');
+  if (existing) return existing;
+
+  const toast = document.createElement('div');
+  toast.className = 'download-toast';
+  toast.setAttribute('data-testid', 'download-toast');
+  toast.setAttribute('role', 'status');
+  toast.setAttribute('aria-live', 'polite');
+  toast.hidden = true;
+
+  const spinner = document.createElement('span');
+  spinner.className = 'download-toast__spinner';
+  spinner.setAttribute('aria-hidden', 'true');
+
+  const check = document.createElement('span');
+  check.className = 'download-toast__check';
+  check.setAttribute('aria-hidden', 'true');
+  check.textContent = '✓';
+
+  const text = document.createElement('span');
+  text.className = 'download-toast__text';
+  text.setAttribute('data-dl-toast-text', '');
+
+  const bar = document.createElement('span');
+  bar.className = 'download-toast__bar';
+  bar.setAttribute('aria-hidden', 'true');
+
+  const barFill = document.createElement('span');
+  barFill.className = 'download-toast__bar-fill';
+  bar.appendChild(barFill);
+
+  toast.append(spinner, check, text, bar);
+  document.body.appendChild(toast);
+  return toast;
+}
+
+function getSyncedDownloadButtons(link: HTMLAnchorElement): HTMLAnchorElement[] {
+  const row = link.closest<HTMLElement>('[data-testid="track-row"]');
+  if (!row) return [link];
+  const buttons = Array.from(
+    row.querySelectorAll<HTMLAnchorElement>(
+      '[data-testid="track-download-btn"], [data-testid="track-expanded-download-btn"]',
+    ),
   );
+  return buttons.length > 0 ? buttons : [link];
+}
+
+function clearButtonResetTimer(btn: HTMLElement): void {
+  const timer = buttonResetTimers.get(btn);
+  if (timer !== undefined) {
+    window.clearTimeout(timer);
+    buttonResetTimers.delete(btn);
+  }
+}
+
+function restoreDownloadButtonIdle(btn: HTMLElement): void {
+  clearButtonResetTimer(btn);
+  btn.classList.remove('is-downloading', 'is-downloaded');
+  btn.removeAttribute('aria-busy');
+  btn.style.removeProperty('--dl-progress');
+  const labelEl = btn.querySelector<HTMLElement>('[data-dl-label]');
+  if (labelEl && labelEl.dataset.dlIdleHtml !== undefined) {
+    labelEl.innerHTML = labelEl.dataset.dlIdleHtml;
+  }
+}
+
+function hideDownloadToast(runId: number): void {
+  if (runId !== downloadToastRunId) return;
+  if (downloadToastHideTimer !== null) {
+    window.clearTimeout(downloadToastHideTimer);
+    downloadToastHideTimer = null;
+  }
+  const toast = document.body.querySelector<HTMLElement>('[data-testid="download-toast"]');
+  if (!toast) return;
+  toast.hidden = true;
+  toast.classList.remove('is-downloading', 'is-indeterminate', 'is-downloaded');
+  toast.style.removeProperty('--dl-progress');
+}
+
+export function bindDirectDownloadLinks(root: ParentNode = document): void {
+  const downloadLinks = root.querySelectorAll<HTMLAnchorElement>(DOWNLOAD_LINK_SELECTOR);
 
   downloadLinks.forEach((link) => {
     if (link.dataset.gsDirectDlBound === '1') return;
@@ -293,19 +436,101 @@ function bindDirectDownloadButtons(wrap: HTMLElement): void {
         );
       }
 
-      if (link.classList.contains('is-downloading')) return;
+      const syncedButtons = getSyncedDownloadButtons(link);
+      if (syncedButtons.some((btn) => btn.classList.contains('is-downloading'))) return;
+
       const url = link.getAttribute('href') || '';
       if (!url) return;
       const filename =
         link.dataset.downloadFilename || link.getAttribute('download') || 'kirtan.mp3';
+      const trackTitle =
+        link.dataset.downloadTitle ||
+        link.closest<HTMLElement>('[data-testid="track-row"]')?.dataset.trackTitle ||
+        filename;
 
-      link.classList.add('is-downloading');
-      link.setAttribute('aria-busy', 'true');
+      const strings = getDownloadStatusStrings();
+      const runId = ++downloadToastRunId;
+      if (downloadToastHideTimer !== null) {
+        window.clearTimeout(downloadToastHideTimer);
+        downloadToastHideTimer = null;
+      }
+
+      // Synchronous immediate visual feedback on click (0ms delay)
+      syncedButtons.forEach((btn) => {
+        clearButtonResetTimer(btn);
+        btn.classList.remove('is-downloaded');
+        btn.classList.add('is-downloading');
+        btn.setAttribute('aria-busy', 'true');
+        btn.style.setProperty('--dl-progress', '0%');
+        const labelEl = btn.querySelector<HTMLElement>('[data-dl-label]');
+        if (labelEl) {
+          if (labelEl.dataset.dlIdleHtml === undefined) {
+            labelEl.dataset.dlIdleHtml = labelEl.innerHTML;
+          }
+          labelEl.textContent = strings.downloading;
+        }
+      });
+
+      const toast = ensureDownloadToast();
+      toast.classList.remove('is-downloaded');
+      toast.classList.add('is-downloading', 'is-indeterminate');
+      toast.style.setProperty('--dl-progress', '0%');
+      const toastTextEl = toast.querySelector<HTMLElement>('[data-dl-toast-text]');
+      if (toastTextEl) {
+        toastTextEl.textContent = strings.toastDownloading(trackTitle);
+      }
+      toast.hidden = false;
 
       try {
         const res = await fetch(url);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const blob = await res.blob();
+
+        const contentLengthHeader = res.headers.get('content-length');
+        const totalBytes = contentLengthHeader ? Number.parseInt(contentLengthHeader, 10) : 0;
+        const contentType = res.headers.get('content-type') || 'audio/mpeg';
+
+        let blob: Blob;
+        if (res.body && Number.isFinite(totalBytes) && totalBytes > 0) {
+          const reader = res.body.getReader();
+          const chunks: Uint8Array[] = [];
+          let receivedBytes = 0;
+          let lastPct = -1;
+
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            if (value && value.byteLength > 0) {
+              chunks.push(value);
+              receivedBytes += value.byteLength;
+              const pct = Math.min(100, Math.max(0, Math.round((receivedBytes / totalBytes) * 100)));
+              if (pct !== lastPct) {
+                lastPct = pct;
+                const pctValue = `${pct}%`;
+                syncedButtons.forEach((btn) => {
+                  btn.style.setProperty('--dl-progress', pctValue);
+                  const labelEl = btn.querySelector<HTMLElement>('[data-dl-label]');
+                  if (labelEl) {
+                    labelEl.textContent = strings.downloadingPct(pct);
+                  }
+                });
+                if (runId === downloadToastRunId) {
+                  const activeToast = ensureDownloadToast();
+                  activeToast.classList.remove('is-indeterminate');
+                  activeToast.style.setProperty('--dl-progress', pctValue);
+                  const activeText = activeToast.querySelector<HTMLElement>('[data-dl-toast-text]');
+                  if (activeText) {
+                    activeText.textContent = strings.toastDownloadingPct(trackTitle, pct);
+                  }
+                }
+              }
+            }
+          }
+
+          blob = new Blob(chunks as BlobPart[], { type: contentType });
+        } else {
+          blob = await res.blob();
+        }
+
         const blobUrl = URL.createObjectURL(blob);
         const tempAnchor = document.createElement('a');
         tempAnchor.href = blobUrl;
@@ -315,11 +540,43 @@ function bindDirectDownloadButtons(wrap: HTMLElement): void {
         tempAnchor.click();
         tempAnchor.remove();
         window.setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
+
+        syncedButtons.forEach((btn) => {
+          btn.classList.remove('is-downloading');
+          btn.removeAttribute('aria-busy');
+          btn.classList.add('is-downloaded');
+          btn.style.setProperty('--dl-progress', '100%');
+          const labelEl = btn.querySelector<HTMLElement>('[data-dl-label]');
+          if (labelEl) {
+            labelEl.textContent = strings.downloaded;
+          }
+          clearButtonResetTimer(btn);
+          const timer = window.setTimeout(() => {
+            restoreDownloadButtonIdle(btn);
+          }, DOWNLOAD_COMPLETE_RESET_MS);
+          buttonResetTimers.set(btn, timer);
+        });
+
+        if (runId === downloadToastRunId) {
+          const activeToast = ensureDownloadToast();
+          activeToast.classList.remove('is-downloading', 'is-indeterminate');
+          activeToast.classList.add('is-downloaded');
+          activeToast.style.setProperty('--dl-progress', '100%');
+          const activeText = activeToast.querySelector<HTMLElement>('[data-dl-toast-text]');
+          if (activeText) {
+            activeText.textContent = strings.toastDownloaded(trackTitle);
+          }
+          activeToast.hidden = false;
+          downloadToastHideTimer = window.setTimeout(() => {
+            hideDownloadToast(runId);
+          }, DOWNLOAD_COMPLETE_RESET_MS);
+        }
       } catch {
+        syncedButtons.forEach((btn) => {
+          restoreDownloadButtonIdle(btn);
+        });
+        hideDownloadToast(runId);
         window.open(url, '_blank', 'noopener,noreferrer');
-      } finally {
-        link.classList.remove('is-downloading');
-        link.removeAttribute('aria-busy');
       }
     });
   });
@@ -739,7 +996,7 @@ export function initTrackListController(): void {
 
   wraps.forEach((wrap) => {
     bindExpandableRows(wrap);
-    bindDirectDownloadButtons(wrap);
+    bindDirectDownloadLinks(wrap);
     void hydrateSignedInState(wrap);
   });
 
