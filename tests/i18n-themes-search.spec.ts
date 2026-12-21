@@ -442,6 +442,11 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
     expect(clickedSrc).toContain('enablejsapi=1');
     expect(clickedSrc).toContain('cc_load_policy=0');
     expect(clickedSrc).toContain('iv_load_policy=3');
+
+    // Wave 23: Track Detail removes redundant .track-description while keeping .track-video__caption
+    await page.goto('/pa/kirtan/track/cf76a3d6-8934-47df-ae78-3c2fdecc84f3');
+    await expect(page.locator('.track-description')).toHaveCount(0);
+    await expect(page.locator('.track-video__caption')).toBeVisible();
   });
 
   test('Wave 8: Home section order, equal stacked author cards, and author-anchored Books links', async ({
@@ -650,22 +655,39 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
     await expect(withYtRow).toBeVisible();
     await expect(withoutYtRow).toBeVisible();
 
+    // Wave 23: collapsed rows have no download button, and bookmark star sits on the LEFT
+    await expect(withYtRow.getByTestId('track-download-btn')).toHaveCount(0);
+    await expect(withoutYtRow.getByTestId('track-download-btn')).toHaveCount(0);
+
+    const summaryBookmark = withYtRow.locator('.track-row__summary').getByTestId('bookmark-btn');
+    await expect(summaryBookmark).toBeVisible();
+    const bmBox = await summaryBookmark.boundingBox();
+    const mainBox = await withYtRow.locator('.track-row__main').first().boundingBox();
+    expect(bmBox).not.toBeNull();
+    expect(mainBox).not.toBeNull();
+    expect(bmBox!.x).toBeLessThan(mainBox!.x);
+
+    const details = withYtRow.getByTestId('track-row-details');
+    await summaryBookmark.click();
+    await expect(summaryBookmark).toHaveAttribute('aria-pressed', 'true');
+    await expect(summaryBookmark).toHaveClass(/is-bookmarked/);
+    await expect(details).toBeHidden();
+    await summaryBookmark.click();
+    await expect(summaryBookmark).toHaveAttribute('aria-pressed', 'false');
+    await expect(summaryBookmark).not.toHaveClass(/is-bookmarked/);
+
     const ytBtn = withYtRow.getByTestId('track-youtube-link').first();
-    const dlBtn = withYtRow.getByTestId('track-download-btn').first();
     const playBtn = withYtRow.getByTestId('track-play-btn').first();
     const durEl = withYtRow.getByTestId('track-duration').first();
 
     const ytBox = await ytBtn.boundingBox();
-    const dlBox = await dlBtn.boundingBox();
     const playBox = await playBtn.boundingBox();
     const durBox = await durEl.boundingBox();
 
     expect(ytBox).not.toBeNull();
-    expect(dlBox).not.toBeNull();
     expect(playBox).not.toBeNull();
     expect(durBox).not.toBeNull();
-    expect(ytBox!.x).toBeLessThan(dlBox!.x);
-    expect(dlBox!.x).toBeLessThan(playBox!.x);
+    expect(ytBox!.x).toBeLessThan(playBox!.x);
     expect(playBox!.x).toBeLessThan(durBox!.x);
 
     // Red YouTube logo (#FF0000)
@@ -673,16 +695,13 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
     expect(ytHtml.toUpperCase()).toContain('#FF0000');
 
     // Cross-row alignment (row with YouTube vs row without YouTube)
-    const dlBox2 = await withoutYtRow.getByTestId('track-download-btn').first().boundingBox();
     const playBox2 = await withoutYtRow.getByTestId('track-play-btn').first().boundingBox();
     const durBox2 = await withoutYtRow.getByTestId('track-duration').first().boundingBox();
-    expect(dlBox2).not.toBeNull();
     expect(playBox2).not.toBeNull();
     expect(durBox2).not.toBeNull();
 
     expect(Math.abs(durBox!.x + durBox!.width - (durBox2!.x + durBox2!.width))).toBeLessThanOrEqual(2);
     expect(Math.abs(playBox!.x - playBox2!.x)).toBeLessThanOrEqual(2);
-    expect(Math.abs(dlBox!.x - dlBox2!.x)).toBeLessThanOrEqual(2);
 
     // Retired Queue / Playlist / Play All controls must be absent
     await expect(page.getByTestId('kirtan-play-all')).toHaveCount(0);
@@ -690,14 +709,18 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
     await expect(page.getByTestId('track-playlist-btn')).toHaveCount(0);
     await expect(page.getByTestId('player-queue-toggle')).toHaveCount(0);
 
-    // Expandable drawer toggle
-    const details = withYtRow.getByTestId('track-row-details');
+    // Expandable drawer toggle (Wave 23: Play, Read Along, quiet Download + Track page, 0 bookmark-btn in details)
     await expect(details).toBeHidden();
     await withYtRow.locator('.track-row__summary').first().click();
     await expect(details).toBeVisible();
-    await expect(withYtRow.getByTestId('track-expanded-play-btn')).toContainText(/Play Now/i);
+    const expandedPlayBtn = withYtRow.getByTestId('track-expanded-play-btn');
+    await expect(expandedPlayBtn).toContainText(/Play/i);
+    expect(await expandedPlayBtn.textContent()).not.toMatch(/Play Now/i);
+    const expandedYtLink = withYtRow.getByTestId('track-expanded-youtube-link');
+    await expect(expandedYtLink).toContainText(/Read Along/i);
+    expect(await expandedYtLink.textContent()).not.toMatch(/Watch on YouTube/i);
+    await expect(details.getByTestId('bookmark-btn')).toHaveCount(0);
     await expect(withYtRow.getByTestId('track-expanded-download-btn')).toBeVisible();
-    await expect(withYtRow.getByTestId('bookmark-btn')).toBeVisible();
     await expect(withYtRow.getByTestId('track-open-page-link')).toBeVisible();
 
     // Collapse drawer
@@ -1017,11 +1040,10 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
     await summary1.click();
     await expect(page.locator('.track-row.is-expanded')).toHaveCount(0);
 
-    // 2. Synced download spinner, toast, and completion state
+    // 2. Download spinner, toast, and completion state from expanded download button
     await summary0.click();
     await expect(row0.getByTestId('track-row-details')).toBeVisible();
 
-    const compactDl = row0.getByTestId('track-download-btn');
     const expandedDl = row0.getByTestId('track-expanded-download-btn');
     const toast = page.getByTestId('download-toast');
 
@@ -1045,15 +1067,11 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
     });
 
     const downloadPromise = page.waitForEvent('download').catch(() => null);
-    await compactDl.click();
+    await expandedDl.click();
 
-    // Immediately downloading: both buttons synced + spinner visible + toast visible
-    await expect(compactDl).toHaveClass(/is-downloading/);
-    await expect(compactDl).toHaveAttribute('aria-busy', 'true');
+    // Immediately downloading: spinner visible + toast visible
     await expect(expandedDl).toHaveClass(/is-downloading/);
     await expect(expandedDl).toHaveAttribute('aria-busy', 'true');
-    await expect(compactDl.locator('.dl-icon--spinner')).toBeVisible();
-    await expect(compactDl.locator('.dl-icon--idle')).toBeHidden();
     await expect(expandedDl.locator('.dl-icon--spinner')).toBeVisible();
     await expect(expandedDl.locator('.dl-icon--idle')).toBeHidden();
     await expect(toast).toBeVisible();
@@ -1063,11 +1081,8 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
     releaseDownload();
     await downloadPromise;
 
-    await expect(compactDl).toHaveClass(/is-downloaded/);
     await expect(expandedDl).toHaveClass(/is-downloaded/);
-    await expect(compactDl.locator('.dl-icon--done')).toBeVisible();
     await expect(expandedDl.locator('.dl-icon--done')).toBeVisible();
-    expect(await compactDl.getAttribute('aria-busy')).toBeNull();
     expect(await expandedDl.getAttribute('aria-busy')).toBeNull();
     await expect(toast).toHaveClass(/is-downloaded/);
   });
@@ -1149,9 +1164,8 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
       return expandedRow.locator('.track-row__expanded-actions').evaluate((actions) => {
         const selectors = [
           '[data-testid="track-expanded-play-btn"]',
-          '[data-testid="track-expanded-download-btn"]',
           '[data-testid="track-expanded-youtube-link"]',
-          '[data-testid="bookmark-btn"]',
+          '[data-testid="track-expanded-download-btn"]',
           '[data-testid="track-open-page-link"]',
         ];
         const results: { selector: string; radius: number }[] = [];

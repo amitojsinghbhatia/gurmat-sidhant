@@ -81,9 +81,27 @@ test.describe('Wave 4: Default-On Analytics, Removed Privacy/Consent, Accounts &
     await page.getByTestId('settings-popover-btn').click();
     await page.getByTestId('ui-mode-simple').click();
 
-    // 2. Seed localStorage (gs_history_v1 & gs_bookmarks_v1) before loading /pa/account
+    // Verify Sign-In card mentions browser-saved state and Clear History copy when signed out
+    await expect(page.getByTestId('activity-signin-card')).toContainText(/saved in this browser/i);
+    await expect(clearDataBtn).toContainText(/Clear History/i);
+    await expect(settingsSection).toContainText(/this browser/i);
+
+    // 2. Seed localStorage (7 incomplete Kirtan, 1 completed Kirtan, 1 chapter, 1 bookmark) before loading /pa/account
     await page.addInitScript(() => {
       const now = Date.now();
+      const incomplete = Array.from({ length: 7 }, (_, idx) => {
+        const n = idx + 1;
+        return {
+          id: `recording:test-incomplete-${n}`,
+          itemType: 'recording',
+          title: `Test Incomplete Kirtan ${n}`,
+          url: '/pa/kirtan/gurmat-vichar-dr-kartar-singh-ji',
+          listened: false,
+          positionSec: 185,
+          durationSec: 600,
+          lastListenedAt: now - n * 1000,
+        };
+      });
       localStorage.setItem(
         'gs_history_v1',
         JSON.stringify([
@@ -92,18 +110,9 @@ test.describe('Wave 4: Default-On Analytics, Removed Privacy/Consent, Accounts &
             itemType: 'chapter',
             title: 'Chapter 1',
             url: '/pa/books/gdms/ch01',
-            lastListenedAt: now - 1000,
+            lastListenedAt: now - 20_000,
           },
-          {
-            id: 'recording:test-incomplete',
-            itemType: 'recording',
-            title: 'Test Incomplete Kirtan',
-            url: '/pa/kirtan/gurmat-vichar-dr-kartar-singh-ji',
-            listened: false,
-            positionSec: 185,
-            durationSec: 600,
-            lastListenedAt: now - 500,
-          },
+          ...incomplete,
           {
             id: 'recording:test-complete',
             itemType: 'recording',
@@ -132,14 +141,16 @@ test.describe('Wave 4: Default-On Analytics, Removed Privacy/Consent, Accounts &
 
     await page.goto('/pa/account');
 
-    // Continue Listening shows ONLY the 1 incomplete Kirtan
+    // Continue Listening shows ONLY top 5 incomplete Kirtan items (max 5 cap)
     const continueSection = page.getByTestId('activity-continue-listening');
     await expect(continueSection).toBeVisible();
     const continueItems = continueSection.getByTestId('continue-item');
-    await expect(continueItems).toHaveCount(1);
-    await expect(continueItems.first()).toContainText('Test Incomplete Kirtan');
+    await expect(continueItems).toHaveCount(5);
+    await expect(continueItems.first()).toContainText('Test Incomplete Kirtan 1');
     await expect(continueItems.first().getByTestId('continue-resume-btn')).toBeVisible();
     await expect(continueItems.first().getByTestId('continue-mark-listened-btn')).toBeVisible();
+    await expect(continueItems.first().getByTestId('continue-dismiss-btn')).toBeVisible();
+    await expect(continueSection).not.toContainText('Test Incomplete Kirtan 6');
     await expect(continueSection).not.toContainText('Test Completed Kirtan');
     await expect(continueSection).not.toContainText('Chapter 1');
 
@@ -156,37 +167,53 @@ test.describe('Wave 4: Default-On Analytics, Removed Privacy/Consent, Accounts &
     await expect(historyToggle).toHaveAttribute('aria-expanded', 'false');
     await expect(historyPanel).toBeHidden();
 
-    // Open Full Listening History -> 2 Kirtan items, 0 chapter reading items
+    // Open Full Listening History -> 8 Kirtan items, 0 chapter reading items
     await historyToggle.click();
     await expect(historyToggle).toHaveAttribute('aria-expanded', 'true');
     await expect(historyPanel).toBeVisible();
 
     const historyItems = historyPanel.getByTestId('history-item');
-    await expect(historyItems).toHaveCount(2);
+    await expect(historyItems).toHaveCount(8);
     await expect(historyPanel).not.toContainText('Chapter 1');
 
-    const incompleteRow = historyItems.filter({ hasText: 'Test Incomplete Kirtan' });
+    const incompleteRow1 = historyItems.filter({ hasText: 'Test Incomplete Kirtan 1' });
     const completeRow = historyItems.filter({ hasText: 'Test Completed Kirtan' });
-    await expect(incompleteRow.getByTestId('history-listen-again-btn')).toBeVisible();
-    await expect(incompleteRow.getByTestId('history-resume-btn')).toBeVisible();
+    await expect(incompleteRow1.getByTestId('history-listen-again-btn')).toBeVisible();
+    await expect(incompleteRow1.getByTestId('history-resume-btn')).toBeVisible();
     await expect(completeRow.getByTestId('history-listen-again-btn')).toBeVisible();
     await expect(completeRow.getByTestId('history-resume-btn')).toHaveCount(0);
 
-    // 3. Mark Listened removes from Continue Listening & updates Full History
-    await continueItems.first().getByTestId('continue-mark-listened-btn').click();
-    await expect(continueSection.getByTestId('continue-item')).toHaveCount(0);
-    await expect(historyPanel.getByTestId('history-resume-btn')).toHaveCount(0);
-    await expect(historyPanel.getByTestId('history-listen-again-btn')).toHaveCount(2);
+    // 3. Dismiss (x) removes from Continue Listening without marking listened, rotates 6th item in
+    await continueItems.first().getByTestId('continue-dismiss-btn').click();
+    await expect(continueItems).toHaveCount(5);
+    await expect(continueSection).not.toContainText('Test Incomplete Kirtan 1');
+    await expect(continueSection).toContainText('Test Incomplete Kirtan 6');
 
-    // 4. Clear Data Warning Modal (Cancel keeps data, Confirm clears all data)
+    const dismissedState = await page.evaluate(() => {
+      const raw = localStorage.getItem('gs_history_v1') || '[]';
+      const list = JSON.parse(raw) as Array<{ id: string; listened?: boolean }>;
+      return list.find((item) => item.id === 'recording:test-incomplete-1');
+    });
+    expect(dismissedState?.listened).toBe(false);
+    await expect(incompleteRow1.getByTestId('history-listen-again-btn')).toBeVisible();
+    await expect(incompleteRow1.getByTestId('history-resume-btn')).toHaveCount(0);
+
+    // Mark Listened on new first item rotates 7th item in
+    await continueItems.first().getByTestId('continue-mark-listened-btn').click();
+    await expect(continueItems).toHaveCount(5);
+    await expect(continueSection).not.toContainText('Test Incomplete Kirtan 2');
+    await expect(continueSection).toContainText('Test Incomplete Kirtan 7');
+
+    // 4. Clear Browser Data Warning Modal (Cancel keeps data, Confirm clears all data)
     const modal = page.getByTestId('confirm-modal');
     await clearDataBtn.click();
     await expect(modal).toBeVisible();
+    await expect(modal).toContainText(/this browser/i);
 
     await page.getByTestId('confirm-modal-cancel').click();
     await expect(modal).toBeHidden();
     await expect(bookmarksSection.getByTestId('bookmark-item')).toHaveCount(1);
-    await expect(historyPanel.getByTestId('history-item')).toHaveCount(2);
+    await expect(historyPanel.getByTestId('history-item')).toHaveCount(8);
 
     await clearDataBtn.click();
     await expect(modal).toBeVisible();
