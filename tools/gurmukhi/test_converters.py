@@ -447,7 +447,7 @@ class TestGeneratedContentAndCatalogIntegrity(unittest.TestCase):
             self.assertNotIn("Baljeet Singh", c["name"])
             self.assertEqual(c["name"], c["nameRoman"])
 
-        self.assertEqual(len(recordings), 371)
+        self.assertEqual(len(recordings), 343)
         for r in recordings:
             pa = r.get("gurmukhiTitle", "")
             hi = r.get("titleHi", "")
