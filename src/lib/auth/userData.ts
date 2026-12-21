@@ -1088,7 +1088,7 @@ export async function mergeLocalDataToCloud(uid: string): Promise<{
   return { bookmarksMerged, historyMerged, playlistsMerged };
 }
 
-export function clearLocalUserData(): void {
+function clearLocalStorageKeysOnly(): void {
   if (typeof window === 'undefined') return;
   try {
     window.localStorage.removeItem(BOOKMARKS_STORAGE_KEY);
@@ -1099,7 +1099,52 @@ export function clearLocalUserData(): void {
   } catch {
     // Ignore
   }
+}
+
+export function clearLocalUserData(): void {
+  clearLocalStorageKeysOnly();
   emitUserDataChange('all');
+}
+
+const MAX_DELETE_BATCH_SIZE = 450;
+const USER_DATA_SUBCOLLECTIONS = ['bookmarks', 'history', 'playlists'] as const;
+
+/**
+ * Clears all local user data AND, when signed in (non-anonymous) with Firestore configured,
+ * deletes every document under `users/{uid}/bookmarks`, `users/{uid}/history`, and
+ * `users/{uid}/playlists` using chunked `writeBatch` commits (<= 450 deletes per batch).
+ *
+ * Intentionally preserves the Firebase Auth user, the `users/{uid}` profile document,
+ * and the active signed-in session (does NOT sign the user out).
+ */
+export async function clearAllCloudUserData(): Promise<void> {
+  // Clear local storage keys immediately without emitting yet so listeners cannot race
+  // against in-flight Firestore deletes and re-hydrate deleted cloud records.
+  clearLocalStorageKeysOnly();
+
+  try {
+    const uid = await getSignedInUid();
+    if (uid) {
+      const db = await getFirebaseDb();
+      if (db) {
+        const { collection, getDocs, writeBatch } = await import('firebase/firestore');
+        const snapshots = await Promise.all(
+          USER_DATA_SUBCOLLECTIONS.map((sub) => getDocs(collection(db, 'users', uid, sub)))
+        );
+        const refs = snapshots.flatMap((snap) => snap.docs.map((d) => d.ref));
+        for (let i = 0; i < refs.length; i += MAX_DELETE_BATCH_SIZE) {
+          const batch = writeBatch(db);
+          for (const ref of refs.slice(i, i + MAX_DELETE_BATCH_SIZE)) {
+            batch.delete(ref);
+          }
+          await batch.commit();
+        }
+      }
+    }
+  } finally {
+    // Guarantee local storage is clean and notify listeners after cloud deletes settle.
+    clearLocalUserData();
+  }
 }
 
 export function getLocalUserDataSnapshot(): {
