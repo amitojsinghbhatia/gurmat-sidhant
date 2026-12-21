@@ -946,6 +946,92 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
     await expect(page.locator('html')).toHaveAttribute('data-ui', 'simple');
   });
 
+  test('Wave 17: Kirtan rows auto-close as single-open accordion and download buttons show live spinner, toast & completion state', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/pa/kirtan/gurmat-vichar-dr-kartar-singh-ji');
+    await page.waitForLoadState('networkidle');
+
+    const rows = page.getByTestId('track-row');
+    const row0 = rows.nth(0);
+    const row1 = rows.nth(1);
+    const summary0 = row0.locator('.track-row__summary').first();
+    const summary1 = row1.locator('.track-row__summary').first();
+
+    // 1. Single-Open Kirtan Accordion
+    await summary0.click();
+    await expect(row0).toHaveClass(/is-expanded/);
+    await expect(summary0).toHaveAttribute('aria-expanded', 'true');
+    await expect(row0.getByTestId('track-row-details')).toBeVisible();
+    await expect(page.locator('.track-row.is-expanded')).toHaveCount(1);
+
+    await summary1.click();
+    await expect(row1).toHaveClass(/is-expanded/);
+    await expect(summary1).toHaveAttribute('aria-expanded', 'true');
+    await expect(row1.getByTestId('track-row-details')).toBeVisible();
+    await expect(row0).not.toHaveClass(/is-expanded/);
+    await expect(summary0).toHaveAttribute('aria-expanded', 'false');
+    await expect(row0.getByTestId('track-row-details')).toBeHidden();
+    await expect(page.locator('.track-row.is-expanded')).toHaveCount(1);
+
+    await summary1.click();
+    await expect(page.locator('.track-row.is-expanded')).toHaveCount(0);
+
+    // 2. Synced download spinner, toast, and completion state
+    await summary0.click();
+    await expect(row0.getByTestId('track-row-details')).toBeVisible();
+
+    const compactDl = row0.getByTestId('track-download-btn');
+    const expandedDl = row0.getByTestId('track-expanded-download-btn');
+    const toast = page.getByTestId('download-toast');
+
+    let releaseDownload!: () => void;
+    const heldPromise = new Promise<void>((resolve) => {
+      releaseDownload = resolve;
+    });
+
+    await page.route('**/*.mp3*', async (route) => {
+      await heldPromise;
+      await route.fulfill({
+        status: 200,
+        headers: {
+          'Content-Type': 'audio/mpeg',
+          'Content-Length': '2048',
+          'Access-Control-Allow-Origin': '*',
+        },
+        body: Buffer.alloc(2048),
+      });
+    });
+
+    const downloadPromise = page.waitForEvent('download').catch(() => null);
+    await compactDl.click();
+
+    // Immediately downloading: both buttons synced + spinner visible + toast visible
+    await expect(compactDl).toHaveClass(/is-downloading/);
+    await expect(compactDl).toHaveAttribute('aria-busy', 'true');
+    await expect(expandedDl).toHaveClass(/is-downloading/);
+    await expect(expandedDl).toHaveAttribute('aria-busy', 'true');
+    await expect(compactDl.locator('.dl-icon--spinner')).toBeVisible();
+    await expect(compactDl.locator('.dl-icon--idle')).toBeHidden();
+    await expect(expandedDl.locator('.dl-icon--spinner')).toBeVisible();
+    await expect(expandedDl.locator('.dl-icon--idle')).toBeHidden();
+    await expect(toast).toBeVisible();
+    await expect(toast).toHaveClass(/is-downloading/);
+
+    // Release response -> transitions to is-downloaded
+    releaseDownload();
+    await downloadPromise;
+
+    await expect(compactDl).toHaveClass(/is-downloaded/);
+    await expect(expandedDl).toHaveClass(/is-downloaded/);
+    await expect(compactDl.locator('.dl-icon--done')).toBeVisible();
+    await expect(expandedDl.locator('.dl-icon--done')).toBeVisible();
+    expect(await compactDl.getAttribute('aria-busy')).toBeNull();
+    expect(await expandedDl.getAttribute('aria-busy')).toBeNull();
+    await expect(toast).toHaveClass(/is-downloaded/);
+  });
+
   test('Mobile 390x844 chapter page keeps at least 70% of viewport readable', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/pa/books/gdms/ch01');
