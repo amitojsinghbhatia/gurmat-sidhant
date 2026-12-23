@@ -204,7 +204,7 @@ function applyRowUserState(
       setDualText(lastListenedEl, `✓ ${rel.en}`, `✓ ${rel.native}`);
       lastListenedEl.title = new Date(state.lastListenedAt).toLocaleString();
     } else {
-      lastListenedEl.textContent = '—';
+      lastListenedEl.textContent = '';
       lastListenedEl.removeAttribute('title');
     }
   }
@@ -862,7 +862,7 @@ const pendingHydrations = new WeakSet<HTMLElement>();
 
 type VideoFilter = 'all' | 'with-video' | 'no-video';
 type DurationFilter = 'all' | 'short' | 'hour' | 'full' | 'custom';
-type SortField = 'default' | 'title' | 'last-listened' | 'duration';
+type SortField = 'title' | 'last-listened' | 'duration';
 type SortDir = 'asc' | 'desc';
 
 interface KirtanFilterSortState {
@@ -903,7 +903,7 @@ function getToolbarState(): KirtanFilterSortState | null {
       sliderMax,
       customMinMin: 0,
       customMaxMin: sliderMax,
-      sortField: 'default',
+      sortField: 'title',
       sortDir: 'asc',
     };
     toolbarStates.set(host, state);
@@ -1091,7 +1091,7 @@ function syncSortUi(state: KirtanFilterSortState): void {
     const ascNative = ds.ascNative || ascEn;
     const descEn = ds.descEn || 'Descending';
     const descNative = ds.descNative || descEn;
-    const resetEn = ds.resetEn || 'Click to reset to default order';
+    const resetEn = ds.resetEn || 'Click again to return to Title A→Z';
     const resetNative = ds.resetNative || resetEn;
 
     let en: string;
@@ -1105,7 +1105,7 @@ function syncSortUi(state: KirtanFilterSortState): void {
       en = resetsNext ? `${colEn}: ${ascEn} (${resetEn})` : `${colEn}: ${ascEn}`;
       native = resetsNext ? `${colNative}: ${ascNative} (${resetNative})` : `${colNative}: ${ascNative}`;
     } else {
-      const resetsNext = col !== 'last-listened';
+      const resetsNext = col === 'duration';
       en = resetsNext ? `${colEn}: ${descEn} (${resetEn})` : `${colEn}: ${descEn}`;
       native = resetsNext ? `${colNative}: ${descNative} (${resetNative})` : `${colNative}: ${descNative}`;
     }
@@ -1129,21 +1129,31 @@ function bindSortColumnHeaders(): void {
       const col = btn.dataset.sortCol;
       if (col !== 'title' && col !== 'last-listened' && col !== 'duration') return;
 
-      if (state.sortField !== col) {
-        state.sortField = col;
-        state.sortDir = col === 'last-listened' ? 'desc' : 'asc';
-      } else if (col === 'last-listened') {
-        if (state.sortDir === 'desc') {
+      if (col === 'title') {
+        if (state.sortField !== 'title') {
+          state.sortField = 'title';
           state.sortDir = 'asc';
         } else {
-          state.sortField = 'default';
+          state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+        }
+      } else if (col === 'last-listened') {
+        if (state.sortField !== 'last-listened') {
+          state.sortField = 'last-listened';
+          state.sortDir = 'desc';
+        } else if (state.sortDir === 'desc') {
+          state.sortDir = 'asc';
+        } else {
+          state.sortField = 'title';
           state.sortDir = 'asc';
         }
       } else {
-        if (state.sortDir === 'asc') {
+        if (state.sortField !== 'duration') {
+          state.sortField = 'duration';
+          state.sortDir = 'asc';
+        } else if (state.sortDir === 'asc') {
           state.sortDir = 'desc';
         } else {
-          state.sortField = 'default';
+          state.sortField = 'title';
           state.sortDir = 'asc';
         }
       }
@@ -1163,8 +1173,11 @@ export function applyKirtanSort(): void {
   const dirFactor = state.sortDir === 'desc' ? -1 : 1;
 
   document.querySelectorAll<HTMLUListElement>('[data-testid="track-list-wrap"] ul.track-list').forEach((ul) => {
-    const rows = Array.from(ul.querySelectorAll<HTMLLIElement>(':scope > [data-testid="track-row"]'));
-    if (rows.length <= 1) return;
+    const origDomOrder = Array.from(
+      ul.querySelectorAll<HTMLLIElement>(':scope > [data-testid="track-row"]'),
+    );
+    if (origDomOrder.length <= 1) return;
+    const rows = origDomOrder.slice();
 
     const getOrigIndex = (row: HTMLElement): number => {
       const n = Number(row.dataset.origIndex);
@@ -1179,13 +1192,15 @@ export function applyKirtanSort(): void {
     };
 
     rows.sort((a, b) => {
-      if (state.sortField === 'default') {
-        return getOrigIndex(a) - getOrigIndex(b);
-      }
-
       if (state.sortField === 'title') {
+        const hasNumA = Boolean(a.dataset.lectureNum);
+        const hasNumB = Boolean(b.dataset.lectureNum);
         let cmp = 0;
-        if (isStrict) {
+        if (hasNumA && hasNumB) {
+          cmp = getOrigIndex(a) - getOrigIndex(b);
+        } else if (hasNumA !== hasNumB) {
+          cmp = hasNumA ? -1 : 1;
+        } else if (isStrict) {
           const titleA =
             (lang === 'hi' ? a.dataset.hindiTitle : a.dataset.gurmukhiTitle) ||
             a.dataset.trackTitle ||
@@ -1200,7 +1215,7 @@ export function applyKirtanSort(): void {
           const titleB = b.dataset.titleRoman || b.dataset.trackTitle || '';
           cmp = COLLATOR_EN.compare(titleA, titleB);
         }
-        return cmp !== 0 ? cmp * dirFactor : getOrigIndex(a) - getOrigIndex(b);
+        return cmp !== 0 ? cmp * dirFactor : (getOrigIndex(a) - getOrigIndex(b)) * dirFactor;
       }
 
       if (state.sortField === 'last-listened') {
@@ -1230,11 +1245,14 @@ export function applyKirtanSort(): void {
       return getOrigIndex(a) - getOrigIndex(b);
     });
 
-    const frag = document.createDocumentFragment();
-    for (const row of rows) {
-      frag.appendChild(row);
+    const alreadyOrdered = rows.every((row, i) => row === origDomOrder[i]);
+    if (!alreadyOrdered) {
+      const frag = document.createDocumentFragment();
+      for (const row of rows) {
+        frag.appendChild(row);
+      }
+      ul.appendChild(frag);
     }
-    ul.appendChild(frag);
   });
 
   syncSortUi(state);
@@ -1728,10 +1746,7 @@ export function initTrackListController(): void {
   if (wraps.length === 0) return;
 
   bindSortColumnHeaders();
-  const initialState = getToolbarState();
-  if (initialState) {
-    syncSortUi(initialState);
-  }
+  applyKirtanSort();
 
   void hydrateBookmarksFilterState();
 

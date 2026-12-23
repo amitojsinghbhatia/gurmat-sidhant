@@ -256,24 +256,66 @@ const customSliderMidMin = Math.round(customSliderMaxMin / 2);
       </div>
 
       <div class="kirtan-filter-toolbox__body" data-testid="kirtan-filters">
-        <button
-          type="button"
-          class="kirtan-filter-chip kirtan-filter-chip--starred"
-          data-testid="filter-starred"
-          aria-pressed="false"
-        >
-          <svg class="kirtan-filter-chip__star" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
-            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-          </svg>
-          <UiText label={t.kirtan.filterStarred} />
-        </button>
-
-        <div class="kirtan-filter-group">
-          <span class="kirtan-filter-group__label">
-            <UiText label={t.kirtan.filterVideoLabel} />
-          </span>
+        <section class="kirtan-filter-section" data-filter-section="starred">
+          <h3 class="kirtan-filter-section__head">
+            <svg
+              class="kirtan-filter-section__icon"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            </svg>
+            <UiText label={t.kirtan.filterStarredHeading} />
+          </h3>
           <div
-            class="kirtan-segmented"
+            class="kirtan-filter-options"
+            role="group"
+            aria-label={t.kirtan.filterStarredHeading.en}
+            data-label-en={t.kirtan.filterStarredHeading.en}
+            data-label-native={t.kirtan.filterStarredHeading.native}
+          >
+            <button
+              type="button"
+              class="kirtan-filter-option kirtan-filter-option--check"
+              data-testid="filter-starred"
+              aria-pressed="false"
+            >
+              <span class="kirtan-filter-option__mark" aria-hidden="true"></span>
+              <span class="kirtan-filter-option__label">
+                <UiText label={t.kirtan.filterStarredOnly} />
+              </span>
+            </button>
+          </div>
+        </section>
+
+        <section class="kirtan-filter-section" data-filter-section="video">
+          <h3 class="kirtan-filter-section__head">
+            <svg
+              class="kirtan-filter-section__icon"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="2" y="5" width="20" height="14" rx="2" />
+              <polygon points="10 9 15 12 10 15 10 9" />
+            </svg>
+            <UiText label={t.kirtan.filterVideoLabel} />
+          </h3>
+          <div
+            class="kirtan-filter-options"
             role="group"
             aria-label={t.kirtan.filterVideoLabel.en}
             data-label-en={t.kirtan.filterVideoLabel.en}
@@ -281,40 +323,64 @@ const customSliderMidMin = Math.round(customSliderMaxMin / 2);
           >
             <button
               type="button"
-              class="kirtan-seg-btn"
+              class="kirtan-filter-option kirtan-filter-option--radio"
               data-filter-video="all"
               data-testid="filter-video-all"
               aria-pressed="true"
             >
-              <UiText label={t.kirtan.filterVideoAll} />
+              <span class="kirtan-filter-option__mark" aria-hidden="true"></span>
+              <span class="kirtan-filter-option__label">
+                <UiText label={t.kirtan.filterVideoAll} />
+              </span>
             </button>
             <button
               type="button"
-              class="kirtan-seg-btn"
+              class="kirtan-filter-option kirtan-filter-option--radio"
               data-filter-video="with-video"
               data-testid="filter-video-yes"
               aria-pressed="false"
             >
-              <UiText label={t.kirtan.filterVideoYes} />
+              <span class="kirtan-filter-option__mark" aria-hidden="true"></span>
+              <span class="kirtan-filter-option__label">
+                <UiText label={t.kirtan.filterVideoYes} />
+              </span>
             </button>
             <button
               type="button"
-              class="kirtan-seg-btn"
+              class="kirtan-filter-option kirtan-filter-option--radio"
               data-filter-video="no-video"
               data-testid="filter-video-no"
               aria-pressed="false"
             >
-              <UiText label={t.kirtan.filterVideoNo} />
+              <span class="kirtan-filter-option__mark" aria-hidden="true"></span>
+              <span class="kirtan-filter-option__label">
+                <UiText label={t.kirtan.filterVideoNo} />
+              </span>
             </button>
           </div>
-        </div>
+        </section>
 
-        <div class="kirtan-filter-group">
-          <span class="kirtan-filter-group__label">
+        <section class="kirtan-filter-section" data-filter-section="duration">
+          <h3 class="kirtan-filter-section__head">
+            <svg
+              class="kirtan-filter-section__icon"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <polyline points="12 7 12 12 15.5 14" />
+            </svg>
             <UiText label={t.kirtan.filterDurationLabel} />
-          </span>
+          </h3>
           <div
-            class="kirtan-segmented"
+            class="kirtan-filter-options"
             role="group"
             aria-label={t.kirtan.filterDurationLabel.en}
             data-label-en={t.kirtan.filterDurationLabel.en}
@@ -322,108 +388,123 @@ const customSliderMidMin = Math.round(customSliderMaxMin / 2);
           >
             <button
               type="button"
-              class="kirtan-seg-btn"
+              class="kirtan-filter-option kirtan-filter-option--radio"
               data-filter-duration="all"
               data-testid="filter-dur-all"
               aria-pressed="true"
             >
-              <UiText label={t.kirtan.filterDurationAll} />
+              <span class="kirtan-filter-option__mark" aria-hidden="true"></span>
+              <span class="kirtan-filter-option__label">
+                <UiText label={t.kirtan.filterDurationAll} />
+              </span>
             </button>
             <button
               type="button"
-              class="kirtan-seg-btn"
+              class="kirtan-filter-option kirtan-filter-option--radio"
               data-filter-duration="short"
               data-testid="filter-dur-short"
               aria-pressed="false"
             >
-              <UiText label={t.kirtan.filterDurationShort} />
-              <span class="kirtan-seg-btn__sub">&lt;45m</span>
+              <span class="kirtan-filter-option__mark" aria-hidden="true"></span>
+              <span class="kirtan-filter-option__label">
+                <UiText label={t.kirtan.filterDurationShort} />
+              </span>
+              <span class="kirtan-filter-option__hint">&lt;45m</span>
             </button>
             <button
               type="button"
-              class="kirtan-seg-btn"
+              class="kirtan-filter-option kirtan-filter-option--radio"
               data-filter-duration="hour"
               data-testid="filter-dur-hour"
               aria-pressed="false"
             >
-              <UiText label={t.kirtan.filterDurationHour} />
-              <span class="kirtan-seg-btn__sub">45–70m</span>
+              <span class="kirtan-filter-option__mark" aria-hidden="true"></span>
+              <span class="kirtan-filter-option__label">
+                <UiText label={t.kirtan.filterDurationHour} />
+              </span>
+              <span class="kirtan-filter-option__hint">45–70m</span>
             </button>
             <button
               type="button"
-              class="kirtan-seg-btn"
+              class="kirtan-filter-option kirtan-filter-option--radio"
               data-filter-duration="full"
               data-testid="filter-dur-full"
               aria-pressed="false"
             >
-              <UiText label={t.kirtan.filterDurationFull} />
-              <span class="kirtan-seg-btn__sub">&gt;70m</span>
+              <span class="kirtan-filter-option__mark" aria-hidden="true"></span>
+              <span class="kirtan-filter-option__label">
+                <UiText label={t.kirtan.filterDurationFull} />
+              </span>
+              <span class="kirtan-filter-option__hint">&gt;70m</span>
             </button>
             <button
               type="button"
-              class="kirtan-seg-btn"
+              class="kirtan-filter-option kirtan-filter-option--radio"
               data-filter-duration="custom"
               data-testid="filter-dur-custom"
               aria-pressed="false"
             >
-              <UiText label={t.kirtan.filterDurationCustom} />
+              <span class="kirtan-filter-option__mark" aria-hidden="true"></span>
+              <span class="kirtan-filter-option__label">
+                <UiText label={t.kirtan.filterDurationCustom} />
+              </span>
             </button>
           </div>
-        </div>
-      </div>
 
-      <div
-        class="kirtan-duration-custom kirtan-duration-custom--inline"
-        data-testid="filter-dur-custom-panel"
-        data-max-min={customSliderMaxMin}
-        hidden
-      >
-        <div class="kirtan-duration-custom__head">
-          <span class="kirtan-duration-custom__title">
-            <UiText label={t.kirtan.customDurationRange} />
-          </span>
-          <span class="kirtan-duration-custom__readout" data-testid="filter-dur-custom-readout">
-            0m – {customSliderMaxMin}m
-          </span>
-        </div>
-        <div
-          class="kirtan-range-slider"
-          data-testid="filter-dur-slider"
-          style="--range-min: 0%; --range-max: 100%;"
-        >
-          <div class="kirtan-range-slider__track">
-            <div class="kirtan-range-slider__fill"></div>
+          <div
+            class="kirtan-duration-custom kirtan-duration-custom--inline"
+            data-testid="filter-dur-custom-panel"
+            data-max-min={customSliderMaxMin}
+            hidden
+          >
+            <div class="kirtan-duration-custom__head">
+              <span class="kirtan-duration-custom__title">
+                <UiText label={t.kirtan.customDurationRange} />
+              </span>
+              <span class="kirtan-duration-custom__readout" data-testid="filter-dur-custom-readout">
+                0m – {customSliderMaxMin}m
+              </span>
+            </div>
+            <div
+              class="kirtan-range-slider"
+              data-testid="filter-dur-slider"
+              style="--range-min: 0%; --range-max: 100%;"
+            >
+              <div class="kirtan-range-slider__track">
+                <div class="kirtan-range-slider__fill"></div>
+              </div>
+              <input
+                type="range"
+                class="kirtan-range-slider__input kirtan-range-slider__input--min"
+                data-testid="filter-dur-min"
+                min="0"
+                max={customSliderMaxMin}
+                step="1"
+                value="0"
+                aria-label={t.kirtan.minDuration.en}
+                data-label-en={t.kirtan.minDuration.en}
+                data-label-native={t.kirtan.minDuration.native}
+              />
+              <input
+                type="range"
+                class="kirtan-range-slider__input kirtan-range-slider__input--max"
+                data-testid="filter-dur-max"
+                min="0"
+                max={customSliderMaxMin}
+                step="1"
+                value={customSliderMaxMin}
+                aria-label={t.kirtan.maxDuration.en}
+                data-label-en={t.kirtan.maxDuration.en}
+                data-label-native={t.kirtan.maxDuration.native}
+              />
+            </div>
+            <div class="kirtan-duration-custom__scale" aria-hidden="true">
+              <span>0m</span>
+              <span>{customSliderMidMin}m</span>
+              <span>{customSliderMaxMin}m</span>
+            </div>
           </div>
-          <input
-            type="range"
-            class="kirtan-range-slider__input kirtan-range-slider__input--min"
-            data-testid="filter-dur-min"
-            min="0"
-            max={customSliderMaxMin}
-            step="1"
-            value="0"
-            aria-label={t.kirtan.minDuration.en}
-            data-label-en={t.kirtan.minDuration.en}
-            data-label-native={t.kirtan.minDuration.native}
-          />
-          <input
-            type="range"
-            class="kirtan-range-slider__input kirtan-range-slider__input--max"
-            data-testid="filter-dur-max"
-            min="0"
-            max={customSliderMaxMin}
-            step="1"
-            value={customSliderMaxMin}
-            aria-label={t.kirtan.maxDuration.en}
-            data-label-en={t.kirtan.maxDuration.en}
-            data-label-native={t.kirtan.maxDuration.native}
-          />
-        </div>
-        <div class="kirtan-duration-custom__scale" aria-hidden="true">
-          <span>0m</span>
-          <span>{customSliderMidMin}m</span>
-          <span>{customSliderMaxMin}m</span>
-        </div>
+        </section>
       </div>
     </div>
   </div>

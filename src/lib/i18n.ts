@@ -207,6 +207,8 @@ export interface UiChrome {
     filtersBtn: DualLabel;
     closeFilters: DualLabel;
     filterStarred: DualLabel;
+    filterStarredHeading: DualLabel;
+    filterStarredOnly: DualLabel;
     filterVideoLabel: DualLabel;
     filterVideoAll: DualLabel;
     filterVideoYes: DualLabel;
@@ -537,6 +539,8 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       filtersBtn: { en: 'Filters', native: 'ਫ਼ਿਲਟਰ' },
       closeFilters: { en: 'Close filters', native: 'ਫ਼ਿਲਟਰ ਬੰਦ ਕਰੋ' },
       filterStarred: { en: 'Starred', native: 'ਸੰਭਾਲੇ' },
+      filterStarredHeading: { en: 'Starred', native: 'ਸੰਭਾਲੇ' },
+      filterStarredOnly: { en: 'Starred only', native: 'ਸਿਰਫ਼ ਸੰਭਾਲੇ' },
       filterVideoLabel: { en: 'Video', native: 'ਵੀਡੀਓ' },
       filterVideoAll: { en: 'All', native: 'ਸਾਰੇ' },
       filterVideoYes: { en: 'With video', native: 'ਵੀਡੀਓ ਸਮੇਤ' },
@@ -563,7 +567,10 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       sortRecentAsc: { en: 'Oldest first', native: 'ਸਭ ਤੋਂ ਪੁਰਾਣਾ ਪਹਿਲਾਂ' },
       sortDurationAsc: { en: 'Shortest first', native: 'ਸਭ ਤੋਂ ਛੋਟਾ ਪਹਿਲਾਂ' },
       sortDurationDesc: { en: 'Longest first', native: 'ਸਭ ਤੋਂ ਲੰਬਾ ਪਹਿਲਾਂ' },
-      sortResetHint: { en: 'Click to reset to default order', native: 'ਮੂਲ ਕ੍ਰਮ ਲਈ ਕਲਿੱਕ ਕਰੋ' },
+      sortResetHint: {
+        en: 'Click again to return to Title A→Z',
+        native: 'ਸ਼ਬਦ ੳ→ੜ ਕ੍ਰਮ ਲਈ ਦੁਬਾਰਾ ਕਲਿੱਕ ਕਰੋ',
+      },
     },
     bookmark: {
       save: { en: 'Bookmark', native: 'ਬੁੱਕਮਾਰਕ' },
@@ -955,6 +962,8 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       filtersBtn: { en: 'Filters', native: 'फ़िल्टर' },
       closeFilters: { en: 'Close filters', native: 'फ़िल्टर बंद करें' },
       filterStarred: { en: 'Starred', native: 'सहेजे गए' },
+      filterStarredHeading: { en: 'Starred', native: 'सहेजे गए' },
+      filterStarredOnly: { en: 'Starred only', native: 'केवल सहेजे गए' },
       filterVideoLabel: { en: 'Video', native: 'वीडियो' },
       filterVideoAll: { en: 'All', native: 'सभी' },
       filterVideoYes: { en: 'With video', native: 'वीडियो सहित' },
@@ -981,7 +990,10 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       sortRecentAsc: { en: 'Oldest first', native: 'सबसे पुराना पहले' },
       sortDurationAsc: { en: 'Shortest first', native: 'सबसे छोटा पहले' },
       sortDurationDesc: { en: 'Longest first', native: 'सबसे लंबा पहले' },
-      sortResetHint: { en: 'Click to reset to default order', native: 'मूल क्रम के लिए क्लिक करें' },
+      sortResetHint: {
+        en: 'Click again to return to Title A→Z',
+        native: 'शीर्षक अ→ह क्रम के लिए फिर से क्लिक करें',
+      },
     },
     bookmark: {
       save: { en: 'Bookmark', native: 'बुकमार्क' },
