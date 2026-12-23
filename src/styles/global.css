@@ -3871,7 +3871,32 @@ html[data-ui='strict'] .track-row.is-expanded .track-row__main .track-row__title
 
   .track-row__summary {
     flex-wrap: wrap;
+    align-items: flex-start;
     row-gap: var(--space-2);
+  }
+
+  .track-row__chevron {
+    margin-top: 0.3rem;
+  }
+
+  .track-row__bookmark {
+    margin-top: -0.2rem;
+  }
+
+  .track-row__num {
+    margin-top: 0.02rem;
+  }
+
+  .track-row__main {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  .track-row__actions {
+    flex: 1 0 100%;
+    justify-content: flex-end;
+    margin-left: 0;
   }
 
   .track-list-wrap.is-signed-in .track-row__user-cols {
@@ -3879,6 +3904,10 @@ html[data-ui='strict'] .track-row.is-expanded .track-row__main .track-row__title
     flex: 1 0 100%;
     padding-left: 1.5rem;
     gap: var(--space-4);
+  }
+
+  .track-list-wrap.is-signed-in .track-row__user-cols:has(.track-row__last-listened:empty) {
+    display: none;
   }
 
   .track-row__last-listened {
@@ -3889,12 +3918,12 @@ html[data-ui='strict'] .track-row.is-expanded .track-row__main .track-row__title
 
 @media (max-width: 36rem) {
   .gs-info-tip__bubble {
-    left: -4.5rem;
+    left: -5.25rem;
     max-width: min(15rem, calc(100vw - 2.5rem));
   }
 
   .gs-info-tip__bubble::after {
-    left: calc(4.5rem + 5px);
+    left: calc(5.25rem + 5px);
   }
   .track-row__bookmark {
     width: 1.85rem;
