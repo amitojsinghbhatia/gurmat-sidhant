@@ -176,6 +176,7 @@ export interface UiChrome {
     colLastListened: DualLabel;
     colAnnotations: DualLabel;
     colRuntime: DualLabel;
+    colDuration: DualLabel;
     expandTrack: DualLabel;
     collapseTrack: DualLabel;
     markListened: DualLabel;
@@ -203,6 +204,8 @@ export interface UiChrome {
     kbClear: DualLabel;
     kbClose: DualLabel;
     filterRegionLabel: DualLabel;
+    filtersBtn: DualLabel;
+    closeFilters: DualLabel;
     filterStarred: DualLabel;
     filterVideoLabel: DualLabel;
     filterVideoAll: DualLabel;
@@ -230,6 +233,7 @@ export interface UiChrome {
     sortRecentAsc: DualLabel;
     sortDurationAsc: DualLabel;
     sortDurationDesc: DualLabel;
+    sortResetHint: DualLabel;
   };
   bookmark: {
     save: DualLabel;
@@ -490,6 +494,7 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       colLastListened: { en: 'Last listened', native: 'ਆਖ਼ਰੀ ਵਾਰ ਸੁਣਿਆ' },
       colAnnotations: { en: 'My annotations', native: 'ਮੇਰੇ ਨੋਟ' },
       colRuntime: { en: 'Runtime', native: 'ਸਮਾਂ' },
+      colDuration: { en: 'Duration', native: 'ਸਮਾਂ' },
       expandTrack: { en: 'Expand track details', native: 'ਸ਼ਬਦ ਵੇਰਵਾ ਖੋਲ੍ਹੋ' },
       collapseTrack: { en: 'Collapse track details', native: 'ਸ਼ਬਦ ਵੇਰਵਾ ਬੰਦ ਕਰੋ' },
       markListened: { en: 'Mark Listened', native: 'ਸੁਣਿਆ ਵਜੋਂ ਦਰਜ ਕਰੋ' },
@@ -529,6 +534,8 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       kbClear: { en: 'Clear', native: 'ਸਾਫ਼ ਕਰੋ' },
       kbClose: { en: 'Close keyboard', native: 'ਕੀਬੋਰਡ ਬੰਦ ਕਰੋ' },
       filterRegionLabel: { en: 'Filter recordings', native: 'ਰਿਕਾਰਡਿੰਗਾਂ ਫ਼ਿਲਟਰ ਕਰੋ' },
+      filtersBtn: { en: 'Filters', native: 'ਫ਼ਿਲਟਰ' },
+      closeFilters: { en: 'Close filters', native: 'ਫ਼ਿਲਟਰ ਬੰਦ ਕਰੋ' },
       filterStarred: { en: 'Starred', native: 'ਸੰਭਾਲੇ' },
       filterVideoLabel: { en: 'Video', native: 'ਵੀਡੀਓ' },
       filterVideoAll: { en: 'All', native: 'ਸਾਰੇ' },
@@ -556,6 +563,7 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       sortRecentAsc: { en: 'Oldest first', native: 'ਸਭ ਤੋਂ ਪੁਰਾਣਾ ਪਹਿਲਾਂ' },
       sortDurationAsc: { en: 'Shortest first', native: 'ਸਭ ਤੋਂ ਛੋਟਾ ਪਹਿਲਾਂ' },
       sortDurationDesc: { en: 'Longest first', native: 'ਸਭ ਤੋਂ ਲੰਬਾ ਪਹਿਲਾਂ' },
+      sortResetHint: { en: 'Click to reset to default order', native: 'ਮੂਲ ਕ੍ਰਮ ਲਈ ਕਲਿੱਕ ਕਰੋ' },
     },
     bookmark: {
       save: { en: 'Bookmark', native: 'ਬੁੱਕਮਾਰਕ' },
@@ -904,6 +912,7 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       colLastListened: { en: 'Last listened', native: 'अंतिम बार सुना' },
       colAnnotations: { en: 'My annotations', native: 'मेरे नोट्स' },
       colRuntime: { en: 'Runtime', native: 'अवधि' },
+      colDuration: { en: 'Duration', native: 'अवधि' },
       expandTrack: { en: 'Expand track details', native: 'शबद विवरण खोलें' },
       collapseTrack: { en: 'Collapse track details', native: 'शबद विवरण बंद करें' },
       markListened: { en: 'Mark Listened', native: 'सुना हुआ चिह्नित करें' },
@@ -943,6 +952,8 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       kbClear: { en: 'Clear', native: 'साफ़ करें' },
       kbClose: { en: 'Close keyboard', native: 'कीबोर्ड बंद करें' },
       filterRegionLabel: { en: 'Filter recordings', native: 'रिकॉर्डिंग फ़िल्टर करें' },
+      filtersBtn: { en: 'Filters', native: 'फ़िल्टर' },
+      closeFilters: { en: 'Close filters', native: 'फ़िल्टर बंद करें' },
       filterStarred: { en: 'Starred', native: 'सहेजे गए' },
       filterVideoLabel: { en: 'Video', native: 'वीडियो' },
       filterVideoAll: { en: 'All', native: 'सभी' },
@@ -970,6 +981,7 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       sortRecentAsc: { en: 'Oldest first', native: 'सबसे पुराना पहले' },
       sortDurationAsc: { en: 'Shortest first', native: 'सबसे छोटा पहले' },
       sortDurationDesc: { en: 'Longest first', native: 'सबसे लंबा पहले' },
+      sortResetHint: { en: 'Click to reset to default order', native: 'मूल क्रम के लिए क्लिक करें' },
     },
     bookmark: {
       save: { en: 'Bookmark', native: 'बुकमार्क' },

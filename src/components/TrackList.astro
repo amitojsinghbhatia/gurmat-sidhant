@@ -62,15 +62,84 @@ function getDownloadFilename(track: TrackItem, fallbackTitle: string): string {
   data-not-listened-en={t.kirtan.notListenedYet.en}
   data-not-listened-native={t.kirtan.notListenedYet.native}
 >
-  <div class="track-list-header" data-testid="track-list-header" hidden aria-hidden="true">
-    <span class="track-list-header__title">
-      <UiText label={t.kirtan.colTitle} />
+  <div class="track-list-header" data-testid="track-list-header" role="row">
+    <span class="track-list-header__title" role="columnheader" aria-sort="none">
+      <button
+        type="button"
+        class="track-sort-btn"
+        data-testid="sort-col-title"
+        data-sort-col="title"
+        data-sort-state="none"
+        data-col-en={t.kirtan.colTitle.en}
+        data-col-native={t.kirtan.colTitle.native}
+        data-asc-en={t.kirtan.sortTitleAsc.en}
+        data-asc-native={t.kirtan.sortTitleAsc.native}
+        data-desc-en={t.kirtan.sortTitleDesc.en}
+        data-desc-native={t.kirtan.sortTitleDesc.native}
+        data-reset-en={t.kirtan.sortResetHint.en}
+        data-reset-native={t.kirtan.sortResetHint.native}
+        aria-label={`${t.kirtan.colTitle.en}: ${t.kirtan.sortTitleAsc.en}`}
+        title={`${t.kirtan.colTitle.en}: ${t.kirtan.sortTitleAsc.en}`}
+      >
+        <span class="track-sort-btn__text"><UiText label={t.kirtan.colTitle} /></span>
+        <span class="track-sort-btn__arrows" aria-hidden="true">
+          <svg class="track-sort-btn__icon track-sort-btn__icon--idle" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
+          <svg class="track-sort-btn__icon track-sort-btn__icon--asc" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+          <svg class="track-sort-btn__icon track-sort-btn__icon--desc" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+        </span>
+      </button>
     </span>
-    <span class="track-list-header__last-listened">
-      <UiText label={t.kirtan.colLastListened} />
+    <span class="track-list-header__last-listened" role="columnheader" aria-sort="none">
+      <button
+        type="button"
+        class="track-sort-btn"
+        data-testid="sort-col-last-listened"
+        data-sort-col="last-listened"
+        data-sort-state="none"
+        data-col-en={t.kirtan.colLastListened.en}
+        data-col-native={t.kirtan.colLastListened.native}
+        data-asc-en={t.kirtan.sortRecentAsc.en}
+        data-asc-native={t.kirtan.sortRecentAsc.native}
+        data-desc-en={t.kirtan.sortRecentDesc.en}
+        data-desc-native={t.kirtan.sortRecentDesc.native}
+        data-reset-en={t.kirtan.sortResetHint.en}
+        data-reset-native={t.kirtan.sortResetHint.native}
+        aria-label={`${t.kirtan.colLastListened.en}: ${t.kirtan.sortRecentDesc.en}`}
+        title={`${t.kirtan.colLastListened.en}: ${t.kirtan.sortRecentDesc.en}`}
+      >
+        <span class="track-sort-btn__text"><UiText label={t.kirtan.colLastListened} /></span>
+        <span class="track-sort-btn__arrows" aria-hidden="true">
+          <svg class="track-sort-btn__icon track-sort-btn__icon--idle" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
+          <svg class="track-sort-btn__icon track-sort-btn__icon--asc" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+          <svg class="track-sort-btn__icon track-sort-btn__icon--desc" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+        </span>
+      </button>
     </span>
-    <span class="track-list-header__actions">
-      <UiText label={t.kirtan.colRuntime} />
+    <span class="track-list-header__actions" role="columnheader" aria-sort="none">
+      <button
+        type="button"
+        class="track-sort-btn track-sort-btn--right"
+        data-testid="sort-col-duration"
+        data-sort-col="duration"
+        data-sort-state="none"
+        data-col-en={t.kirtan.colDuration.en}
+        data-col-native={t.kirtan.colDuration.native}
+        data-asc-en={t.kirtan.sortDurationAsc.en}
+        data-asc-native={t.kirtan.sortDurationAsc.native}
+        data-desc-en={t.kirtan.sortDurationDesc.en}
+        data-desc-native={t.kirtan.sortDurationDesc.native}
+        data-reset-en={t.kirtan.sortResetHint.en}
+        data-reset-native={t.kirtan.sortResetHint.native}
+        aria-label={`${t.kirtan.colDuration.en}: ${t.kirtan.sortDurationAsc.en}`}
+        title={`${t.kirtan.colDuration.en}: ${t.kirtan.sortDurationAsc.en}`}
+      >
+        <span class="track-sort-btn__text"><UiText label={t.kirtan.colDuration} /></span>
+        <span class="track-sort-btn__arrows" aria-hidden="true">
+          <svg class="track-sort-btn__icon track-sort-btn__icon--idle" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
+          <svg class="track-sort-btn__icon track-sort-btn__icon--asc" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+          <svg class="track-sort-btn__icon track-sort-btn__icon--desc" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+        </span>
+      </button>
     </span>
   </div>
 

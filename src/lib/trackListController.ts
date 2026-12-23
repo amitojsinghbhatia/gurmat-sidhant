@@ -885,11 +885,13 @@ const COLLATOR_PA = new Intl.Collator('pa', { numeric: true, sensitivity: 'base'
 const COLLATOR_HI = new Intl.Collator('hi', { numeric: true, sensitivity: 'base' });
 
 function getToolbarState(): KirtanFilterSortState | null {
-  const toolbar = document.querySelector<HTMLElement>('[data-testid="kirtan-toolbar"]');
-  if (!toolbar) return null;
-  let state = toolbarStates.get(toolbar);
+  const host =
+    document.querySelector<HTMLElement>('[data-testid="kirtan-toolbar"]') ??
+    document.querySelector<HTMLElement>('[data-testid="track-list-wrap"]');
+  if (!host) return null;
+  let state = toolbarStates.get(host);
   if (!state) {
-    const customPanel = toolbar.querySelector<HTMLElement>(
+    const customPanel = document.querySelector<HTMLElement>(
       '[data-testid="filter-dur-custom-panel"]',
     );
     const rawMax = customPanel?.dataset.maxMin ? Number(customPanel.dataset.maxMin) : 120;
@@ -904,7 +906,7 @@ function getToolbarState(): KirtanFilterSortState | null {
       sortField: 'default',
       sortDir: 'asc',
     };
-    toolbarStates.set(toolbar, state);
+    toolbarStates.set(host, state);
   }
   return state;
 }
@@ -949,7 +951,6 @@ async function hydrateSignedInState(wrap: HTMLElement): Promise<void> {
   inflightHydrations.add(wrap);
 
   try {
-    const header = wrap.querySelector<HTMLElement>('.track-list-header');
     const userCols = wrap.querySelectorAll<HTMLElement>('.track-row__user-cols');
     const userPanels = wrap.querySelectorAll<HTMLElement>('[data-testid="track-user-panel"]');
     const noteLines = wrap.querySelectorAll<HTMLElement>('[data-testid="track-note-line"]');
@@ -959,10 +960,6 @@ async function hydrateSignedInState(wrap: HTMLElement): Promise<void> {
     const signedIn = await isUserSignedIn();
     if (!signedIn) {
       wrap.classList.remove('is-signed-in');
-      if (header) {
-        header.hidden = true;
-        header.setAttribute('aria-hidden', 'true');
-      }
       userCols.forEach((el) => {
         el.hidden = true;
       });
@@ -987,10 +984,6 @@ async function hydrateSignedInState(wrap: HTMLElement): Promise<void> {
 
     const labels = readWrapLabels(wrap);
     wrap.classList.add('is-signed-in');
-    if (header) {
-      header.hidden = false;
-      header.removeAttribute('aria-hidden');
-    }
     userCols.forEach((el) => {
       el.hidden = false;
     });
@@ -1076,51 +1069,88 @@ function syncFilterButtonStates(state: KirtanFilterSortState): void {
 
 function syncSortUi(state: KirtanFilterSortState): void {
   const isStrict = document.documentElement.getAttribute('data-ui') === 'strict';
-  const sortSelect = document.querySelector<HTMLSelectElement>('[data-testid="kirtan-sort-select"]');
-  if (sortSelect) {
-    if (sortSelect.value !== state.sortField) {
-      sortSelect.value = state.sortField;
+  document.querySelectorAll<HTMLButtonElement>('[data-sort-col]').forEach((btn) => {
+    const col = btn.dataset.sortCol;
+    if (col !== 'title' && col !== 'last-listened' && col !== 'duration') return;
+
+    const btnState: 'none' | 'asc' | 'desc' = state.sortField === col ? state.sortDir : 'none';
+    btn.dataset.sortState = btnState;
+
+    const headerCell = btn.closest<HTMLElement>('[role="columnheader"]');
+    if (headerCell) {
+      headerCell.setAttribute(
+        'aria-sort',
+        btnState === 'asc' ? 'ascending' : btnState === 'desc' ? 'descending' : 'none',
+      );
     }
-    Array.from(sortSelect.options).forEach((opt) => {
-      const label = isStrict ? opt.dataset.native || opt.dataset.en : opt.dataset.en;
-      if (label) opt.textContent = label;
-    });
-  }
 
-  const dirBtn = document.querySelector<HTMLButtonElement>('[data-testid="kirtan-sort-dir"]');
-  if (dirBtn) {
-    dirBtn.hidden = state.sortField === 'default';
-    dirBtn.dataset.dir = state.sortDir;
+    const ds = btn.dataset;
+    const colEn = ds.colEn || col;
+    const colNative = ds.colNative || colEn;
+    const ascEn = ds.ascEn || 'Ascending';
+    const ascNative = ds.ascNative || ascEn;
+    const descEn = ds.descEn || 'Descending';
+    const descNative = ds.descNative || descEn;
+    const resetEn = ds.resetEn || 'Click to reset to default order';
+    const resetNative = ds.resetNative || resetEn;
 
-    const ds = dirBtn.dataset;
-    let en = ds.titleAscEn || 'A → Z';
-    let native = ds.titleAscNative || en;
-    if (state.sortField === 'title') {
-      en = state.sortDir === 'desc' ? ds.titleDescEn || 'Z → A' : ds.titleAscEn || 'A → Z';
-      native =
-        state.sortDir === 'desc' ? ds.titleDescNative || en : ds.titleAscNative || en;
-    } else if (state.sortField === 'last-listened') {
-      en =
-        state.sortDir === 'asc'
-          ? ds.recentAscEn || 'Oldest first'
-          : ds.recentDescEn || 'Most recent first';
-      native =
-        state.sortDir === 'asc' ? ds.recentAscNative || en : ds.recentDescNative || en;
-    } else if (state.sortField === 'duration') {
-      en =
-        state.sortDir === 'desc'
-          ? ds.durDescEn || 'Longest first'
-          : ds.durAscEn || 'Shortest first';
-      native =
-        state.sortDir === 'desc' ? ds.durDescNative || en : ds.durAscNative || en;
+    let en: string;
+    let native: string;
+    if (btnState === 'none') {
+      const firstDir: SortDir = col === 'last-listened' ? 'desc' : 'asc';
+      en = `${colEn}: ${firstDir === 'desc' ? descEn : ascEn}`;
+      native = `${colNative}: ${firstDir === 'desc' ? descNative : ascNative}`;
+    } else if (btnState === 'asc') {
+      const resetsNext = col === 'last-listened';
+      en = resetsNext ? `${colEn}: ${ascEn} (${resetEn})` : `${colEn}: ${ascEn}`;
+      native = resetsNext ? `${colNative}: ${ascNative} (${resetNative})` : `${colNative}: ${ascNative}`;
+    } else {
+      const resetsNext = col !== 'last-listened';
+      en = resetsNext ? `${colEn}: ${descEn} (${resetEn})` : `${colEn}: ${descEn}`;
+      native = resetsNext ? `${colNative}: ${descNative} (${resetNative})` : `${colNative}: ${descNative}`;
     }
 
     const active = isStrict ? native : en;
-    dirBtn.dataset.labelEn = en;
-    dirBtn.dataset.labelNative = native;
-    dirBtn.setAttribute('aria-label', active);
-    dirBtn.setAttribute('title', active);
-  }
+    btn.dataset.labelEn = en;
+    btn.dataset.labelNative = native;
+    btn.setAttribute('aria-label', active);
+    btn.setAttribute('title', active);
+  });
+}
+
+function bindSortColumnHeaders(): void {
+  document.querySelectorAll<HTMLButtonElement>('[data-sort-col]').forEach((btn) => {
+    if (btn.dataset.gsSortBound === '1') return;
+    btn.dataset.gsSortBound = '1';
+
+    btn.addEventListener('click', () => {
+      const state = getToolbarState();
+      if (!state) return;
+      const col = btn.dataset.sortCol;
+      if (col !== 'title' && col !== 'last-listened' && col !== 'duration') return;
+
+      if (state.sortField !== col) {
+        state.sortField = col;
+        state.sortDir = col === 'last-listened' ? 'desc' : 'asc';
+      } else if (col === 'last-listened') {
+        if (state.sortDir === 'desc') {
+          state.sortDir = 'asc';
+        } else {
+          state.sortField = 'default';
+          state.sortDir = 'asc';
+        }
+      } else {
+        if (state.sortDir === 'asc') {
+          state.sortDir = 'desc';
+        } else {
+          state.sortField = 'default';
+          state.sortDir = 'asc';
+        }
+      }
+
+      applyKirtanSort();
+    });
+  });
 }
 
 export function applyKirtanSort(): void {
@@ -1324,8 +1354,26 @@ export function applyKirtanFilter(): void {
     if (match) visible += 1;
   }
 
-  const hasNonTextFilter = starredOnly || videoFilter !== 'all' || durFilter !== 'all';
-  const hasAnyFilter = tokens.length > 0 || hasNonTextFilter;
+  const activeToolboxCount =
+    (starredOnly ? 1 : 0) + (videoFilter !== 'all' ? 1 : 0) + (durFilter !== 'all' ? 1 : 0);
+  const hasAnyFilter = tokens.length > 0 || activeToolboxCount > 0;
+
+  const filterToggleBtn = document.querySelector<HTMLButtonElement>(
+    '[data-testid="kirtan-filter-toggle"]',
+  );
+  const filterBadge = document.querySelector<HTMLElement>('[data-testid="kirtan-filter-badge"]');
+  const toolboxResetBtn = document.querySelector<HTMLButtonElement>(
+    '[data-testid="kirtan-toolbox-reset"]',
+  );
+
+  if (filterBadge) {
+    filterBadge.textContent = String(activeToolboxCount);
+    filterBadge.hidden = activeToolboxCount === 0;
+  }
+
+  if (filterToggleBtn) {
+    filterToggleBtn.classList.toggle('has-active', activeToolboxCount > 0);
+  }
 
   if (clearBtn) {
     clearBtn.hidden = rawValue.length === 0;
@@ -1333,6 +1381,10 @@ export function applyKirtanFilter(): void {
 
   if (resetBtn) {
     resetBtn.hidden = !hasAnyFilter;
+  }
+
+  if (toolboxResetBtn) {
+    toolboxResetBtn.hidden = !hasAnyFilter;
   }
 
   if (countEl) {
@@ -1383,6 +1435,18 @@ export function initKirtanFilter(): void {
 
     const clearBtn = document.querySelector<HTMLButtonElement>('[data-testid="kirtan-filter-clear"]');
     const resetBtn = document.querySelector<HTMLButtonElement>('[data-testid="kirtan-filters-reset"]');
+    const toolboxResetBtn = document.querySelector<HTMLButtonElement>(
+      '[data-testid="kirtan-toolbox-reset"]',
+    );
+    const filterToggleBtn = document.querySelector<HTMLButtonElement>(
+      '[data-testid="kirtan-filter-toggle"]',
+    );
+    const filterToolbox = document.querySelector<HTMLElement>(
+      '[data-testid="kirtan-filter-toolbox"]',
+    );
+    const filterToolboxClose = document.querySelector<HTMLButtonElement>(
+      '[data-testid="kirtan-filter-toolbox-close"]',
+    );
     const emptyClearBtn = document.querySelector<HTMLButtonElement>(
       '[data-testid="kirtan-filter-empty-clear"]',
     );
@@ -1391,8 +1455,31 @@ export function initKirtanFilter(): void {
     const durationBtns = document.querySelectorAll<HTMLButtonElement>('[data-filter-duration]');
     const minInput = document.querySelector<HTMLInputElement>('[data-testid="filter-dur-min"]');
     const maxInput = document.querySelector<HTMLInputElement>('[data-testid="filter-dur-max"]');
-    const sortSelect = document.querySelector<HTMLSelectElement>('[data-testid="kirtan-sort-select"]');
-    const sortDirBtn = document.querySelector<HTMLButtonElement>('[data-testid="kirtan-sort-dir"]');
+
+    const setToolboxOpen = (open: boolean, returnFocus = false) => {
+      if (!filterToolbox || !filterToggleBtn) return;
+      filterToolbox.hidden = !open;
+      filterToggleBtn.setAttribute('aria-expanded', String(open));
+      if (!open && returnFocus) {
+        filterToggleBtn.focus();
+      }
+    };
+
+    filterToggleBtn?.addEventListener('click', () => {
+      if (!filterToolbox) return;
+      setToolboxOpen(filterToolbox.hidden, false);
+    });
+
+    filterToolboxClose?.addEventListener('click', () => {
+      setToolboxOpen(false, true);
+    });
+
+    filterToolbox?.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') {
+        ev.preventDefault();
+        setToolboxOpen(false, true);
+      }
+    });
 
     const clearTextAndFocus = () => {
       input.value = '';
@@ -1425,6 +1512,7 @@ export function initKirtanFilter(): void {
 
     clearBtn?.addEventListener('click', clearTextAndFocus);
     resetBtn?.addEventListener('click', () => resetAllFilters(false));
+    toolboxResetBtn?.addEventListener('click', () => resetAllFilters(false));
     emptyClearBtn?.addEventListener('click', () => resetAllFilters(true));
 
     starredBtn?.addEventListener('click', () => {
@@ -1500,27 +1588,6 @@ export function initKirtanFilter(): void {
       state.customMaxMin = clamped;
       syncCustomDurationUi(state);
       applyKirtanFilter();
-    });
-
-    sortSelect?.addEventListener('change', () => {
-      if (!state) return;
-      const val = sortSelect.value;
-      if (val !== 'default' && val !== 'title' && val !== 'last-listened' && val !== 'duration') {
-        return;
-      }
-      state.sortField = val;
-      if (val === 'last-listened') {
-        state.sortDir = 'desc';
-      } else {
-        state.sortDir = 'asc';
-      }
-      applyKirtanSort();
-    });
-
-    sortDirBtn?.addEventListener('click', () => {
-      if (!state || state.sortField === 'default') return;
-      state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
-      applyKirtanSort();
     });
   }
 
@@ -1659,6 +1726,12 @@ export function initTrackListController(): void {
 
   const wraps = document.querySelectorAll<HTMLElement>('[data-testid="track-list-wrap"]');
   if (wraps.length === 0) return;
+
+  bindSortColumnHeaders();
+  const initialState = getToolbarState();
+  if (initialState) {
+    syncSortUi(initialState);
+  }
 
   void hydrateBookmarksFilterState();
 
