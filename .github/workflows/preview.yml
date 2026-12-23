@@ -1,10 +1,9 @@
-name: Staging & PR Preview Deploy
+name: Manual Staging Deploy
 
+# Triggered manually via Actions -> "Manual Staging Deploy" -> "Run workflow".
+# Configure `FIREBASE_SERVICE_ACCOUNT_GURMAT_SIDHANT_DEV` in repository secrets
+# and `STAGING_PUBLIC_*` values in repository variables before running.
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -13,8 +12,6 @@ concurrency:
 
 permissions:
   contents: read
-  checks: write
-  pull-requests: write
 
 # Public build-time variables for staging (`gurmat-sidhant-dev`).
 # Configure optional Wave 2 Firebase/GA4 values as GitHub Actions Repository
@@ -22,56 +19,20 @@ permissions:
 # NEVER commit API keys or secrets to this repository.
 env:
   PUBLIC_NOINDEX: "true"
+  PUBLIC_SITE_URL: ${{ vars.STAGING_PUBLIC_SITE_URL || 'https://gurmat-sidhant-dev.web.app' }}
   PUBLIC_MEDIA_BASE_URL: ${{ vars.PUBLIC_MEDIA_BASE_URL || 'https://d1hz62o2wouaxg.cloudfront.net' }}
   PUBLIC_FIREBASE_API_KEY: ${{ vars.STAGING_PUBLIC_FIREBASE_API_KEY }}
   PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ vars.STAGING_PUBLIC_FIREBASE_AUTH_DOMAIN || 'gurmat-sidhant-dev.firebaseapp.com' }}
   PUBLIC_FIREBASE_PROJECT_ID: ${{ vars.STAGING_PUBLIC_FIREBASE_PROJECT_ID || 'gurmat-sidhant-dev' }}
+  PUBLIC_FIREBASE_APP_ID: ${{ vars.STAGING_PUBLIC_FIREBASE_APP_ID }}
+  PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ vars.STAGING_PUBLIC_FIREBASE_STORAGE_BUCKET || 'gurmat-sidhant-dev.firebasestorage.app' }}
+  PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.STAGING_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
   PUBLIC_GA4_MEASUREMENT_ID: ${{ vars.STAGING_PUBLIC_GA4_MEASUREMENT_ID }}
   PUBLIC_MEDIA_EVENTS_URL: ${{ vars.STAGING_PUBLIC_MEDIA_EVENTS_URL }}
 
 jobs:
-  deploy-pr-preview:
-    name: Deploy PR Preview (gurmat-sidhant-dev)
-    if: >-
-      github.event_name == 'pull_request' &&
-      github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build Astro static site
-        run: npm run build
-
-      - name: Ensure Pagefind search index
-        run: |
-          if [ ! -d "dist/pagefind" ]; then
-            npx --yes pagefind --site dist
-          fi
-
-      - name: Deploy to Firebase Hosting Preview Channel
-        uses: FirebaseExtended/action-hosting-deploy@v0
-        with:
-          repoToken: ${{ secrets.GITHUB_TOKEN }}
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_GURMAT_SIDHANT_DEV }}
-          projectId: gurmat-sidhant-dev
-          target: staging
-          expires: 7d
-
   deploy-staging:
     name: Deploy Staging Live (gurmat-sidhant-dev)
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
