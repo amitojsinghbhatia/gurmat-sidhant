@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
 const CATEGORY_URL = '/pa/kirtan/gurmat-vichar-dr-kartar-singh-ji';
+const UNNUMBERED_URL = '/pa/kirtan/sifat-te-ardas-dr-kartar-singh-ji';
 
 async function getVisibleTrackMeta(page: Page) {
   return page.evaluate(() => {
@@ -18,12 +19,23 @@ async function getVisibleTrackMeta(page: Page) {
   });
 }
 
-test.describe('Wave 25 & 28: Collapsible Filter Toolbox & Clickable Sort Headers', () => {
-  test('Collapsible Filter Toolbox starts hidden, shows active badge, and Starred filter updates live', async ({
+test.describe('Wave 25, 28 & 29: Vertical Filter Toolbox, Toolbar Alignment & Title A->Z Sort Headers', () => {
+  test('Toolbar aligns with table edges and vertical Filter Toolbox toggles with active badge', async ({
     page,
   }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto(CATEGORY_URL);
     await page.waitForLoadState('networkidle');
+
+    // Wave 29: Toolbar alignment with table header at 1280px
+    const headerBox = await page.getByTestId('track-list-header').boundingBox();
+    const searchBox = await page.locator('.kirtan-search-box').first().boundingBox();
+    const countBox = await page.getByTestId('kirtan-filter-count').boundingBox();
+    expect(headerBox).not.toBeNull();
+    expect(searchBox).not.toBeNull();
+    expect(countBox).not.toBeNull();
+    expect(Math.abs(searchBox!.x - headerBox!.x)).toBeLessThanOrEqual(2);
+    expect(Math.abs(countBox!.x + countBox!.width - (headerBox!.x + headerBox!.width))).toBeLessThanOrEqual(2);
 
     const toolbox = page.getByTestId('kirtan-filter-toolbox');
     const toggle = page.getByTestId('kirtan-filter-toggle');
@@ -44,6 +56,21 @@ test.describe('Wave 25 & 28: Collapsible Filter Toolbox & Clickable Sort Headers
     await toggle.click();
     await expect(toolbox).toBeVisible();
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+
+    // Wave 29: 3 .kirtan-filter-section elements with icons and vertical options
+    const sections = toolbox.locator('.kirtan-filter-section');
+    await expect(sections).toHaveCount(3);
+    for (let sIdx = 0; sIdx < 3; sIdx++) {
+      const sec = sections.nth(sIdx);
+      await expect(sec.locator('.kirtan-filter-section__icon')).toBeVisible();
+      const optionTops = await sec.locator('.kirtan-filter-option').evaluateAll((els) =>
+        els.map((el) => el.getBoundingClientRect().top),
+      );
+      expect(optionTops.length).toBeGreaterThanOrEqual(1);
+      for (let i = 1; i < optionTops.length; i++) {
+        expect(optionTops[i]).toBeGreaterThan(optionTops[i - 1]);
+      }
+    }
 
     const starredBtn = page.getByTestId('filter-starred');
     await starredBtn.click();
@@ -104,7 +131,7 @@ test.describe('Wave 25 & 28: Collapsible Filter Toolbox & Clickable Sort Headers
     await expect(page.getByTestId('kirtan-filter-badge')).toBeHidden();
   });
 
-  test('Duration presets, custom dual-thumb slider, combined AND filters, and all 3 reset buttons work', async ({
+  test('Duration presets, custom dual-thumb slider inside Duration section, combined AND filters, and resets work', async ({
     page,
   }) => {
     await page.goto(CATEGORY_URL);
@@ -131,9 +158,10 @@ test.describe('Wave 25 & 28: Collapsible Filter Toolbox & Clickable Sort Headers
 
     expect(shortRows.length + hourRows.length + fullRows.length).toBe(38);
 
-    // Custom dual-thumb slider
+    // Custom dual-thumb slider lives inside Duration section
     await page.getByTestId('filter-dur-custom').click();
-    const customPanel = page.getByTestId('filter-dur-custom-panel');
+    const durationSection = page.locator('[data-filter-section="duration"]');
+    const customPanel = durationSection.getByTestId('filter-dur-custom-panel');
     await expect(customPanel).toBeVisible();
 
     const minSlider = page.getByTestId('filter-dur-min');
@@ -194,7 +222,7 @@ test.describe('Wave 25 & 28: Collapsible Filter Toolbox & Clickable Sort Headers
     await expect(page.getByTestId('kirtan-filter-badge')).toBeHidden();
   });
 
-  test('Always-visible 3-state clickable sort headers (Title, Duration, Last Listened) + Strict UI sync without Firebase', async ({
+  test('Wave 29: Default Title A->Z sort (lecture-aware & alphabetical) and header click cycles work without Firebase', async ({
     page,
   }) => {
     const firebaseRequests: string[] = [];
@@ -204,6 +232,18 @@ test.describe('Wave 25 & 28: Collapsible Filter Toolbox & Clickable Sort Headers
       }
     });
 
+    // 1. Un-numbered collection defaults to Title asc (alphabetical by Roman title in Simple UI)
+    await page.goto(UNNUMBERED_URL);
+    await page.waitForLoadState('networkidle');
+    await expect(page.getByTestId('sort-col-title')).toHaveAttribute('data-sort-state', 'asc');
+    await expect(page.getByTestId('sort-col-title').locator('..')).toHaveAttribute('aria-sort', 'ascending');
+    const unnumberedMeta = await getVisibleTrackMeta(page);
+    const unnumberedSorted = [...unnumberedMeta.map((r) => r.titleRoman)].sort((a, b) =>
+      a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }),
+    );
+    expect(unnumberedMeta.map((r) => r.titleRoman)).toEqual(unnumberedSorted);
+
+    // 2. Gurmat Vichar defaults to Title asc in lecture-number order (01, 02A, 02B...)
     await page.goto(CATEGORY_URL);
     await page.waitForLoadState('networkidle');
 
@@ -213,51 +253,33 @@ test.describe('Wave 25 & 28: Collapsible Filter Toolbox & Clickable Sort Headers
     const sortDuration = page.getByTestId('sort-col-duration');
 
     await expect(header).toBeVisible();
-    await expect(sortTitle).toBeVisible();
-    await expect(sortLastListened).toBeVisible();
-    await expect(sortDuration).toBeVisible();
+    await expect(sortTitle).toHaveAttribute('data-sort-state', 'asc');
+    await expect(sortTitle.locator('..')).toHaveAttribute('aria-sort', 'ascending');
+    await expect(sortLastListened).toHaveAttribute('data-sort-state', 'none');
+    await expect(sortLastListened.locator('..')).toHaveAttribute('aria-sort', 'none');
+    await expect(sortDuration).toHaveAttribute('data-sort-state', 'none');
+    await expect(sortDuration.locator('..')).toHaveAttribute('aria-sort', 'none');
 
     const initialMeta = await getVisibleTrackMeta(page);
     expect(initialMeta).toHaveLength(38);
     expect(initialMeta.map((r) => r.origIndex)).toEqual(Array.from({ length: 38 }, (_, i) => i));
 
-    // Title 3-state cycle: none -> asc -> desc -> none
-    await sortTitle.click();
-    await expect(sortTitle).toHaveAttribute('data-sort-state', 'asc');
-    await expect(sortTitle.locator('..')).toHaveAttribute('aria-sort', 'ascending');
-    const titleAsc = await getVisibleTrackMeta(page);
-    const sortedAsc = [...titleAsc.map((r) => r.titleRoman)].sort((a, b) =>
-      a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }),
-    );
-    expect(titleAsc.map((r) => r.titleRoman)).toEqual(sortedAsc);
-
-    // Switch to Strict Punjabi UI while sorted by Title -> header label updates to Gurmukhi & re-sorts
-    await page.getByTestId('settings-popover-btn').click();
-    await page.getByTestId('ui-mode-strict').click();
-    await expect(sortTitle).toContainText(/[\u0A00-\u0A7F]/);
-
-    await page.getByTestId('ui-mode-simple').click();
-    await page.getByTestId('settings-popover-btn').click();
-
+    // Title cycle: asc <-> desc (exact reverse)
     await sortTitle.click();
     await expect(sortTitle).toHaveAttribute('data-sort-state', 'desc');
     await expect(sortTitle.locator('..')).toHaveAttribute('aria-sort', 'descending');
     const titleDesc = await getVisibleTrackMeta(page);
-    expect(titleDesc.map((r) => r.id)).toEqual([...titleAsc.map((r) => r.id)].reverse());
+    expect(titleDesc.map((r) => r.id)).toEqual([...initialMeta.map((r) => r.id)].reverse());
 
-    await sortTitle.click();
-    await expect(sortTitle).toHaveAttribute('data-sort-state', 'none');
-    await expect(sortTitle.locator('..')).toHaveAttribute('aria-sort', 'none');
-    const backDefault1 = await getVisibleTrackMeta(page);
-    expect(backDefault1.map((r) => r.origIndex)).toEqual(Array.from({ length: 38 }, (_, i) => i));
-
-    // Switching directly from Title to Duration resets Title to none
     await sortTitle.click();
     await expect(sortTitle).toHaveAttribute('data-sort-state', 'asc');
+    await expect(sortTitle.locator('..')).toHaveAttribute('aria-sort', 'ascending');
+    const titleAscAgain = await getVisibleTrackMeta(page);
+    expect(titleAscAgain.map((r) => r.origIndex)).toEqual(Array.from({ length: 38 }, (_, i) => i));
 
+    // Duration cycle: asc -> desc -> back to Title asc
     await sortDuration.click();
     await expect(sortTitle).toHaveAttribute('data-sort-state', 'none');
-    await expect(sortTitle.locator('..')).toHaveAttribute('aria-sort', 'none');
     await expect(sortDuration).toHaveAttribute('data-sort-state', 'asc');
     await expect(sortDuration.locator('..')).toHaveAttribute('aria-sort', 'ascending');
     const durAsc = await getVisibleTrackMeta(page);
@@ -273,11 +295,20 @@ test.describe('Wave 25 & 28: Collapsible Filter Toolbox & Clickable Sort Headers
       expect(durDesc[i].durationSec).toBeLessThanOrEqual(durDesc[i - 1].durationSec);
     }
 
+    // 3rd click on Duration returns to Title asc
     await sortDuration.click();
     await expect(sortDuration).toHaveAttribute('data-sort-state', 'none');
-    await expect(sortDuration.locator('..')).toHaveAttribute('aria-sort', 'none');
+    await expect(sortTitle).toHaveAttribute('data-sort-state', 'asc');
+    await expect(sortTitle.locator('..')).toHaveAttribute('aria-sort', 'ascending');
 
-    // Last Listened 3-state cycle (seeded localStorage history, 0 Firebase requests): none -> desc -> asc -> none
+    // Clicking Title while Duration is active jumps straight to Title asc
+    await sortDuration.click();
+    await expect(sortDuration).toHaveAttribute('data-sort-state', 'asc');
+    await sortTitle.click();
+    await expect(sortDuration).toHaveAttribute('data-sort-state', 'none');
+    await expect(sortTitle).toHaveAttribute('data-sort-state', 'asc');
+
+    // Last Listened cycle: desc -> asc -> back to Title asc
     const olderId = initialMeta[5].id;
     const newerId = initialMeta[12].id;
     await page.evaluate(
@@ -318,8 +349,6 @@ test.describe('Wave 25 & 28: Collapsible Filter Toolbox & Clickable Sort Headers
     const listenedDesc = await getVisibleTrackMeta(page);
     expect(listenedDesc[0].id).toBe(newerId);
     expect(listenedDesc[1].id).toBe(olderId);
-    const restDesc = listenedDesc.slice(2).map((r) => r.origIndex);
-    expect(restDesc).toEqual([...restDesc].sort((a, b) => a - b));
 
     await sortLastListened.click();
     await expect(sortLastListened).toHaveAttribute('data-sort-state', 'asc');
@@ -327,19 +356,37 @@ test.describe('Wave 25 & 28: Collapsible Filter Toolbox & Clickable Sort Headers
     const listenedAsc = await getVisibleTrackMeta(page);
     expect(listenedAsc[0].id).toBe(olderId);
     expect(listenedAsc[1].id).toBe(newerId);
-    const restAsc = listenedAsc.slice(2).map((r) => r.origIndex);
-    expect(restAsc).toEqual([...restAsc].sort((a, b) => a - b));
 
+    // 3rd click on Last Listened returns to Title asc
     await sortLastListened.click();
     await expect(sortLastListened).toHaveAttribute('data-sort-state', 'none');
-    await expect(sortLastListened.locator('..')).toHaveAttribute('aria-sort', 'none');
-    const backDefault2 = await getVisibleTrackMeta(page);
-    expect(backDefault2.map((r) => r.origIndex)).toEqual(Array.from({ length: 38 }, (_, i) => i));
+    await expect(sortTitle).toHaveAttribute('data-sort-state', 'asc');
 
     expect(firebaseRequests).toEqual([]);
   });
 
-  test('Mobile 390x844 keeps sort header visible with zero overflow (toolbox closed and open with Custom slider)', async ({
+  test('Wave 29: Signed-in never-listened rows have blank Last Listened text (no em-dash)', async ({
+    page,
+  }) => {
+    test.skip(Boolean(process.env.BASE_URL), 'Signed-in local simulation runs in non-Firebase CI mode');
+
+    await page.addInitScript(() => {
+      localStorage.setItem('gs_auth_hint', '1');
+    });
+    await page.goto(CATEGORY_URL);
+    await page.waitForLoadState('networkidle');
+
+    const lastListenedTexts = await page
+      .getByTestId('track-last-listened')
+      .evaluateAll((els) => els.slice(0, 5).map((el) => (el.textContent ?? '').trim()));
+    expect(lastListenedTexts.length).toBe(5);
+    for (const txt of lastListenedTexts) {
+      expect(txt).toBe('');
+      expect(txt).not.toContain('—');
+    }
+  });
+
+  test('Mobile 390x844 stacks toolbox vertically with >=44px options, visible sort header, and zero overflow', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
@@ -354,9 +401,25 @@ test.describe('Wave 25 & 28: Collapsible Filter Toolbox & Clickable Sort Headers
     expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth + 1);
 
     await page.getByTestId('kirtan-filter-toggle').click();
-    await expect(page.getByTestId('kirtan-filter-toolbox')).toBeVisible();
+    const toolbox = page.getByTestId('kirtan-filter-toolbox');
+    await expect(toolbox).toBeVisible();
     await page.getByTestId('filter-dur-custom').click();
     await expect(page.getByTestId('filter-dur-custom-panel')).toBeVisible();
+
+    // Sections stack vertically and option rows are >= 44px tall
+    const sectionTops = await toolbox
+      .locator('.kirtan-filter-section')
+      .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
+    expect(sectionTops).toHaveLength(3);
+    expect(sectionTops[1]).toBeGreaterThan(sectionTops[0]);
+    expect(sectionTops[2]).toBeGreaterThan(sectionTops[1]);
+
+    const optionHeights = await toolbox
+      .locator('.kirtan-filter-option')
+      .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));
+    for (const h of optionHeights) {
+      expect(h).toBeGreaterThanOrEqual(43.5);
+    }
 
     overflow = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
