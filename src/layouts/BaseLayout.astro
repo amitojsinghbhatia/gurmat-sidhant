@@ -44,6 +44,7 @@ import Header from '../components/Header.astro';
 import MiniPlayer from '../components/MiniPlayer.astro';
 import UiText from '../components/UiText.astro';
 import {
+  getLegacySiteUrl,
   getLocalizedPath,
   getSiteUrl,
   isNoIndex,
@@ -94,6 +95,7 @@ const paAltUrl = `${siteUrl}${getLocalizedPath(pathname, 'pa')}`;
 const hiAltUrl = `${siteUrl}${getLocalizedPath(pathname, 'hi')}`;
 const preloadFontUrl = lang === 'hi' ? devanagariBodyWoff2 : gurmukhiBodyWoff2;
 const currentYear = new Date().getFullYear();
+const legacySiteUrl = getLegacySiteUrl(pathname, lang);
 ---
 
 <!doctype html>
@@ -237,6 +239,11 @@ const currentYear = new Date().getFullYear();
         <p class="site-footer__note" data-testid="site-footer-note">
           © {currentYear} <UiText label={t.footer.note} />
         </p>
+        {legacySiteUrl && (
+          <a class="site-footer__legacy-link" href={legacySiteUrl} data-testid="footer-legacy-link">
+            <UiText label={t.footer.legacyLink} />
+          </a>
+        )}
       </div>
     </footer>
 

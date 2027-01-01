@@ -9,9 +9,16 @@ export function getStaticPaths() {
 
 const lang = Astro.params.lang as ContentLang;
 const t = UI_CHROME[lang];
+const emailSignInEnabled = import.meta.env.PUBLIC_ENABLE_EMAIL_SIGNIN === 'true';
 ---
 
-<BaseLayout lang={lang} title={t.account.title.native} activeNav="account" pagefindIndex={false}>
+<BaseLayout
+  lang={lang}
+  title={t.account.title.native}
+  activeNav="account"
+  pagefindIndex={false}
+  robots="noindex, nofollow"
+>
   <div
     class="account-layout"
     data-testid="account-page"
@@ -123,7 +130,7 @@ const t = UI_CHROME[lang];
 
     <section
       id="gs-signin-card"
-      class="activity-signin-card"
+      class:list={['activity-signin-card', { 'activity-signin-card--google-only': !emailSignInEnabled }]}
       data-testid="activity-signin-card"
       aria-labelledby="account-signin-heading"
     >
@@ -164,31 +171,35 @@ const t = UI_CHROME[lang];
           <UiText label={t.account.signInWithGoogle} />
         </button>
 
-        <div class="auth-divider"><UiText label={t.account.orDivider} /></div>
+        {emailSignInEnabled && (
+          <>
+            <div class="auth-divider"><UiText label={t.account.orDivider} /></div>
 
-        <form id="gs-email-signin-form" class="auth-form" novalidate>
-          <label for="gs-account-email" class="auth-label">
-            <UiText label={t.account.emailLabel} />
-          </label>
-          <input
-            id="gs-account-email"
-            type="email"
-            class="auth-input"
-            data-testid="account-email-input"
-            placeholder={t.account.emailPlaceholder.en}
-            data-placeholder-en={t.account.emailPlaceholder.en}
-            data-placeholder-native={t.account.emailPlaceholder.native}
-            autocomplete="email"
-            required
-          />
-          <button
-            type="submit"
-            class="btn btn-primary"
-            data-testid="account-email-submit"
-          >
-            <UiText label={t.account.sendEmailLink} />
-          </button>
-        </form>
+            <form id="gs-email-signin-form" class="auth-form" novalidate>
+              <label for="gs-account-email" class="auth-label">
+                <UiText label={t.account.emailLabel} />
+              </label>
+              <input
+                id="gs-account-email"
+                type="email"
+                class="auth-input"
+                data-testid="account-email-input"
+                placeholder={t.account.emailPlaceholder.en}
+                data-placeholder-en={t.account.emailPlaceholder.en}
+                data-placeholder-native={t.account.emailPlaceholder.native}
+                autocomplete="email"
+                required
+              />
+              <button
+                type="submit"
+                class="btn btn-primary"
+                data-testid="account-email-submit"
+              >
+                <UiText label={t.account.sendEmailLink} />
+              </button>
+            </form>
+          </>
+        )}
       </div>
     </section>
 

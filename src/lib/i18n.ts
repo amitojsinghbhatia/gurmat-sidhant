@@ -324,6 +324,7 @@ export interface UiChrome {
   };
   footer: {
     note: DualLabel;
+    legacyLink: DualLabel;
   };
 }
 
@@ -749,6 +750,10 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
         en: 'Gurmat Sidhant. All rights reserved.',
         native: 'ਗੁਰਮਤਿ ਸਿਧਾਂਤ। ਸਾਰੇ ਹੱਕ ਰਾਖਵੇਂ ਹਨ।',
       },
+      legacyLink: {
+        en: 'Legacy website (older version)',
+        native: 'ਪੁਰਾਣੀ ਵੈੱਬਸਾਈਟ (ਪੁਰਾਣਾ ਰੂਪ)',
+      },
     },
   },
   hi: {
@@ -1172,6 +1177,10 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
         en: 'Gurmat Sidhant. All rights reserved.',
         native: 'गुरमत सिद्धांत। सर्वाधिकार सुरक्षित।',
       },
+      legacyLink: {
+        en: 'Legacy website (older version)',
+        native: 'पुरानी वेबसाइट (पुराना संस्करण)',
+      },
     },
   },
 };
@@ -1222,4 +1231,33 @@ export function getLocalizedPath(currentPath: string, targetLang: ContentLang): 
 
 export function getSiteUrl(): string {
   return (import.meta.env.PUBLIC_SITE_URL || 'https://gurmat-sidhant-dev.web.app').replace(/\/+$/, '');
+}
+
+export function getLegacySiteUrl(currentPath: string, lang: ContentLang): string | null {
+  const rawBase = (import.meta.env.PUBLIC_LEGACY_SITE_URL || '').trim();
+  if (!rawBase) return null;
+  const base = rawBase.replace(/\/+$/, '');
+  if (!base) return null;
+
+  const l = lang === 'hi' ? 'hn' : 'pb';
+  const stripped = currentPath.replace(/^\/(pa|hi)(?=\/|$)/i, '').replace(/\/+$/, '');
+
+  if (!stripped || stripped === '/') {
+    return `${base}/home?l=${l}`;
+  }
+  const lower = stripped.toLowerCase();
+  if (lower === '/books/intro') {
+    return `${base}/home?p=intro/intro&l=${l}`;
+  }
+  const chMatch = stripped.match(/^\/books\/(gdms\/ch\d{2})$/i);
+  if (chMatch) {
+    return `${base}/home?p=${chMatch[1].toLowerCase()}&l=${l}`;
+  }
+  if (lower === '/books' || lower.startsWith('/books/')) {
+    return `${base}/books?l=${l}`;
+  }
+  if (lower === '/kirtan' || lower.startsWith('/kirtan/')) {
+    return `${base}/kirtan?l=${l}`;
+  }
+  return `${base}/home?l=${l}`;
 }
