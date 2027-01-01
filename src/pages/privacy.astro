@@ -1,0 +1,91 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  lang="pa"
+  title="Privacy Policy"
+  description="Privacy Policy for Gurmat Sidhant — how optional Google Sign-In, synced listening progress, personal notes, and aggregate analytics are handled."
+  pagefindIndex={false}
+>
+  <article class="prose legal-page" lang="en" data-testid="privacy-policy-page">
+    <header class="page-header">
+      <h1>Privacy Policy</h1>
+      <p class="page-subtitle">Gurmat Sidhant · Last updated January 1, 2027</p>
+    </header>
+
+    <section>
+      <h2>Overview</h2>
+      <p>
+        <strong>Gurmat Sidhant</strong> (<a href="https://www.gurmatsidhant.com">www.gurmatsidhant.com</a>)
+        is a non-commercial spiritual resource sharing Gurmat literature and Kirtan recordings.
+        You can read all books and listen to all Kirtan recordings without creating an account or
+        signing in.
+      </p>
+    </section>
+
+    <section>
+      <h2>Information We Collect</h2>
+      <ul>
+        <li>
+          <strong>Local browser storage (when not signed in):</strong> Your display preferences
+          (theme, font, text size), bookmarks, and recent Kirtan listening progress are stored
+          locally in your browser&rsquo;s <code>localStorage</code> and never leave your device.
+        </li>
+        <li>
+          <strong>Optional Google Sign-In:</strong> If you choose to sign in with Google on the
+          <a href="/pa/account">My Activity</a> page, we receive your basic Google profile
+          information (name, email address, and unique account identifier) through Firebase
+          Authentication solely to identify your account and sync your data across devices.
+        </li>
+        <li>
+          <strong>Synced user data (when signed in):</strong> Your Kirtan listening progress,
+          listened status, bookmarks, and private personal notes are stored in your personal
+          Firebase Firestore records and are visible only to you.
+        </li>
+        <li>
+          <strong>Aggregate usage analytics:</strong> We use Google Analytics 4 to understand
+          overall site visits and which books or Kirtan recordings are most helpful. We do not sell
+          personal data or display advertisements.
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>How We Use &amp; Protect Your Data</h2>
+      <ul>
+        <li>Synced bookmarks, listening history, and personal notes are used exclusively to provide cross-device continuity inside Gurmat Sidhant.</li>
+        <li>Access to synced records is enforced by Firebase security rules so only your signed-in account can read, edit, or delete your data.</li>
+        <li>We never sell, rent, or share your personal information or notes with third parties for marketing or advertising.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Your Controls &amp; Data Deletion</h2>
+      <p>
+        You remain in full control of your data at all times from the
+        <a href="/pa/account">My Activity</a> page:
+      </p>
+      <ul>
+        <li>
+          <strong>Clear History:</strong> Permanently removes your listening history, bookmarks,
+          and personal notes from your browser (and from your synced cloud account if signed in).
+        </li>
+        <li>
+          <strong>Delete Account:</strong> Permanently deletes your Firebase Authentication account
+          and all synced Firestore data immediately.
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Third-Party Services</h2>
+      <p>
+        Gurmat Sidhant relies on Google Firebase (Authentication, Firestore, and Hosting), Google
+        Analytics 4, Amazon Web Services (S3 and CloudFront for audio and PDF delivery), and
+        privacy-enhanced YouTube embeds (<code>youtube-nocookie.com</code>) when you choose to open
+        a read-along video.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

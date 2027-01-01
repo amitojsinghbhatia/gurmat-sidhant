@@ -45,14 +45,31 @@ test.describe('Wave 30: Launch Prep (Legacy Footer Link, Google-Only Sign-In & r
     }
   });
 
-  test('/robots.txt returns HTTP 200 with noindex Disallow: / on staging/CI builds', async ({
-    page,
-  }) => {
+  test('/robots.txt returns HTTP 200 with environment-appropriate directives', async ({ page }) => {
     const res = await page.request.get('/robots.txt');
     expect(res.status()).toBe(200);
     const body = await res.text();
     expect(body).toContain('User-agent: *');
-    expect(body).toContain('Disallow: /');
+    if (process.env.IS_PROD === 'true') {
+      expect(body).toContain('Allow: /');
+      expect(body).toContain('Sitemap: https://www.gurmatsidhant.com/sitemap-index.xml');
+    } else {
+      expect(body).toContain('Disallow: /');
+    }
+  });
+
+  test('/privacy serves the OAuth Privacy Policy without adding nav/footer clutter', async ({
+    page,
+  }) => {
+    const res = await page.goto('/privacy');
+    expect(res?.status()).toBe(200);
+    const policy = page.getByTestId('privacy-policy-page');
+    await expect(policy).toBeVisible();
+    await expect(policy).toContainText('Gurmat Sidhant');
+    await expect(policy).toContainText('Google Sign-In');
+    await expect(policy).toContainText('Delete Account');
+    await expect(page.getByTestId('consent-banner')).toHaveCount(0);
+    await expect(page.getByTestId('nav-privacy')).toHaveCount(0);
   });
 
   test('footer note and legacy link have >= 12px gap on desktop and zero overflow on mobile 390x844', async ({
