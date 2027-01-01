@@ -8,15 +8,17 @@ const CORE_ROUTES = [
   '/pa/account',
 ];
 
+const isProd = process.env.IS_PROD === 'true';
 const isStagingOrRemote =
   Boolean(process.env.BASE_URL && !process.env.BASE_URL.includes('localhost') && !process.env.BASE_URL.includes('127.0.0.1')) ||
   process.env.CHECK_X_ROBOTS_TAG === '1';
 
 test.describe('SEO noindex & Basic Accessibility', () => {
   for (const route of CORE_ROUTES) {
-    test(`noindex, landmarks, headings, focus, and zero console errors on ${route}`, async ({
+    test(`robots, landmarks, headings, focus, and zero console errors on ${route}`, async ({
       page,
     }) => {
+      const isPrivateRoute = route.endsWith('/account') || route.startsWith('/admin');
       const consoleErrors: string[] = [];
       const pageErrors: string[] = [];
       const failedRequests: string[] = [];
@@ -53,18 +55,26 @@ test.describe('SEO noindex & Basic Accessibility', () => {
       expect(response, `Expected HTTP response for ${route}`).not.toBeNull();
       expect(response!.status(), `Unexpected status for ${route}`).toBeLessThan(400);
 
-      // Verify X-Robots-Tag: noindex on staging / remote deployments
+      // Verify X-Robots-Tag header (absent on prod, noindex on staging)
       if (isStagingOrRemote) {
         const headers = response!.headers();
-        const xRobots = headers['x-robots-tag'] || '';
-        expect(xRobots.toLowerCase()).toContain('noindex');
+        const xRobots = (headers['x-robots-tag'] || '').toLowerCase();
+        if (isProd) {
+          expect(xRobots).not.toContain('noindex');
+        } else {
+          expect(xRobots).toContain('noindex');
+        }
       }
 
-      // Verify <meta name="robots" content="noindex...">
+      // Verify <meta name="robots"> (prod public routes indexable; private & staging routes noindex)
       const robotsMeta = page.locator('meta[name="robots"]');
-      await expect(robotsMeta).toHaveCount(1);
-      const robotsContent = (await robotsMeta.getAttribute('content')) || '';
-      expect(robotsContent.toLowerCase()).toContain('noindex');
+      if (isProd && !isPrivateRoute) {
+        await expect(robotsMeta).toHaveCount(0);
+      } else {
+        await expect(robotsMeta).toHaveCount(1);
+        const robotsContent = (await robotsMeta.getAttribute('content')) || '';
+        expect(robotsContent.toLowerCase()).toContain('noindex');
+      }
 
       // Landmarks: header, nav, main
       await expect(page.locator('header').first()).toBeVisible();
