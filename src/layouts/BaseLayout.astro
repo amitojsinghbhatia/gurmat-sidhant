@@ -239,8 +239,11 @@ const legacySiteUrl = getLegacySiteUrl(pathname, lang);
         <p class="site-footer__note" data-testid="site-footer-note">
           © {currentYear} <UiText label={t.footer.note} />
         </p>
+        <a class="site-footer__link" href="/privacy" data-testid="footer-privacy-link">
+          <UiText label={t.footer.privacyLink} />
+        </a>
         {legacySiteUrl && (
-          <a class="site-footer__legacy-link" href={legacySiteUrl} data-testid="footer-legacy-link">
+          <a class="site-footer__link site-footer__legacy-link" href={legacySiteUrl} data-testid="footer-legacy-link">
             <UiText label={t.footer.legacyLink} />
           </a>
         )}

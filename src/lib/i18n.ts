@@ -324,6 +324,7 @@ export interface UiChrome {
   };
   footer: {
     note: DualLabel;
+    privacyLink: DualLabel;
     legacyLink: DualLabel;
   };
 }
@@ -749,6 +750,10 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       note: {
         en: 'Gurmat Sidhant. All rights reserved.',
         native: 'ਗੁਰਮਤਿ ਸਿਧਾਂਤ। ਸਾਰੇ ਹੱਕ ਰਾਖਵੇਂ ਹਨ।',
+      },
+      privacyLink: {
+        en: 'Privacy Policy',
+        native: 'ਗੋਪਨੀਯਤਾ ਨੀਤੀ',
       },
       legacyLink: {
         en: 'Legacy website (older version)',
@@ -1176,6 +1181,10 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       note: {
         en: 'Gurmat Sidhant. All rights reserved.',
         native: 'गुरमत सिद्धांत। सर्वाधिकार सुरक्षित।',
+      },
+      privacyLink: {
+        en: 'Privacy Policy',
+        native: 'गोपनीयता नीति',
       },
       legacyLink: {
         en: 'Legacy website (older version)',

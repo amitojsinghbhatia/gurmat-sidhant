@@ -219,6 +219,7 @@ html[data-ui='strict'] .site-footer__note {
   letter-spacing: 0;
 }
 
+.site-footer__link,
 .site-footer__legacy-link {
   font-family: var(--font-ui);
   font-size: var(--text-xs);
@@ -235,16 +236,20 @@ html[data-ui='strict'] .site-footer__note {
     text-decoration-color var(--duration-fast) var(--ease-standard);
 }
 
+.site-footer__link:hover,
+.site-footer__link:focus-visible,
 .site-footer__legacy-link:hover,
 .site-footer__legacy-link:focus-visible {
   color: var(--color-accent);
   text-decoration-color: var(--color-accent);
 }
 
+.site-footer__link:focus-visible,
 .site-footer__legacy-link:focus-visible {
   border-radius: var(--radius-xs);
 }
 
+html[data-ui='strict'] .site-footer__link,
 html[data-ui='strict'] .site-footer__legacy-link {
   letter-spacing: 0;
 }

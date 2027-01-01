@@ -997,7 +997,11 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
     expect(simpleFooterText).toContain('Gurmat Sidhant');
     expect(simpleFooterText).not.toContain('uninterrupted Kirtan');
 
-    await expect(page.locator('.site-footer a:not([data-testid="footer-legacy-link"])')).toHaveCount(0);
+    await expect(
+      page.locator(
+        '.site-footer a:not([data-testid="footer-legacy-link"]):not([data-testid="footer-privacy-link"])',
+      ),
+    ).toHaveCount(0);
     await expect(page.locator('.site-footer__links')).toHaveCount(0);
 
     await openSettingsPopover(page);

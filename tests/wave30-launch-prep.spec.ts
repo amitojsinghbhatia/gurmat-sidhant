@@ -58,11 +58,30 @@ test.describe('Wave 30: Launch Prep (Legacy Footer Link, Google-Only Sign-In & r
     }
   });
 
-  test('/privacy serves the OAuth Privacy Policy without adding nav/footer clutter', async ({
+  test('/privacy is linked from footer with bilingual labels and renders the Privacy Policy', async ({
     page,
   }) => {
-    const res = await page.goto('/privacy');
-    expect(res?.status()).toBe(200);
+    await page.goto('/pa/');
+    const privacyLink = page.getByTestId('footer-privacy-link');
+    await expect(privacyLink).toBeVisible();
+    await expect(privacyLink).toHaveAttribute('href', '/privacy');
+    await expect(privacyLink).toContainText('Privacy Policy');
+
+    // Strict Punjabi label
+    await page.getByTestId('settings-popover-btn').click();
+    await page.getByTestId('ui-mode-strict').click();
+    await expect(privacyLink).toContainText('ਗੋਪਨੀਯਤਾ ਨੀਤੀ');
+
+    // Strict Hindi label
+    await page.goto('/hi/');
+    await expect(privacyLink).toContainText('गोपनीयता नीति');
+
+    // Reset back to Simple UI and click through to /privacy
+    await page.getByTestId('settings-popover-btn').click();
+    await page.getByTestId('ui-mode-simple').click();
+    await privacyLink.click();
+    await expect(page).toHaveURL(/\/privacy\/?$/);
+
     const policy = page.getByTestId('privacy-policy-page');
     await expect(policy).toBeVisible();
     await expect(policy).toContainText('Gurmat Sidhant');
@@ -72,17 +91,19 @@ test.describe('Wave 30: Launch Prep (Legacy Footer Link, Google-Only Sign-In & r
     await expect(page.getByTestId('nav-privacy')).toHaveCount(0);
   });
 
-  test('footer note and legacy link have >= 12px gap on desktop and zero overflow on mobile 390x844', async ({
+  test('footer note, privacy link, and legacy link have >= 12px gaps on desktop and zero overflow on mobile 390x844', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/pa/');
     const noteBox = await page.getByTestId('site-footer-note').boundingBox();
-    const linkBox = await page.getByTestId('footer-legacy-link').boundingBox();
+    const privacyBox = await page.getByTestId('footer-privacy-link').boundingBox();
+    const legacyBox = await page.getByTestId('footer-legacy-link').boundingBox();
     expect(noteBox).not.toBeNull();
-    expect(linkBox).not.toBeNull();
-    const horizontalGap = linkBox!.x - (noteBox!.x + noteBox!.width);
-    expect(horizontalGap).toBeGreaterThanOrEqual(12);
+    expect(privacyBox).not.toBeNull();
+    expect(legacyBox).not.toBeNull();
+    expect(privacyBox!.x - (noteBox!.x + noteBox!.width)).toBeGreaterThanOrEqual(12);
+    expect(legacyBox!.x - (privacyBox!.x + privacyBox!.width)).toBeGreaterThanOrEqual(12);
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForTimeout(150);
