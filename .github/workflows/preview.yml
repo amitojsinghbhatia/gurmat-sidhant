@@ -20,6 +20,7 @@ permissions:
 env:
   PUBLIC_NOINDEX: "true"
   PUBLIC_SITE_URL: ${{ vars.STAGING_PUBLIC_SITE_URL || 'https://gurmat-sidhant-dev.web.app' }}
+  PUBLIC_LEGACY_SITE_URL: ${{ vars.STAGING_PUBLIC_LEGACY_SITE_URL || 'https://www.gurmatsidhant.com' }}
   PUBLIC_MEDIA_BASE_URL: ${{ vars.PUBLIC_MEDIA_BASE_URL || 'https://d1hz62o2wouaxg.cloudfront.net' }}
   PUBLIC_FIREBASE_API_KEY: ${{ vars.STAGING_PUBLIC_FIREBASE_API_KEY }}
   PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ vars.STAGING_PUBLIC_FIREBASE_AUTH_DOMAIN || 'gurmat-sidhant-dev.firebaseapp.com' }}

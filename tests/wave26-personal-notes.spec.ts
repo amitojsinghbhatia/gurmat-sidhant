@@ -84,12 +84,10 @@ test.describe('Wave 26: Inline Personal Notes, Privacy Tooltip & Confirmed Delet
       .poll(async () =>
         privacyTooltip.evaluate((el) => {
           const s = getComputedStyle(el);
-          return { opacity: parseFloat(s.opacity), visibility: s.visibility };
+          return s.visibility === 'visible' && parseFloat(s.opacity) > 0.9;
         }),
       )
-      .toMatchObject({ visibility: 'visible' });
-    const tipOpacity = await privacyTooltip.evaluate((el) => parseFloat(getComputedStyle(el).opacity));
-    expect(tipOpacity).toBeGreaterThan(0.9);
+      .toBe(true);
     await expect(privacyTooltip).toContainText(/Only visible to you/i);
     await expect(privacyTooltip).toContainText(/edit or delete/i);
 

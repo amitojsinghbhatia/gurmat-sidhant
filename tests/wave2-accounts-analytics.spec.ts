@@ -87,9 +87,11 @@ test.describe('Wave 4: Default-On Analytics, Removed Privacy/Consent, Accounts &
       .toBe('left');
 
     await expect(page.getByTestId('activity-signin-card')).toBeVisible();
-    await expect(page.getByTestId('account-email-input')).toBeVisible();
-    await expect(page.getByTestId('account-email-submit')).toBeVisible();
+    await expect(page.getByTestId('activity-signin-card')).toHaveClass(/activity-signin-card--google-only/);
+    await expect(page.getByTestId('account-email-input')).toHaveCount(0);
+    await expect(page.getByTestId('account-email-submit')).toHaveCount(0);
     await expect(page.getByTestId('account-google-btn')).toBeVisible();
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
     await expect(page.getByTestId('activity-user-pill')).toBeHidden();
     await expect(page.getByTestId('account-export-btn')).toHaveCount(0);
     await expect(page.getByTestId('account-playlists')).toHaveCount(0);

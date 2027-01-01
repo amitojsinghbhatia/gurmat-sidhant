@@ -37,6 +37,7 @@ jobs:
         env:
           PUBLIC_USE_SAMPLE_AUDIO: "true"
           PUBLIC_GA4_MEASUREMENT_ID: "G-TEST000000"
+          PUBLIC_LEGACY_SITE_URL: "https://legacy.gurmatsidhant.com"
         run: npm run build
 
       - name: Ensure Pagefind search index
