@@ -9,7 +9,7 @@ async function getVisibleTrackMeta(page: Page) {
     return rows
       .filter((r) => !r.hidden && getComputedStyle(r).display !== 'none')
       .map((r) => ({
-        id: r.dataset.trackId ?? '',
+        id: r.dataset.trackCardId ?? '',
         durationSec: Number(r.dataset.trackDuration ?? '0'),
         origIndex: Number(r.dataset.origIndex ?? '-1'),
         hasVideo: r.dataset.hasVideo ?? '',
@@ -342,25 +342,49 @@ test.describe('Wave 25, 28 & 29: Vertical Filter Toolbox, Toolbar Alignment & Ti
       },
       { older: olderId, newer: newerId },
     );
+    expect(olderId).toBeTruthy();
+    expect(newerId).toBeTruthy();
 
-    await sortLastListened.click();
-    await expect(sortLastListened).toHaveAttribute('data-sort-state', 'desc');
-    await expect(sortLastListened.locator('..')).toHaveAttribute('aria-sort', 'descending');
+    // Reload so hydrateLastListenedTimestamps populates data-last-listened-ts from localStorage
+    await page.reload();
+    await page.waitForLoadState('networkidle');
+
+    const sortLastListenedAfterReload = page.getByTestId('sort-col-last-listened');
+    const sortTitleAfterReload = page.getByTestId('sort-col-title');
+    await expect
+      .poll(async () =>
+        page.evaluate(
+          (id) =>
+            Number(
+              document.querySelector<HTMLElement>(`[data-track-card-id="${id}"]`)?.dataset
+                .lastListenedTs || '0',
+            ),
+          newerId,
+        ),
+      )
+      .toBeGreaterThan(0);
+
+    await sortLastListenedAfterReload.click();
+    await expect(sortLastListenedAfterReload).toHaveAttribute('data-sort-state', 'desc');
+    await expect(sortLastListenedAfterReload.locator('..')).toHaveAttribute('aria-sort', 'descending');
     const listenedDesc = await getVisibleTrackMeta(page);
     expect(listenedDesc[0].id).toBe(newerId);
     expect(listenedDesc[1].id).toBe(olderId);
 
-    await sortLastListened.click();
-    await expect(sortLastListened).toHaveAttribute('data-sort-state', 'asc');
-    await expect(sortLastListened.locator('..')).toHaveAttribute('aria-sort', 'ascending');
+    await sortLastListenedAfterReload.click();
+    await expect(sortLastListenedAfterReload).toHaveAttribute('data-sort-state', 'asc');
+    await expect(sortLastListenedAfterReload.locator('..')).toHaveAttribute('aria-sort', 'ascending');
     const listenedAsc = await getVisibleTrackMeta(page);
-    expect(listenedAsc[0].id).toBe(olderId);
-    expect(listenedAsc[1].id).toBe(newerId);
+    // Never-listened tracks are treated as oldest (top), followed by olderId then newerId at the bottom
+    expect(listenedAsc[0].id).not.toBe(olderId);
+    expect(listenedAsc[0].id).not.toBe(newerId);
+    expect(listenedAsc[listenedAsc.length - 2].id).toBe(olderId);
+    expect(listenedAsc[listenedAsc.length - 1].id).toBe(newerId);
 
     // 3rd click on Last Listened returns to Title asc
-    await sortLastListened.click();
-    await expect(sortLastListened).toHaveAttribute('data-sort-state', 'none');
-    await expect(sortTitle).toHaveAttribute('data-sort-state', 'asc');
+    await sortLastListenedAfterReload.click();
+    await expect(sortLastListenedAfterReload).toHaveAttribute('data-sort-state', 'none');
+    await expect(sortTitleAfterReload).toHaveAttribute('data-sort-state', 'asc');
 
     expect(firebaseRequests).toEqual([]);
   });

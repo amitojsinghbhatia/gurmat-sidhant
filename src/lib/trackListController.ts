@@ -1239,11 +1239,10 @@ export function applyKirtanSort(): void {
       if (state.sortField === 'last-listened') {
         const tsA = Number(a.dataset.lastListenedTs || 0);
         const tsB = Number(b.dataset.lastListenedTs || 0);
-        const hasA = tsA > 0;
-        const hasB = tsB > 0;
-        if (hasA !== hasB) return hasA ? -1 : 1;
-        if (hasA && hasB && tsA !== tsB) {
-          return state.sortDir === 'desc' ? tsB - tsA : tsA - tsB;
+        const safeA = Number.isFinite(tsA) && tsA > 0 ? tsA : 0;
+        const safeB = Number.isFinite(tsB) && tsB > 0 ? tsB : 0;
+        if (safeA !== safeB) {
+          return state.sortDir === 'desc' ? safeB - safeA : safeA - safeB;
         }
         return getOrigIndex(a) - getOrigIndex(b);
       }
