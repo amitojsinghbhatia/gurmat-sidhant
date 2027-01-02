@@ -76,6 +76,10 @@ test.describe('SEO noindex & Basic Accessibility', () => {
         expect(robotsContent.toLowerCase()).toContain('noindex');
       }
 
+      // Prevent automatic browser/Google Translate popups (especially on Gurmukhi/Gurbani text)
+      await expect(page.locator('html')).toHaveAttribute('translate', 'no');
+      await expect(page.locator('meta[name="google"]')).toHaveAttribute('content', 'notranslate');
+
       // Landmarks: header, nav, main
       await expect(page.locator('header').first()).toBeVisible();
       await expect(page.locator('nav').first()).toBeVisible();

@@ -102,6 +102,7 @@ const legacySiteUrl = getLegacySiteUrl(pathname, lang);
 <html
   lang={langMeta.htmlLang}
   dir={langMeta.dir}
+  translate="no"
   data-ui="simple"
   data-theme="parchment"
   data-text-size="1"
@@ -113,6 +114,7 @@ const legacySiteUrl = getLegacySiteUrl(pathname, lang);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="google" content="notranslate" />
     <title>{fullTitle}</title>
     <meta name="description" content={metaDescription} />
     {robotsContent && <meta name="robots" content={robotsContent} />}
