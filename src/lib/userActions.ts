@@ -16,12 +16,14 @@ import type {
   PlaylistItem,
   PlaylistTrackRef,
 } from './auth';
+import { computeNextListenedRecord, normalizeListenedDates } from './listenedHistory';
 
 export type { AuthUser, BookmarkItem, HistoryItem, PlaylistItem, PlaylistTrackRef };
 
 export type RecordingHistoryItem = HistoryItem & {
   listened?: boolean;
   lastListenedAt?: number;
+  listenedDates?: number[];
   listenCount?: number;
   annotation?: string;
 };
@@ -293,6 +295,9 @@ export async function saveHistoryProgress(
     ...clean,
     ...(prev?.listened !== undefined ? { listened: prev.listened } : {}),
     ...(typeof prev?.lastListenedAt === 'number' ? { lastListenedAt: prev.lastListenedAt } : {}),
+    ...(Array.isArray(prev?.listenedDates)
+      ? { listenedDates: normalizeListenedDates(prev.listenedDates) }
+      : {}),
     ...(typeof prev?.listenCount === 'number' ? { listenCount: prev.listenCount } : {}),
     ...(prev?.annotation ? { annotation: prev.annotation } : {}),
     updatedAt: now,
@@ -366,10 +371,13 @@ export async function markTrackListened(input: MarkListenedInput): Promise<Recor
   const prev = existing.find(
     (h) => toSafeDocId(h.id) === histId || toSafeDocId(h.id) === cleanTrackId,
   );
-  const nextListenCount =
-    input.incrementCount === false
-      ? Math.max(1, prev?.listenCount ?? 1)
-      : (prev?.listenCount ?? 0) + 1;
+  const computed = computeNextListenedRecord({
+    prevDates: prev?.listenedDates,
+    prevLastListenedAt: prev?.lastListenedAt,
+    prevListenCount: prev?.listenCount,
+    targetTimestamp: targetListenedAt,
+    isEdit: input.incrementCount === false,
+  });
   const item: RecordingHistoryItem = {
     ...(prev ?? {}),
     id: histId,
@@ -386,8 +394,9 @@ export async function markTrackListened(input: MarkListenedInput): Promise<Recor
     ...(input.lang ? { lang: input.lang } : prev?.lang ? { lang: prev.lang } : {}),
     ...(prev?.annotation ? { annotation: prev.annotation } : {}),
     listened: true,
-    lastListenedAt: targetListenedAt,
-    listenCount: nextListenCount,
+    lastListenedAt: computed.lastListenedAt,
+    listenedDates: computed.listenedDates,
+    listenCount: computed.listenCount,
     updatedAt: now,
   };
   const next = [
@@ -420,6 +429,8 @@ export async function unmarkTrackListened(trackId: string): Promise<RecordingHis
     ...prev,
     id: histId,
     listened: false,
+    listenedDates: [],
+    listenCount: 0,
     updatedAt: Date.now(),
   };
   delete updated.lastListenedAt;
@@ -468,6 +479,9 @@ export async function saveTrackAnnotation(
     ...(input.lang ? { lang: input.lang } : prev?.lang ? { lang: prev.lang } : {}),
     ...(prev?.listened !== undefined ? { listened: prev.listened } : {}),
     ...(typeof prev?.lastListenedAt === 'number' ? { lastListenedAt: prev.lastListenedAt } : {}),
+    ...(Array.isArray(prev?.listenedDates)
+      ? { listenedDates: normalizeListenedDates(prev.listenedDates) }
+      : {}),
     ...(typeof prev?.listenCount === 'number' ? { listenCount: prev.listenCount } : {}),
     updatedAt: now,
   };

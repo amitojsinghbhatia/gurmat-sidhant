@@ -1,4 +1,10 @@
 import { getFirebaseAuth, getFirebaseDb, hasAuthHint } from './firebase';
+import {
+  computeNextListenedRecord,
+  MAX_LISTEN_COUNT,
+  mergeListenedDates,
+  normalizeListenedDates,
+} from '../listenedHistory';
 export { waitForAuthReady } from './authClient';
 
 export const BOOKMARKS_STORAGE_KEY = 'gs_bookmarks_v1';
@@ -11,7 +17,6 @@ const HISTORY_CLOUD_THROTTLE_MS = 20_000;
 const MAX_PLAYLIST_TRACKS = 200;
 const MAX_LOCAL_HISTORY_ITEMS = 500;
 const MAX_ANNOTATION_LENGTH = 2000;
-const MAX_LISTEN_COUNT = 100_000;
 
 export type BookmarkItemType = 'chapter' | 'recording' | 'book';
 export type HistoryItemType = 'recording' | 'chapter';
@@ -51,6 +56,7 @@ export interface HistoryItem {
   scrollY?: number;
   listened?: boolean;
   lastListenedAt?: number;
+  listenedDates?: number[];
   listenCount?: number;
   annotation?: string;
   lang?: ContentLang;
@@ -206,6 +212,9 @@ function normalizeHistoryFromCloud(raw: Record<string, unknown>): HistoryItem {
   if (typeof raw.scrollY === 'number') item.scrollY = raw.scrollY;
   if (typeof raw.listened === 'boolean') item.listened = raw.listened;
   if (typeof raw.lastListenedAt === 'number') item.lastListenedAt = raw.lastListenedAt;
+  if (Array.isArray(raw.listenedDates)) {
+    item.listenedDates = normalizeListenedDates(raw.listenedDates);
+  }
   if (typeof raw.listenCount === 'number') item.listenCount = raw.listenCount;
   if (typeof raw.annotation === 'string' && raw.annotation.length > 0) {
     item.annotation = raw.annotation;
@@ -263,11 +272,16 @@ function sanitizeHistoryForCloud(
     ...(clampedScrollY !== undefined ? { scrollY: clampedScrollY } : {}),
     ...(typeof item.listened === 'boolean' ? { listened: item.listened } : {}),
     ...(options?.clearLastListenedAt
-      ? { lastListenedAt: null }
-      : lastListenedAt !== undefined
-        ? { lastListenedAt }
-        : {}),
-    ...(clampedListenCount !== undefined ? { listenCount: Math.floor(clampedListenCount) } : {}),
+      ? { lastListenedAt: null, listenedDates: [], listenCount: 0 }
+      : {
+          ...(lastListenedAt !== undefined ? { lastListenedAt } : {}),
+          ...(Array.isArray(item.listenedDates)
+            ? { listenedDates: normalizeListenedDates(item.listenedDates) }
+            : {}),
+          ...(clampedListenCount !== undefined
+            ? { listenCount: Math.floor(clampedListenCount) }
+            : {}),
+        }),
     ...(options?.clearAnnotation
       ? { annotation: null }
       : cleanAnnotation !== undefined
@@ -502,6 +516,8 @@ export async function recordPlaybackProgress(
   const listened = input.listened !== undefined ? input.listened : prev?.listened;
   const lastListenedAt =
     input.lastListenedAt !== undefined ? input.lastListenedAt : prev?.lastListenedAt;
+  const listenedDates =
+    input.listenedDates !== undefined ? input.listenedDates : prev?.listenedDates;
   const listenCount = input.listenCount !== undefined ? input.listenCount : prev?.listenCount;
   const annotation = input.annotation !== undefined ? input.annotation : prev?.annotation;
   const artist = input.artist ?? prev?.artist;
@@ -522,6 +538,7 @@ export async function recordPlaybackProgress(
     ...(clampedScrollY !== undefined ? { scrollY: clampedScrollY } : {}),
     ...(typeof listened === 'boolean' ? { listened } : {}),
     ...(typeof lastListenedAt === 'number' ? { lastListenedAt } : {}),
+    ...(Array.isArray(listenedDates) ? { listenedDates: normalizeListenedDates(listenedDates) } : {}),
     ...(typeof listenCount === 'number' ? { listenCount } : {}),
     ...(typeof annotation === 'string' && annotation.trim().length > 0 ? { annotation } : {}),
     ...(lang ? { lang } : {}),
@@ -588,10 +605,13 @@ export async function markRecordingListened(
       ? Math.min(Math.floor(input.lastListenedAt), now)
       : now;
 
-  const nextListenCount =
-    input.incrementCount === false
-      ? Math.max(1, Math.min(MAX_LISTEN_COUNT, prev?.listenCount ?? 1))
-      : Math.min(MAX_LISTEN_COUNT, (prev?.listenCount ?? 0) + 1);
+  const computed = computeNextListenedRecord({
+    prevDates: prev?.listenedDates,
+    prevLastListenedAt: prev?.lastListenedAt,
+    prevListenCount: prev?.listenCount,
+    targetTimestamp: targetListenedAt,
+    isEdit: input.incrementCount === false,
+  });
   const durationSec = clampOptionalNumber(input.durationSec ?? prev?.durationSec, 0, 86400);
 
   const item: HistoryItem = {
@@ -607,8 +627,9 @@ export async function markRecordingListened(
     ...(input.lang || prev?.lang ? { lang: input.lang ?? prev?.lang } : {}),
     ...(prev?.annotation ? { annotation: prev.annotation } : {}),
     listened: true,
-    lastListenedAt: targetListenedAt,
-    listenCount: nextListenCount,
+    lastListenedAt: computed.lastListenedAt,
+    listenedDates: computed.listenedDates,
+    listenCount: computed.listenCount,
     updatedAt: now,
   };
 
@@ -659,6 +680,8 @@ export async function clearRecordingListened(id: string): Promise<HistoryItem | 
     id: safeId,
     itemType: prev.itemType || 'recording',
     listened: false,
+    listenedDates: [],
+    listenCount: 0,
     updatedAt: now,
   };
   delete updated.lastListenedAt;
@@ -1017,6 +1040,23 @@ export async function mergeLocalDataToCloud(uid: string): Promise<{
       const safeId = toSafeDocId(lh.id);
       const ch = cloudHistory.get(safeId);
       if (!ch || (lh.updatedAt || 0) > (ch.updatedAt || 0)) {
+        const mergedDates = mergeListenedDates(
+          lh.listenedDates,
+          ch?.listenedDates,
+          lh.lastListenedAt,
+          ch?.lastListenedAt,
+        );
+        const mergedLastListenedAt =
+          mergedDates.length > 0
+            ? mergedDates[mergedDates.length - 1]
+            : lh.lastListenedAt !== undefined
+              ? lh.lastListenedAt
+              : ch?.lastListenedAt;
+        const mergedListenCount = Math.max(
+          lh.listenCount ?? 0,
+          ch?.listenCount ?? 0,
+          mergedDates.length,
+        );
         const normalized: HistoryItem = {
           ...(ch ? ch : {}),
           ...lh,
@@ -1027,14 +1067,9 @@ export async function mergeLocalDataToCloud(uid: string): Promise<{
             : ch?.listened !== undefined
               ? { listened: ch.listened }
               : {}),
-          ...(lh.lastListenedAt !== undefined
-            ? { lastListenedAt: lh.lastListenedAt }
-            : ch?.lastListenedAt !== undefined
-              ? { lastListenedAt: ch.lastListenedAt }
-              : {}),
-          ...(lh.listenCount !== undefined || ch?.listenCount !== undefined
-            ? { listenCount: Math.max(lh.listenCount ?? 0, ch?.listenCount ?? 0) }
-            : {}),
+          ...(mergedLastListenedAt !== undefined ? { lastListenedAt: mergedLastListenedAt } : {}),
+          ...(mergedDates.length > 0 ? { listenedDates: mergedDates } : {}),
+          ...(mergedListenCount > 0 ? { listenCount: Math.min(MAX_LISTEN_COUNT, mergedListenCount) } : {}),
           ...(lh.annotation !== undefined
             ? { annotation: lh.annotation }
             : ch?.annotation !== undefined

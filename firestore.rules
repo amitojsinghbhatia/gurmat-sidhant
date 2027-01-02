@@ -87,7 +87,7 @@ service cloud.firestore {
       return data.keys().hasOnly([
           'id', 'itemType', 'title', 'artist', 'audioUrl', 'url',
           'positionSec', 'durationSec', 'progressPct', 'scrollY',
-          'listened', 'lastListenedAt', 'listenCount', 'annotation',
+          'listened', 'lastListenedAt', 'listenedDates', 'listenCount', 'annotation',
           'lang', 'updatedAt'
         ])
         && isValidString(data.id, 1, 160)
@@ -110,6 +110,7 @@ service cloud.firestore {
         && (!('scrollY' in data) || data.scrollY == null || isValidNumberRange(data.scrollY, 0, 1000000))
         && (!('listened' in data) || data.listened == null || data.listened is bool)
         && isOptionalTimeField(data, 'lastListenedAt')
+        && (!('listenedDates' in data) || data.listenedDates == null || (data.listenedDates is list && data.listenedDates.size() <= 500))
         && (!('listenCount' in data) || data.listenCount == null || isValidNumberRange(data.listenCount, 0, 100000))
         && isOptionalString(data, 'annotation', 2000)
         && isValidLang(data)
