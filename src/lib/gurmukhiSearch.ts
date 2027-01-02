@@ -262,3 +262,85 @@ export function matchesRomanFirstLetters(firstLetters: string, tokens: string[])
   if (!qJoined) return false;
   return firstLetters.includes(qJoined);
 }
+
+// ---------------------------------------------------------------------------
+// Single-Script Enforcement (prevents mixing English, Gurmukhi, and Hindi)
+// ---------------------------------------------------------------------------
+
+export type SearchScript = 'gurmukhi' | 'devanagari' | 'latin';
+
+const LATIN_RANGE_RE = /[A-Za-z0-9]/;
+const NON_GURMUKHI_STRIP_RE = /[^\u0A00-\u0A7F\s]/g;
+const NON_DEVANAGARI_STRIP_RE = /[^\u0900-\u097F\s]/g;
+const NON_LATIN_STRIP_RE = /[^A-Za-z0-9\s\-_'.]/g;
+
+/**
+ * Detects the dominant script present in a search string, or `null` if only whitespace/punctuation.
+ */
+export function detectSearchScript(text: string): SearchScript | null {
+  if (hasGurmukhi(text)) return 'gurmukhi';
+  if (hasDevanagari(text)) return 'devanagari';
+  if (LATIN_RANGE_RE.test(text)) return 'latin';
+  return null;
+}
+
+/**
+ * If `nextValue` mixes scripts (e.g., user typed an English letter while Gurmukhi
+ * was in the box, or vice versa), strips the previous script so only the newly
+ * entered script remains.
+ */
+export function enforceSingleScriptValue(
+  nextValue: string,
+  prevScript: SearchScript | null,
+): { value: string; script: SearchScript | null; switched: boolean } {
+  const hasPa = hasGurmukhi(nextValue);
+  const hasHi = hasDevanagari(nextValue);
+  const hasLat = LATIN_RANGE_RE.test(nextValue);
+  const count = (hasPa ? 1 : 0) + (hasHi ? 1 : 0) + (hasLat ? 1 : 0);
+
+  if (count === 0) {
+    return { value: nextValue, script: null, switched: false };
+  }
+  if (count === 1) {
+    const script: SearchScript = hasPa ? 'gurmukhi' : hasHi ? 'devanagari' : 'latin';
+    return { value: nextValue, script, switched: false };
+  }
+
+  // Multiple scripts present: pick the newly introduced script (different from prevScript)
+  let target: SearchScript;
+  if (prevScript === 'gurmukhi') {
+    target = hasLat ? 'latin' : 'devanagari';
+  } else if (prevScript === 'devanagari') {
+    target = hasLat ? 'latin' : 'gurmukhi';
+  } else if (prevScript === 'latin') {
+    target = hasPa ? 'gurmukhi' : 'devanagari';
+  } else {
+    // Previously empty (e.g. pasted mixed string): use script of the last meaningful character
+    target = hasPa ? 'gurmukhi' : hasHi ? 'devanagari' : 'latin';
+    for (let i = nextValue.length - 1; i >= 0; i -= 1) {
+      const ch = nextValue[i];
+      if (hasGurmukhi(ch)) {
+        target = 'gurmukhi';
+        break;
+      }
+      if (hasDevanagari(ch)) {
+        target = 'devanagari';
+        break;
+      }
+      if (LATIN_RANGE_RE.test(ch)) {
+        target = 'latin';
+        break;
+      }
+    }
+  }
+
+  const stripRe =
+    target === 'gurmukhi'
+      ? NON_GURMUKHI_STRIP_RE
+      : target === 'devanagari'
+        ? NON_DEVANAGARI_STRIP_RE
+        : NON_LATIN_STRIP_RE;
+
+  const cleaned = nextValue.replace(stripRe, '').replace(/^\s+/, '');
+  return { value: cleaned, script: target, switched: true };
+}

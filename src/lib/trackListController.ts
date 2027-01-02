@@ -9,6 +9,8 @@
  */
 
 import {
+  detectSearchScript,
+  enforceSingleScriptValue,
   extractDevanagariIndex,
   extractGurmukhiIndex,
   extractRomanFirstLetters,
@@ -20,6 +22,7 @@ import {
   matchesGurmukhiQuery,
   matchesRomanFirstLetters,
   type GurmukhiSearchIndex,
+  type SearchScript,
 } from './gurmukhiSearch';
 import {
   getRecordingUserStates,
@@ -35,6 +38,7 @@ import {
 const rowGurmukhiCache = new WeakMap<HTMLElement, { key: string; index: GurmukhiSearchIndex }>();
 const rowDevanagariCache = new WeakMap<HTMLElement, { key: string; index: GurmukhiSearchIndex }>();
 const rowRomanInitialsCache = new WeakMap<HTMLElement, { key: string; initials: string }>();
+const inputLastScriptMap = new WeakMap<HTMLInputElement, SearchScript | null>();
 
 function getRowRomanFirstLetters(row: HTMLElement): string {
   const titleRoman = row.dataset.titleRoman || '';
@@ -1455,6 +1459,7 @@ export function initKirtanFilter(): void {
 
   const resetAllFilters = (focusInput = false) => {
     input.value = '';
+    inputLastScriptMap.set(input, null);
     if (state) {
       state.starredOnly = false;
       state.video = 'all';
@@ -1520,14 +1525,42 @@ export function initKirtanFilter(): void {
 
     const clearTextAndFocus = () => {
       input.value = '';
+      inputLastScriptMap.set(input, null);
       applyKirtanFilter();
       if (!isIndicKeyboardOpen()) {
         input.focus();
       }
     };
 
-    input.addEventListener('input', applyKirtanFilter);
-    input.addEventListener('search', applyKirtanFilter);
+    let isComposing = false;
+    const handleSearchInputChange = () => {
+      if (isComposing) return;
+      const prevScript = inputLastScriptMap.get(input) ?? null;
+      const enforced = enforceSingleScriptValue(input.value, prevScript);
+      if (enforced.switched) {
+        input.value = enforced.value;
+        if (document.activeElement === input) {
+          try {
+            input.setSelectionRange(enforced.value.length, enforced.value.length);
+          } catch {
+            // Ignore selection API limitations
+          }
+        }
+      }
+      inputLastScriptMap.set(input, enforced.script);
+      applyKirtanFilter();
+    };
+
+    inputLastScriptMap.set(input, detectSearchScript(input.value));
+    input.addEventListener('compositionstart', () => {
+      isComposing = true;
+    });
+    input.addEventListener('compositionend', () => {
+      isComposing = false;
+      handleSearchInputChange();
+    });
+    input.addEventListener('input', handleSearchInputChange);
+    input.addEventListener('search', handleSearchInputChange);
     input.addEventListener('keydown', (ev) => {
       if (ev.key === 'Escape') {
         if (input.value.length > 0) {
@@ -1675,11 +1708,23 @@ function syncVirtualKeyboardInputMode(input: HTMLInputElement, open: boolean): v
 }
 
 function insertTextAtCursor(input: HTMLInputElement, text: string): void {
+  const incomingScript = detectSearchScript(text);
+  const existingScript = detectSearchScript(input.value);
+
+  // Disallow mixing scripts: typing a Gurmukhi/Devanagari letter clears any previous different-script text
+  if (incomingScript && existingScript && incomingScript !== existingScript) {
+    input.value = text;
+    inputLastScriptMap.set(input, incomingScript);
+    applyKirtanFilter();
+    return;
+  }
+
   const val = input.value;
   const isFocused = document.activeElement === input;
   const start = isFocused ? (input.selectionStart ?? val.length) : val.length;
   const end = isFocused ? (input.selectionEnd ?? val.length) : val.length;
   input.value = val.slice(0, start) + text + val.slice(end);
+  inputLastScriptMap.set(input, detectSearchScript(input.value));
   const nextPos = start + text.length;
   if (isFocused && !isIndicKeyboardOpen()) {
     try {
@@ -1699,6 +1744,7 @@ function backspaceAtCursor(input: HTMLInputElement): void {
 
   if (start !== end) {
     input.value = val.slice(0, start) + val.slice(end);
+    inputLastScriptMap.set(input, detectSearchScript(input.value));
     if (isFocused && !isIndicKeyboardOpen()) {
       try {
         input.setSelectionRange(start, start);
@@ -1719,6 +1765,7 @@ function backspaceAtCursor(input: HTMLInputElement): void {
   const deleteLen = isLowSurrogate ? 2 : 1;
   const nextPos = start - deleteLen;
   input.value = val.slice(0, nextPos) + val.slice(start);
+  inputLastScriptMap.set(input, detectSearchScript(input.value));
   if (isFocused && !isIndicKeyboardOpen()) {
     try {
       input.setSelectionRange(nextPos, nextPos);
@@ -1783,6 +1830,7 @@ export function initGurmukhiKeyboard(): void {
       backspaceAtCursor(input);
     } else if (action === 'clear') {
       input.value = '';
+      inputLastScriptMap.set(input, null);
       applyKirtanFilter();
     } else if (action === 'close') {
       setOpen(false, 'toggle');

@@ -871,6 +871,19 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
     await expect(filter).not.toBeFocused();
     await expect(filter).toHaveAttribute('inputmode', 'none');
 
+    // Script-switching clears previous script: pressing Gurmukhi key clears "n k d"
+    await page.getByTestId('gurmukhi-key-nanna').click();
+    await expect(filter).toHaveValue('ਨ');
+    await page.getByTestId('gurmukhi-key-kakka').click();
+    await expect(filter).toHaveValue('ਨਕ');
+
+    // Typing an English letter clears Gurmukhi and searches cleanly in English
+    await page.getByTestId('gurmukhi-kb-close').click();
+    await filter.click();
+    await page.keyboard.type('nkd');
+    await expect(filter).toHaveValue('nkd');
+    await expect(rows.filter({ hasText: /Nanak Ki Dhar Tu Hai Thakur/i }).first()).toBeVisible();
+
     // 4. Pair-Bindi folding on Gurmat Vichar: ਸਬਦ & ਗਸਹਦਨ -> ਗੁਰੂ ਸ਼ਬਦ ਹੈ ਦੇਹ ਨਹੀਂ
     await page.goto('/pa/kirtan/gurmat-vichar-dr-kartar-singh-ji');
     await page.waitForLoadState('networkidle');
@@ -950,6 +963,15 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
     await page.getByTestId('hindi-key-da').click();
     await expect(filter).toHaveValue('शबद');
     await expect(rows.filter({ hasText: /गुरू शबद है देह नहीं/ }).first()).toBeVisible();
+
+    // Hindi <-> English script-switching clears previous script
+    await page.getByTestId('gurmukhi-kb-close').click();
+    await filter.click();
+    await page.keyboard.type('naam');
+    await expect(filter).toHaveValue('naam');
+    await page.getByTestId('gurmukhi-kb-toggle').click();
+    await page.getByTestId('hindi-key-sha').click();
+    await expect(filter).toHaveValue('श');
   });
 
   test('Wave 14: Kirtan list title prominence flips cleanly between Simple (English-first) and Strict (native-first)', async ({
