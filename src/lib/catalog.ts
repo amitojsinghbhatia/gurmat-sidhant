@@ -409,7 +409,7 @@ export function getLegacyRedirects(): LegacyRedirectMap {
   }
 
   const routes: Record<string, string> = {
-    '/home': '/books/intro',
+    '/home': '/',
     '/kirtan': '/kirtan',
     '/books': '/books',
   };

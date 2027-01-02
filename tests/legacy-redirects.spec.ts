@@ -11,7 +11,9 @@ const REDIRECT_CASES: Array<{ from: string; expectedPath: RegExp }> = [
   { from: '/home?p=gdms/ch01&l=pb', expectedPath: /\/pa\/books\/gdms\/ch01\/?$/ },
   { from: '/home?p=gdms/ch03&l=hn', expectedPath: /\/hi\/books\/gdms\/ch03\/?$/ },
   { from: '/home?p=intro/intro&l=pb', expectedPath: /\/pa\/books\/intro\/?$/ },
-  { from: '/home', expectedPath: /\/pa\/books\/intro\/?$/ },
+  { from: '/home', expectedPath: /\/pa\/?$/ },
+  { from: '/home?l=pb', expectedPath: /\/pa\/?$/ },
+  { from: '/home?l=hn', expectedPath: /\/hi\/?$/ },
   { from: '/kirtan?l=pb', expectedPath: /\/pa\/kirtan\/?$/ },
   { from: '/kirtan?l=hn', expectedPath: /\/hi\/kirtan\/?$/ },
   { from: '/kirtan', expectedPath: /\/pa\/kirtan\/?$/ },
@@ -39,10 +41,10 @@ test.describe('Legacy v1 URL Redirect Shims & /en/ Retirement', () => {
     const resp = await page.request.get('/home?p=gdms/ch01&l=pb');
     const html = await resp.text();
     expect(html).toContain('<noscript>');
-    expect(html).toContain('/pa/books/intro');
+    expect(html).toContain('/pa/');
 
     await page.goto('/home?p=gdms/ch01&l=pb');
-    await page.waitForURL(/\/pa\/books\/intro\/?$/, { timeout: 10_000 });
+    await page.waitForURL(/\/pa\/?$/, { timeout: 10_000 });
 
     await context.close();
   });

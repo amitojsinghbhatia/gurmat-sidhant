@@ -8,7 +8,7 @@
     "en": "en"
   },
   "homePathMap": {
-    "": "books/intro",
+    "": "",
     "intro": "books/intro",
     "intro/intro": "books/intro",
     "gdms/ch01": "books/gdms/ch01",
@@ -32,7 +32,7 @@
   },
   "routeMap": {
     "/": "/{lang}/",
-    "/home": "/{lang}/books/intro",
+    "/home": "/{lang}/",
     "/kirtan": "/{lang}/kirtan",
     "/books": "/{lang}/books",
     "/admin": "/{lang}/",
@@ -46,17 +46,17 @@
     },
     {
       "from": "/home",
-      "to": "/pa/books/intro",
+      "to": "/pa/",
       "note": "Default home without query params"
     },
     {
       "from": "/home?l=pb",
-      "to": "/pa/books/intro",
+      "to": "/pa/",
       "note": "Default home (Punjabi)"
     },
     {
       "from": "/home?l=hn",
-      "to": "/hi/books/intro",
+      "to": "/hi/",
       "note": "Default home (Hindi)"
     },
     {

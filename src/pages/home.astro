@@ -18,7 +18,7 @@ const configJson = JSON.stringify({
     <title>Redirecting — Gurmat Sidhant</title>
     {noIndex && <meta name="robots" content="noindex, nofollow" />}
     <noscript>
-      <meta http-equiv="refresh" content="0;url=/pa/books/intro" />
+      <meta http-equiv="refresh" content="0;url=/pa/" />
     </noscript>
     <script is:inline define:vars={{ configJson }}>
       (function () {
@@ -28,14 +28,19 @@ const configJson = JSON.stringify({
         var lang = cfg.languages[rawLang] || 'pa';
 
         var rawPath = (params.get('p') || '').trim().replace(/^\/+|\/+$/g, '');
+        if (!rawPath) {
+          window.location.replace('/' + lang + '/');
+          return;
+        }
+
         var mapped = cfg.chapters[rawPath];
         if (!mapped) {
-          if (!rawPath || rawPath === 'intro' || rawPath === 'intro/intro') {
+          if (rawPath === 'intro' || rawPath === 'intro/intro') {
             mapped = 'books/intro';
           } else if (/^gdms\/ch\d{2}$/i.test(rawPath)) {
             mapped = 'books/' + rawPath.toLowerCase();
           } else {
-            mapped = 'books/intro';
+            mapped = '';
           }
         }
 
@@ -47,14 +52,14 @@ const configJson = JSON.stringify({
     <main>
       <h1>Redirecting to Gurmat Sidhant…</h1>
       <p>
-        Continue to <a href="/pa/books/intro">Punjabi (ਪੰਜਾਬੀ)</a> or
-        <a href="/hi/books/intro">Hindi (हिन्दी)</a>.
+        Continue to <a href="/pa/">Punjabi (ਪੰਜਾਬੀ)</a> or
+        <a href="/hi/">Hindi (हिन्दी)</a>.
       </p>
       <noscript>
         <p>
           JavaScript is disabled. Browse directly:
-          <a href="/pa/books/intro">/pa/books/intro</a> ·
-          <a href="/hi/books/intro">/hi/books/intro</a>
+          <a href="/pa/">/pa/</a> ·
+          <a href="/hi/">/hi/</a>
         </p>
       </noscript>
     </main>
