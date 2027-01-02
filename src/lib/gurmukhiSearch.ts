@@ -236,3 +236,29 @@ export function matchesDevanagariQuery(index: GurmukhiSearchIndex, query: string
 
   return firstOk || consOk;
 }
+
+// ---------------------------------------------------------------------------
+// English / Roman First-Letter Search (e.g. `NKD` -> `Nanak Ki Dhar Tu Hai Thakur`)
+// ---------------------------------------------------------------------------
+
+const ROMAN_WORDS_RE = /[a-z0-9]+/g;
+
+/**
+ * Extracts the first character of every alphanumeric Latin word in lowercase
+ * (e.g. `Nanak Ki Dhar Tu Hai Thakur` -> `nkdtht`).
+ */
+export function extractRomanFirstLetters(text: string): string {
+  const words = text.normalize('NFC').toLowerCase().match(ROMAN_WORDS_RE) ?? [];
+  return words.map((w) => w[0]).join('');
+}
+
+/**
+ * Matches an English/Roman query (e.g. `NKD` or `n k d`) against precomputed word initials.
+ */
+export function matchesRomanFirstLetters(firstLetters: string, tokens: string[]): boolean {
+  const qJoined = tokens
+    .map((tok) => tok.normalize('NFC').toLowerCase().replace(/[^a-z0-9]+/g, ''))
+    .join('');
+  if (!qJoined) return false;
+  return firstLetters.includes(qJoined);
+}

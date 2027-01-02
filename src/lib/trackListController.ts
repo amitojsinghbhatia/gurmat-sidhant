@@ -11,12 +11,14 @@
 import {
   extractDevanagariIndex,
   extractGurmukhiIndex,
+  extractRomanFirstLetters,
   hasDevanagari,
   hasFoldableDevanagari,
   hasFoldableGurmukhi,
   hasGurmukhi,
   matchesDevanagariQuery,
   matchesGurmukhiQuery,
+  matchesRomanFirstLetters,
   type GurmukhiSearchIndex,
 } from './gurmukhiSearch';
 import {
@@ -32,6 +34,18 @@ import {
 
 const rowGurmukhiCache = new WeakMap<HTMLElement, { key: string; index: GurmukhiSearchIndex }>();
 const rowDevanagariCache = new WeakMap<HTMLElement, { key: string; index: GurmukhiSearchIndex }>();
+const rowRomanInitialsCache = new WeakMap<HTMLElement, { key: string; initials: string }>();
+
+function getRowRomanFirstLetters(row: HTMLElement): string {
+  const titleRoman = row.dataset.titleRoman || '';
+  const cached = rowRomanInitialsCache.get(row);
+  if (cached && cached.key === titleRoman) {
+    return cached.initials;
+  }
+  const initials = extractRomanFirstLetters(titleRoman);
+  rowRomanInitialsCache.set(row, { key: titleRoman, initials });
+  return initials;
+}
 
 function getRowGurmukhiIndex(row: HTMLElement): GurmukhiSearchIndex {
   const titlePa = row.dataset.gurmukhiTitle || '';
@@ -1315,7 +1329,12 @@ export function applyKirtanFilter(): void {
         .toLowerCase();
       const noteText = (row.dataset.savedAnnotation || '').normalize('NFC').toLowerCase();
       const haystack = noteText ? `${baseText} ${noteText}` : baseText;
-      match = literalTokens.every((tok) => haystack.includes(tok));
+      const literalOk = literalTokens.every((tok) => haystack.includes(tok));
+      const romanFirstOk =
+        otherTokens.length > 0 &&
+        literalTokens.length === otherTokens.length &&
+        matchesRomanFirstLetters(getRowRomanFirstLetters(row), otherTokens);
+      match = literalOk || romanFirstOk;
     }
     if (match && useFuzzyGurmukhi) {
       match = matchesGurmukhiQuery(getRowGurmukhiIndex(row), gurmukhiQuery, 'both');
@@ -1502,7 +1521,9 @@ export function initKirtanFilter(): void {
     const clearTextAndFocus = () => {
       input.value = '';
       applyKirtanFilter();
-      input.focus();
+      if (!isIndicKeyboardOpen()) {
+        input.focus();
+      }
     };
 
     input.addEventListener('input', applyKirtanFilter);
@@ -1523,6 +1544,7 @@ export function initKirtanFilter(): void {
             kbPanel.hidden = true;
             kbToggle?.setAttribute('aria-expanded', 'false');
             browseBody?.classList.remove('is-kb-open');
+            syncVirtualKeyboardInputMode(input, false);
           }
         }
       }
@@ -1618,40 +1640,77 @@ export function initKirtanFilter(): void {
   applyKirtanFilter();
 }
 
+function isIndicKeyboardOpen(): boolean {
+  const panel = document.querySelector<HTMLElement>('[data-testid="gurmukhi-kb-panel"]');
+  return Boolean(panel && !panel.hidden);
+}
+
+function isCoarseTouchPointer(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(pointer: coarse)').matches
+  );
+}
+
+/**
+ * Suppresses the mobile OS virtual keyboard while our on-screen Gurmukhi/Devanagari
+ * keyboard is expanded, and restores normal system keyboard behavior when closed.
+ */
+function syncVirtualKeyboardInputMode(input: HTMLInputElement, open: boolean): void {
+  if (open) {
+    input.inputMode = 'none';
+    input.setAttribute('inputmode', 'none');
+    if (isCoarseTouchPointer()) {
+      input.readOnly = true;
+    }
+    if (document.activeElement === input) {
+      input.blur();
+    }
+  } else {
+    input.inputMode = 'search';
+    input.setAttribute('inputmode', 'search');
+    input.readOnly = false;
+  }
+}
+
 function insertTextAtCursor(input: HTMLInputElement, text: string): void {
   const val = input.value;
-  const start = input.selectionStart ?? val.length;
-  const end = input.selectionEnd ?? val.length;
+  const isFocused = document.activeElement === input;
+  const start = isFocused ? (input.selectionStart ?? val.length) : val.length;
+  const end = isFocused ? (input.selectionEnd ?? val.length) : val.length;
   input.value = val.slice(0, start) + text + val.slice(end);
   const nextPos = start + text.length;
-  input.focus();
-  try {
-    input.setSelectionRange(nextPos, nextPos);
-  } catch {
-    // Ignore selection API limitations
+  if (isFocused && !isIndicKeyboardOpen()) {
+    try {
+      input.setSelectionRange(nextPos, nextPos);
+    } catch {
+      // Ignore selection API limitations
+    }
   }
   applyKirtanFilter();
 }
 
 function backspaceAtCursor(input: HTMLInputElement): void {
   const val = input.value;
-  const start = input.selectionStart ?? val.length;
-  const end = input.selectionEnd ?? val.length;
+  const isFocused = document.activeElement === input;
+  const start = isFocused ? (input.selectionStart ?? val.length) : val.length;
+  const end = isFocused ? (input.selectionEnd ?? val.length) : val.length;
 
   if (start !== end) {
     input.value = val.slice(0, start) + val.slice(end);
-    input.focus();
-    try {
-      input.setSelectionRange(start, start);
-    } catch {
-      // Ignore
+    if (isFocused && !isIndicKeyboardOpen()) {
+      try {
+        input.setSelectionRange(start, start);
+      } catch {
+        // Ignore
+      }
     }
     applyKirtanFilter();
     return;
   }
 
   if (start <= 0) {
-    input.focus();
     return;
   }
 
@@ -1660,11 +1719,12 @@ function backspaceAtCursor(input: HTMLInputElement): void {
   const deleteLen = isLowSurrogate ? 2 : 1;
   const nextPos = start - deleteLen;
   input.value = val.slice(0, nextPos) + val.slice(start);
-  input.focus();
-  try {
-    input.setSelectionRange(nextPos, nextPos);
-  } catch {
-    // Ignore
+  if (isFocused && !isIndicKeyboardOpen()) {
+    try {
+      input.setSelectionRange(nextPos, nextPos);
+    } catch {
+      // Ignore
+    }
   }
   applyKirtanFilter();
 }
@@ -1677,27 +1737,27 @@ export function initGurmukhiKeyboard(): void {
   if (!panel || !toggleBtn || !input) return;
 
   browseBody?.classList.toggle('is-kb-open', !panel.hidden);
+  syncVirtualKeyboardInputMode(input, !panel.hidden);
 
   if (panel.dataset.gsKbBound === '1') return;
   panel.dataset.gsKbBound = '1';
 
-  const setOpen = (open: boolean, focusTarget: 'input' | 'toggle' | 'none' = 'none') => {
+  const setOpen = (open: boolean, focusTarget: 'toggle' | 'none' = 'none') => {
     panel.hidden = !open;
     toggleBtn.setAttribute('aria-expanded', String(open));
     browseBody?.classList.toggle('is-kb-open', open);
-    if (focusTarget === 'input') {
-      input.focus();
-    } else if (focusTarget === 'toggle') {
+    syncVirtualKeyboardInputMode(input, open);
+    if (focusTarget === 'toggle') {
       toggleBtn.focus();
     }
   };
 
   toggleBtn.addEventListener('click', () => {
     const willOpen = panel.hidden;
-    setOpen(willOpen, willOpen ? 'input' : 'none');
+    setOpen(willOpen, 'none');
   });
 
-  // Keep focus & caret intact in the filter input when clicking keyboard buttons
+  // Prevent tapping virtual keyboard buttons from moving focus into the text input
   panel.addEventListener('mousedown', (ev) => {
     const target = ev.target as HTMLElement | null;
     if (target?.closest('button')) {
@@ -1724,7 +1784,6 @@ export function initGurmukhiKeyboard(): void {
     } else if (action === 'clear') {
       input.value = '';
       applyKirtanFilter();
-      input.focus();
     } else if (action === 'close') {
       setOpen(false, 'toggle');
     }

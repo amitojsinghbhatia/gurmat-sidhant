@@ -800,7 +800,8 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
     await page.getByTestId('gurmukhi-key-lalla').click();
     await page.getByTestId('gurmukhi-key-babba').click();
     await expect(filter).toHaveValue('ਅਮਲਬ');
-    await expect(filter).toBeFocused();
+    await expect(filter).toHaveAttribute('inputmode', 'none');
+    await expect(filter).not.toBeFocused();
 
     const targetRow = rows.filter({ hasText: /ਅੰਤਰਿ ਮੈਲੁ ਲੋਭ ਬਹੁ ਝੂਠੇ/ }).first();
     await expect(targetRow).toBeVisible();
@@ -836,16 +837,39 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
 
     await page.getByTestId('gurmukhi-kb-backspace').click();
     await expect(filter).toHaveValue('ਅਤਰ ਮ');
-    await expect(filter).toBeFocused();
+    // Device OS keyboard stays suppressed while on-screen keypad is expanded
+    await expect(filter).toHaveAttribute('inputmode', 'none');
+    await expect(filter).not.toBeFocused();
 
     await page.getByTestId('gurmukhi-kb-clear').click();
     await expect(filter).toHaveValue('');
+    await expect(filter).not.toBeFocused();
     await expect.poll(visibleRowCount).toBe(totalRows);
 
     await page.getByTestId('gurmukhi-kb-close').click();
     await expect(panel).toBeHidden();
     await expect(browseBody).not.toHaveClass(/is-kb-open/);
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(filter).toHaveAttribute('inputmode', 'search');
+
+    // English first-letter search: AMLB -> Antar Mail Lobh Baho Jhoothe
+    await filter.fill('AMLB');
+    await expect(targetRow).toBeVisible();
+    await expect.poll(visibleRowCount).toBe(1);
+
+    // English first-letter search: NKD -> Nanak Ki Dhar Tu Hai Thakur
+    await page.goto('/pa/kirtan/sifat-te-ardas-dr-kartar-singh-ji');
+    await page.waitForLoadState('networkidle');
+    await filter.fill('NKD');
+    await expect(rows.filter({ hasText: /Nanak Ki Dhar Tu Hai Thakur/i }).first()).toBeVisible();
+    await filter.fill('n k d');
+    await expect(rows.filter({ hasText: /Nanak Ki Dhar Tu Hai Thakur/i }).first()).toBeVisible();
+    // Focusing input then opening keypad immediately blurs input to minimize device keyboard
+    await filter.focus();
+    await expect(filter).toBeFocused();
+    await page.getByTestId('gurmukhi-kb-toggle').click();
+    await expect(filter).not.toBeFocused();
+    await expect(filter).toHaveAttribute('inputmode', 'none');
 
     // 4. Pair-Bindi folding on Gurmat Vichar: ਸਬਦ & ਗਸਹਦਨ -> ਗੁਰੂ ਸ਼ਬਦ ਹੈ ਦੇਹ ਨਹੀਂ
     await page.goto('/pa/kirtan/gurmat-vichar-dr-kartar-singh-ji');
