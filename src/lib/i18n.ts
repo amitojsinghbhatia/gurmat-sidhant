@@ -459,8 +459,8 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
     kirtan: {
       title: { en: 'Kirtan Archive', native: 'ਕੀਰਤਨ ਸੰਗ੍ਰਹਿ' },
       subtitle: {
-        en: 'Browse by Ragi / Lecturer and collection. Playback continues as you read.',
-        native: 'ਕੀਰਤਨੀਏ ਅਤੇ ਸੰਗ੍ਰਹਿ ਅਨੁਸਾਰ ਚੁਣੋ। ਪੜ੍ਹਦਿਆਂ ਹੋਇਆਂ ਵੀ ਕੀਰਤਨ ਨਿਰੰਤਰ ਚੱਲਦਾ ਰਹੇਗਾ।',
+        en: 'Collection of recorded Kirtan sessions',
+        native: 'ਰਿਕਾਰਡ ਕੀਤੇ ਕੀਰਤਨ ਸਮਾਗਮਾਂ ਦਾ ਸੰਗ੍ਰਹਿ',
       },
       introHeading: { en: 'About the Recordings', native: 'ਰਿਕਾਰਡਿੰਗਾਂ ਬਾਰੇ ਜਾਣ-ਪਛਾਣ' },
       audioNoteHeading: { en: 'A Note About the Audio', native: 'ਆਡੀਓ ਬਾਰੇ ਜ਼ਰੂਰੀ ਨੋਟ' },
@@ -890,8 +890,8 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
     kirtan: {
       title: { en: 'Kirtan Archive', native: 'कीर्तन संग्रह' },
       subtitle: {
-        en: 'Browse by Ragi / Lecturer and collection. Playback continues as you read.',
-        native: 'कीर्तनकार और संग्रह के अनुसार चुनें। पढ़ते समय भी कीर्तन निरंतर चलता रहेगा।',
+        en: 'Collection of recorded Kirtan sessions',
+        native: 'रिकॉर्ड किए गए कीर्तन समागमों का संग्रह',
       },
       introHeading: { en: 'About the Recordings', native: 'रिकॉर्डिंग के बारे में' },
       audioNoteHeading: { en: 'A Note About the Audio', native: 'ऑडियो के बारे में एक नोट' },
