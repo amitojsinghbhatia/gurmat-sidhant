@@ -5684,9 +5684,11 @@ img.book-cover {
   word-break: break-all;
 }
 
-.feedback-modal__copy.is-copied {
+.feedback-modal__copy.is-copied,
+.feedback-modal__copy.is-copied:hover {
+  background: var(--color-success);
   border-color: var(--color-success);
-  color: var(--color-success);
+  color: var(--color-on-accent);
 }
 
 @media (max-width: 36rem) {

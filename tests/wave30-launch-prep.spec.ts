@@ -132,11 +132,11 @@ test.describe('Wave 30: Launch Prep (Legacy Footer Link, Google-Only Sign-In & r
     expect(href).toMatch(/^mailto:[^?]+@[^?]+\?subject=/);
     await expect(modal).toBeHidden();
 
-    // Desktop click opens the modal (instead of raw mailto navigation)
+    // Desktop click opens the modal (with Copy Email only, no Open Email App button)
     await feedbackLink.click();
     await expect(modal).toBeVisible();
     await expect(page.getByTestId('feedback-email-display')).toContainText('@');
-    await expect(page.getByTestId('feedback-mailto-btn')).toHaveAttribute('href', href!);
+    await expect(page.getByTestId('feedback-mailto-btn')).toHaveCount(0);
 
     // Copy email button copies cleanly and shows "Copied!" state
     await page.evaluate(() => {
