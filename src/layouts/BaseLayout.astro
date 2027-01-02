@@ -44,6 +44,7 @@ import Header from '../components/Header.astro';
 import MiniPlayer from '../components/MiniPlayer.astro';
 import UiText from '../components/UiText.astro';
 import {
+  getContactEmail,
   getLegacySiteUrl,
   getLocalizedPath,
   getSiteUrl,
@@ -96,6 +97,10 @@ const hiAltUrl = `${siteUrl}${getLocalizedPath(pathname, 'hi')}`;
 const preloadFontUrl = lang === 'hi' ? devanagariBodyWoff2 : gurmukhiBodyWoff2;
 const currentYear = new Date().getFullYear();
 const legacySiteUrl = getLegacySiteUrl(pathname, lang);
+const contactEmail = getContactEmail();
+const contactMailto = contactEmail
+  ? `mailto:${contactEmail}?subject=${encodeURIComponent('Gurmat Sidhant Feedback')}`
+  : null;
 ---
 
 <!doctype html>
@@ -241,6 +246,16 @@ const legacySiteUrl = getLegacySiteUrl(pathname, lang);
         <p class="site-footer__note" data-testid="site-footer-note">
           © {currentYear} <UiText label={t.footer.note} />
         </p>
+        {contactMailto && contactEmail && (
+          <a
+            class="site-footer__link"
+            href={contactMailto}
+            data-testid="footer-feedback-link"
+            data-contact-email={contactEmail}
+          >
+            <UiText label={t.footer.feedbackLink} />
+          </a>
+        )}
         <a class="site-footer__link" href="/privacy" data-testid="footer-privacy-link">
           <UiText label={t.footer.privacyLink} />
         </a>
@@ -252,10 +267,78 @@ const legacySiteUrl = getLegacySiteUrl(pathname, lang);
       </div>
     </footer>
 
+    {contactMailto && contactEmail && (
+      <div
+        class="gs-modal-backdrop"
+        data-testid="feedback-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="feedback-modal-title"
+        data-pagefind-ignore
+        hidden
+      >
+        <div class="gs-modal gs-modal--primary feedback-modal">
+          <div class="gs-modal__header feedback-modal__header">
+            <span class="gs-modal__icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="20" height="16" x="2" y="4" rx="2" />
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+              </svg>
+            </span>
+            <h2 class="gs-modal__title" id="feedback-modal-title">
+              <UiText label={t.footer.feedbackTitle} />
+            </h2>
+            <button
+              type="button"
+              class="feedback-modal__close"
+              data-testid="feedback-close-btn"
+              aria-label={t.footer.feedbackClose.en}
+              data-label-en={t.footer.feedbackClose.en}
+              data-label-native={t.footer.feedbackClose.native}
+              title={t.footer.feedbackClose.en}
+            >
+              ×
+            </button>
+          </div>
+
+          <p class="gs-modal__body">
+            <UiText label={t.footer.feedbackBody} />
+          </p>
+
+          <div class="feedback-modal__email-box" data-testid="feedback-email-display">
+            {contactEmail}
+          </div>
+
+          <div class="gs-modal__actions">
+            <button
+              type="button"
+              class="btn btn-ghost feedback-modal__copy"
+              data-testid="feedback-copy-btn"
+            >
+              <span data-feedback-copy-idle>
+                <UiText label={t.footer.feedbackCopyEmail} />
+              </span>
+              <span data-feedback-copy-done hidden>
+                ✓ <UiText label={t.footer.feedbackCopied} />
+              </span>
+            </button>
+            <a
+              class="btn btn-primary"
+              href={contactMailto}
+              data-testid="feedback-mailto-btn"
+            >
+              <UiText label={t.footer.feedbackOpenMail} />
+            </a>
+          </div>
+        </div>
+      </div>
+    )}
+
     <MiniPlayer lang={lang} />
 
     <script>
       import { initAnalytics } from '../lib/analytics';
+      import { initFeedbackModal } from '../lib/feedbackModal';
       import { initIntroTabs } from '../lib/introTabs';
       import { initPersistentPlayer } from '../lib/player';
       import { initPreferencesUi } from '../lib/preferences';
@@ -267,6 +350,7 @@ const legacySiteUrl = getLegacySiteUrl(pathname, lang);
         initPersistentPlayer();
         initBookmarkButtons();
         initDownloadEventButtons();
+        initFeedbackModal();
         initAnalytics();
       }
 

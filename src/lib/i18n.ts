@@ -325,6 +325,13 @@ export interface UiChrome {
   footer: {
     note: DualLabel;
     privacyLink: DualLabel;
+    feedbackLink: DualLabel;
+    feedbackTitle: DualLabel;
+    feedbackBody: DualLabel;
+    feedbackOpenMail: DualLabel;
+    feedbackCopyEmail: DualLabel;
+    feedbackCopied: DualLabel;
+    feedbackClose: DualLabel;
     legacyLink: DualLabel;
   };
 }
@@ -754,6 +761,34 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       privacyLink: {
         en: 'Privacy Policy',
         native: 'ਗੋਪਨੀਯਤਾ ਨੀਤੀ',
+      },
+      feedbackLink: {
+        en: 'Contact / Feedback',
+        native: 'ਸੰਪਰਕ / ਸੁਝਾਅ',
+      },
+      feedbackTitle: {
+        en: 'Contact & Feedback',
+        native: 'ਸੰਪਰਕ ਅਤੇ ਸੁਝਾਅ',
+      },
+      feedbackBody: {
+        en: 'Have a suggestion, correction, or question? Send us an email:',
+        native: 'ਕੋਈ ਸੁਝਾਅ, ਸੋਧ ਜਾਂ ਸਵਾਲ ਹੈ? ਸਾਨੂੰ ਈਮੇਲ ਭੇਜੋ:',
+      },
+      feedbackOpenMail: {
+        en: 'Open Email App',
+        native: 'ਈਮੇਲ ਐਪ ਖੋਲ੍ਹੋ',
+      },
+      feedbackCopyEmail: {
+        en: 'Copy Email',
+        native: 'ਈਮੇਲ ਕਾਪੀ ਕਰੋ',
+      },
+      feedbackCopied: {
+        en: 'Copied!',
+        native: 'ਕਾਪੀ ਹੋ ਗਿਆ!',
+      },
+      feedbackClose: {
+        en: 'Close',
+        native: 'ਬੰਦ ਕਰੋ',
       },
       legacyLink: {
         en: 'Legacy website (older version)',
@@ -1186,6 +1221,34 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
         en: 'Privacy Policy',
         native: 'गोपनीयता नीति',
       },
+      feedbackLink: {
+        en: 'Contact / Feedback',
+        native: 'संपर्क / सुझाव',
+      },
+      feedbackTitle: {
+        en: 'Contact & Feedback',
+        native: 'संपर्क एवं सुझाव',
+      },
+      feedbackBody: {
+        en: 'Have a suggestion, correction, or question? Send us an email:',
+        native: 'कोई सुझाव, सुधार या प्रश्न है? हमें ईमेल भेजें:',
+      },
+      feedbackOpenMail: {
+        en: 'Open Email App',
+        native: 'ईमेल ऐप खोलें',
+      },
+      feedbackCopyEmail: {
+        en: 'Copy Email',
+        native: 'ईमेल कॉपी करें',
+      },
+      feedbackCopied: {
+        en: 'Copied!',
+        native: 'कॉपी हो गया!',
+      },
+      feedbackClose: {
+        en: 'Close',
+        native: 'बंद करें',
+      },
       legacyLink: {
         en: 'Legacy website (older version)',
         native: 'पुरानी वेबसाइट (पुराना संस्करण)',
@@ -1240,6 +1303,12 @@ export function getLocalizedPath(currentPath: string, targetLang: ContentLang): 
 
 export function getSiteUrl(): string {
   return (import.meta.env.PUBLIC_SITE_URL || 'https://gurmat-sidhant-dev.web.app').replace(/\/+$/, '');
+}
+
+export function getContactEmail(): string | null {
+  const raw = (import.meta.env.PUBLIC_CONTACT_EMAIL || '').trim();
+  if (!raw || !raw.includes('@')) return null;
+  return raw;
 }
 
 export function getLegacySiteUrl(currentPath: string, lang: ContentLang): string | null {

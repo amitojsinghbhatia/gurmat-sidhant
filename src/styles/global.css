@@ -5641,6 +5641,54 @@ img.book-cover {
   justify-content: center;
 }
 
+.feedback-modal__header {
+  justify-content: flex-start;
+}
+
+.feedback-modal__close {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-full);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.feedback-modal__close:hover,
+.feedback-modal__close:focus-visible {
+  background: var(--color-surface-subtle);
+  color: var(--color-heading);
+}
+
+.feedback-modal__email-box {
+  padding: 0.7rem 0.95rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface-subtle);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-heading);
+  text-align: center;
+  user-select: all;
+  word-break: break-all;
+}
+
+.feedback-modal__copy.is-copied {
+  border-color: var(--color-success);
+  color: var(--color-success);
+}
+
 @media (max-width: 36rem) {
   .account-layout {
     --activity-pill-min-width: 8rem;

@@ -91,18 +91,22 @@ test.describe('Wave 30: Launch Prep (Legacy Footer Link, Google-Only Sign-In & r
     await expect(page.getByTestId('nav-privacy')).toHaveCount(0);
   });
 
-  test('footer note, privacy link, and legacy link have >= 12px gaps on desktop and zero overflow on mobile 390x844', async ({
+  test('footer note, feedback link, privacy link, and legacy link have >= 12px gaps on desktop and zero overflow on mobile 390x844', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/pa/');
     const noteBox = await page.getByTestId('site-footer-note').boundingBox();
+    const feedbackLink = page.getByTestId('footer-feedback-link');
+    const feedbackBox = await feedbackLink.boundingBox();
     const privacyBox = await page.getByTestId('footer-privacy-link').boundingBox();
     const legacyBox = await page.getByTestId('footer-legacy-link').boundingBox();
     expect(noteBox).not.toBeNull();
+    expect(feedbackBox).not.toBeNull();
     expect(privacyBox).not.toBeNull();
     expect(legacyBox).not.toBeNull();
-    expect(privacyBox!.x - (noteBox!.x + noteBox!.width)).toBeGreaterThanOrEqual(12);
+    expect(feedbackBox!.x - (noteBox!.x + noteBox!.width)).toBeGreaterThanOrEqual(12);
+    expect(privacyBox!.x - (feedbackBox!.x + feedbackBox!.width)).toBeGreaterThanOrEqual(12);
     expect(legacyBox!.x - (privacyBox!.x + privacyBox!.width)).toBeGreaterThanOrEqual(12);
 
     await page.setViewportSize({ width: 390, height: 844 });
@@ -112,5 +116,66 @@ test.describe('Wave 30: Launch Prep (Legacy Footer Link, Google-Only Sign-In & r
       innerWidth: window.innerWidth,
     }));
     expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth + 1);
+  });
+
+  test('footer Contact / Feedback opens modal with copy + mailto on desktop and acts as direct mailto on mobile', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/pa/');
+
+    const feedbackLink = page.getByTestId('footer-feedback-link');
+    const modal = page.getByTestId('feedback-modal');
+    await expect(feedbackLink).toBeVisible();
+    await expect(feedbackLink).toContainText('Contact / Feedback');
+    const href = await feedbackLink.getAttribute('href');
+    expect(href).toMatch(/^mailto:[^?]+@[^?]+\?subject=/);
+    await expect(modal).toBeHidden();
+
+    // Desktop click opens the modal (instead of raw mailto navigation)
+    await feedbackLink.click();
+    await expect(modal).toBeVisible();
+    await expect(page.getByTestId('feedback-email-display')).toContainText('@');
+    await expect(page.getByTestId('feedback-mailto-btn')).toHaveAttribute('href', href!);
+
+    // Copy email button copies cleanly and shows "Copied!" state
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: async () => undefined },
+        configurable: true,
+      });
+    });
+    const copyBtn = page.getByTestId('feedback-copy-btn');
+    await copyBtn.click();
+    await expect(copyBtn).toHaveClass(/is-copied/);
+    await expect(copyBtn).toContainText('Copied!');
+
+    // Close modal with Escape
+    await page.keyboard.press('Escape');
+    await expect(modal).toBeHidden();
+
+    // Mobile viewport: link stays a direct native mailto: (does not open desktop modal)
+    await page.setViewportSize({ width: 390, height: 844 });
+    // Prevent real OS mail handler launch in headless Chromium while checking our handler didn't open the modal
+    await page.evaluate(() => {
+      document.addEventListener(
+        'click',
+        (ev) => {
+          const a = (ev.target as HTMLElement | null)?.closest('a[href^="mailto:"]');
+          if (a) {
+            (window as unknown as { __gsMailtoDefaultPrevented?: boolean }).__gsMailtoDefaultPrevented =
+              ev.defaultPrevented;
+            ev.preventDefault();
+          }
+        },
+        false,
+      );
+    });
+    await feedbackLink.click();
+    await expect(modal).toBeHidden();
+    const wasPreventedByApp = await page.evaluate(
+      () => (window as unknown as { __gsMailtoDefaultPrevented?: boolean }).__gsMailtoDefaultPrevented,
+    );
+    expect(wasPreventedByApp).toBe(false);
   });
 });
