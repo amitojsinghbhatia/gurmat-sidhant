@@ -568,25 +568,132 @@ export class PersistentPlayerController {
       }
     });
 
-    seekInput?.addEventListener('input', () => {
-      this.isSeeking = true;
-      const val = Number(seekInput.value);
-      const currentTimeEl = this.getEl('[data-testid="player-current-time"]');
-      if (currentTimeEl && Number.isFinite(val)) {
-        currentTimeEl.textContent = formatClock(val);
+    const progressWrap = this.getEl<HTMLElement>('.mini-player__progress-wrap');
+    const getSeekDuration = (): number => {
+      if (Number.isFinite(audio.duration) && audio.duration > 0) return audio.duration;
+      const trackDur = this.currentTrack?.durationSec;
+      if (typeof trackDur === 'number' && Number.isFinite(trackDur) && trackDur > 0) {
+        return trackDur;
       }
-    });
+      const maxAttr = seekInput ? Number(seekInput.max) : 0;
+      return Number.isFinite(maxAttr) && maxAttr > 0 ? maxAttr : 0;
+    };
 
-    seekInput?.addEventListener('change', () => {
-      const val = Number(seekInput.value);
+    const previewSeekValue = (val: number): void => {
+      if (!seekInput || !Number.isFinite(val)) return;
+      const duration = getSeekDuration();
+      const clamped = duration > 0 ? Math.max(0, Math.min(duration, val)) : Math.max(0, val);
+      const pct = duration > 0 ? Math.min(100, (clamped / duration) * 100) : 0;
+      if (duration > 0) {
+        seekInput.max = String(duration);
+      }
+      seekInput.value = String(clamped);
+      seekInput.style.setProperty('--progress', `${pct.toFixed(2)}%`);
+      seekInput.setAttribute(
+        'aria-valuetext',
+        `${formatAriaDuration(clamped)} of ${formatAriaDuration(duration)}`,
+      );
+      const currentTimeEl = this.getEl('[data-testid="player-current-time"]');
+      if (currentTimeEl) {
+        currentTimeEl.textContent = formatClock(clamped);
+      }
+      const topBar = this.getEl<HTMLElement>('.mini-player__top-progress-bar');
+      if (topBar) {
+        topBar.style.width = `${pct.toFixed(2)}%`;
+      }
+    };
+
+    const commitSeekValue = (val: number): void => {
       if (Number.isFinite(val)) {
-        audio.currentTime = val;
-        this.lastObservedTime = val;
+        const duration = getSeekDuration();
+        const clamped = duration > 0 ? Math.max(0, Math.min(duration, val)) : Math.max(0, val);
+        previewSeekValue(clamped);
+        if (audio.readyState >= 1) {
+          audio.currentTime = clamped;
+        } else {
+          const seekWhenReady = () => {
+            audio.currentTime = clamped;
+          };
+          audio.addEventListener('loadedmetadata', seekWhenReady, { once: true });
+        }
+        this.lastObservedTime = clamped;
         this.lastObservedWallMs = performance.now();
         this.saveState(true);
       }
       this.isSeeking = false;
-    });
+      progressWrap?.classList.remove('is-seeking');
+    };
+
+    const valueFromClientX = (clientX: number): number | null => {
+      if (!seekInput) return null;
+      const rect = seekInput.getBoundingClientRect();
+      if (rect.width <= 0) return null;
+      const duration = getSeekDuration();
+      if (duration <= 0) return null;
+      const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+      return ratio * duration;
+    };
+
+    if (seekInput) {
+      let activeSeekPointerId: number | null = null;
+
+      seekInput.addEventListener('pointerdown', (ev) => {
+        if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+        activeSeekPointerId = ev.pointerId;
+        this.isSeeking = true;
+        progressWrap?.classList.add('is-seeking');
+        try {
+          seekInput.setPointerCapture(ev.pointerId);
+        } catch {
+          // Ignore if pointer capture is unavailable
+        }
+        const nextVal = valueFromClientX(ev.clientX);
+        if (nextVal !== null) {
+          previewSeekValue(nextVal);
+        }
+      });
+
+      seekInput.addEventListener('pointermove', (ev) => {
+        if (!this.isSeeking || activeSeekPointerId !== ev.pointerId) return;
+        const nextVal = valueFromClientX(ev.clientX);
+        if (nextVal !== null) {
+          previewSeekValue(nextVal);
+        }
+      });
+
+      const finishPointerSeek = (ev: PointerEvent) => {
+        if (activeSeekPointerId !== ev.pointerId) return;
+        activeSeekPointerId = null;
+        try {
+          if (seekInput.hasPointerCapture(ev.pointerId)) {
+            seekInput.releasePointerCapture(ev.pointerId);
+          }
+        } catch {
+          // Ignore
+        }
+        const nextVal = valueFromClientX(ev.clientX);
+        commitSeekValue(nextVal !== null ? nextVal : Number(seekInput.value));
+      };
+
+      seekInput.addEventListener('pointerup', finishPointerSeek);
+      seekInput.addEventListener('pointercancel', (ev) => {
+        if (activeSeekPointerId !== ev.pointerId) return;
+        activeSeekPointerId = null;
+        this.isSeeking = false;
+        progressWrap?.classList.remove('is-seeking');
+        this.renderProgress();
+      });
+
+      seekInput.addEventListener('input', () => {
+        this.isSeeking = true;
+        progressWrap?.classList.add('is-seeking');
+        previewSeekValue(Number(seekInput.value));
+      });
+
+      seekInput.addEventListener('change', () => {
+        commitSeekValue(Number(seekInput.value));
+      });
+    }
 
     audio.addEventListener('seeking', () => {
       this.mediaSeeking = true;
@@ -1028,7 +1135,12 @@ export class PersistentPlayerController {
     const topProgress = this.getEl<HTMLElement>('.mini-player__top-progress');
     const topBar = this.getEl<HTMLElement>('.mini-player__top-progress-bar');
 
-    const duration = Number.isFinite(audio.duration) ? audio.duration : 0;
+    const duration =
+      Number.isFinite(audio.duration) && audio.duration > 0
+        ? audio.duration
+        : typeof this.currentTrack?.durationSec === 'number' && this.currentTrack.durationSec > 0
+          ? this.currentTrack.durationSec
+          : 0;
     const current = audio.currentTime || 0;
     const pct = duration > 0 ? Math.min(100, (current / duration) * 100) : 0;
 

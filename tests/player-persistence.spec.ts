@@ -402,4 +402,79 @@ test.describe('Persistent Mini-Player across Astro View Transitions', () => {
       await page.evaluate(() => (document.querySelector('[data-testid="player-audio"]') as HTMLAudioElement).muted),
     ).toBe(false);
   });
+
+  test('Mobile 390x844: Kirtan title is "Kirtan" and audio seeker is visible, draggable, and seeks accurately', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/pa/kirtan');
+
+    // Page title is "Kirtan" (not "Kirtan Archive")
+    await expect(page.locator('h1').first()).toBeVisible();
+    expect((await page.locator('h1').first().innerText()).trim()).toBe('Kirtan');
+
+    await page.goto('/pa/kirtan/gurmat-vichar-dr-kartar-singh-ji');
+    const playRow0 = page.locator('[data-testid="track-play-btn"]:not([disabled])').first();
+    await expect(playRow0).toBeVisible({ timeout: 10_000 });
+    await playRow0.click();
+
+    const miniPlayer = page.getByTestId('mini-player');
+    await expect(miniPlayer).toBeVisible();
+
+    const seek = page.getByTestId('player-seek');
+    const currentTimeEl = page.getByTestId('player-current-time');
+    const durationEl = page.getByTestId('player-duration');
+    await expect(seek).toBeVisible();
+    await expect(currentTimeEl).toBeVisible();
+    await expect(durationEl).toBeVisible();
+
+    // Wait until audio metadata loads duration > 0
+    await expect
+      .poll(
+        async () =>
+          page.evaluate(() => {
+            const audio = document.querySelector('[data-testid="player-audio"]') as HTMLAudioElement | null;
+            return Number.isFinite(audio?.duration) ? audio!.duration : 0;
+          }),
+        { timeout: 15_000 },
+      )
+      .toBeGreaterThan(0);
+
+    const seekBox = await seek.boundingBox();
+    const playerBox = await miniPlayer.boundingBox();
+    expect(seekBox).not.toBeNull();
+    expect(playerBox).not.toBeNull();
+    expect(seekBox!.width).toBeGreaterThanOrEqual(200);
+    expect(seekBox!.height).toBeGreaterThanOrEqual(32);
+    expect(playerBox!.height).toBeLessThanOrEqual(115);
+
+    // Drag across the seek track from 20% to 60% and verify audio seeks near 60%
+    const startX = seekBox!.x + seekBox!.width * 0.2;
+    const endX = seekBox!.x + seekBox!.width * 0.6;
+    const centerY = seekBox!.y + seekBox!.height / 2;
+
+    await page.mouse.move(startX, centerY);
+    await page.mouse.down();
+    await expect(page.locator('.mini-player__progress-wrap')).toHaveClass(/is-seeking/);
+    await page.mouse.move(endX, centerY, { steps: 6 });
+    await page.mouse.up();
+
+    const afterSeek = await page.evaluate(() => {
+      const audio = document.querySelector('[data-testid="player-audio"]') as HTMLAudioElement | null;
+      const input = document.querySelector('[data-testid="player-seek"]') as HTMLInputElement | null;
+      const dur = audio?.duration || 0;
+      const cur = audio?.currentTime || 0;
+      return {
+        ratio: dur > 0 ? cur / dur : 0,
+        progressVar: input?.style.getPropertyValue('--progress') || '',
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+      };
+    });
+
+    expect(afterSeek.ratio).toBeGreaterThan(0.45);
+    expect(afterSeek.ratio).toBeLessThan(0.75);
+    expect(afterSeek.progressVar).toMatch(/%$/);
+    expect(afterSeek.scrollWidth).toBeLessThanOrEqual(afterSeek.innerWidth + 1);
+  });
 });

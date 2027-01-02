@@ -457,7 +457,7 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       pdfComingSoon: { en: 'PDF coming soon', native: 'PDF ਜਲਦੀ ਉਪਲਬਧ' },
     },
     kirtan: {
-      title: { en: 'Kirtan Archive', native: 'ਕੀਰਤਨ ਸੰਗ੍ਰਹਿ' },
+      title: { en: 'Kirtan', native: 'ਕੀਰਤਨ' },
       subtitle: {
         en: 'Collection of recorded Kirtan sessions',
         native: 'ਰਿਕਾਰਡ ਕੀਤੇ ਕੀਰਤਨ ਸਮਾਗਮਾਂ ਦਾ ਸੰਗ੍ਰਹਿ',
@@ -888,7 +888,7 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       pdfComingSoon: { en: 'PDF coming soon', native: 'PDF शीघ्र उपलब्ध' },
     },
     kirtan: {
-      title: { en: 'Kirtan Archive', native: 'कीर्तन संग्रह' },
+      title: { en: 'Kirtan', native: 'कीर्तन' },
       subtitle: {
         en: 'Collection of recorded Kirtan sessions',
         native: 'रिकॉर्ड किए गए कीर्तन समागमों का संग्रह',
