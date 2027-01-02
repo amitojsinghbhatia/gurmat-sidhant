@@ -1083,9 +1083,16 @@ test.describe('i18n, Simplified/Strict UI, Themes, Text Size, Search, Kirtan & P
     await expect(toast).toBeVisible();
     await expect(toast).toHaveClass(/is-downloading/);
 
-    // Release response -> transitions to is-downloaded
+    // Release response -> transitions to is-downloaded and saves as clean `<Title>.mp3`
     releaseDownload();
-    await downloadPromise;
+    const download = await downloadPromise;
+    expect(download).not.toBeNull();
+    const expectedTitleRoman = (await row0.getAttribute('data-title-roman')) || '';
+    const expectedDownloadName = (await expandedDl.getAttribute('data-download-filename')) || '';
+    expect(expectedDownloadName).toMatch(/\.mp3$/i);
+    expect(expectedDownloadName).toContain(expectedTitleRoman.slice(0, 20));
+    expect(expectedDownloadName).not.toMatch(/^(?:SA|KA|BS|LEC|D\d)/);
+    expect(download!.suggestedFilename()).toBe(expectedDownloadName);
 
     await expect(expandedDl).toHaveClass(/is-downloaded/);
     await expect(expandedDl.locator('.dl-icon--done')).toBeVisible();

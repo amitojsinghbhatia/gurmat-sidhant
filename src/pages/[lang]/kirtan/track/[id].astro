@@ -6,6 +6,7 @@ import {
   formatTrackDisplayTitle,
   getRecordings,
   getTrackDisplayTitle,
+  getTrackDownloadFilename,
   getTrackLocalizedArtist,
   getTrackLocalizedTitle,
   type TrackItem,
@@ -70,28 +71,8 @@ const nativeArtist = getTrackLocalizedArtist(track, lang);
 const nativeCategory = lang === 'hi' ? track.categoryHi : track.categoryPa;
 const durationLabel = formatDuration(track.durationSec);
 
-function getDownloadFilename(item: TrackItem, fallbackTitle: string): string {
-  if (item.isLiveMedia) {
-    const pathBase = (item.audioPath || '').split('/').pop()?.trim();
-    if (pathBase && /\.[a-z0-9]{2,5}$/i.test(pathBase)) {
-      return pathBase;
-    }
-  } else if (item.audioUrl) {
-    const urlBase = item.audioUrl.split('?')[0].split('/').pop()?.trim();
-    if (urlBase && /\.[a-z0-9]{2,5}$/i.test(urlBase)) {
-      return urlBase;
-    }
-  }
-  const slug = fallbackTitle
-    .replace(/[^a-zA-Z0-9._ -]+/g, '')
-    .trim()
-    .replace(/\s+/g, '-')
-    .slice(0, 80);
-  return `${slug || item.id}.mp3`;
-}
-
 const canDownload = Boolean(track.playable && track.audioUrl);
-const downloadFileName = canDownload ? getDownloadFilename(track, displayTitleRoman) : '';
+const downloadFileName = canDownload ? getTrackDownloadFilename(track) : '';
 
 const siteUrl = getSiteUrl();
 const audioJsonLd = {

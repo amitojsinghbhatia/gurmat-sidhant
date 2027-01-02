@@ -2,6 +2,7 @@
 import UiText from './UiText.astro';
 import {
   formatTrackDisplayTitle,
+  getTrackDownloadFilename,
   getTrackLocalizedArtist,
   getTrackLocalizedTitle,
   type TrackItem,
@@ -15,26 +16,6 @@ interface Props {
 
 const { lang, tracks } = Astro.props;
 const t = UI_CHROME[lang];
-
-function getDownloadFilename(track: TrackItem, fallbackTitle: string): string {
-  if (track.isLiveMedia) {
-    const pathBase = (track.audioPath || '').split('/').pop()?.trim();
-    if (pathBase && /\.[a-z0-9]{2,5}$/i.test(pathBase)) {
-      return pathBase;
-    }
-  } else if (track.audioUrl) {
-    const urlBase = track.audioUrl.split('?')[0].split('/').pop()?.trim();
-    if (urlBase && /\.[a-z0-9]{2,5}$/i.test(urlBase)) {
-      return urlBase;
-    }
-  }
-  const slug = fallbackTitle
-    .replace(/[^a-zA-Z0-9._ -]+/g, '')
-    .trim()
-    .replace(/\s+/g, '-')
-    .slice(0, 80);
-  return `${slug || track.id}.mp3`;
-}
 ---
 
 <div
@@ -159,7 +140,7 @@ function getDownloadFilename(track: TrackItem, fallbackTitle: string): string {
             .toLowerCase();
         const detailsId = `track-details-${track.id}`;
         const canDownload = Boolean(track.playable && track.audioUrl);
-        const downloadFileName = canDownload ? getDownloadFilename(track, displayTitleRoman) : '';
+        const downloadFileName = canDownload ? getTrackDownloadFilename(track) : '';
         const hasDistinctRoman = Boolean(track.titleRoman && track.titleRoman !== nativeTitle);
 
         return (

@@ -521,7 +521,7 @@ export function bindDirectDownloadLinks(root: ParentNode = document): void {
       toast.hidden = false;
 
       try {
-        const res = await fetch(url);
+        const res = await fetch(url, { mode: 'cors', cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
         const contentLengthHeader = res.headers.get('content-length');

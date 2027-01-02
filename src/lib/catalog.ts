@@ -363,6 +363,28 @@ export function getTrackDisplayTitle(track: TrackItem, lang: ContentLang): strin
   return formatTrackDisplayTitle(getTrackLocalizedTitle(track, lang), track.lectureNumber);
 }
 
+/**
+ * Builds a clean, cross-platform `<Title>.mp3` download filename from the track's
+ * human-readable title instead of exposing raw S3 archive/tape codes.
+ */
+export function getTrackDownloadFilename(track: TrackItem): string {
+  const baseTitle = formatTrackDisplayTitle(
+    track.titleRoman || track.titlePa || track.id,
+    track.lectureNumber,
+  );
+  const sanitized = baseTitle
+    .replace(/[/\\]+/g, ' - ')
+    .replace(/[<>:"|?*\u0000-\u001f]+/g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\s*-\s*-\s*/g, ' - ')
+    .replace(/^[.\s-]+|[.\s-]+$/g, '')
+    .slice(0, 140)
+    .replace(/[.\s-]+$/g, '');
+
+  const fallback = track.id.replace(/[^a-zA-Z0-9_-]+/g, '') || 'kirtan';
+  return `${sanitized || fallback}.mp3`;
+}
+
 export function getTrackLocalizedArtist(track: TrackItem, lang: ContentLang): string {
   return lang === 'hi' ? track.artistHi : track.artistPa;
 }
