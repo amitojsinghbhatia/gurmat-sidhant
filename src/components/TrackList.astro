@@ -42,6 +42,26 @@ const t = UI_CHROME[lang];
   data-listened-native={t.kirtan.markedListened.native}
   data-not-listened-en={t.kirtan.notListenedYet.en}
   data-not-listened-native={t.kirtan.notListenedYet.native}
+  data-mark-listened-en={t.kirtan.markListened.en}
+  data-mark-listened-native={t.kirtan.markListened.native}
+  data-listened-today-en={t.kirtan.listenedToday.en}
+  data-listened-today-native={t.kirtan.listenedToday.native}
+  data-mark-confirm-title-en={t.kirtan.markListenedConfirmTitle.en}
+  data-mark-confirm-title-native={t.kirtan.markListenedConfirmTitle.native}
+  data-mark-confirm-body-en={t.kirtan.markListenedConfirmBody.en}
+  data-mark-confirm-body-native={t.kirtan.markListenedConfirmBody.native}
+  data-today-confirm-title-en={t.kirtan.listenedTodayConfirmTitle.en}
+  data-today-confirm-title-native={t.kirtan.listenedTodayConfirmTitle.native}
+  data-today-confirm-body-en={t.kirtan.listenedTodayConfirmBody.en}
+  data-today-confirm-body-native={t.kirtan.listenedTodayConfirmBody.native}
+  data-unmark-cta-en={t.kirtan.unmarkListened.en}
+  data-unmark-cta-native={t.kirtan.unmarkListened.native}
+  data-unmark-confirm-title-en={t.kirtan.unmarkConfirmTitle.en}
+  data-unmark-confirm-title-native={t.kirtan.unmarkConfirmTitle.native}
+  data-unmark-confirm-body-en={t.kirtan.unmarkConfirmBody.en}
+  data-unmark-confirm-body-native={t.kirtan.unmarkConfirmBody.native}
+  data-current-date-en={t.kirtan.currentDatePrefix.en}
+  data-current-date-native={t.kirtan.currentDatePrefix.native}
 >
   <div class="track-list-header" data-testid="track-list-header" role="row">
     <span class="track-list-header__title" role="columnheader" aria-sort="ascending">
@@ -398,24 +418,43 @@ const t = UI_CHROME[lang];
 
               <div class="track-row__user-panel" data-testid="track-user-panel" hidden>
                 <div class="track-user-panel__row">
-                  <span class="track-user-panel__status" data-track-listened-status>
-                    <UiText label={t.kirtan.notListenedYet} />
-                  </span>
+                  <div class="track-user-panel__status-group">
+                    <span class="track-user-panel__status" data-track-listened-status>
+                      <UiText label={t.kirtan.notListenedYet} />
+                    </span>
+                    <button
+                      type="button"
+                      class="track-date-trigger"
+                      data-testid="track-edit-date-btn"
+                      aria-expanded="false"
+                      aria-controls={`track-date-panel-${idx}`}
+                      hidden
+                    >
+                      <svg
+                        width="13"
+                        height="13"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.9"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M12 20h9" />
+                        <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" />
+                      </svg>
+                      <UiText label={t.kirtan.editDate} />
+                    </button>
+                  </div>
                   <div class="track-annotation-editor__actions">
                     <button
                       type="button"
                       class="btn btn-sm"
                       data-testid="track-mark-listened-btn"
+                      data-mode="mark"
                     >
                       ✓ <UiText label={t.kirtan.markListened} />
-                    </button>
-                    <button
-                      type="button"
-                      class="btn btn-sm btn-ghost"
-                      data-testid="track-unmark-listened-btn"
-                      hidden
-                    >
-                      <UiText label={t.kirtan.unmarkListened} />
                     </button>
                     <button
                       type="button"
@@ -431,6 +470,61 @@ const t = UI_CHROME[lang];
                       hidden
                     >
                       <UiText label={t.kirtan.deleteNote} />
+                    </button>
+                  </div>
+                </div>
+
+                <div
+                  class="track-date-editor"
+                  id={`track-date-panel-${idx}`}
+                  data-testid="track-date-editor"
+                  hidden
+                >
+                  <div class="track-date-editor__head">
+                    <span class="track-date-editor__title">
+                      <UiText label={t.kirtan.editDateHeading} />
+                    </span>
+                    <span class="track-date-editor__current" data-testid="track-date-current"></span>
+                  </div>
+                  <div class="track-date-editor__custom">
+                    <label class="sr-only" for={`track-date-input-${idx}`}>
+                      <UiText label={t.kirtan.customDateLabel} />
+                    </label>
+                    <input
+                      type="date"
+                      id={`track-date-input-${idx}`}
+                      class="track-date-editor__input"
+                      data-testid="track-date-input"
+                    />
+                    <div class="track-date-editor__custom-btns">
+                      <button
+                        type="button"
+                        class="btn btn-primary btn-sm"
+                        data-testid="track-date-save-btn"
+                        disabled
+                      >
+                        <UiText label={t.kirtan.saveDate} />
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-ghost btn-sm"
+                        data-testid="track-date-cancel-btn"
+                      >
+                        <UiText label={t.kirtan.cancel} />
+                      </button>
+                    </div>
+                  </div>
+                  <div class="track-date-editor__footer">
+                    <span class="track-date-editor__hint">
+                      <UiText label={t.kirtan.autoUpdateHint} />
+                    </span>
+                    <button
+                      type="button"
+                      class="track-date-editor__unmark"
+                      data-testid="track-unmark-listened-btn"
+                      hidden
+                    >
+                      <UiText label={t.kirtan.unmarkListened} />
                     </button>
                   </div>
                 </div>
@@ -509,9 +603,9 @@ const t = UI_CHROME[lang];
     aria-describedby="gs-track-confirm-body"
     hidden
   >
-    <div class="gs-modal">
+    <div class="gs-modal" data-modal-dialog>
       <div class="gs-modal__header">
-        <span class="gs-modal__icon" aria-hidden="true">⚠</span>
+        <span class="gs-modal__icon" data-modal-icon aria-hidden="true">⚠</span>
         <h2 id="gs-track-confirm-title" class="gs-modal__title" data-modal-title></h2>
       </div>
       <p id="gs-track-confirm-body" class="gs-modal__body" data-modal-body></p>

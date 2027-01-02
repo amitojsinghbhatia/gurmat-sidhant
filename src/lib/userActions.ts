@@ -33,6 +33,8 @@ export interface MarkListenedInput {
   audioUrl?: string;
   durationSec?: number;
   lang?: 'pa' | 'hi';
+  lastListenedAt?: number;
+  incrementCount?: boolean;
 }
 
 export interface SaveAnnotationInput extends MarkListenedInput {
@@ -354,10 +356,20 @@ export async function markTrackListened(input: MarkListenedInput): Promise<Recor
   }
 
   const now = Date.now();
+  const targetListenedAt =
+    typeof input.lastListenedAt === 'number' &&
+    Number.isFinite(input.lastListenedAt) &&
+    input.lastListenedAt > 0
+      ? Math.min(Math.floor(input.lastListenedAt), now)
+      : now;
   const existing = readLocalArray<RecordingHistoryItem>(HISTORY_STORAGE_KEY);
   const prev = existing.find(
     (h) => toSafeDocId(h.id) === histId || toSafeDocId(h.id) === cleanTrackId,
   );
+  const nextListenCount =
+    input.incrementCount === false
+      ? Math.max(1, prev?.listenCount ?? 1)
+      : (prev?.listenCount ?? 0) + 1;
   const item: RecordingHistoryItem = {
     ...(prev ?? {}),
     id: histId,
@@ -374,8 +386,8 @@ export async function markTrackListened(input: MarkListenedInput): Promise<Recor
     ...(input.lang ? { lang: input.lang } : prev?.lang ? { lang: prev.lang } : {}),
     ...(prev?.annotation ? { annotation: prev.annotation } : {}),
     listened: true,
-    lastListenedAt: now,
-    listenCount: (prev?.listenCount ?? 0) + 1,
+    lastListenedAt: targetListenedAt,
+    listenCount: nextListenCount,
     updatedAt: now,
   };
   const next = [

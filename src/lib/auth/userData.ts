@@ -68,6 +68,8 @@ export interface MarkRecordingListenedInput {
   durationSec?: number;
   lang?: ContentLang;
   artist?: string;
+  lastListenedAt?: number;
+  incrementCount?: boolean;
 }
 
 export interface SaveRecordingAnnotationInput {
@@ -579,7 +581,17 @@ export async function markRecordingListened(
     prev = (await fetchCloudHistoryDoc(uid, safeId)) ?? undefined;
   }
 
-  const nextListenCount = Math.min(MAX_LISTEN_COUNT, (prev?.listenCount ?? 0) + 1);
+  const targetListenedAt =
+    typeof input.lastListenedAt === 'number' &&
+    Number.isFinite(input.lastListenedAt) &&
+    input.lastListenedAt > 0
+      ? Math.min(Math.floor(input.lastListenedAt), now)
+      : now;
+
+  const nextListenCount =
+    input.incrementCount === false
+      ? Math.max(1, Math.min(MAX_LISTEN_COUNT, prev?.listenCount ?? 1))
+      : Math.min(MAX_LISTEN_COUNT, (prev?.listenCount ?? 0) + 1);
   const durationSec = clampOptionalNumber(input.durationSec ?? prev?.durationSec, 0, 86400);
 
   const item: HistoryItem = {
@@ -595,7 +607,7 @@ export async function markRecordingListened(
     ...(input.lang || prev?.lang ? { lang: input.lang ?? prev?.lang } : {}),
     ...(prev?.annotation ? { annotation: prev.annotation } : {}),
     listened: true,
-    lastListenedAt: now,
+    lastListenedAt: targetListenedAt,
     listenCount: nextListenCount,
     updatedAt: now,
   };

@@ -98,6 +98,26 @@ interface TrackListLabels {
   listenedNative: string;
   notListenedEn: string;
   notListenedNative: string;
+  markListenedEn: string;
+  markListenedNative: string;
+  listenedTodayEn: string;
+  listenedTodayNative: string;
+  markConfirmTitleEn: string;
+  markConfirmTitleNative: string;
+  markConfirmBodyEn: string;
+  markConfirmBodyNative: string;
+  todayConfirmTitleEn: string;
+  todayConfirmTitleNative: string;
+  todayConfirmBodyEn: string;
+  todayConfirmBodyNative: string;
+  unmarkCtaEn: string;
+  unmarkCtaNative: string;
+  unmarkConfirmTitleEn: string;
+  unmarkConfirmTitleNative: string;
+  unmarkConfirmBodyEn: string;
+  unmarkConfirmBodyNative: string;
+  currentDateEn: string;
+  currentDateNative: string;
 }
 
 function readWrapLabels(wrap: HTMLElement): TrackListLabels {
@@ -125,6 +145,31 @@ function readWrapLabels(wrap: HTMLElement): TrackListLabels {
     listenedNative: ds.listenedNative || 'Listened',
     notListenedEn: ds.notListenedEn || 'Not listened yet',
     notListenedNative: ds.notListenedNative || 'Not listened yet',
+    markListenedEn: ds.markListenedEn || 'Mark Listened',
+    markListenedNative: ds.markListenedNative || 'Mark Listened',
+    listenedTodayEn: ds.listenedTodayEn || 'Listened Today',
+    listenedTodayNative: ds.listenedTodayNative || 'Listened Today',
+    markConfirmTitleEn: ds.markConfirmTitleEn || 'Mark as listened?',
+    markConfirmTitleNative: ds.markConfirmTitleNative || 'Mark as listened?',
+    markConfirmBodyEn: ds.markConfirmBodyEn || 'Mark “{title}” as listened today?',
+    markConfirmBodyNative: ds.markConfirmBodyNative || 'Mark “{title}” as listened today?',
+    todayConfirmTitleEn: ds.todayConfirmTitleEn || 'Update listened date to today?',
+    todayConfirmTitleNative: ds.todayConfirmTitleNative || 'Update listened date to today?',
+    todayConfirmBodyEn:
+      ds.todayConfirmBodyEn || 'Update the last listened date for “{title}” from {date} to today?',
+    todayConfirmBodyNative:
+      ds.todayConfirmBodyNative ||
+      'Update the last listened date for “{title}” from {date} to today?',
+    unmarkCtaEn: ds.unmarkCtaEn || 'Unmark',
+    unmarkCtaNative: ds.unmarkCtaNative || 'Unmark',
+    unmarkConfirmTitleEn: ds.unmarkConfirmTitleEn || 'Remove listened status?',
+    unmarkConfirmTitleNative: ds.unmarkConfirmTitleNative || 'Remove listened status?',
+    unmarkConfirmBodyEn:
+      ds.unmarkConfirmBodyEn || 'Remove the listened status and date for “{title}”?',
+    unmarkConfirmBodyNative:
+      ds.unmarkConfirmBodyNative || 'Remove the listened status and date for “{title}”?',
+    currentDateEn: ds.currentDateEn || 'Current: {date}',
+    currentDateNative: ds.currentDateNative || 'Current: {date}',
   };
 }
 
@@ -138,6 +183,53 @@ function setDualText(el: HTMLElement, enText: string, nativeText: string): void 
   nativeSpan.textContent = nativeText;
   el.appendChild(enSpan);
   el.appendChild(nativeSpan);
+}
+
+function toLocalDateInputValue(timestampMs: number): string {
+  const d = new Date(timestampMs);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function parseLocalDateInputToTimestamp(value: string): number | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+  const candidate = new Date(year, month - 1, day, 12, 0, 0, 0);
+  if (
+    candidate.getFullYear() !== year ||
+    candidate.getMonth() !== month - 1 ||
+    candidate.getDate() !== day
+  ) {
+    return null;
+  }
+  const todayStr = toLocalDateInputValue(Date.now());
+  if (value > todayStr) return null;
+  if (value === todayStr) return Date.now();
+  return candidate.getTime();
+}
+
+function formatShortCalendarDate(timestampMs: number): string {
+  const d = new Date(timestampMs);
+  const now = new Date();
+  const opts: Intl.DateTimeFormatOptions =
+    d.getFullYear() === now.getFullYear()
+      ? { month: 'short', day: 'numeric' }
+      : { month: 'short', day: 'numeric', year: 'numeric' };
+  return d.toLocaleDateString('en-US', opts);
+}
+
+function formatFullCalendarDate(timestampMs: number): string {
+  return new Date(timestampMs).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
 }
 
 function getCalendarDaysAgo(timestampMs: number): number {
@@ -200,6 +292,14 @@ function applyRowUserState(
   const noteLineEl = row.querySelector<HTMLElement>('[data-testid="track-note-line"]');
   const noteTextEl = row.querySelector<HTMLElement>('[data-testid="track-note-text"]');
   const statusEl = row.querySelector<HTMLElement>('[data-track-listened-status]');
+  const markBtn = row.querySelector<HTMLButtonElement>(
+    '[data-testid="track-mark-listened-btn"]',
+  );
+  const editDateBtn = row.querySelector<HTMLButtonElement>(
+    '[data-testid="track-edit-date-btn"]',
+  );
+  const dateEditor = row.querySelector<HTMLElement>('[data-testid="track-date-editor"]');
+  const dateCurrentEl = row.querySelector<HTMLElement>('[data-testid="track-date-current"]');
   const unmarkBtn = row.querySelector<HTMLButtonElement>(
     '[data-testid="track-unmark-listened-btn"]',
   );
@@ -215,12 +315,20 @@ function applyRowUserState(
   );
 
   const isListened = Boolean(state?.listened && typeof state.lastListenedAt === 'number');
+  const listenedAt =
+    isListened && typeof state?.lastListenedAt === 'number' ? state.lastListenedAt : 0;
+  const daysAgo = listenedAt > 0 ? getCalendarDaysAgo(listenedAt) : -1;
+  const isListenedToday = isListened && daysAgo === 0;
+
+  row.dataset.isListened = isListened ? '1' : '0';
+  row.dataset.listenedAt = listenedAt > 0 ? String(listenedAt) : '';
+
   if (lastListenedEl) {
     lastListenedEl.classList.toggle('is-listened', isListened);
-    if (isListened && typeof state?.lastListenedAt === 'number') {
-      const rel = formatRelativeDayLabels(state.lastListenedAt, labels);
+    if (isListened && listenedAt > 0) {
+      const rel = formatRelativeDayLabels(listenedAt, labels);
       setDualText(lastListenedEl, `✓ ${rel.en}`, `✓ ${rel.native}`);
-      lastListenedEl.title = new Date(state.lastListenedAt).toLocaleString();
+      lastListenedEl.title = new Date(listenedAt).toLocaleString();
     } else {
       lastListenedEl.textContent = '';
       lastListenedEl.removeAttribute('title');
@@ -228,16 +336,62 @@ function applyRowUserState(
   }
 
   if (statusEl) {
-    if (isListened && typeof state?.lastListenedAt === 'number') {
-      const rel = formatRelativeDayLabels(state.lastListenedAt, labels);
+    statusEl.classList.toggle('is-listened', isListened);
+    if (isListened && listenedAt > 0) {
+      const rel = formatRelativeDayLabels(listenedAt, labels);
       setDualText(
         statusEl,
         `✓ ${labels.listenedEn} · ${rel.en}`,
         `✓ ${labels.listenedNative} · ${rel.native}`,
       );
+      if (!isListenedToday) {
+        const exactSpan = document.createElement('span');
+        exactSpan.className = 'track-user-panel__exact-date';
+        exactSpan.textContent = `(${formatShortCalendarDate(listenedAt)})`;
+        statusEl.appendChild(exactSpan);
+      }
     } else {
       setDualText(statusEl, labels.notListenedEn, labels.notListenedNative);
     }
+  }
+
+  if (markBtn) {
+    if (!isListened) {
+      markBtn.hidden = false;
+      markBtn.dataset.mode = 'mark';
+      setDualText(markBtn, `✓ ${labels.markListenedEn}`, `✓ ${labels.markListenedNative}`);
+    } else if (!isListenedToday) {
+      markBtn.hidden = false;
+      markBtn.dataset.mode = 'today';
+      setDualText(markBtn, `✓ ${labels.listenedTodayEn}`, `✓ ${labels.listenedTodayNative}`);
+    } else {
+      markBtn.hidden = true;
+      markBtn.dataset.mode = 'today';
+    }
+  }
+
+  if (editDateBtn) {
+    editDateBtn.hidden = !isListened;
+    if (!isListened) {
+      editDateBtn.setAttribute('aria-expanded', 'false');
+    }
+  }
+
+  if (dateCurrentEl) {
+    if (isListened && listenedAt > 0) {
+      const fullDate = formatFullCalendarDate(listenedAt);
+      setDualText(
+        dateCurrentEl,
+        labels.currentDateEn.replace('{date}', fullDate),
+        labels.currentDateNative.replace('{date}', fullDate),
+      );
+    } else {
+      dateCurrentEl.textContent = '';
+    }
+  }
+
+  if (dateEditor && !isListened) {
+    dateEditor.hidden = true;
   }
 
   if (unmarkBtn) {
@@ -303,8 +457,12 @@ function bindExpandableRows(wrap: HTMLElement): void {
           const otherDetails = other.querySelector<HTMLElement>('[data-testid="track-row-details"]');
           const otherSummary = other.querySelector<HTMLElement>('.track-row__summary');
           const otherEditor = other.querySelector<HTMLElement>('[data-testid="track-annotation-editor"]');
+          const otherDateEditor = other.querySelector<HTMLElement>('[data-testid="track-date-editor"]');
+          const otherEditDateBtn = other.querySelector<HTMLElement>('[data-testid="track-edit-date-btn"]');
           if (otherDetails) otherDetails.hidden = true;
           if (otherEditor) otherEditor.hidden = true;
+          if (otherDateEditor) otherDateEditor.hidden = true;
+          otherEditDateBtn?.setAttribute('aria-expanded', 'false');
           other.classList.remove('is-expanded');
           otherSummary?.setAttribute('aria-expanded', 'false');
         });
@@ -314,7 +472,11 @@ function bindExpandableRows(wrap: HTMLElement): void {
       summary.setAttribute('aria-expanded', String(willExpand));
       if (!willExpand) {
         const editor = row.querySelector<HTMLElement>('[data-testid="track-annotation-editor"]');
+        const dateEditor = row.querySelector<HTMLElement>('[data-testid="track-date-editor"]');
+        const editDateBtn = row.querySelector<HTMLElement>('[data-testid="track-edit-date-btn"]');
         if (editor) editor.hidden = true;
+        if (dateEditor) dateEditor.hidden = true;
+        editDateBtn?.setAttribute('aria-expanded', 'false');
       }
       const afterTop = summary.getBoundingClientRect().top;
       const deltaY = afterTop - beforeTop;
@@ -708,6 +870,7 @@ function openTrackConfirmModal(
     bodyNative: string;
     ctaEn: string;
     ctaNative: string;
+    variant?: 'primary' | 'danger';
     triggerEl: HTMLElement | null;
     onConfirm: () => Promise<void>;
   },
@@ -718,6 +881,8 @@ function openTrackConfirmModal(
   if (!modal) return;
   bindTrackConfirmModal(wrap);
 
+  const dialogEl = modal.querySelector<HTMLElement>('[data-modal-dialog], .gs-modal');
+  const iconEl = modal.querySelector<HTMLElement>('[data-modal-icon], .gs-modal__icon');
   const titleEl = modal.querySelector<HTMLElement>('[data-modal-title]');
   const bodyEl = modal.querySelector<HTMLElement>('[data-modal-body]');
   const confirmBtn = modal.querySelector<HTMLButtonElement>(
@@ -727,10 +892,15 @@ function openTrackConfirmModal(
     '[data-testid="track-confirm-modal-cancel"]',
   );
 
+  const isPrimary = opts.variant === 'primary';
+  dialogEl?.classList.toggle('gs-modal--primary', isPrimary);
+  if (iconEl) iconEl.textContent = isPrimary ? '✓' : '⚠';
+
   if (titleEl) setDualText(titleEl, opts.titleEn, opts.titleNative);
   if (bodyEl) setDualText(bodyEl, opts.bodyEn, opts.bodyNative);
   if (confirmBtn) {
     confirmBtn.disabled = false;
+    confirmBtn.className = isPrimary ? 'btn btn-primary' : 'btn btn-danger';
     setDualText(confirmBtn, opts.ctaEn, opts.ctaNative);
   }
   if (cancelBtn) {
@@ -755,6 +925,17 @@ function bindSignedInRowControls(wrap: HTMLElement, labels: TrackListLabels): vo
     const markBtn = panel.querySelector<HTMLButtonElement>(
       '[data-testid="track-mark-listened-btn"]',
     );
+    const editDateBtn = panel.querySelector<HTMLButtonElement>(
+      '[data-testid="track-edit-date-btn"]',
+    );
+    const dateEditor = panel.querySelector<HTMLElement>('[data-testid="track-date-editor"]');
+    const dateInput = panel.querySelector<HTMLInputElement>('[data-testid="track-date-input"]');
+    const dateSaveBtn = panel.querySelector<HTMLButtonElement>(
+      '[data-testid="track-date-save-btn"]',
+    );
+    const dateCancelBtn = panel.querySelector<HTMLButtonElement>(
+      '[data-testid="track-date-cancel-btn"]',
+    );
     const unmarkBtn = panel.querySelector<HTMLButtonElement>(
       '[data-testid="track-unmark-listened-btn"]',
     );
@@ -775,38 +956,166 @@ function bindSignedInRowControls(wrap: HTMLElement, labels: TrackListLabels): vo
       '[data-testid="track-annotation-cancel"]',
     );
 
-    markBtn?.addEventListener('click', async () => {
-      const meta = readRowMeta(row, wrap);
-      if (!meta.id) return;
-      markBtn.disabled = true;
-      try {
-        const updated = await markTrackListened(meta);
-        applyRowUserState(row, updated, labels);
-        if (getToolbarState()?.sortField === 'last-listened') {
-          applyKirtanSort();
-        }
-      } finally {
-        markBtn.disabled = false;
+    function syncDateSaveEnabled(): void {
+      if (!dateInput || !dateSaveBtn) return;
+      const val = dateInput.value.trim();
+      const todayStr = toLocalDateInputValue(Date.now());
+      const currentTs = Number(row.dataset.listenedAt || '0');
+      const currentStr = currentTs > 0 ? toLocalDateInputValue(currentTs) : '';
+      const parsed = parseLocalDateInputToTimestamp(val);
+      dateSaveBtn.disabled = parsed === null || val > todayStr || val === currentStr;
+    }
+
+    function closeDateEditor(restoreFocus = false): void {
+      if (!dateEditor) return;
+      dateEditor.hidden = true;
+      editDateBtn?.setAttribute('aria-expanded', 'false');
+      if (restoreFocus) {
+        editDateBtn?.focus();
+      }
+    }
+
+    function openDateEditor(): void {
+      if (!dateEditor || !dateInput) return;
+      if (editor) editor.hidden = true;
+      const todayStr = toLocalDateInputValue(Date.now());
+      const currentTs = Number(row.dataset.listenedAt || '0');
+      dateInput.max = todayStr;
+      dateInput.value = currentTs > 0 ? toLocalDateInputValue(currentTs) : todayStr;
+      syncDateSaveEnabled();
+      dateEditor.hidden = false;
+      editDateBtn?.setAttribute('aria-expanded', 'true');
+      dateInput.focus();
+    }
+
+    editDateBtn?.addEventListener('click', () => {
+      if (!dateEditor) return;
+      if (dateEditor.hidden) {
+        openDateEditor();
+      } else {
+        closeDateEditor(false);
       }
     });
 
-    unmarkBtn?.addEventListener('click', async () => {
+    dateInput?.addEventListener('input', syncDateSaveEnabled);
+    dateInput?.addEventListener('change', syncDateSaveEnabled);
+
+    dateInput?.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' && dateSaveBtn && !dateSaveBtn.disabled) {
+        ev.preventDefault();
+        dateSaveBtn.click();
+      }
+    });
+
+    dateEditor?.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') {
+        ev.preventDefault();
+        ev.stopPropagation();
+        closeDateEditor(true);
+      }
+    });
+
+    dateCancelBtn?.addEventListener('click', () => {
+      closeDateEditor(true);
+    });
+
+    dateSaveBtn?.addEventListener('click', async () => {
+      if (!dateInput) return;
       const meta = readRowMeta(row, wrap);
       if (!meta.id) return;
-      unmarkBtn.disabled = true;
+      const parsedTs = parseLocalDateInputToTimestamp(dateInput.value);
+      if (parsedTs === null) return;
+      dateSaveBtn.disabled = true;
       try {
-        const updated = await unmarkTrackListened(meta.id);
-        applyRowUserState(row, updated ?? undefined, labels);
+        const updated = await markTrackListened({
+          ...meta,
+          lastListenedAt: parsedTs,
+          incrementCount: false,
+        });
+        applyRowUserState(row, updated, labels);
+        closeDateEditor(true);
         if (getToolbarState()?.sortField === 'last-listened') {
           applyKirtanSort();
         }
       } finally {
-        unmarkBtn.disabled = false;
+        syncDateSaveEnabled();
       }
+    });
+
+    markBtn?.addEventListener('click', () => {
+      const meta = readRowMeta(row, wrap);
+      if (!meta.id) return;
+      const isAlreadyListened = row.dataset.isListened === '1';
+      const currentTs = Number(row.dataset.listenedAt || '0');
+      const formattedCurrentDate =
+        currentTs > 0 ? formatFullCalendarDate(currentTs) : labels.todayEn;
+
+      openTrackConfirmModal(wrap, {
+        titleEn: isAlreadyListened ? labels.todayConfirmTitleEn : labels.markConfirmTitleEn,
+        titleNative: isAlreadyListened
+          ? labels.todayConfirmTitleNative
+          : labels.markConfirmTitleNative,
+        bodyEn: (isAlreadyListened ? labels.todayConfirmBodyEn : labels.markConfirmBodyEn)
+          .replace('{title}', meta.title)
+          .replace('{date}', formattedCurrentDate),
+        bodyNative: (
+          isAlreadyListened ? labels.todayConfirmBodyNative : labels.markConfirmBodyNative
+        )
+          .replace('{title}', meta.title)
+          .replace('{date}', formattedCurrentDate),
+        ctaEn: isAlreadyListened ? labels.listenedTodayEn : labels.markListenedEn,
+        ctaNative: isAlreadyListened ? labels.listenedTodayNative : labels.markListenedNative,
+        variant: 'primary',
+        triggerEl: markBtn,
+        onConfirm: async () => {
+          const updated = await markTrackListened(meta);
+          applyRowUserState(row, updated, labels);
+          closeDateEditor(false);
+          if (getToolbarState()?.sortField === 'last-listened') {
+            applyKirtanSort();
+          }
+          closeTrackConfirmModal(false, true);
+          if (editDateBtn && !editDateBtn.hidden) {
+            editDateBtn.focus();
+          } else {
+            addNoteBtn?.focus();
+          }
+        },
+      });
+    });
+
+    unmarkBtn?.addEventListener('click', () => {
+      const meta = readRowMeta(row, wrap);
+      if (!meta.id) return;
+      openTrackConfirmModal(wrap, {
+        titleEn: labels.unmarkConfirmTitleEn,
+        titleNative: labels.unmarkConfirmTitleNative,
+        bodyEn: labels.unmarkConfirmBodyEn.replace('{title}', meta.title),
+        bodyNative: labels.unmarkConfirmBodyNative.replace('{title}', meta.title),
+        ctaEn: labels.unmarkCtaEn,
+        ctaNative: labels.unmarkCtaNative,
+        variant: 'danger',
+        triggerEl: unmarkBtn,
+        onConfirm: async () => {
+          const updated = await unmarkTrackListened(meta.id);
+          applyRowUserState(row, updated ?? undefined, labels);
+          closeDateEditor(false);
+          if (getToolbarState()?.sortField === 'last-listened') {
+            applyKirtanSort();
+          }
+          closeTrackConfirmModal(false, true);
+          if (markBtn && !markBtn.hidden) {
+            markBtn.focus();
+          } else {
+            addNoteBtn?.focus();
+          }
+        },
+      });
     });
 
     addNoteBtn?.addEventListener('click', () => {
       if (!editor || !textarea) return;
+      closeDateEditor(false);
       textarea.value = row.dataset.savedAnnotation || '';
       const mode = document.documentElement.getAttribute('data-ui') === 'strict' ? 'strict' : 'simple';
       const ph = mode === 'strict' ? textarea.dataset.placeholderNative : textarea.dataset.placeholderEn;

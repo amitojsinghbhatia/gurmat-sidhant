@@ -180,9 +180,22 @@ export interface UiChrome {
     expandTrack: DualLabel;
     collapseTrack: DualLabel;
     markListened: DualLabel;
+    listenedToday: DualLabel;
+    markListenedConfirmTitle: DualLabel;
+    markListenedConfirmBody: DualLabel;
+    listenedTodayConfirmTitle: DualLabel;
+    listenedTodayConfirmBody: DualLabel;
     markedListened: DualLabel;
     notListenedYet: DualLabel;
     unmarkListened: DualLabel;
+    unmarkConfirmTitle: DualLabel;
+    unmarkConfirmBody: DualLabel;
+    editDate: DualLabel;
+    editDateHeading: DualLabel;
+    currentDatePrefix: DualLabel;
+    customDateLabel: DualLabel;
+    saveDate: DualLabel;
+    autoUpdateHint: DualLabel;
     addAnnotation: DualLabel;
     editAnnotation: DualLabel;
     personalNoteLabel: DualLabel;
@@ -509,9 +522,46 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       expandTrack: { en: 'Expand track details', native: 'ਸ਼ਬਦ ਵੇਰਵਾ ਖੋਲ੍ਹੋ' },
       collapseTrack: { en: 'Collapse track details', native: 'ਸ਼ਬਦ ਵੇਰਵਾ ਬੰਦ ਕਰੋ' },
       markListened: { en: 'Mark Listened', native: 'ਸੁਣਿਆ ਵਜੋਂ ਦਰਜ ਕਰੋ' },
+      listenedToday: { en: 'Listened Today', native: 'ਅੱਜ ਸੁਣਿਆ' },
+      markListenedConfirmTitle: {
+        en: 'Mark as listened?',
+        native: 'ਸੁਣਿਆ ਵਜੋਂ ਦਰਜ ਕਰੀਏ?',
+      },
+      markListenedConfirmBody: {
+        en: 'Mark “{title}” as listened today?',
+        native: 'ਕੀ “{title}” ਨੂੰ ਅੱਜ ਸੁਣਿਆ ਵਜੋਂ ਦਰਜ ਕਰਨਾ ਹੈ?',
+      },
+      listenedTodayConfirmTitle: {
+        en: 'Update listened date to today?',
+        native: 'ਸੁਣਨ ਦੀ ਤਾਰੀਖ਼ ਅੱਜ ਦੀ ਕਰੀਏ?',
+      },
+      listenedTodayConfirmBody: {
+        en: 'Update the last listened date for “{title}” from {date} to today?',
+        native: 'ਕੀ “{title}” ਦੀ ਸੁਣਨ ਦੀ ਤਾਰੀਖ਼ {date} ਤੋਂ ਅੱਜ ਦੀ ਕਰਨੀ ਹੈ?',
+      },
       markedListened: { en: 'Listened', native: 'ਸੁਣਿਆ ਗਿਆ' },
       notListenedYet: { en: 'Not listened yet', native: 'ਅਜੇ ਨਹੀਂ ਸੁਣਿਆ' },
       unmarkListened: { en: 'Unmark', native: 'ਹਟਾਓ' },
+      unmarkConfirmTitle: {
+        en: 'Remove listened status?',
+        native: 'ਸੁਣਿਆ ਨਿਸ਼ਾਨ ਹਟਾਈਏ?',
+      },
+      unmarkConfirmBody: {
+        en: 'Remove the listened status and date for “{title}”?',
+        native: 'ਕੀ “{title}” ਦਾ ਸੁਣਿਆ ਨਿਸ਼ਾਨ ਅਤੇ ਤਾਰੀਖ਼ ਹਟਾਉਣੀ ਹੈ?',
+      },
+      editDate: { en: 'Edit date', native: 'ਤਾਰੀਖ਼ ਸੋਧੋ' },
+      editDateHeading: { en: 'Edit listened date', native: 'ਸੁਣਨ ਦੀ ਤਾਰੀਖ਼ ਸੋਧੋ' },
+      currentDatePrefix: { en: 'Current: {date}', native: 'ਮੌਜੂਦਾ: {date}' },
+      customDateLabel: {
+        en: 'Choose a custom listened date',
+        native: 'ਸੁਣਨ ਦੀ ਹੋਰ ਤਾਰੀਖ਼ ਚੁਣੋ',
+      },
+      saveDate: { en: 'Save', native: 'ਸੰਭਾਲੋ' },
+      autoUpdateHint: {
+        en: 'Playing a track again also updates this automatically.',
+        native: 'ਟ੍ਰੈਕ ਦੁਬਾਰਾ ਸੁਣਨ ਨਾਲ ਇਹ ਆਪਣੇ ਆਪ ਅੱਪਡੇਟ ਹੋ ਜਾਂਦਾ ਹੈ।',
+      },
       addAnnotation: { en: 'Add Note', native: 'ਨੋਟ ਜੋੜੋ' },
       editAnnotation: { en: 'Edit Note', native: 'ਨੋਟ ਸੋਧੋ' },
       personalNoteLabel: { en: 'Personal Note', native: 'ਨਿੱਜੀ ਨੋਟ' },
@@ -968,9 +1018,46 @@ export const UI_CHROME: Record<ContentLang, UiChrome> = {
       expandTrack: { en: 'Expand track details', native: 'शबद विवरण खोलें' },
       collapseTrack: { en: 'Collapse track details', native: 'शबद विवरण बंद करें' },
       markListened: { en: 'Mark Listened', native: 'सुना हुआ चिह्नित करें' },
+      listenedToday: { en: 'Listened Today', native: 'आज सुना' },
+      markListenedConfirmTitle: {
+        en: 'Mark as listened?',
+        native: 'सुना हुआ चिह्नित करें?',
+      },
+      markListenedConfirmBody: {
+        en: 'Mark “{title}” as listened today?',
+        native: 'क्या “{title}” को आज सुना हुआ चिह्नित करना है?',
+      },
+      listenedTodayConfirmTitle: {
+        en: 'Update listened date to today?',
+        native: 'सुनने की तारीख आज की करें?',
+      },
+      listenedTodayConfirmBody: {
+        en: 'Update the last listened date for “{title}” from {date} to today?',
+        native: 'क्या “{title}” की सुनने की तारीख {date} से आज की करनी है?',
+      },
       markedListened: { en: 'Listened', native: 'सुना गया' },
       notListenedYet: { en: 'Not listened yet', native: 'अभी नहीं सुना' },
       unmarkListened: { en: 'Unmark', native: 'हटाएँ' },
+      unmarkConfirmTitle: {
+        en: 'Remove listened status?',
+        native: 'सुना हुआ चिह्न हटाएँ?',
+      },
+      unmarkConfirmBody: {
+        en: 'Remove the listened status and date for “{title}”?',
+        native: 'क्या “{title}” का सुना हुआ चिह्न और तारीख हटानी है?',
+      },
+      editDate: { en: 'Edit date', native: 'तारीख बदलें' },
+      editDateHeading: { en: 'Edit listened date', native: 'सुनने की तारीख बदलें' },
+      currentDatePrefix: { en: 'Current: {date}', native: 'वर्तमान: {date}' },
+      customDateLabel: {
+        en: 'Choose a custom listened date',
+        native: 'सुनने की अन्य तारीख चुनें',
+      },
+      saveDate: { en: 'Save', native: 'सहेजें' },
+      autoUpdateHint: {
+        en: 'Playing a track again also updates this automatically.',
+        native: 'ट्रैक दोबारा सुनने पर यह अपने आप अपडेट हो जाता है।',
+      },
       addAnnotation: { en: 'Add Note', native: 'नोट जोड़ें' },
       editAnnotation: { en: 'Edit Note', native: 'नोट संपादित करें' },
       personalNoteLabel: { en: 'Personal Note', native: 'निजी नोट' },
